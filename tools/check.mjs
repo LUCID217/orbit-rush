@@ -166,7 +166,12 @@ if (/\bstructuredClone\(/.test(html)) fail("structuredClone() is used (needs Web
 // 9. Every glossary entry names symbols that exist (review item 14): each
 // `code` span in a GLOSSARY.md "In code" cell must appear in www/index.html.
 // `X_*` matches any key starting X_; `a.b()` matches b; `Game.x` matches x.
+// Matched against the script code only, with the STR table taken out (brief
+// 011): otherwise an English word, an STR key or HTML markup ("streak",
+// "paused") makes a renamed or deleted symbol look present.
 {
+  const code = scripts.join("\n").replace(/\nconst STR\s*=\s*\{[\s\S]*?\n\};\n/, "\n");
+  if (code.length === scripts.join("\n").length) fail("glossary check: couldn't take the STR table out of the code");
   const gloss = fs.readFileSync(path.join(root, "GLOSSARY.md"), "utf8");
   const missing = [];
   for (const row of gloss.split("\n").filter(l => /^\|\s*\*\*/.test(l))) {
@@ -175,7 +180,7 @@ if (/\bstructuredClone\(/.test(html)) fail("structuredClone() is used (needs Web
       const name = sym.replace(/\(\)$/, "");
       const re = name.endsWith("_*") ? new RegExp("\\b" + name.slice(0, -1) + "\\w+")
         : new RegExp("\\b" + name.split(".").pop().replace(/[$]/g, "\\$") + "\\b");
-      if (!re.test(html)) missing.push(sym);
+      if (!re.test(code)) missing.push(sym);
     }
   }
   missing.length ? fail(`GLOSSARY.md names code that doesn't exist: ${missing.join(", ")}`) : ok("every glossary symbol exists in the code");

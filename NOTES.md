@@ -44,6 +44,8 @@ The living state of the project. Each run updates it.
 
 - 2026-11-29, brief 010 (docs drift), report `_reports/2026-11-29-010-docs-drift.md`. Review items 14–15: rank now follows level (`rankForLevel()`, `RANK_LEVELS_EACH` 10); `Game.rings` declared; glossary (Rank, Revive, Near miss) and README (language order, invite closes) match the code; `check.mjs` fails if a glossary entry names code that doesn't exist.
 
+- 2026-11-29, brief 011 (fresh review of 005–010), report `_reports/2026-11-29-011-fresh-review-005-010.md`. All six briefs do what they asked; check passes. Fixed: glossary-symbol check now matches script code with STR taken out (a decoy passed the old check). Needs Eugene: ads stay off after re-allowing consent in the same session; the consent form can open mid-run after an offline launch; off-screen flight bounds are outside `flightStep()`/`CONFIG` (safe today by ~8 px; 36,000 chained shots matched the light). Node isn't installed on Eugene's PC: run checks with Node LTS (or VS Code's Node via `ELECTRON_RUN_AS_NODE=1`).
+
 ## Test on a device before upload (brief 002)
 - A real interstitial shows: die 3 times with 60 s or more since the last one, decline revive, and the ad appears; after it closes, the next one loads.
 - Buy the same coin pack twice with a Play license tester: both go through and coins are added each time. Kill and relaunch: no extra coins.

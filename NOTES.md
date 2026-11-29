@@ -69,6 +69,7 @@ The living state of the project. Each run updates it.
 - Brief 002: Remove Ads is restored from ownership (`getPurchases`) every time and never gated on the token list. Only coin packs use `S.iapGranted`.
 
 ## Known bugs
+- **Blocker (2026-11-29, brief 011):** Node isn't installed on Eugene's PC, so `tools/check.sh` and the Stop hook fail with `node: command not found` on every local run. The check itself passes when run with VS Code's Node (`ELECTRON_RUN_AS_NODE=1 Code.exe`). Fix: install Node LTS. Not worked around in `check.sh` (Eugene's call).
 - See "Needs Eugene" items 10, 21, 22 (device and store work, no code) in `_reports/2026-11-28-001-fresh-review.md` (found 2026-11-28, not fixed yet). Items 1–5 were fixed by brief 002, items 6–7 by brief 003, items 8–9 by brief 005, items 11–12 by brief 006, item 13 by brief 007, items 16, 19, 20 by brief 008, items 17–18 by brief 009, items 14–15 by brief 010. Left: 10, 21, 22 (device and Play Console work).
 
 ## Ideas

@@ -3,7 +3,7 @@
 You are working on **Orbit Rush**, Eugene's one-tap hypercasual orbit game (ETS / Deadweight Developments). The whole game is `www/index.html`: plain HTML/CSS/JS, no build step. It's wrapped for Android with Capacitor 7. `README.md` is the reference for setup, release steps and languages.
 
 ## Current milestone
-Pre-release. The web build is live on Netlify (every push to `main` deploys it). Aim: first ad-revenue launch on Google Play, starting with LATAM and Southeast Asia. Still on Google's test AdMob IDs and placeholder in-app product IDs. Brief 002 (revenue fixes) done 2026-11-28 on branch `agent-kit` (not pushed): interstitial events, consumable coin packs, restore, completed-purchase-only grants with boot reconcile, ad retry. Needs the device test list in `NOTES.md` before any Play upload. Brief 003 (revive payout) done 2026-11-28 on `agent-kit` (not pushed): a revived run pays coins/XP once, counts once, 2× XP once per run; `tools/test-revive.mjs` runs from `check.sh`. No open brief; next candidates are review items 8–22 (waiting on Eugene). Keep this line up to date at the end of every run.
+Pre-release. The web build is live on Netlify (every push to `main` deploys it). Aim: first ad-revenue launch on Google Play, starting with LATAM and Southeast Asia. Still on Google's test AdMob IDs and placeholder in-app product IDs. Brief 002 (revenue fixes) done 2026-11-28 on branch `agent-kit` (not pushed): interstitial events, consumable coin packs, restore, completed-purchase-only grants with boot reconcile, ad retry. Needs the device test list in `NOTES.md` before any Play upload. Brief 003 (revive payout) done 2026-11-28 on `agent-kit` (not pushed): a revived run pays coins/XP once, counts once, 2× XP once per run; `tools/test-revive.mjs` runs from `check.sh`. Brief 004 (kit sync to `_playbook`, 2026-11-29) done: Stop hook escape, new coding standards, playbook-sync rule. Next: review items 8–22 in batches (saves 8–9 first). Kit synced to playbook: 2026-11-29. Keep this line up to date at the end of every run.
 
 ## Read first, every session
 1. `GLOSSARY.md`: the shared language. Use these exact terms.
@@ -19,11 +19,14 @@ Pre-release. The web build is live on Netlify (every push to `main` deploys it).
 4. Never touch keystores, `keystore.properties`, real ad IDs or `scripts/set-ad-ids.js`; the app ID `com.etsholdings.orbitrush` is one-way once uploaded (ADR 0004).
 5. Every player-facing word goes through `tr()` with a key in every `STR` language block.
 6. Build only what the task asks for. Ideas go in `NOTES.md` under "Ideas".
-7. At the end of every run, write a report in `_reports/` (done, blocked, needs Eugene), mark the brief done and update `NOTES.md`.
+7. At the end of every run, write a report in `_reports/` (done, blocked, needs Eugene, playbook), mark the brief done and update `NOTES.md`.
+8. Every action works with touch, mouse and keyboard. No hover-only information.
+9. **Playbook sync.** If the run found a better way of working (a new check, standard, hook fix or workflow change that other games would also benefit from), list it in the report under "Playbook". Don't edit `_playbook/` from here: it's outside this folder. Claude as manager carries it into `_playbook/` and briefs a kit sync for the other games.
 
 ## Staying sharp
 - One task per session. Read only what the task needs: the file is long, so use the section banners and `grep` to go straight to the right object (`CONFIG`, `STR`, `Game`, `Juice`, `UI`, `Ads`, `Billing`, `Crew`...).
 - Hand over through files, not memory.
+- Medium effort by default; high effort only for debugging, performance and checking work.
 - A different, fresh agent reviews the work using `REVIEW.md`. Don't review your own work.
 
 ## Tone

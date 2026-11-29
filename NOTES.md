@@ -30,6 +30,8 @@ The living state of the project. Each run updates it.
   - over screen after a revive: `+N XP · run total M`, `+N 🪙 · run total M (balance)` (new `STR.run_total`)
   - `tools/test-revive.mjs` (from `check.sh`) loads the game in a node vm with stubs and plays die → revive → die → revive → die; fails 8 asserts on the old code
 
+- 2026-11-29, brief 004 (kit sync), report `_reports/2026-11-29-004-kit-sync.md`: kit brought up to `_playbook/` (Stop hook escape, new coding standards, playbook-sync rule). Docs only.
+
 ## Test on a device before upload (brief 002)
 - A real interstitial shows: die 3 times with 60 s or more since the last one, decline revive, and the ad appears; after it closes, the next one loads.
 - Buy the same coin pack twice with a Play license tester: both go through and coins are added each time. Kill and relaunch: no extra coins.

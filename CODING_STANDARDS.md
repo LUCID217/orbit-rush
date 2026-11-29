@@ -10,6 +10,8 @@ Every agent reads this before writing code. The reviewer checks every change aga
 - Every tuning number lives in the `CONFIG` block (ADR 0002). `JUICE_*` keys are presentation only and must never affect hit detection, scoring or difficulty.
 - Every word the player sees lives in `STR` and is read with `tr("key")`; a new key goes in every language block (`check.sh` fails on a key missing from English and warns on gaps elsewhere).
 - On-screen text that states a tuning number builds it from `CONFIG`.
+- Read `CONFIG` keys with no fallback default (`CONFIG.REVIVE_COST`, never `CONFIG.REVIVE_COST || 60`): a default hides a misspelt key behind an old number. The only allowed default is a "no effect" value for an optional effect (×1, +0).
+- Item, skin-shape and rank names stay English by design (they are names, not text); everything else the player reads goes through `STR`.
 
 ## Fair play
 - Hit detection and scoring use one function (`classifyShot()`); assists such as the traffic light read from it, never approximate it.
@@ -19,10 +21,15 @@ Every agent reads this before writing code. The reviewer checks every change aga
 - `"use strict"`. Storage access is wrapped in `try/catch`; a corrupt or missing save falls back to `DEFAULT_SAVE`.
 - Native plugins (AdMob, purchases, haptics, keep-awake) are optional: in a browser or on failure the game keeps running and the related buttons hide.
 - No per-frame allocation in the game loop (pooled particles); respect `lowFX()` and `DPR_CAP`.
-- Plugin versions stay pinned (ADR 0003).
+- Plugin versions stay pinned (ADR 0003). Check every plugin call, event name and return value against the pinned version's own type definitions (`node_modules/<plugin>/dist/**/*.d.ts`), never memory or docs for another version. Money, odds and saves hide the worst bugs.
+- Saves never break. A change to the save format bumps a schema version and adds a migration and a test; `SAVE_KEY` never changes (one-way door, Eugene signs off). Never overwrite an unreadable save without keeping a copy.
+- No hard-coded screen size: lay out from the viewport, and check layouts at 16:9, 19.5:9 and 4:3 (tablet).
+- Every action works with touch, mouse and keyboard. No hover-only information.
 - Grant IAP only on a completed purchase; reconcile getPurchases() at boot; never grant a purchase token twice.
 
-## Checks
+## Tests and checks
+- Test behaviour through a system's public entry point (as `tools/test-revive.mjs` does), not its internals. Never weaken a test or a check to make it pass.
+- Every bug fix in money, odds or saves gets a check or test that fails on the old code.
 - `bash tools/check.sh` must pass before any commit.
 
 ## Scope

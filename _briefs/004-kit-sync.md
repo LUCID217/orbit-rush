@@ -1,6 +1,6 @@
 # 004: Kit sync to the playbook
 
-**Status:** done (2026-11-29, not yet committed: Eugene commits on `agent-kit`; report `_reports/2026-11-29-004-kit-sync.md`)
+**Status:** done (2026-11-29, commit ab22357; report `_reports/2026-11-29-004-kit-sync.md`)
 
 **Goal:** bring Orbit Rush's agent kit up to `_playbook/` and add a rule that keeps every game's kit in step with the playbook. Eugene approved on 29 Nov 2026.
 - `tools/hook_check.sh`: the template version, with the `stop_hook_active` escape.

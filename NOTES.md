@@ -32,6 +32,8 @@ The living state of the project. Each run updates it.
 
 - 2026-11-29, brief 004 (kit sync), report `_reports/2026-11-29-004-kit-sync.md`: kit brought up to `_playbook/` (Stop hook escape, new coding standards, playbook-sync rule). Docs only.
 
+- 2026-11-29, brief 005 (saves), report `_reports/2026-11-29-005-saves.md`. Review items 8–9 fixed: `structuredClone` replaced by a JSON copy (`cloneDefault()`); an unreadable save is kept under `SAVE_BACKUP_KEY` before reset (first backup never overwritten); `tools/test-save.mjs` boots the game with no `structuredClone`; the check now fails on `structuredClone`.
+
 ## Test on a device before upload (brief 002)
 - A real interstitial shows: die 3 times with 60 s or more since the last one, decline revive, and the ad appears; after it closes, the next one loads.
 - Buy the same coin pack twice with a Play license tester: both go through and coins are added each time. Kill and relaunch: no extra coins.
@@ -47,9 +49,10 @@ The living state of the project. Each run updates it.
 - Brief 002: Remove Ads is restored from ownership (`getPurchases`) every time and never gated on the token list. Only coin packs use `S.iapGranted`.
 
 ## Known bugs
-- See "Needs Eugene" items 8–22 in `_reports/2026-11-28-001-fresh-review.md` (found 2026-11-28, not fixed yet). Items 1–5 were fixed by brief 002, items 6–7 by brief 003.
+- See "Needs Eugene" items 10–22 in `_reports/2026-11-28-001-fresh-review.md` (found 2026-11-28, not fixed yet). Items 1–5 were fixed by brief 002, items 6–7 by brief 003, items 8–9 by brief 005.
 
 ## Ideas
+- Restore from `SAVE_BACKUP_KEY`: a hidden support action (or a check at boot) that offers to repair a backed-up save. Not built; the backup only keeps the data safe for now.
 - Run `Billing.reconcile(true)` on app resume too, so a pending payment that clears while the game is in the background is added without a relaunch.
 - Show a toast when Restore fails (no network), rather than only logging it.
 - "Rogue asteroid": after a couple of bad runs, randomly turn a miss into a hit. Not decided; must pass ADR 0006 (fair, never hidden rigging) before it's built.

@@ -45,3 +45,4 @@ The shared language for Orbit Rush. Use these exact terms in code, docs, commit 
 | **Reconcile** | Silent boot check of `getPurchases()`: pays completed coin packs not yet paid, consumes them, restores Remove Ads | `Billing.reconcile()`, `S.iapGranted` |
 | **Crew invite** | Optional web-only email card after a best or LEGENDARY run | `Crew`, `CREW_*` |
 | **Save** | Local progress in localStorage | `S`, `DEFAULT_SAVE`, `SAVE_KEY` |
+| **Save backup** | Raw copy of an unreadable save, kept before it is reset; the first one is never overwritten | `SAVE_BACKUP_KEY`, `backupUnreadableSave()` |

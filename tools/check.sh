@@ -5,3 +5,5 @@ cd "$(dirname "$0")/.."
 node tools/check.mjs
 # Brief 003: a revived run pays coins/XP once, counts once, 2× XP once per run.
 node tools/test-revive.mjs
+# Brief 005: the game boots without structuredClone; an unreadable save is backed up, never lost.
+node tools/test-save.mjs

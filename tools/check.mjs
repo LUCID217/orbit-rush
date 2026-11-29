@@ -122,7 +122,7 @@ if (CONFIG) {
 
 // 6. Old Android WebViews: structuredClone needs Chrome 98+. In loadSave() a
 // ReferenceError there also hits the catch fallback, so the game can't boot.
-if (/\bstructuredClone\(/.test(html)) warn("structuredClone() is used (needs WebView 98+; on older WebViews the save loader throws and the game doesn't start)");
+if (/\bstructuredClone\(/.test(html)) fail("structuredClone() is used (needs WebView 98+; on older WebViews the save loader throws and the game doesn't start)");
 
 
 console.log(fails ? `CHECK: FAILED (${fails} fail, ${warns} warn)` : `CHECK: OK (${warns} warn)`);

@@ -437,6 +437,7 @@ const CONFIG = {
   CREW_DELAY_MS: 1100,          // let the score and headline land first
 
   SAVE_KEY: "orbitRush.save.v1",
+  SAVE_BACKUP_KEY: "orbitRush.save.v1.bak", // raw copy of an unreadable save, kept before resetting (never overwritten)
 };
 /* ═══════════════ END CONFIG — code below, knobs above ═══════════════ */
 </script>
@@ -682,21 +683,36 @@ const DEFAULT_SAVE={
 };
 const SHOP_CATS=["trail","skin","bg","sound","fx"];
 let S=loadSave();
+/* A fresh deep copy of a default (JSON, not structuredClone: that needs WebView 98+). */
+function cloneDefault(v){ return JSON.parse(JSON.stringify(v)); } // a function, not a const: loadSave() runs above it at boot
 function loadSave(){
+  let raw=null;
   try{
-    const raw=localStorage.getItem(CONFIG.SAVE_KEY);
-    if(!raw) return structuredClone(DEFAULT_SAVE);
+    raw=localStorage.getItem(CONFIG.SAVE_KEY);
+    if(!raw) return cloneDefault(DEFAULT_SAVE);
     // Merge over defaults so adding fields in updates never breaks old saves.
-    const s=Object.assign(structuredClone(DEFAULT_SAVE), JSON.parse(raw));
+    const s=Object.assign(cloneDefault(DEFAULT_SAVE), JSON.parse(raw));
     // nested objects need their own merge (a shallow assign would drop
     // newly added categories like sound/fx from pre-shop saves)
     for(const k of ["owned","equip","shopSeen","crew"])
-      s[k]=Object.assign(structuredClone(DEFAULT_SAVE[k]), s[k]||{});
+      s[k]=Object.assign(cloneDefault(DEFAULT_SAVE[k]), s[k]||{});
     if(!Array.isArray(s.iapGranted)) s.iapGranted=[];
     // never leave an un-owned item equipped
     for(const c of SHOP_CATS) if(!s.owned[c].includes(s.equip[c])) s.equip[c]=0;
     return s;
-  }catch(e){ console.warn("[save] corrupt, resetting", e); return structuredClone(DEFAULT_SAVE); }
+  }catch(e){
+    console.warn("[save] corrupt, resetting", e);
+    backupUnreadableSave(raw);
+    return cloneDefault(DEFAULT_SAVE);
+  }
+}
+/* Keep the player's unreadable save before the next save() overwrites it.
+   The first backup is never overwritten: it's the one with the real progress. */
+function backupUnreadableSave(raw){
+  if(!raw) return;
+  try{
+    if(localStorage.getItem(CONFIG.SAVE_BACKUP_KEY)==null) localStorage.setItem(CONFIG.SAVE_BACKUP_KEY, raw);
+  }catch(e){ console.warn("[save] backup failed", e); }
 }
 let saveQueued=false;
 function save(){ // micro-batched: many systems call save(); write once per frame

@@ -321,10 +321,35 @@ const CONFIG = {
   XP_LEVEL_EXPONENT: 1.5,
   XP_PER_POINT: 10,             // run score → XP conversion
   REBIRTH_LEVEL: 50,            // rebirth offered at/after this level
+
+  /* ── MISSIONS — three at a time. Target n = base + floor(r × spread)
+        (+ level terms), r random in [0,1); reward = n × XP_EACH. ───── */
+  MISSION_SLOTS: 3,                 // missions offered at once
+  MISSION_SCORE_MIN: 5,             // score target never below this (also the stand-in best for a new player)
+  MISSION_SCORE_BEST_FRAC_MIN: 0.6, // score target = best × (this + r × spread)
+  MISSION_SCORE_BEST_FRAC_SPREAD: 0.8,
+  MISSION_SCORE_XP_EACH: 15,
+  MISSION_PERFECT_ROW_BASE: 3,
+  MISSION_PERFECT_ROW_SPREAD: 3,
+  MISSION_PERFECT_ROW_LEVELS_PER_EXTRA: 20, // +1 to the target every this many levels
+  MISSION_PERFECT_ROW_XP_EACH: 60,
+  MISSION_RINGS_BASE: 30,
+  MISSION_RINGS_SPREAD: 40,
+  MISSION_RINGS_PER_LEVEL: 2,
+  MISSION_RINGS_XP_EACH: 6,
+  MISSION_RUNS_BASE: 3,
+  MISSION_RUNS_SPREAD: 5,
+  MISSION_RUNS_XP_EACH: 40,
+  MISSION_LEVEL_AHEAD: 1,           // reach a level this many above the current one…
+  MISSION_LEVEL_SPREAD: 3,          // …plus floor(r × this)
+  MISSION_LEVEL_XP_EACH: 30,
+  MISSION_REBIRTH_XP: 1500,
+  MISSION_REBIRTH_GATE: 0.6,        // rebirth mission only offered from this fraction of REBIRTH_LEVEL
   REBIRTH_MULT_GAIN: 0.5,       // each rebirth: +0.5× permanent XP gain
   STREAK_BONUS_PER_DAY: 0.10,   // +10% XP per streak day…
   STREAK_BONUS_CAP: 1.0,        // …capped at +100%
   STREAK_DAILY_XP: 40,          // instant XP on first launch of the day × streak
+  STREAK_DAILY_CAP: 10,         // …streak days counted for that XP, at most
 
   /* ── DIFFICULTY — smooth functions of rings-passed n and level L.
         No tiers: level 3 and level 300 use the same math, chaos clamped. */
@@ -349,6 +374,7 @@ const CONFIG = {
   TARGET_DIST_MIN: 170,         // spawn distance range from current ring
   TARGET_DIST_MAX: 250,
   TARGET_CONE_DEG: 52,          // spawn direction: up ± this many degrees
+  SPAWN_MARGIN_PX: 70,          // a new ring's centre stays this far from the screen sides
 
   FLIP_START_N: 6,              // rotation may flip after this many rings
   FLIP_CHANCE_GROWTH: 0.012,    // + per ring past start
@@ -360,14 +386,18 @@ const CONFIG = {
   MOVE_AMP_MAX: 46,             // CLAMP
   MOVE_SPEED_BASE: 1.1,         // rad/s oscillation
   MOVE_SPEED_MAX: 2.2,          // CLAMP
+  MOVE_SPEED_GROWTH: 0.02,      // + rad/s per ring passed
 
   /* ── SCORING / FEEL ───────────────────────────────────────────────── */
   PERFECT_FRACTION: 0.55,       // hit within r·this = PERFECT ★ knob (was 0.38)
   PERFECT_FRACTION_EARLY: 0.68, // even friendlier during the EASY_RINGS warm-up
   COMBO_BREAK_STEP: 2,          // a plain landing drops the combo by this (not to 1)
   FREE_SAVES_PER_RUN: 1,        // first miss each run bounces you back ("SAVED!")
+  FREE_SAVE_PULLBACK_MAX_PX: 260, // a free save starts reeling the dot in from at most this far out
   COMBO_MAX: 8,                 // multiplier cap
   NEAR_MISS_SHOW_PX: 30,        // show "missed by N px" up to this ★ knob
+  OVER_ONLY_GAP_MIN: 3,         // game over says "only N from your best" when N ≤ max(this,
+  OVER_ONLY_GAP_FRAC: 0.25,     //   this × best)
   DEATH_SLOWMO_S: 0.45,         // brief flight after a miss before game over
   NEAR_MISS_SLOWMO_S: 0.9,      // longer slow-mo when it was a near miss
 
@@ -438,6 +468,7 @@ const CONFIG = {
   CREW_MIN_RUNS: 3,             // not before the player has played a few runs
   CREW_EVERY_N_SESSIONS: 3,     // at most once every N visits
   CREW_MAX_CLOSES: 2,           // closed this many times → never shown again
+  CREW_NEW_BEST_MIN: 5,         // a new best only triggers the invite if the old best was at least this
   CREW_DELAY_MS: 1100,          // let the score and headline land first
 
   SAVE_KEY: "orbitRush.save.v1",
@@ -1101,19 +1132,19 @@ const Missions={
     const lvl=S.level, t=this.TYPES[Math.floor(hash01(seed*13+5)*this.TYPES.length)];
     const r=hash01(seed*29+11);
     switch(t){
-      case "score":      { const n=Math.max(5, Math.round((S.best||5)*(0.6+r*0.8))); return {t,n,p:0,xp:n*15}; }
-      case "perfectRow": { const n=3+Math.floor(r*3)+Math.floor(lvl/20); return {t,n,p:0,xp:n*60}; }
-      case "rings":      { const n=30+Math.floor(r*40)+lvl*2; return {t,n,p:0,xp:n*6}; }
-      case "runs":       { const n=3+Math.floor(r*5); return {t,n,p:0,xp:n*40}; }
-      case "level":      { const n=lvl+1+Math.floor(r*3); return {t,n,p:0,xp:n*30}; }
-      case "rebirth":    { return {t,n:S.rebirths+1,p:0,again:S.rebirths>0,xp:1500}; }
+      case "score":      { const n=Math.max(CONFIG.MISSION_SCORE_MIN, Math.round((S.best||CONFIG.MISSION_SCORE_MIN)*(CONFIG.MISSION_SCORE_BEST_FRAC_MIN+r*CONFIG.MISSION_SCORE_BEST_FRAC_SPREAD))); return {t,n,p:0,xp:n*CONFIG.MISSION_SCORE_XP_EACH}; }
+      case "perfectRow": { const n=CONFIG.MISSION_PERFECT_ROW_BASE+Math.floor(r*CONFIG.MISSION_PERFECT_ROW_SPREAD)+Math.floor(lvl/CONFIG.MISSION_PERFECT_ROW_LEVELS_PER_EXTRA); return {t,n,p:0,xp:n*CONFIG.MISSION_PERFECT_ROW_XP_EACH}; }
+      case "rings":      { const n=CONFIG.MISSION_RINGS_BASE+Math.floor(r*CONFIG.MISSION_RINGS_SPREAD)+lvl*CONFIG.MISSION_RINGS_PER_LEVEL; return {t,n,p:0,xp:n*CONFIG.MISSION_RINGS_XP_EACH}; }
+      case "runs":       { const n=CONFIG.MISSION_RUNS_BASE+Math.floor(r*CONFIG.MISSION_RUNS_SPREAD); return {t,n,p:0,xp:n*CONFIG.MISSION_RUNS_XP_EACH}; }
+      case "level":      { const n=lvl+CONFIG.MISSION_LEVEL_AHEAD+Math.floor(r*CONFIG.MISSION_LEVEL_SPREAD); return {t,n,p:0,xp:n*CONFIG.MISSION_LEVEL_XP_EACH}; }
+      case "rebirth":    { return {t,n:S.rebirths+1,p:0,again:S.rebirths>0,xp:CONFIG.MISSION_REBIRTH_XP}; }
     }
   },
   ensure(){
-    while(S.missions.length<3){
+    while(S.missions.length<CONFIG.MISSION_SLOTS){
       // level-gate the rebirth mission so new players don't see it
       let m=this.gen(S.missionSeed++);
-      if(m.t==="rebirth"&&S.level<CONFIG.REBIRTH_LEVEL*0.6) m=this.gen(S.missionSeed++);
+      if(m.t==="rebirth"&&S.level<CONFIG.REBIRTH_LEVEL*CONFIG.MISSION_REBIRTH_GATE) m=this.gen(S.missionSeed++);
       S.missions.push(m);
     }
     save();
@@ -1300,7 +1331,7 @@ const Progress={
     const yesterday=`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`;
     S.streak=(S.lastDay===yesterday)?S.streak+1:1;
     S.lastDay=today;
-    const bonus=CONFIG.STREAK_DAILY_XP*Math.min(S.streak,10);
+    const bonus=CONFIG.STREAK_DAILY_XP*Math.min(S.streak,CONFIG.STREAK_DAILY_CAP);
     UI.toast(tr("streak_toast",{n:S.streak,xp:bonus}), S.streak>1);
     this.gainXP(bonus, true);
     save();
@@ -1414,7 +1445,7 @@ const Game={
     return clamp(CONFIG.TARGET_R_BASE - CONFIG.TARGET_R_SHRINK*Math.sqrt(n-CONFIG.EASY_RINGS) - CONFIG.TARGET_R_LEVEL*Math.sqrt(S.level), CONFIG.TARGET_R_MIN, CONFIG.TARGET_R_BASE); },
   flipChance(n){ return n<CONFIG.FLIP_START_N?0:clamp((n-CONFIG.FLIP_START_N)*CONFIG.FLIP_CHANCE_GROWTH + S.level*CONFIG.FLIP_CHANCE_LEVEL, 0, CONFIG.FLIP_CHANCE_MAX); },
   moveAmp(n){    return n<CONFIG.MOVE_START_N?0:clamp((n-CONFIG.MOVE_START_N)*CONFIG.MOVE_AMP_GROWTH, 0, CONFIG.MOVE_AMP_MAX); },
-  moveSpeed(n){  return clamp(CONFIG.MOVE_SPEED_BASE + n*0.02, 0, CONFIG.MOVE_SPEED_MAX); },
+  moveSpeed(n){  return clamp(CONFIG.MOVE_SPEED_BASE + n*CONFIG.MOVE_SPEED_GROWTH, 0, CONFIG.MOVE_SPEED_MAX); },
 
   makeRing(x,y,r,n){
     return {x,y,baseX:x,r,pf:this.perfectFrac(n),
@@ -1427,7 +1458,7 @@ const Game={
     const cone=CONFIG.TARGET_CONE_DEG*Math.PI/180;
     let a=rand(-cone,cone);
     let x=this.cur.x+Math.sin(a)*dist;
-    const margin=70;
+    const margin=CONFIG.SPAWN_MARGIN_PX;
     if(x<margin||x>this.vw-margin) { a=-a; x=this.cur.x+Math.sin(a)*dist; }
     x=clamp(x,margin,this.vw-margin);
     const y=this.cur.y-Math.cos(a)*dist;
@@ -1572,7 +1603,7 @@ const Game={
     const d=this.dot, c=this.cur;
     d.mode="orbit";
     d.angle=Math.atan2(d.y-c.y,d.x-c.x);
-    d.orbR=Math.min(Math.hypot(d.x-c.x,d.y-c.y),260);   // eases back onto the orbit
+    d.orbR=Math.min(Math.hypot(d.x-c.x,d.y-c.y),CONFIG.FREE_SAVE_PULLBACK_MAX_PX);   // eases back onto the orbit
     d.minDist=1e9; d.trail.length=0;
     this.combo=Math.max(1,this.combo-CONFIG.COMBO_BREAK_STEP); this.perfectRow=0;
     Juice.saved(c,margin);
@@ -2305,7 +2336,7 @@ const UI={
     if(wasBest&&S.best>0)                   head.textContent=tr("head_new_best");
     else if(wasBest)                        head.textContent=tr("head_first");
     else if(gap===0)                        head.textContent=tr("head_tied");
-    else if(gap<=Math.max(3,Math.ceil(S.best*0.25))) head.textContent=tr("head_only",{n:gap});
+    else if(gap<=Math.max(CONFIG.OVER_ONLY_GAP_MIN,Math.ceil(S.best*CONFIG.OVER_ONLY_GAP_FRAC))) head.textContent=tr("head_only",{n:gap});
     else if(m!==null&&m<=CONFIG.NEAR_MISS_SHOW_PX)    head.textContent=tr("so_close");
     else { head.textContent=tr("head_calm",{n:S.best}); head.classList.add("calm"); }
     // ghost bar: this run vs best, marker = previous run
@@ -2340,7 +2371,7 @@ const UI={
     this.overShownAt=performance.now();
     Music.play("game");        // keep the energy up — next run is one tap away
     Ads.onGameOver();       // marks interstitial pending; fires only after revive is resolved
-    Crew.maybeOffer(wasBest&&prevBest>=5, Game.peakCombo>=CONFIG.COMBO_MAX);
+    Crew.maybeOffer(wasBest&&prevBest>=CONFIG.CREW_NEW_BEST_MIN, Game.peakCombo>=CONFIG.COMBO_MAX);
   },
 
   /* game-over XP and coin lines: what this payout added; after a revive

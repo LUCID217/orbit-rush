@@ -1,6 +1,6 @@
 // Shared by the node tests: boots every inline <script> of www/index.html in a
 // node vm with stub DOM / localStorage / canvas. Deterministic (seeded Math.random).
-// boot(local, {structuredClone}) → { Game, S, CONFIG, DEFAULT_SAVE, flushTimers } or { error }.
+// boot(local, {file, structuredClone, seed}) → { Game, S, CONFIG, DEFAULT_SAVE, flushTimers, run } or { error }.
 import fs from "node:fs";
 import vm from "node:vm";
 import path from "node:path";
@@ -61,6 +61,7 @@ export function boot(local = new Map(), { file, structuredClone: sc = false, see
   }
   const flushTimers = () => { while (timers.length) { const f = timers.shift(); try { f(); } catch {} } };
   flushTimers(); // run save()
-  return { Game: ctx.__T.Game, S: ctx.__T.S(), CONFIG: ctx.__T.CONFIG, DEFAULT_SAVE: ctx.__T.DEFAULT_SAVE, flushTimers };
+  return { Game: ctx.__T.Game, S: ctx.__T.S(), CONFIG: ctx.__T.CONFIG, DEFAULT_SAVE: ctx.__T.DEFAULT_SAVE, flushTimers,
+    run: code => vm.runInContext(code, ctx) };  // evaluate in the game's scope (tests only)
 }
 

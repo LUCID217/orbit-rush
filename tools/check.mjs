@@ -135,5 +135,33 @@ if (/\bstructuredClone\(/.test(html)) fail("structuredClone() is used (needs Web
   if (!/predictRelease\s*\(\)\s*\{[\s\S]*?flightStep\([\s\S]*?classifyShot\(/.test(html)) fail("predictRelease() must run flightStep() and classifyShot(), the same code the real flight scores with");
 }
 
+// 8. Tuning lives in CONFIG (ADR 0002, review item 13): no numeric literals
+// other than 0 and 1 in the difficulty, spawn, mission and daily-streak code.
+// hash01(...) arguments are RNG salts, not tuning; 864e5 is one day in ms; π/180 converts degrees.
+{
+  const region = (from, to, after = "") => {
+    const a = html.indexOf(from, after ? html.indexOf(after) : 0);
+    const b = a < 0 ? -1 : html.indexOf(to, a + from.length);
+    return a < 0 || b < 0 ? null : html.slice(a, b);
+  };
+  const regions = {
+    "difficulty (perfectFrac…moveSpeed)": region("perfectFrac(n){", "makeRing("),
+    "spawnNext()": region("spawnNext(){", "startRun(){"),
+    "Missions.gen()/ensure()": region("gen(seed){", "save();", "const Missions"),
+    "Progress.checkDaily()": region("checkDaily(){", "save();", "const Progress"),
+  };
+  for (const [name, src] of Object.entries(regions)) {
+    if (!src) { fail(`tuning check: couldn't find ${name}`); continue; }
+    const code = src
+      .replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "")   // comments
+      .replace(/(["'`])(?:\\.|(?!\1)[^\\])*\1/g, "\"\"")         // strings
+      .replace(/hash01\([^)]*\)/g, "hash01()")                     // RNG salts
+      .replace(/\b864e5\b/g, "")                                      // one day in ms
+      .replace(/Math\.PI\s*\/\s*180\b/g, "");                          // degrees → radians
+    const nums = [...code.matchAll(/(?<![\w.$])\d+(?:\.\d+)?(?:e\d+)?(?![\w.])/g)].map(m => m[0]).filter(n => +n !== 0 && +n !== 1);
+    if (nums.length) fail(`tuning number(s) ${[...new Set(nums)].join(", ")} in ${name}: move them to CONFIG`);
+  }
+}
+
 console.log(fails ? `CHECK: FAILED (${fails} fail, ${warns} warn)` : `CHECK: OK (${warns} warn)`);
 process.exit(fails ? 1 : 0);

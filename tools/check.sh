@@ -11,3 +11,5 @@ node tools/test-save.mjs
 node tools/test-shot.mjs
 # Brief 008: ads wait for consent, interstitials capped per session, back = Home on game over.
 node tools/test-ads.mjs
+# Brief 009: no per-frame gradient allocation.
+node tools/test-render.mjs

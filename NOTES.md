@@ -40,6 +40,8 @@ The living state of the project. Each run updates it.
 
 - 2026-11-29, brief 008 (ads), report `_reports/2026-11-29-008-ads.md`. Review items 16, 19, 20 fixed: interstitial cap 6 per session (`ADS_INTERSTITIAL_MAX_PER_SESSION`); hardware back on the game-over screen flushes a pending interstitial like Home; ads gated on UMP `canRequestAds` (retry if the check fails, re-check after Privacy & ad options); unused `S.consentDone` removed. `tools/test-ads.mjs` with a fake AdMob plugin.
 
+- 2026-11-29, brief 009 (small fixes), report `_reports/2026-11-29-009-small-fixes.md`. Review items 17–18 fixed: shop skin cells show a shape glyph, not the English id; pause button label and "Npx!" float through `tr()`; background and FEVER gradients cached (`tools/test-render.mjs`: 2 built in 300 frames, was 600).
+
 ## Test on a device before upload (brief 002)
 - A real interstitial shows: die 3 times with 60 s or more since the last one, decline revive, and the ad appears; after it closes, the next one loads.
 - Buy the same coin pack twice with a Play license tester: both go through and coins are added each time. Kill and relaunch: no extra coins.
@@ -47,6 +49,7 @@ The living state of the project. Each run updates it.
 - A pending or slow payment ("Slow test card, approves after a few minutes"): the pending message shows and no coins are added. After it approves, relaunch: coins are added once and the pack can be bought again.
 - Airplane mode at launch, then reconnect: within about 2 minutes, CONTINUE and 2× XP work again (logcat shows `[ads] … retry in Ns`).
 - (brief 008) Consent: with UMP debug geography set to EEA on a test device, decline → no banner, no CONTINUE/2× XP ad buttons; accept → ads appear. Then "Privacy & ad options" → withdraw → banner goes. Airplane mode at launch → ads appear within ~2 min of reconnecting.
+- (brief 009) Shop → Skins: each cell shows its shape symbol (● ○ ■ ◆ ☄ ★ ◉ ▲) and they render on the phone's font (☄ is the one most likely to be missing).
 - (brief 008) Hardware back on the game-over screen when an interstitial is due → it shows, as with the Home button.
 - (brief 006) Moving rings (after ring 8): release on green → always PERFECT; the light doesn't flicker oddly; no stutter on an old phone (the light simulates up to 3 s of flight each frame).
 - (brief 003) Die, take 2× XP, CONTINUE, die again: 2× XP is greyed out; the coin and XP lines read `+N · run total M` and fit on a small phone in every language.
@@ -60,7 +63,7 @@ The living state of the project. Each run updates it.
 - Brief 002: Remove Ads is restored from ownership (`getPurchases`) every time and never gated on the token list. Only coin packs use `S.iapGranted`.
 
 ## Known bugs
-- See "Needs Eugene" items 10, 14, 15, 17, 18, 21, 22 in `_reports/2026-11-28-001-fresh-review.md` (found 2026-11-28, not fixed yet). Items 1–5 were fixed by brief 002, items 6–7 by brief 003, items 8–9 by brief 005, items 11–12 by brief 006, item 13 by brief 007, items 16, 19, 20 by brief 008.
+- See "Needs Eugene" items 10, 14, 15, 21, 22 in `_reports/2026-11-28-001-fresh-review.md` (found 2026-11-28, not fixed yet). Items 1–5 were fixed by brief 002, items 6–7 by brief 003, items 8–9 by brief 005, items 11–12 by brief 006, item 13 by brief 007, items 16, 19, 20 by brief 008, items 17–18 by brief 009.
 
 ## Ideas
 - `tools/test-revive.mjs` could use the shared `tools/boot-game.mjs` too (it has its own copy of the vm setup).

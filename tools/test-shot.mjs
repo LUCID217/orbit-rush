@@ -78,6 +78,13 @@ ok(fails === 0, `the traffic light matched every shot's outcome (${trials - fail
 ok(["perfect", "hit", "miss"].every(a => seen.moving[a] > 20 && seen.static[a] > 5), "covered perfect, hit and miss on static and moving rings");
 ok(edges > 100, `tested ${edges} releases at the exact moment the light changes`);
 
+// The off-screen bounds end flights in Game.update but aren't simulated by the
+// light (review 011 #3): they must stay outside every ring, or green could lie.
+{
+  const edge = CONFIG.SPAWN_MARGIN_PX - CONFIG.MOVE_AMP_MAX - CONFIG.TARGET_R_BASE;
+  ok(edge > -CONFIG.FLIGHT_OFF_SIDE_PX, `a ring's outer edge (x ≥ ${edge}) stays inside the side bound (−${CONFIG.FLIGHT_OFF_SIDE_PX})`);
+}
+
 // capture() scores through classifyShot(): at the perfect threshold exactly.
 setUp(0);
 const ring = G.next, before = G.runPerfects;

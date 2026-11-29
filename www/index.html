@@ -365,6 +365,10 @@ const CONFIG = {
   FLY_SPEED: 760,               // px/s (in 480-wide virtual units)
   FLIGHT_STEP_S: 1/240,         // flight runs in fixed steps of this length, so a shot's outcome never depends on frame rate
   FLIGHT_PREDICT_MAX_S: 3,      // traffic light simulates at most this long; a flight still unresolved by then is a miss (it left the screen long before)
+  FLIGHT_OFF_SIDE_PX: 40,       // a flight ends as a miss this far past either screen side…
+  FLIGHT_OFF_BOTTOM_PX: 80,     // …this far below the screen…
+  FLIGHT_OFF_TOP_PX: 120,       // …or this far above it. The light doesn't simulate these: they must stay outside
+                                //   any ring (SPAWN_MARGIN_PX − MOVE_AMP_MAX − TARGET_R_BASE > −FLIGHT_OFF_SIDE_PX; test-shot.mjs)
   MISS_SLACK_PX: 10,            // a flight moving away from the ring is a miss once it is this far outside the ring's edge
   ORBIT_GAP: 26,                // dot's orbit sits this far outside the ring
   DOT_R: 9,
@@ -1744,7 +1748,8 @@ const Game={
         const res=flightStep(d,ring,d.simT,h);
         if(res===FLIGHT_CAPTURE){ this.capture(d.perp); break; }
         // off-screen only ever ends a flight that can no longer reach the ring
-        const off=d.x<-40||d.x>this.vw+40||d.y-this.camY>this.vh+80||d.y-this.camY<-120;
+        const off=d.x<-CONFIG.FLIGHT_OFF_SIDE_PX||d.x>this.vw+CONFIG.FLIGHT_OFF_SIDE_PX
+          ||d.y-this.camY>this.vh+CONFIG.FLIGHT_OFF_BOTTOM_PX||d.y-this.camY<-CONFIG.FLIGHT_OFF_TOP_PX;
         if(res===FLIGHT_MISS||off){
           const margin=Math.max(0,d.minDist-ring.r);
           if(this.savesLeft>0) this.freeSave(margin); else this.die(margin);
@@ -2295,6 +2300,7 @@ const UI={
     for(const id of ["start","over","pause","unlocks"])
       $(id).classList.toggle("hidden",id!==name);
     if(name!=="over") Crew.close(false);   // a new run / home quietly closes the email card
+    if(name==="start"||name==="over") Ads.onSafeScreen(); // a consent form that had to wait
     if(name!==null) $("btn-pause").style.display="none";
   },
   home(){
@@ -2599,6 +2605,7 @@ const Ads={
   interstitialPending:false,   // cadence-eligible, waiting on the revive decision
   interstitialsShown:0,        // this session, for ADS_INTERSTITIAL_MAX_PER_SESSION
   canRequest:false,            // UMP says ads may be requested (canRequestAds)
+  formPending:false,           // consent form needed but waiting for a safe screen (or it failed to load)
   started:false,               // SDK initialized, listeners added (once)
   retry:{ interstitial:{delay:0,timer:0}, rewarded:{delay:0,timer:0}, consent:{delay:0,timer:0} }, // failure backoff
 
@@ -2617,17 +2624,54 @@ const Ads={
          failed check (offline) retries with backoff, then starts ads. ── */
   async checkConsent(){
     const AdMob=this.plugin(); if(!AdMob) return;
-    try{
-      let info=await AdMob.requestConsentInfo({});
-      if(info?.isConsentFormAvailable && info?.status==="REQUIRED") info=await AdMob.showConsentForm();
-      this.canRequest=info?.canRequestAds===true;
-      this.retryReset("consent");
-      if(!this.canRequest) console.log("[ads] consent doesn't allow ads — none requested");
-    }catch(e){
+    let info;
+    try{ info=await AdMob.requestConsentInfo({}); }
+    catch(e){
       this.canRequest=false;
       console.warn("[ads] consent check failed — no ads until it succeeds",e);
-      this.retryLater("consent",e);
+      this.retryLater("consent",e);       // retries the check only, never the form
+      return;
     }
+    this.retryReset("consent");
+    if(info?.isConsentFormAvailable && info?.status==="REQUIRED"){
+      // never open the form over a run: wait for the home or game-over screen
+      if(!this.safeForForm()) this.formPending=true;
+      else{
+        this.formPending=false;
+        try{ info=await AdMob.showConsentForm(); }
+        catch(e){ this.formPending=true; console.warn("[ads] consent form failed — will try on the next home/game-over screen",e); }
+      }
+    }
+    this.canRequest=info?.canRequestAds===true;
+    if(!this.canRequest) console.log("[ads] consent doesn't allow ads — none requested");
+  },
+  /* the consent form may only open on the home or game-over screen */
+  safeForForm(){ return Game.state==="menu"||Game.state==="over"; },
+  /* UI.showScreen("start"/"over"): a form that had to wait can open now */
+  async onSafeScreen(){
+    if(!this.formPending||!this.plugin()) return;
+    await this.checkConsent();
+    await this.afterConsent();
+  },
+  /* after consent changes: start ads, or bring them back after a re-allow */
+  async afterConsent(){
+    if(!this.canRequest) return;
+    if(!this.started) await this.start();
+    else await this.resume();
+  },
+  /* consent was withdrawn and given again in the same session: banner back
+     (unless Remove Ads), both full-screen formats reloaded */
+  async resume(){
+    const AdMob=this.plugin(); if(!AdMob||!this.started||!this.canRequest) return;
+    if(!S.removeAds){
+      try{ await AdMob.showBanner(this.bannerOptions()); }
+      catch(e){ console.warn("[ads] banner failed",e); }
+      this.prepInterstitial();
+    }
+    this.prepRewarded();
+  },
+  bannerOptions(){
+    return { adId: CONFIG.BANNER_AD_UNIT_ID, adSize: "ADAPTIVE_BANNER", position: "BOTTOM_CENTER", margin: 0, isTesting: CONFIG.ADS_TESTING_MODE };
   },
 
   async start(){
@@ -2659,13 +2703,7 @@ const Ads={
       if(S.removeAds){
         console.log("[ads] Remove-Ads owned — banner/interstitial suppressed");
       }else{
-        await AdMob.showBanner({
-          adId: CONFIG.BANNER_AD_UNIT_ID,
-          adSize: "ADAPTIVE_BANNER",
-          position: "BOTTOM_CENTER",
-          margin: 0,
-          isTesting: CONFIG.ADS_TESTING_MODE,
-        });
+        await AdMob.showBanner(this.bannerOptions());
         // the boot purchase check (Billing.reconcile) runs in parallel and
         // may have restored Remove Ads while the banner was loading
         if(S.removeAds) this.applyRemoveAds();
@@ -2801,7 +2839,7 @@ const Ads={
     // the player may have changed their choice: re-check, then start or stop
     const was=this.canRequest;
     await this.checkConsent();
-    if(this.canRequest&&!this.started) await this.start();
+    if(this.canRequest&&!was) await this.afterConsent();
     else if(was&&!this.canRequest){
       this.interstitialPending=false; this.interstitialLoaded=false; this.rewardedLoaded=false;
       try{ await AdMob.removeBanner(); document.documentElement.style.setProperty("--banner-h","0px"); Game.resize(); }

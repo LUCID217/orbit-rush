@@ -9,6 +9,8 @@
 //   · cap: at most ADS_INTERSTITIAL_MAX_PER_SESSION interstitials a session
 //   · hardware back on the game-over screen shows a pending interstitial,
 //     like the Home button
+//   · re-allowing consent brings ads back; the consent form never opens
+//     during a run and a failed form isn't retried on a timer (review 011)
 // Usage: node tools/test-ads.mjs   (exit 1 on failure)
 import { boot } from "./boot-game.mjs";
 
@@ -124,6 +126,40 @@ let main;
   const after = count(AdMob.calls, "prepareInterstitial") + count(AdMob.calls, "prepareRewardVideoAd");
   ok(count(AdMob.calls, "removeBanner") >= 1, "consent withdrawn: banner removed");
   ok(after === before, "consent withdrawn: no new ads loaded");
+}
+
+// 7. Re-allowing consent in the same session brings ads back (review 011 #1).
+{
+  const { AdMob, Ads } = main;                         // consent was withdrawn in case 6
+  const banners = count(AdMob.calls, "showBanner"), preps = count(AdMob.calls, "prepareInterstitial") + count(AdMob.calls, "prepareRewardVideoAd");
+  AdMob.consent.info = { status: "OBTAINED", isConsentFormAvailable: true, canRequestAds: true };
+  await Ads.showPrivacyOptions(); await tick();
+  ok(count(AdMob.calls, "showBanner") === banners + 1, "consent given again: banner back without a restart");
+  ok(count(AdMob.calls, "prepareInterstitial") + count(AdMob.calls, "prepareRewardVideoAd") >= preps + 2, "…and interstitial + rewarded reload");
+  ok(count(AdMob.calls, "initialize") === 1, "…without initializing the SDK again");
+}
+
+// 8. Offline launch, then consent turns out to need the form mid-run (review 011 #2):
+//    the form waits for the home / game-over screen; a failed form isn't retried on a timer.
+{
+  const consent = { fail: true, info: { status: "REQUIRED", isConsentFormAvailable: true, canRequestAds: false },
+                    afterForm: { status: "OBTAINED", isConsentFormAvailable: true, canRequestAds: true } };
+  const { g, AdMob, Ads } = await bootWith(consent);
+  const { Game } = g;
+  Game.startRun();                                     // playing
+  consent.fail = false;
+  g.flushTimers(); await tick();                       // consent retry fires mid-run
+  ok(count(AdMob.calls, "showConsentForm") === 0, "consent form never opens during a run");
+  ok(Ads.formPending && REQUESTS.every(r => count(AdMob.calls, r) === 0), "…it waits, and no ads are requested meanwhile");
+  let form = 0;
+  AdMob.showConsentForm = async () => { AdMob.calls.push("showConsentForm"); form++; throw new Error("form failed to load"); };
+  Game.state = "over"; g.run('UI.showScreen("over")'); await tick();
+  ok(form === 1, "on the game-over screen the waiting form opens");
+  g.flushTimers(); await tick(); g.flushTimers(); await tick();
+  ok(form === 1, "a form that failed to load isn't re-shown on a timer");
+  AdMob.showConsentForm = async () => { AdMob.calls.push("showConsentForm"); form++; return consent.afterForm; };
+  Game.state = "menu"; g.run('UI.showScreen("start")'); await tick();
+  ok(form === 2 && count(AdMob.calls, "initialize") === 1 && count(AdMob.calls, "showBanner") === 1, "next home screen: form opens again, consent given, ads start");
 }
 
 console.log(fails ? "ADS TEST: FAIL" : "ADS TEST: OK");

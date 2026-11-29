@@ -149,6 +149,7 @@ if (/\bstructuredClone\(/.test(html)) fail("structuredClone() is used (needs Web
     "spawnNext()": region("spawnNext(){", "startRun(){"),
     "Missions.gen()/ensure()": region("gen(seed){", "save();", "const Missions"),
     "Progress.checkDaily()": region("checkDaily(){", "save();", "const Progress"),
+    "Game.update() flight": region("}else{ // fly:", "// trail:"),
   };
   for (const [name, src] of Object.entries(regions)) {
     if (!src) { fail(`tuning check: couldn't find ${name}`); continue; }

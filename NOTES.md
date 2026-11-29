@@ -34,12 +34,15 @@ The living state of the project. Each run updates it.
 
 - 2026-11-29, brief 005 (saves), report `_reports/2026-11-29-005-saves.md`. Review items 8–9 fixed: `structuredClone` replaced by a JSON copy (`cloneDefault()`); an unreadable save is kept under `SAVE_BACKUP_KEY` before reset (first backup never overwritten); `tools/test-save.mjs` boots the game with no `structuredClone`; the check now fails on `structuredClone`.
 
+- 2026-11-29, brief 006 (scoring), report `_reports/2026-11-29-006-scoring.md`. Review items 11–12 fixed: flight runs in fixed steps (`flightStep()`, `FLIGHT_STEP_S` 1/240 s), the traffic light runs the same steps ahead (`predictRelease()`), so green is a guaranteed perfect on moving rings and outcomes no longer depend on frame rate; `capture()` scores through `classifyShot()`; `tools/test-shot.mjs` (1,900 shots, 400 at the exact colour change; the old code got 251 wrong).
+
 ## Test on a device before upload (brief 002)
 - A real interstitial shows: die 3 times with 60 s or more since the last one, decline revive, and the ad appears; after it closes, the next one loads.
 - Buy the same coin pack twice with a Play license tester: both go through and coins are added each time. Kill and relaunch: no extra coins.
 - Buy Remove Ads, uninstall, reinstall: the banner is gone at launch with no tap and no toast. Then tap Restore: it shows "Ads removed".
 - A pending or slow payment ("Slow test card, approves after a few minutes"): the pending message shows and no coins are added. After it approves, relaunch: coins are added once and the pack can be bought again.
 - Airplane mode at launch, then reconnect: within about 2 minutes, CONTINUE and 2× XP work again (logcat shows `[ads] … retry in Ns`).
+- (brief 006) Moving rings (after ring 8): release on green → always PERFECT; the light doesn't flicker oddly; no stutter on an old phone (the light simulates up to 3 s of flight each frame).
 - (brief 003) Die, take 2× XP, CONTINUE, die again: 2× XP is greyed out; the coin and XP lines read `+N · run total M` and fit on a small phone in every language.
 
 ## Interpretations
@@ -49,9 +52,10 @@ The living state of the project. Each run updates it.
 - Brief 002: Remove Ads is restored from ownership (`getPurchases`) every time and never gated on the token list. Only coin packs use `S.iapGranted`.
 
 ## Known bugs
-- See "Needs Eugene" items 10–22 in `_reports/2026-11-28-001-fresh-review.md` (found 2026-11-28, not fixed yet). Items 1–5 were fixed by brief 002, items 6–7 by brief 003, items 8–9 by brief 005.
+- See "Needs Eugene" items 10, 13–22 in `_reports/2026-11-28-001-fresh-review.md` (found 2026-11-28, not fixed yet). Items 1–5 were fixed by brief 002, items 6–7 by brief 003, items 8–9 by brief 005, items 11–12 by brief 006.
 
 ## Ideas
+- `tools/test-revive.mjs` could use the shared `tools/boot-game.mjs` too (it has its own copy of the vm setup).
 - Restore from `SAVE_BACKUP_KEY`: a hidden support action (or a check at boot) that offers to repair a backed-up save. Not built; the backup only keeps the data safe for now.
 - Run `Billing.reconcile(true)` on app resume too, so a pending payment that clears while the game is in the background is added without a relaunch.
 - Show a toast when Restore fails (no network), rather than only logging it.

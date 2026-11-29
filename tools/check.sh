@@ -7,3 +7,5 @@ node tools/check.mjs
 node tools/test-revive.mjs
 # Brief 005: the game boots without structuredClone; an unreadable save is backed up, never lost.
 node tools/test-save.mjs
+# Brief 006: the traffic light matches every shot (moving rings, any frame rate).
+node tools/test-shot.mjs

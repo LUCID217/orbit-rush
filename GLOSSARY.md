@@ -19,7 +19,8 @@ The shared language for Orbit Rush. Use these exact terms in code, docs, commit 
 | **Near miss** | A miss by a few pixels, shown as "missed by N px" | `NEAR_MISS_*` |
 | **Free save** | The first miss each run bounces back ("SAVED!") | `FREE_SAVES_PER_RUN` |
 | **Revive** | Continue after a miss, paid in coins (price grows per use in a run) | `REVIVE_*` |
-| **Traffic-light assist** | The next ring's edge tinted by what a release now would score | `TRAFFIC_LIGHT_ASSIST` |
+| **Traffic-light assist** | The next ring's edge tinted by what a release now would score; exact, moving rings included (green = guaranteed perfect) | `TRAFFIC_LIGHT_ASSIST`, `Game.predictRelease()` |
+| **Flight step** | The fixed time step a flying dot moves in; the real flight and the traffic light both run it, so a shot's outcome never depends on frame rate | `flightStep()`, `FLIGHT_STEP_S` |
 | **Juice** | Feedback effects only (hitstop, zoom, shake) | `Juice`, `JUICE_*` |
 
 ## Progress

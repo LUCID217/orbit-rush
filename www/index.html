@@ -336,6 +336,9 @@ const CONFIG = {
   ORBIT_SPEED_LEVEL: 0.018,     // + ·√L (veterans start a touch faster)
   ORBIT_SPEED_MAX: 4.6,         // CLAMP: playable forever
   FLY_SPEED: 760,               // px/s (in 480-wide virtual units)
+  FLIGHT_STEP_S: 1/240,         // flight runs in fixed steps of this length, so a shot's outcome never depends on frame rate
+  FLIGHT_PREDICT_MAX_S: 3,      // traffic light simulates at most this long; a flight still unresolved by then is a miss (it left the screen long before)
+  MISS_SLACK_PX: 10,            // a flight moving away from the ring is a miss once it is this far outside the ring's edge
   ORBIT_GAP: 26,                // dot's orbit sits this far outside the ring
   DOT_R: 9,
 
@@ -393,9 +396,10 @@ const CONFIG = {
   INDICATOR_SHRINK: 3.5,        // shrink ·√(level−1) between BASE and MIN
 
   /* ── TRAFFIC-LIGHT ASSIST — the NEXT ring's edge tints by what a
-        release RIGHT NOW would score. Derived from classifyShot(), the
-        same function the capture code scores with — green is a
-        guaranteed perfect, never a cosmetic approximation. ──────────── */
+        release RIGHT NOW would score. It runs the same fixed-step
+        flightStep() the real flight runs, ring movement included, and
+        scores with the same classifyShot() — green is a guaranteed
+        perfect on moving rings too, never an approximation. ─────────── */
   TRAFFIC_LIGHT_ASSIST: true,
 
   /* ── IN-APP PURCHASES (Google Play Billing) ───────────────────────
@@ -1337,7 +1341,9 @@ const Game={
   runXPBonus:0, doubleXPUsed:false,    // rewarded 2× XP: once per run
 
   cur:null, next:null, prevRing:null,  // ring objects
-  dot:{x:0,y:0,angle:0,dir:1,omega:2,orbR:80,orbRT:80,mode:"orbit",vx:0,vy:0,trail:[],minDist:1e9},
+  dot:{x:0,y:0,angle:0,dir:1,omega:2,orbR:80,orbRT:80,mode:"orbit",vx:0,vy:0,trail:[],minDist:1e9,
+       simT:0,acc:0,perp:0},            // flight: game time of the last fixed step, unspent time, closest approach at capture
+  sim:{x:0,y:0,vx:0,vy:0,minDist:1e9,perp:0}, // traffic-light look-ahead flight (reused, no per-frame allocation)
   dyingT:0,
 
   fx:{shake:0,chroma:0,hitstop:0,punch:0,scorePop:0,flash:0},
@@ -1457,24 +1463,32 @@ const Game={
     Music.play("game");
   },
 
-  /* what would a release RIGHT NOW score? Exactly the tangent onTap()
-     would launch along, classified by the same classifyShot() the
-     capture code scores with. Drives the traffic-light ring tint. */
+  /* what would a release RIGHT NOW score? Flies a copy of the shot
+     onTap() would launch, through the same fixed steps from the same game
+     time as the real flight, and scores it with classifyShot(). Drives the
+     traffic-light ring tint, so green is exact on moving rings too. */
   predictRelease(){
-    const d=this.dot;
-    if(d.mode!=="orbit"||!this.next) return null;
-    const tx=-Math.sin(d.angle)*d.dir, ty=Math.cos(d.angle)*d.dir;
-    return classifyShot(d.x,d.y,tx,ty,this.next);
+    const d=this.dot, ring=this.next;
+    if(d.mode!=="orbit"||!ring) return null;
+    const s=this.sim, h=CONFIG.FLIGHT_STEP_S;
+    launchFlight(s,d.x,d.y,d.angle,d.dir);
+    let t=this.time;
+    for(let i=0, n=Math.ceil(CONFIG.FLIGHT_PREDICT_MAX_S/h); i<n; i++){
+      t+=h;
+      const res=flightStep(s,ring,t,h);
+      if(res===FLIGHT_CAPTURE) return classifyShot(s.perp,ring);
+      if(res===FLIGHT_MISS) return "miss";
+    }
+    return "miss";
   },
 
   onTap(){
     if(this.state!=="playing") return;
     const d=this.dot;
     if(d.mode!=="orbit") return;
-    // Release: fly along the orbit tangent.
-    const tx=-Math.sin(d.angle)*d.dir, ty=Math.cos(d.angle)*d.dir;
-    d.vx=tx*CONFIG.FLY_SPEED; d.vy=ty*CONFIG.FLY_SPEED;
-    d.mode="fly"; d.minDist=1e9;
+    // Release: fly along the orbit tangent, in fixed steps from now.
+    launchFlight(d,d.x,d.y,d.angle,d.dir);
+    d.mode="fly"; d.simT=this.time; d.acc=0;
     Audio2.release(); Haptics.tap();
   },
 
@@ -1482,8 +1496,7 @@ const Game={
      distance to the ring's center → hit quality + near-miss feedback. */
   capture(perp){
     const ring=this.next;
-    // same threshold expression as classifyShot() — keep them identical
-    const perfect=perp<=ring.r*ring.pf;
+    const perfect=classifyShot(perp,ring)==="perfect";
     this.rings++;
     let points;
     if(perfect){
@@ -1660,7 +1673,7 @@ const Game={
     const d=this.dot;
     // moving targets oscillate horizontally (smooth, clamped amplitude)
     for(const ring of [this.cur,this.next]){
-      if(ring&&ring.moveAmp>0) ring.x=ring.baseX+Math.sin(this.time*ring.moveSpeed+ring.movePhase)*ring.moveAmp;
+      if(ring) ring.x=ringXAt(ring,this.time);
       if(ring&&ring.pulse>0) ring.pulse=Math.max(0,ring.pulse-dt*2.5);
     }
 
@@ -1678,31 +1691,19 @@ const Game={
       d.angle+=d.dir*d.omega*dt;
       d.x=this.cur.x+Math.cos(d.angle)*d.orbR;
       d.y=this.cur.y+Math.sin(d.angle)*d.orbR;
-    }else{ // fly
-      const px=d.x,py=d.y;
-      d.x+=d.vx*dt; d.y+=d.vy*dt;
-      const ring=this.next;
-      // segment-based checks → no tunneling even on a lagging frame.
-      // Capture on the SEGMENT distance (not just the endpoint), so a
-      // razor-edge clip can't step across the ring in one frame — this
-      // is what makes classifyShot()'s prediction exact for static
-      // rings at any frame rate.
-      const distNow=Math.hypot(d.x-ring.x,d.y-ring.y);
-      const segd=segPointDist(px,py,d.x,d.y,ring.x,ring.y);
-      d.minDist=Math.min(d.minDist,segd);
-      if(segd<=ring.r){
-        // perpendicular (closest-approach) distance of the flight line —
-        // the "how centered was that" metric, via the SAME shotPerp()
-        // the traffic-light predictor uses (see classifyShot)
-        const vlen=Math.hypot(d.vx,d.vy);
-        const {perp}=shotPerp(d.x,d.y,d.vx/vlen,d.vy/vlen,ring);
-        this.capture(Math.min(perp,d.minDist));
-      }else{
-        const movingAway=((ring.x-d.x)*d.vx+(ring.y-d.y)*d.vy)<0;
+    }else{ // fly: fixed steps (flightStep), so the outcome never depends on frame rate
+      const ring=this.next, h=CONFIG.FLIGHT_STEP_S;
+      d.acc+=dt;
+      while(d.mode==="fly"&&this.state==="playing"&&d.acc>=h){
+        d.acc-=h; d.simT+=h;
+        const res=flightStep(d,ring,d.simT,h);
+        if(res===FLIGHT_CAPTURE){ this.capture(d.perp); break; }
+        // off-screen only ever ends a flight that can no longer reach the ring
         const off=d.x<-40||d.x>this.vw+40||d.y-this.camY>this.vh+80||d.y-this.camY<-120;
-        if((movingAway&&distNow>ring.r+10)||off){
+        if(res===FLIGHT_MISS||off){
           const margin=Math.max(0,d.minDist-ring.r);
           if(this.savesLeft>0) this.freeSave(margin); else this.die(margin);
+          break;
         }
       }
       // trail: short ring buffer of previous positions
@@ -1715,25 +1716,48 @@ const Game={
     this.camY=lerp(this.camY,targetCam,1-Math.exp(-dt*4));
   },
 };
-/* ── SHOT CLASSIFIER — single source of truth ─────────────────────────
-   Used BOTH by the in-flight capture code and the traffic-light
-   predictor, so the light can never disagree with the score.
-   perp = closest-approach distance of the flight ray to the ring
-   center. It is invariant along a straight flight, so for a stationary
-   ring the release-time prediction IS the capture-time outcome.
-   (Once targets start drifting at n≥MOVE_START_N the light reads the
-   ring's current position — the same position a release now would be
-   scored against.) */
-function shotPerp(px,py,tx,ty,ring){
-  return {
-    ahead:(ring.x-px)*tx+(ring.y-py)*ty>0,          // ring in front of travel?
-    perp:Math.abs((ring.x-px)*ty-(ring.y-py)*tx),   // |cross(T, C−P)|, T unit
-  };
+/* ── SHOT RESOLUTION — single source of truth ─────────────────────────
+   flightStep() is the only code that moves a flying dot and decides
+   capture or miss; classifyShot() is the only code that turns a capture
+   into perfect or hit. The real flight (Game.update) and the
+   traffic-light look-ahead (Game.predictRelease) both run them, in the
+   same fixed steps from the same game time, so the light can never
+   disagree with the score — moving rings included. */
+const FLIGHT_FLYING=0, FLIGHT_CAPTURE=1, FLIGHT_MISS=2;
+/* a ring's x at game time t (moving rings oscillate horizontally) */
+function ringXAt(ring,t){
+  return ring.moveAmp>0?ring.baseX+Math.sin(t*ring.moveSpeed+ring.movePhase)*ring.moveAmp:ring.baseX;
 }
-function classifyShot(px,py,tx,ty,ring){
-  const s=shotPerp(px,py,tx,ty,ring);
-  if(!s.ahead||s.perp>ring.r) return "miss";
-  return s.perp<=ring.r*ring.pf?"perfect":"hit";
+/* set a flight (the dot, or the look-ahead copy) off along the orbit tangent */
+function launchFlight(f,x,y,angle,dir){
+  f.x=x; f.y=y;
+  f.vx=-Math.sin(angle)*dir*CONFIG.FLY_SPEED; f.vy=Math.cos(angle)*dir*CONFIG.FLY_SPEED;
+  f.minDist=1e9; f.perp=0;
+}
+/* advance flight f by one step of h seconds, ending at game time t.
+   Returns FLIGHT_CAPTURE (f.perp = closest approach to the ring's centre),
+   FLIGHT_MISS, or FLIGHT_FLYING. Segment-based, so no tunnelling. */
+function flightStep(f,ring,t,h){
+  const px=f.x, py=f.y;
+  f.x+=f.vx*h; f.y+=f.vy*h;
+  const rx=ringXAt(ring,t), ry=ring.y;
+  const segd=segPointDist(px,py,f.x,f.y,rx,ry);
+  f.minDist=Math.min(f.minDist,segd);
+  if(segd<=ring.r){
+    // perpendicular (closest-approach) distance of the flight line:
+    // the "how centred was that" metric, |cross(T, C−P)| with T unit
+    const vlen=Math.hypot(f.vx,f.vy);
+    const perp=Math.abs((rx-f.x)*(f.vy/vlen)-(ry-f.y)*(f.vx/vlen));
+    f.perp=Math.min(perp,f.minDist);
+    return FLIGHT_CAPTURE;
+  }
+  const movingAway=((rx-f.x)*f.vx+(ry-f.y)*f.vy)<0;
+  if(movingAway&&Math.hypot(f.x-rx,f.y-ry)>ring.r+CONFIG.MISS_SLACK_PX) return FLIGHT_MISS;
+  return FLIGHT_FLYING;
+}
+/* perfect or hit for a captured flight's closest approach */
+function classifyShot(perp,ring){
+  return perp<=ring.r*ring.pf?"perfect":"hit";
 }
 /* point-to-segment distance (capture & near-miss math) */
 function segPointDist(ax,ay,bx,by,cx,cy){
@@ -1810,7 +1834,7 @@ Game.render=function(){
     const n=this.next;
     const breathe=1+Math.sin(this.time*3)*0.04;
     // traffic-light assist: edge glow on the NEXT ring only, colored by
-    // classifyShot() — the exact function the score uses — so green
+    // predictRelease() — the same steps and classifyShot() the score uses — so green
     // means "release now = guaranteed PERFECT". Fixed semantic colors
     // (not the equipped scheme), drawn as a glow outside the neutral
     // white ring so it reads on every backdrop without repainting it.

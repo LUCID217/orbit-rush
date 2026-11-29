@@ -14,7 +14,7 @@ Every agent reads this before writing code. The reviewer checks every change aga
 - Item, skin-shape and rank names stay English by design (they are names, not text); everything else the player reads goes through `STR`.
 
 ## Fair play
-- Hit detection and scoring use one function (`classifyShot()`); assists such as the traffic light read from it, never approximate it.
+- A flying dot moves only through `flightStep()` (fixed steps of `FLIGHT_STEP_S`), and a capture is scored only by `classifyShot()`. Assists such as the traffic light run the same steps from the same game time; they never approximate. `check.mjs` fails if the perfect threshold is copied anywhere else.
 - No hidden rigging of outcomes. Any comeback mechanic is visible to the player and described in an ADR first (ADR 0006).
 
 ## Robustness

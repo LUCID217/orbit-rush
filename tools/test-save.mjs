@@ -6,63 +6,8 @@
 //   2. a valid old save    → progress kept, new fields filled from defaults
 //   3. a corrupt save      → the game boots, the raw save is kept under SAVE_BACKUP_KEY
 //   4. corrupt again later → the first backup is not overwritten
-// Usage: node tools/test-save.mjs [path/to/index.html]   (exit 1 on failure)
-import fs from "node:fs";
-import vm from "node:vm";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const file = process.argv[2] || path.join(root, "www/index.html");
-const html = fs.readFileSync(file, "utf8");
-const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
-
-// "Do anything" stub for the DOM, canvas and audio (same idea as test-revive.mjs).
-function stub() {
-  const store = {};
-  const fn = function () { return stub(); };
-  return new Proxy(fn, {
-    get(t, k) {
-      if (k === Symbol.toPrimitive) return () => 0;
-      if (k === "then") return undefined;
-      if (k in store) return store[k];
-      return (store[k] = stub());
-    },
-    set(t, k, v) { store[k] = v; return true; },
-    has() { return true; },
-  });
-}
-
-// Boots the game against `local` (a Map standing in for localStorage).
-// Returns { S, CONFIG, error }; error is set if the scripts threw.
-function boot(local) {
-  const timers = [];
-  const ctx = {
-    console: { log() {}, warn() {}, error() {} },
-    JSON, Date, Map, Set, Promise, Object, Array, Number, String, Symbol, Error, Math,
-    // deliberately no structuredClone
-    localStorage: { getItem: k => local.get(k) ?? null, setItem: (k, v) => local.set(k, String(v)), removeItem: k => local.delete(k) },
-    document: Object.assign(stub(), { getElementById: () => stub(), createElement: () => stub(), addEventListener() {}, hidden: false }),
-    navigator: { language: "en-US", languages: ["en-US"], vibrate() {}, sendBeacon: () => true },
-    location: { protocol: "file:", search: "", hostname: "", href: "file:///index.html" },
-    performance: { now: () => 0 },
-    requestAnimationFrame() {}, cancelAnimationFrame() {},
-    setTimeout: f => { timers.push(f); return timers.length; }, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
-    fetch: () => Promise.resolve({}),
-    addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }),
-    devicePixelRatio: 1, innerWidth: 480, innerHeight: 800,
-    URLSearchParams,
-  };
-  ctx.window = ctx; ctx.globalThis = ctx;
-  vm.createContext(ctx);
-  try {
-    vm.runInContext(scripts.join("\n;\n") + "\n;globalThis.__T={S:()=>S,CONFIG,DEFAULT_SAVE};", ctx, { filename: "index.html" });
-  } catch (e) {
-    return { error: e };
-  }
-  for (let i = 0; i < timers.length && i < 1000; i++) { try { timers[i](); } catch {} } // flush save()
-  return { S: ctx.__T.S(), CONFIG: ctx.__T.CONFIG, DEFAULT_SAVE: ctx.__T.DEFAULT_SAVE };
-}
+// Usage: node tools/test-save.mjs   (exit 1 on failure)
+import { boot } from "./boot-game.mjs";
 
 let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? "ok:   " : "FAIL: ") + msg); if (!cond) fails++; };

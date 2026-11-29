@@ -124,6 +124,16 @@ if (CONFIG) {
 // ReferenceError there also hits the catch fallback, so the game can't boot.
 if (/\bstructuredClone\(/.test(html)) fail("structuredClone() is used (needs WebView 98+; on older WebViews the save loader throws and the game doesn't start)");
 
+// 7. One scoring function (review item 12): the perfect threshold (r × pf
+// compared with a distance) may appear only in classifyShot(); the traffic
+// light and capture() must call it, never copy it.
+{
+  const thresholds = html.match(/[<>]=?\s*[\w.]+\.r\s*\*\s*[\w.]+\.pf\b/g) || [];
+  const cls = html.match(/function\s+classifyShot\s*\([^)]*\)\s*\{([\s\S]*?)\n\}/);
+  if (!cls) fail("classifyShot() not found: hit scoring must go through one function");
+  else if (thresholds.length !== 1 || !cls[1].includes(thresholds[0])) fail(`the perfect threshold (…r*…pf) appears ${thresholds.length}× or outside classifyShot(): score through classifyShot() only`);
+  if (!/predictRelease\s*\(\)\s*\{[\s\S]*?flightStep\([\s\S]*?classifyShot\(/.test(html)) fail("predictRelease() must run flightStep() and classifyShot(), the same code the real flight scores with");
+}
 
 console.log(fails ? `CHECK: FAILED (${fails} fail, ${warns} warn)` : `CHECK: OK (${warns} warn)`);
 process.exit(fails ? 1 : 0);

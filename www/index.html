@@ -322,6 +322,7 @@ const CONFIG = {
   XP_LEVEL_EXPONENT: 1.5,
   XP_PER_POINT: 10,             // run score → XP conversion
   REBIRTH_LEVEL: 50,            // rebirth offered at/after this level
+  RANK_LEVELS_EACH: 10,         // a new rank (RANKS) every this many levels: Pilot at 1, the last rank from 10×(ranks−1)
 
   /* ── MISSIONS — three at a time. Target n = base + floor(r × spread)
         (+ level terms), r random in [0,1); reward = n × XP_EACH. ───── */
@@ -693,6 +694,10 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 const TAU=Math.PI*2;
 /* Deterministic hash → [0,1). Used to procedurally generate unlock styles,
    milestone titles etc. so they're stable across sessions with no data. */
+/* Rank follows level: a new title every RANK_LEVELS_EACH levels, the last one
+   for good after that. Names stay English by design (CODING_STANDARDS). */
+const RANKS=["Pilot","Drifter","Voyager","Slingshot","Comet","Meteor","Pulsar","Quasar","Nova","Singularity"];
+function rankForLevel(lvl){ return RANKS[Math.min(RANKS.length-1, Math.floor(lvl/CONFIG.RANK_LEVELS_EACH))]; }
 function hash01(n){let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);}
 const $=id=>document.getElementById(id);
 
@@ -1325,9 +1330,9 @@ const Progress={
     if(lvl>=CONFIG.REBIRTH_LEVEL) UI.refreshHome();
   },
   /* Procedural milestone titles: seeded from the level number, infinite. */
+  /* level-milestone title: a flavour adjective + the rank for that level */
   milestoneTitle(lvl){
-    const RANKS=["Pilot","Drifter","Voyager","Slingshot","Comet","Meteor","Pulsar","Quasar","Nova","Singularity"];
-    return WORDS_A[Math.floor(hash01(lvl*31+7)*WORDS_A.length)]+" "+RANKS[Math.floor(hash01(lvl*17+3)*RANKS.length)];
+    return WORDS_A[Math.floor(hash01(lvl*31+7)*WORDS_A.length)]+" "+rankForLevel(lvl);
   },
   /* Daily streak — called once at boot. */
   checkDaily(){
@@ -1379,6 +1384,7 @@ const Game={
   runXPBonus:0, doubleXPUsed:false,    // rewarded 2× XP: once per run
 
   cur:null, next:null, prevRing:null,  // ring objects
+  rings:0,                       // rings passed this run (n); drives difficulty (reset in startRun)
   dot:{x:0,y:0,angle:0,dir:1,omega:2,orbR:80,orbRT:80,mode:"orbit",vx:0,vy:0,trail:[],minDist:1e9,
        simT:0,acc:0,perp:0},            // flight: game time of the last fixed step, unspent time, closest approach at capture
   sim:{x:0,y:0,vx:0,vy:0,minDist:1e9,perp:0}, // traffic-light look-ahead flight (reused, no per-frame allocation)

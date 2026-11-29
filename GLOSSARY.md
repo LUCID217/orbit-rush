@@ -16,9 +16,9 @@ The shared language for Orbit Rush. Use these exact terms in code, docs, commit 
 | **Moving ring** | A target that drifts side to side | `MOVE_*` |
 | **Combo** | Score multiplier built by perfects | `Game.combo`, `COMBO_*` |
 | **Fever** | Visual mode at high combo | `JUICE_FEVER_COMBO` |
-| **Near miss** | A miss by a few pixels, shown as "missed by N px" | `NEAR_MISS_*` |
+| **Near miss** | A miss within `NEAR_MISS_SHOW_PX`: the "so close" headline, a longer slow-mo and the "N px!" float. (Every game over shows "missed by N px", near or not.) | `NEAR_MISS_*` |
 | **Free save** | The first miss each run bounces back ("SAVED!") | `FREE_SAVES_PER_RUN` |
-| **Revive** | Continue after a miss, paid in coins (price grows per use in a run) | `REVIVE_*` |
+| **Revive** | Continue after a miss: once per run by watching a rewarded ad, or paid in coins (price grows per use in a run) | `Game.revive()`, `Game.revived`, `REVIVE_*` |
 | **Traffic-light assist** | The next ring's edge tinted by what a release now would score; exact, moving rings included (green = guaranteed perfect) | `TRAFFIC_LIGHT_ASSIST`, `Game.predictRelease()` |
 | **Flight step** | The fixed time step a flying dot moves in; the real flight and the traffic light both run it, so a shot's outcome never depends on frame rate | `flightStep()`, `FLIGHT_STEP_S` |
 | **Juice** | Feedback effects only (hitstop, zoom, shake) | `Juice`, `JUICE_*` |
@@ -27,7 +27,7 @@ The shared language for Orbit Rush. Use these exact terms in code, docs, commit 
 | Term | Meaning | In code |
 | --- | --- | --- |
 | **XP / Level** | Earned from score; endless levels | `Progress`, `BASE_XP` |
-| **Rank** | Named title by level (Pilot … Singularity) | `RANKS` |
+| **Rank** | Title that follows level: a new rank every `RANK_LEVELS_EACH` levels (Pilot from 1 … Singularity from 90), shown in the level-milestone toasts with a flavour adjective | `RANKS`, `rankForLevel()`, `RANK_LEVELS_EACH` |
 | **Rebirth** | Reset level for a permanent XP multiplier | `REBIRTH_*` |
 | **Streak** | Consecutive days played | `S.streak`, `STREAK_*` |
 | **Missions** | Generated goals | `Missions` |

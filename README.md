@@ -12,7 +12,7 @@ All tuning values live in the `CONFIG` block at the top of the script in `www/in
 The game ships in English, Spanish, Portuguese (Brazil), Indonesian and Filipino.
 
 - Every word the player sees lives in the `STR` table in `www/index.html`, one block per language. New text must go through `tr("key")` with a matching key in each block. A key missing from a language falls back to English, so nothing ever shows blank.
-- The language comes from, in order: a `?lang=` link (the ETS site always adds one), the player's choice from the 🌐 button on the home screen, the device language, then English. Codes match case-insensitively (`pt-br` works).
+- The language comes from, in order: a `?lang=` link (the ETS site always adds one), the player's choice from the 🌐 button on the home screen, the language last chosen on the ETS site (`localStorage "ets.lang"`, web only), the device language, then English. Codes match case-insensitively (`pt-br` works).
 - To add a language: copy the `en` block, translate it, and add the code to `Lang.LIST` and `Lang.NAMES`. Then add it to `android/app/src/main/res/xml/locales_config.xml`, `resourceConfigurations` in `android/app/build.gradle`, and a folder under `fastlane/metadata/android/`.
 - Store listing text for each Play language is in `fastlane/metadata/android/<locale>/` (title, short and full description). Paste it into Play Console under Store presence → Main store listing → Manage translations, or upload it with fastlane `supply`.
 
@@ -65,4 +65,4 @@ Last deploy test: 2026-11-22 (public repo).
 
 ## Optional email invite (web only)
 
-After a new best or a LEGENDARY run, the browser version can show a small, skippable card: "Get Orbit Rush on Google Play first". It never appears during play or in the Android app. It waits a second so the score lands first, and it never covers "Tap to play again". It shows at most once every 3 visits, and never again after a signup or after it has been closed twice. Signups go to the ETS site's Netlify form `newsletter`. The shown, joined and closed totals appear on the site's `/stats/` page. To change it, see `CREW_*` in the CONFIG block and `Crew` in `www/index.html`. `CREW_ENABLED: false` turns it off.
+After a new best or a LEGENDARY run, the browser version can show a small, skippable card: "Get Orbit Rush on Google Play first". It never appears during play or in the Android app. It waits a second so the score lands first, and it never covers "Tap to play again". It shows at most once every 3 visits, and never again after a signup or after it has been closed twice. Starting a new run or going Home while the card is open also counts as closing it. Signups go to the ETS site's Netlify form `newsletter`. The shown, joined and closed totals appear on the site's `/stats/` page. To change it, see `CREW_*` in the CONFIG block and `Crew` in `www/index.html`. `CREW_ENABLED: false` turns it off.

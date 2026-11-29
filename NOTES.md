@@ -42,6 +42,8 @@ The living state of the project. Each run updates it.
 
 - 2026-11-29, brief 009 (small fixes), report `_reports/2026-11-29-009-small-fixes.md`. Review items 17–18 fixed: shop skin cells show a shape glyph, not the English id; pause button label and "Npx!" float through `tr()`; background and FEVER gradients cached (`tools/test-render.mjs`: 2 built in 300 frames, was 600).
 
+- 2026-11-29, brief 010 (docs drift), report `_reports/2026-11-29-010-docs-drift.md`. Review items 14–15: rank now follows level (`rankForLevel()`, `RANK_LEVELS_EACH` 10); `Game.rings` declared; glossary (Rank, Revive, Near miss) and README (language order, invite closes) match the code; `check.mjs` fails if a glossary entry names code that doesn't exist.
+
 ## Test on a device before upload (brief 002)
 - A real interstitial shows: die 3 times with 60 s or more since the last one, decline revive, and the ad appears; after it closes, the next one loads.
 - Buy the same coin pack twice with a Play license tester: both go through and coins are added each time. Kill and relaunch: no extra coins.
@@ -55,6 +57,8 @@ The living state of the project. Each run updates it.
 - (brief 003) Die, take 2× XP, CONTINUE, die again: 2× XP is greyed out; the coin and XP lines read `+N · run total M` and fit on a small phone in every language.
 
 ## Interpretations
+- Brief 010: Eugene chose "rank follows level". Spacing is mine: a new rank every 10 levels (`RANK_LEVELS_EACH`), so Meteor at 50 (rebirth) and Singularity from 90. Rebirth resets level, so rank resets with it. The milestone toast keeps its random flavour adjective ("Lunar Singularity").
+- Brief 010: where glossary and code disagreed and Eugene didn't choose, the glossary was changed to match the code (Revive, Near miss).
 - Brief 008: a "session" for the interstitial cap is one app launch (process start to close); backgrounding and returning doesn't reset it.
 - Brief 008: if the consent check fails (offline), no ads are requested until a retry succeeds, even if consent was given in an earlier session; we can't know without the check.
 - Brief 002: the "silent" boot check shows no toast for anything, including coins from a pending payment that cleared. Asked Eugene whether he wants a toast (002 report, Needs Eugene 1).
@@ -63,7 +67,7 @@ The living state of the project. Each run updates it.
 - Brief 002: Remove Ads is restored from ownership (`getPurchases`) every time and never gated on the token list. Only coin packs use `S.iapGranted`.
 
 ## Known bugs
-- See "Needs Eugene" items 10, 14, 15, 21, 22 in `_reports/2026-11-28-001-fresh-review.md` (found 2026-11-28, not fixed yet). Items 1–5 were fixed by brief 002, items 6–7 by brief 003, items 8–9 by brief 005, items 11–12 by brief 006, item 13 by brief 007, items 16, 19, 20 by brief 008, items 17–18 by brief 009.
+- See "Needs Eugene" items 10, 21, 22 (device and store work, no code) in `_reports/2026-11-28-001-fresh-review.md` (found 2026-11-28, not fixed yet). Items 1–5 were fixed by brief 002, items 6–7 by brief 003, items 8–9 by brief 005, items 11–12 by brief 006, item 13 by brief 007, items 16, 19, 20 by brief 008, items 17–18 by brief 009, items 14–15 by brief 010. Left: 10, 21, 22 (device and Play Console work).
 
 ## Ideas
 - `tools/test-revive.mjs` could use the shared `tools/boot-game.mjs` too (it has its own copy of the vm setup).

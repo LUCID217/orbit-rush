@@ -163,5 +163,23 @@ if (/\bstructuredClone\(/.test(html)) fail("structuredClone() is used (needs Web
   }
 }
 
+// 9. Every glossary entry names symbols that exist (review item 14): each
+// `code` span in a GLOSSARY.md "In code" cell must appear in www/index.html.
+// `X_*` matches any key starting X_; `a.b()` matches b; `Game.x` matches x.
+{
+  const gloss = fs.readFileSync(path.join(root, "GLOSSARY.md"), "utf8");
+  const missing = [];
+  for (const row of gloss.split("\n").filter(l => /^\|\s*\*\*/.test(l))) {
+    const cell = row.split("|")[3] || "";
+    for (const [, sym] of cell.matchAll(/`([^`]+)`/g)) {
+      const name = sym.replace(/\(\)$/, "");
+      const re = name.endsWith("_*") ? new RegExp("\\b" + name.slice(0, -1) + "\\w+")
+        : new RegExp("\\b" + name.split(".").pop().replace(/[$]/g, "\\$") + "\\b");
+      if (!re.test(html)) missing.push(sym);
+    }
+  }
+  missing.length ? fail(`GLOSSARY.md names code that doesn't exist: ${missing.join(", ")}`) : ok("every glossary symbol exists in the code");
+}
+
 console.log(fails ? `CHECK: FAILED (${fails} fail, ${warns} warn)` : `CHECK: OK (${warns} warn)`);
 process.exit(fails ? 1 : 0);

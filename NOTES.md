@@ -48,6 +48,8 @@ The living state of the project. Each run updates it.
 
 - 2026-11-29, brief 012 (review 011 fixes), report `_reports/2026-11-29-012-review-011-fixes.md`: ads come back when consent is given again in the same session (`Ads.resume()`); the consent form only opens on the home or game-over screen, a failed form waits for the next one (`formPending`, `onSafeScreen()`); off-screen flight bounds in `CONFIG` (`FLIGHT_OFF_*`) with a guard that they stay outside every ring; `check.sh` says clearly when Node is missing.
 
+- 2026-11-29, `.gitattributes` added (kit sync): LF line endings for every text file whatever the editor, CRLF only for `.bat`/`.cmd`; binaries untouched. A Windows session had saved NOTES/CLAUDE.md with CRLF, turning a 7-line edit into a 229-line diff.
+
 ## Test on a device before upload (brief 002)
 - A real interstitial shows: die 3 times with 60 s or more since the last one, decline revive, and the ad appears; after it closes, the next one loads.
 - Buy the same coin pack twice with a Play license tester: both go through and coins are added each time. Kill and relaunch: no extra coins.

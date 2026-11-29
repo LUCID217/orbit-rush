@@ -25,6 +25,7 @@ Every agent reads this before writing code. The reviewer checks every change aga
 - Saves never break. A change to the save format bumps a schema version and adds a migration and a test; `SAVE_KEY` never changes (one-way door, Eugene signs off). Never overwrite an unreadable save without keeping a copy.
 - No hard-coded screen size: lay out from the viewport, and check layouts at 16:9, 19.5:9 and 4:3 (tablet).
 - Every action works with touch, mouse and keyboard. No hover-only information.
+- Ads only after consent: nothing is initialized, shown or loaded unless UMP reports `canRequestAds` (`Ads.checkConsent()`).
 - Grant IAP only on a completed purchase; reconcile getPurchases() at boot; never grant a purchase token twice.
 
 ## Tests and checks

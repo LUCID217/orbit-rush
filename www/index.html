@@ -312,6 +312,7 @@ const CONFIG = {
   ADS_TESTING_MODE: true,       // requests test ads; set false for release
   ADS_INTERSTITIAL_EVERY_N_DEATHS: 3, // ⚖ revenue-vs-retention knob #1
   ADS_INTERSTITIAL_MIN_INTERVAL_S: 60,// never two interstitials within 60s
+  ADS_INTERSTITIAL_MAX_PER_SESSION: 6, // and at most this many per session (app launch to close) (ADR 0006)
   ADS_RETRY_BASE_S: 5,          // failed interstitial/rewarded load → retry after this…
   ADS_RETRY_MAX_S: 120,         // …doubling each failure up to this cap; reset on a successful load
   REWARDED_DOUBLE_XP_MULT: 2,   // ⚖ revenue-vs-retention knob #2
@@ -713,7 +714,6 @@ const DEFAULT_SAVE={
   shopSeen:{trail:1,skin:1,bg:1,sound:1,fx:1}, // per-category count seen → NEW badges
   muted:false, lowFX:false, musicOn:true,
   lang:"",                     // "" = follow ?lang= link / ETS site / device
-  consentDone:false,
   crew:{sess:0,last:-99,closes:0,done:false}, // email invite: visits, visit last shown, times closed, joined
 };
 const SHOP_CATS=["trail","skin","bg","sound","fx"];
@@ -2560,31 +2560,56 @@ const UI={
                     death: the rewarded impression always wins.
    · Rewarded     → user-initiated only: "2× XP" and "CONTINUE" buttons
                     on the game-over screen.
-   · UMP consent  → requested BEFORE initialize/ads, per Google policy;
-                    "Privacy & ad options" button re-shows the form.
+   · UMP consent  → requested BEFORE initialize/ads, per Google policy.
+                    Nothing is initialized, shown or loaded unless the
+                    SDK says canRequestAds; if the consent check fails
+                    (offline) it retries with the ads backoff. "Privacy &
+                    ad options" re-shows the form and re-checks.
+   · Cap          → at most ADS_INTERSTITIAL_MAX_PER_SESSION interstitials
+                    per session, on top of the cadence and interval.
    ═══════════════════════════════════════════════════════════════════════ */
 const Ads={
   interstitialLoaded:false, rewardedLoaded:false,
   lastInterstitialAt:0, pendingReward:null,
   interstitialPending:false,   // cadence-eligible, waiting on the revive decision
-  retry:{ interstitial:{delay:0,timer:0}, rewarded:{delay:0,timer:0} }, // load-failure backoff
+  interstitialsShown:0,        // this session, for ADS_INTERSTITIAL_MAX_PER_SESSION
+  canRequest:false,            // UMP says ads may be requested (canRequestAds)
+  started:false,               // SDK initialized, listeners added (once)
+  retry:{ interstitial:{delay:0,timer:0}, rewarded:{delay:0,timer:0}, consent:{delay:0,timer:0} }, // failure backoff
 
   plugin(){ return (CONFIG.ADS_ENABLED && window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.AdMob) || null; },
 
   async init(){
     const AdMob=this.plugin();
     if(!AdMob){ console.log("[ads] AdMob plugin not available — ads disabled (browser/dev mode)"); return; }
-    try{
-      /* ── 1. UMP consent flow (GDPR/UK/US-state). Must complete before
-             ads are requested. Inert outside consent regions. ───────── */
-      try{
-        const info=await AdMob.requestConsentInfo({});
-        if(info?.isConsentFormAvailable && info?.status==="REQUIRED"){
-          await AdMob.showConsentForm();
-        }
-        S.consentDone=true; save();
-      }catch(e){ console.warn("[ads] consent flow failed (continuing)",e); }
+    await this.checkConsent();
+    if(this.canRequest) await this.start();
+  },
 
+  /* ── 1. UMP consent flow (GDPR/UK/US-state). Must allow ads
+         (canRequestAds) before anything is initialized or requested.
+         Inert outside consent regions (canRequestAds is true there). A
+         failed check (offline) retries with backoff, then starts ads. ── */
+  async checkConsent(){
+    const AdMob=this.plugin(); if(!AdMob) return;
+    try{
+      let info=await AdMob.requestConsentInfo({});
+      if(info?.isConsentFormAvailable && info?.status==="REQUIRED") info=await AdMob.showConsentForm();
+      this.canRequest=info?.canRequestAds===true;
+      this.retryReset("consent");
+      if(!this.canRequest) console.log("[ads] consent doesn't allow ads — none requested");
+    }catch(e){
+      this.canRequest=false;
+      console.warn("[ads] consent check failed — no ads until it succeeds",e);
+      this.retryLater("consent",e);
+    }
+  },
+
+  async start(){
+    if(this.started||!this.canRequest) return;
+    this.started=true;
+    const AdMob=this.plugin();
+    try{
       /* ── 2. SDK init. ADS_TESTING_MODE requests test ads everywhere. ── */
       await AdMob.initialize({ initializeForTesting: CONFIG.ADS_TESTING_MODE });
 
@@ -2627,13 +2652,15 @@ const Ads={
   },
 
   async prepInterstitial(){
-    const AdMob=this.plugin(); if(!AdMob) return;
+    const AdMob=this.plugin(); if(!AdMob||!this.started) return;
     if(S.removeAds) return;           // no interstitials to load
+    if(!this.canRequest) return;      // consent withdrawn: request nothing
     try{ await AdMob.prepareInterstitial({ adId: CONFIG.INTERSTITIAL_AD_UNIT_ID, isTesting: CONFIG.ADS_TESTING_MODE }); }
     catch(e){ console.warn("[ads] interstitial prepare failed",e); this.retryLater("interstitial",e); }
   },
   async prepRewarded(){
-    const AdMob=this.plugin(); if(!AdMob) return;
+    const AdMob=this.plugin(); if(!AdMob||!this.started) return;
+    if(!this.canRequest) return;
     try{ await AdMob.prepareRewardVideoAd({ adId: CONFIG.REWARDED_AD_UNIT_ID, isTesting: CONFIG.ADS_TESTING_MODE }); }
     catch(e){ console.warn("[ads] rewarded prepare failed",e); this.retryLater("rewarded",e); }
   },
@@ -2648,7 +2675,8 @@ const Ads={
     console.warn(`[ads] ${kind} failed to load, retry in ${r.delay}s`,err?.code??"",err?.message??"");
     r.timer=setTimeout(()=>{
       r.timer=0;
-      if(kind==="interstitial") this.prepInterstitial(); else this.prepRewarded();
+      if(kind==="consent") this.init();
+      else if(kind==="interstitial") this.prepInterstitial(); else this.prepRewarded();
     },r.delay*1000);
   },
   retryReset(kind){
@@ -2669,7 +2697,8 @@ const Ads={
     const cooled=(Date.now()-this.lastInterstitialAt)/1000>=CONFIG.ADS_INTERSTITIAL_MIN_INTERVAL_S;
     // Remove-Ads layers ON TOP of the cadence + revive gate (kills the
     // interstitial outright; the rest of the gate logic is unchanged)
-    this.interstitialPending=!S.removeAds && this.interstitialLoaded && cooled && S.deaths%everyN===0;
+    const underCap=this.interstitialsShown<CONFIG.ADS_INTERSTITIAL_MAX_PER_SESSION;
+    this.interstitialPending=!S.removeAds && this.canRequest && this.interstitialLoaded && cooled && underCap && S.deaths%everyN===0;
     // Revive not on offer this death (ad continue spent AND coins short)?
     // Then there's nothing to contend with — resolve immediately.
     const reviveOffered=(!Game.revived && this.rewardedLoaded) || S.coins>=Game.nextRevivePrice();
@@ -2686,13 +2715,14 @@ const Ads={
       Audio2.suspend();               // never play game audio under an ad
       await AdMob.showInterstitial();
       this.lastInterstitialAt=Date.now();
+      this.interstitialsShown++;
     }catch(e){ console.warn("[ads] interstitial show failed",e); this.prepInterstitial(); }
   },
 
   async showRewarded(kind){
     const AdMob=this.plugin();
     if(!AdMob){ console.log("[ads] (no-op) rewarded requested:",kind); return; }
-    if(!this.rewardedLoaded) return;
+    if(!this.rewardedLoaded||!this.canRequest) return;
     this.interstitialPending=false;   // rewarded impression wins this death
     this.pendingReward=kind;
     try{ Audio2.suspend(); await AdMob.showRewardVideoAd(); }
@@ -2743,6 +2773,15 @@ const Ads={
       if(typeof AdMob.showPrivacyOptionsForm==="function") await AdMob.showPrivacyOptionsForm();
       else await AdMob.showConsentForm();
     }catch(e){ console.warn("[ads] privacy form unavailable",e); }
+    // the player may have changed their choice: re-check, then start or stop
+    const was=this.canRequest;
+    await this.checkConsent();
+    if(this.canRequest&&!this.started) await this.start();
+    else if(was&&!this.canRequest){
+      this.interstitialPending=false; this.interstitialLoaded=false; this.rewardedLoaded=false;
+      try{ await AdMob.removeBanner(); document.documentElement.style.setProperty("--banner-h","0px"); Game.resize(); }
+      catch(e){ console.warn("[ads] banner removal failed",e); }
+    }
   },
 };
 
@@ -3033,7 +3072,8 @@ function wireLifecycle(){
     App.addListener("backButton",()=>{
       if(Game.state==="playing") UI.pause();
       else if(Game.state==="dying") return;
-      else if(Game.state==="paused"||Game.state==="over"||!$("unlocks").classList.contains("hidden")) UI.home();
+      else if(Game.state==="over"){ Ads.reviveDeclined(); UI.home(); }   // same as the Home button
+      else if(Game.state==="paused"||!$("unlocks").classList.contains("hidden")) UI.home();
       else App.exitApp();
     });
   }

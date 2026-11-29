@@ -89,6 +89,7 @@ S.missions = [{ t: "runs", n: 1000, p: 0, xp: 1 }, { t: "rings", n: 1e6, p: 0, x
 const fakeAdMob = { showRewardVideoAd: async () => {}, showInterstitial: async () => {}, prepareRewardVideoAd: async () => {}, prepareInterstitial: async () => {} };
 Ads.plugin = () => fakeAdMob;
 Ads.rewardedLoaded = true;
+Ads.canRequest = true;                                    // consent allows ads (brief 008 gate)
 // Watching a rewarded ad: tap the button; the SDK reward event then grants it.
 const watchAd = (tap) => { Ads.pendingReward = null; tap(); if (Ads.pendingReward) Ads.grantPendingReward(); Ads.rewardedLoaded = true; };
 

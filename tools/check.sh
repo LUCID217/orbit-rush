@@ -9,3 +9,5 @@ node tools/test-revive.mjs
 node tools/test-save.mjs
 # Brief 006: the traffic light matches every shot (moving rings, any frame rate).
 node tools/test-shot.mjs
+# Brief 008: ads wait for consent, interstitials capped per session, back = Home on game over.
+node tools/test-ads.mjs

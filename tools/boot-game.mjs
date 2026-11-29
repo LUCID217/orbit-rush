@@ -1,6 +1,6 @@
 // Shared by the node tests: boots every inline <script> of www/index.html in a
 // node vm with stub DOM / localStorage / canvas. Deterministic (seeded Math.random).
-// boot(local, {file, structuredClone, seed}) → { Game, S, CONFIG, DEFAULT_SAVE, flushTimers, run } or { error }.
+// boot(local, {file, structuredClone, seed, globals}) → { Game, S, CONFIG, DEFAULT_SAVE, flushTimers, run } or { error }.
 import fs from "node:fs";
 import vm from "node:vm";
 import path from "node:path";
@@ -30,7 +30,7 @@ function stub() {
 
 // Boots the game against `local` (a Map standing in for localStorage).
 // Returns { S, CONFIG, error }; error is set if the scripts threw.
-export function boot(local = new Map(), { file, structuredClone: sc = false, seed = 12345 } = {}) {
+export function boot(local = new Map(), { file, structuredClone: sc = false, seed = 12345, globals = {} } = {}) {
   const scripts = loadScripts(file);
   let s = seed;
   const rng = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x80000000; };
@@ -52,6 +52,7 @@ export function boot(local = new Map(), { file, structuredClone: sc = false, see
     URLSearchParams,
   };
   if (sc) ctx.structuredClone = structuredClone;  // old WebViews (< 98) have none
+  Object.assign(ctx, globals);                     // e.g. a fake window.Capacitor
   ctx.window = ctx; ctx.globalThis = ctx;
   vm.createContext(ctx);
   try {

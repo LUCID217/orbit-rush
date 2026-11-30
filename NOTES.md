@@ -46,6 +46,8 @@ The living state of the project. Each run updates it.
 
 - 2026-11-29, brief 011 (fresh review of 005–010), report `_reports/2026-11-29-011-fresh-review-005-010.md`. All six briefs do what they asked; check passes. Fixed: glossary-symbol check now matches script code with STR taken out (a decoy passed the old check). Needs Eugene: ads stay off after re-allowing consent in the same session; the consent form can open mid-run after an offline launch; off-screen flight bounds are outside `flightStep()`/`CONFIG` (safe today by ~8 px; 36,000 chained shots matched the light). Node isn't installed on Eugene's PC: run checks with Node LTS (or VS Code's Node via `ELECTRON_RUN_AS_NODE=1`).
 
+- 2026-11-30, blind-spot review (sweep of `main` at `5265946`), report `_reports/2026-11-30-blind-spot-review.md`. Verdict: close, not yet production-ready. 10 findings (3 High, 3 Medium, 4 Low) plus the known release blockers. Eugene chose #1 (resume counts as opening the game) and #2 (game-over ad buttons follow the rewarded ad's state) as brief 012. Still to decide: #3 interstitial and next run start together (device test first), #4 the three 011 items, #5 stuck mission slots, #6 privacy button outside consent regions, #7–#10 tidy-up.
+
 ## Test on a device before upload (brief 002)
 - A real interstitial shows: die 3 times with 60 s or more since the last one, decline revive, and the ad appears; after it closes, the next one loads.
 - Buy the same coin pack twice with a Play license tester: both go through and coins are added each time. Kill and relaunch: no extra coins.

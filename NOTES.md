@@ -48,6 +48,8 @@ The living state of the project. Each run updates it.
 
 - 2026-11-30, blind-spot review (sweep of `main` at `5265946`), report `_reports/2026-11-30-blind-spot-review.md`. Verdict: close, not yet production-ready. 10 findings (3 High, 3 Medium, 4 Low) plus the known release blockers. Eugene chose #1 (resume counts as opening the game) and #2 (game-over ad buttons follow the rewarded ad's state) as brief 012. Still to decide: #3 interstitial and next run start together (device test first), #4 the three 011 items, #5 stuck mission slots, #6 privacy button outside consent regions, #7–#10 tidy-up.
 
+- 2026-11-30, blind-spot review v2 (same commit, skill with narration and backward trace from sinks), report `_reports/2026-11-30-blind-spot-review-v2.md`. Sink table of 18 sinks; all 10 first-review findings still stand. 5 new: N1 coin pack consumed by the plugin before the grant (High), N2 pending Remove Ads never acknowledged, refunded after 3 days (High), N3 "Play N runs" mission farmable via pause → Restart (Medium, Eugene's call), N4 Remove Ads never revoked after a refund (Low, Eugene's call), N5 failed save only logged (Low). Eugene chose N1 and N2 as brief 013.
+
 ## Test on a device before upload (brief 002)
 - A real interstitial shows: die 3 times with 60 s or more since the last one, decline revive, and the ad appears; after it closes, the next one loads.
 - Buy the same coin pack twice with a Play license tester: both go through and coins are added each time. Kill and relaunch: no extra coins.

@@ -2855,12 +2855,16 @@ const Ads={
 
    Products (all placeholder IDs in CONFIG):
    · Coin packs   → consumables, repeat-purchasable, grant into S.coins
-                    (the same save the shop already spends from).
+                    (the same save the shop already spends from). Bought
+                    with isConsumable:false, granted, THEN consumed by us
+                    (consumePurchase), so a killed app never loses a pack.
    · Remove Ads   → non-consumable, persisted as S.removeAds; kills
                     banner + interstitial ONLY. Rewarded ads are exempt
                     by design — players opt into those for rewards.
    · Restore      → Play requires non-consumables to be restorable;
                     re-grants Remove-Ads found in purchase history.
+   · Reconcile    → at boot: pays unpaid coin packs, acknowledges a
+                    Remove Ads purchase that cleared after being pending.
    Test with Play's License Testing accounts (Play Console → Settings →
    License testing) — testers see test-card purchase flows, no charge.
    ═══════════════════════════════════════════════════════════════════════ */
@@ -2890,8 +2894,17 @@ const Billing={
     const NP=this.plugin(); if(!NP) return {removeAds:false};
     const res=await NP.getPurchases({ productType:"inapp" });
     const list=Array.isArray(res?.purchases)?res.purchases:[];
-    const removeAds=list.some(t=>t?.productIdentifier===CONFIG.IAP_REMOVE_ADS_PRODUCT_ID && this.completed(t));
+    const ra=list.find(t=>t?.productIdentifier===CONFIG.IAP_REMOVE_ADS_PRODUCT_ID && this.completed(t));
+    const removeAds=!!ra;
     if(removeAds) this.grantRemoveAds(silent);
+    // A Remove Ads purchase that was pending at buy time (cash, slow card)
+    // clears later and is only seen here. getPurchases() never acknowledges,
+    // and Play refunds an unacknowledged purchase after 3 days. On failure
+    // the next boot tries again.
+    if(ra && ra.isAcknowledged===false && ra.purchaseToken){
+      try{ await NP.acknowledgePurchase({ purchaseToken:ra.purchaseToken }); }
+      catch(e){ console.warn("[iap] acknowledge failed (retried next launch)",e); }
+    }
     // Coin packs still on the account were paid but never consumed: the
     // app died mid-flow, a pending (cash) payment cleared later, or the
     // plugin's consume failed. Pay each token once, then consume it so
@@ -2901,6 +2914,7 @@ const Billing={
       if(!this.packFor(t) || !this.completed(t)) continue;
       if(this.grantPack(t,silent)) granted++;
       if(t.purchaseToken){
+        await this.saved();
         try{ await NP.consumePurchase({ purchaseToken:t.purchaseToken }); }
         catch(e){ console.warn("[iap] consume failed (retried next launch)",e); }
       }
@@ -2915,6 +2929,9 @@ const Billing={
   isPendingError(e){ return /pending/i.test(String(e?.message||e?.errorMessage||e||"")); },
   tokenOf(t){ return t?.purchaseToken||t?.orderId||t?.transactionId||""; },
   packFor(t){ return CONFIG.IAP_COIN_PACKS.find(p=>p.productId===t?.productIdentifier)||null; },
+  /* save() writes on a 0 ms timer; timers run in order, so once this
+     resolves the grant (coins + token) is on disk. Consume only after. */
+  saved(){ return new Promise(r=>setTimeout(r,0)); },
   /* pay a completed coin-pack purchase exactly once per token */
   grantPack(t,silent){
     const pack=this.packFor(t), key=this.tokenOf(t);
@@ -2937,11 +2954,20 @@ const Billing={
     }
     try{
       // resolves only on a completed purchase; throws on cancel/failure.
-      // isConsumable:true → the plugin consumes the token so the pack can
-      // be bought again (the 7.19.3 default is false = owned forever).
-      const t=await NP.purchaseProduct({ productIdentifier:pack.productId, productType:"inapp", quantity:1, isConsumable:true });
+      // isConsumable:false: in 7.19.3 the consumable flag makes the plugin
+      // consume the token BEFORE it resolves here, so an app killed in
+      // between charges the player for coins that reconcile can never find.
+      // Instead: grant first (token saved in S.iapGranted), then consume so
+      // the pack can be bought again. If anything dies in between, the next
+      // boot's reconcile() pays the token once and consumes it.
+      const t=await NP.purchaseProduct({ productIdentifier:pack.productId, productType:"inapp", quantity:1, isConsumable:false });
       if(!this.completed(t)){ UI.toast(tr("iap_pending")); return; }
       if(!this.grantPack(t,false)) console.warn("[iap] purchase already granted, not paid again",t);
+      if(t.purchaseToken){
+        await this.saved();
+        try{ await NP.consumePurchase({ purchaseToken:t.purchaseToken }); }
+        catch(e){ console.warn("[iap] consume failed (retried next launch)",e); }
+      }
     }catch(e){
       if(this.isPendingError(e)) UI.toast(tr("iap_pending"));
       else console.warn("[iap] purchase failed/cancelled",e);

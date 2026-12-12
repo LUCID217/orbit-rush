@@ -61,6 +61,8 @@ The living state of the project. Each run updates it.
 - (brief 012) EEA debug geography, airplane mode at launch, start a run, reconnect: no consent form during the run; it opens on the game-over screen.
 - (brief 008) Hardware back on the game-over screen when an interstitial is due → it shows, as with the Home button.
 - (brief 006) Moving rings (after ring 8): release on green → always PERFECT; the light doesn't flicker oddly; no stutter on an old phone (the light simulates up to 3 s of flight each frame).
+- (brief 016) Coin pack, app killed: a license tester buys a coin pack and swipes the app away as the Play sheet closes, relaunches, and the coins arrive exactly once. Buy the same pack again: it goes through.
+- (brief 016) Remove Ads with the "Slow test card, approves after a few minutes": after it approves, relaunch: ads are gone, and 3 days later Play Console shows the order acknowledged (not refunded).
 - (brief 003) Die, take 2× XP, CONTINUE, die again: 2× XP is greyed out; the coin and XP lines read `+N · run total M` and fit on a small phone in every language.
 
 ## Interpretations
@@ -71,6 +73,8 @@ The living state of the project. Each run updates it.
 - Brief 002: the "silent" boot check shows no toast for anything, including coins from a pending payment that cleared. Asked Eugene whether he wants a toast (002 report, Needs Eugene 1).
 - Brief 003: a run counts when it starts, so a run abandoned from pause (Home or Restart) now counts too. Restart from pause counts as a new run.
 - Brief 003: if 2× XP was taken at an earlier death of the run, it stays greyed out on later deaths of that run (once per run, as the brief says), even though the XP earned after the revive was never doubled.
+- Brief 016: `save()` writes on a 0 ms timer, so `Billing.saved()` waits one timer tick after a grant before `consumePurchase` (in `buyCoinPack` and `reconcile`): the coins and token are on disk before Play forgets the purchase. Not in the brief's words; it is what "grant (saves), then consume" needs.
+- Brief 016: only a completed Remove Ads purchase with `isAcknowledged === false` is acknowledged (a missing field is left alone; the 7.19.3 Android code always sets it).
 - Brief 002: Remove Ads is restored from ownership (`getPurchases`) every time and never gated on the token list. Only coin packs use `S.iapGranted`.
 
 ## Known bugs

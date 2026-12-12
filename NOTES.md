@@ -48,6 +48,8 @@ The living state of the project. Each run updates it.
 
 - 2026-11-29, brief 012 (review 011 fixes), report `_reports/2026-11-29-012-review-011-fixes.md`: ads come back when consent is given again in the same session (`Ads.resume()`); the consent form only opens on the home or game-over screen, a failed form waits for the next one (`formPending`, `onSafeScreen()`); off-screen flight bounds in `CONFIG` (`FLIGHT_OFF_*`) with a guard that they stay outside every ring; `check.sh` says clearly when Node is missing.
 
+- 2026-12-12, brief 018 (ads and layout, from the 2026-12-12 Fable review E2, E3, E6, brief 012 #2, 30 Nov #6), report `_reports/2026-12-12-018-ads-layout.md`, branch `fix/018-ads-layout` (not merged): screens fit above the banner on 16:9 phones (auto-margin centring, home missions and game-over card shrink and scroll inside, tighter sizes under 700 px tall); banner hidden during a run and back on game over/home (`Ads.onRunStart()`/`Ads.onMenu()`); no interstitial in the first `ADS_INTERSTITIAL_MIN_INTERVAL_S` after launch; game-over CONTINUE/2× XP follow the rewarded ad (`UI.adButtons()`); "Privacy & ad options" only when UMP says `REQUIRED`. New `tools/test-layout.mjs` (Playwright, optional: skips with a message when not installed).
+
 - 2026-11-29, `.gitattributes` added (kit sync): LF line endings for every text file whatever the editor, CRLF only for `.bat`/`.cmd`; binaries untouched. A Windows session had saved NOTES/CLAUDE.md with CRLF, turning a 7-line edit into a 229-line diff.
 
 ## Test on a device before upload (brief 002)
@@ -61,9 +63,18 @@ The living state of the project. Each run updates it.
 - (brief 012) EEA debug geography, airplane mode at launch, start a run, reconnect: no consent form during the run; it opens on the game-over screen.
 - (brief 008) Hardware back on the game-over screen when an interstitial is due → it shows, as with the Home button.
 - (brief 006) Moving rings (after ring 8): release on green → always PERFECT; the light doesn't flicker oddly; no stutter on an old phone (the light simulates up to 3 s of flight each frame).
+- (brief 018) On a 16:9 phone (for example 360×640 dp), home and game over: nothing under the banner (Home, "Privacy & ad options", the headline all clear of it), in English and Filipino.
+- (brief 018) During a run there's no banner (also after pause → resume and after a CONTINUE); it comes back on game over and on home, and the game-over screen doesn't jump when it does.
+- (brief 018) A fresh install, miss three times inside a minute: no interstitial.
+- (brief 018) Game over, take 2× XP, wait a few seconds: CONTINUE works (it hides while the next ad loads, then comes back).
+- (brief 018) Outside the EEA/UK, "Privacy & ad options" is gone from home; with UMP debug geography EEA it shows and opens the form.
 - (brief 003) Die, take 2× XP, CONTINUE, die again: 2× XP is greyed out; the coin and XP lines read `+N · run total M` and fit on a small phone in every language.
 
 ## Interpretations
+- Brief 018: the banner also stays hidden on the pause screen (pause is part of the run); resume from pause calls `Ads.onRunStart()` anyway, which is harmless. Shop is reached from home, so the banner is up there.
+- Brief 018: the CONTINUE / 2× XP buttons also update when the rewarded ad fails to load (not only loaded / dismissed / reward), since the brief's goal is that they follow the ad's real state.
+- Brief 018: a banner that fails `showBanner()` is tried again on the next menu; a banner that fails to load later is still not retried (as before; see Ideas).
+- Brief 018: on short screens the home missions and the game-over card shrink and scroll inside so every button stays on screen; at 320×568 with a 60 px banner about two of three missions show on home (the rest scroll). The whole screen scrolls only if even the buttons don't fit.
 - Brief 010: Eugene chose "rank follows level". Spacing is mine: a new rank every 10 levels (`RANK_LEVELS_EACH`), so Meteor at 50 (rebirth) and Singularity from 90. Rebirth resets level, so rank resets with it. The milestone toast keeps its random flavour adjective ("Lunar Singularity").
 - Brief 010: where glossary and code disagreed and Eugene didn't choose, the glossary was changed to match the code (Revive, Near miss).
 - Brief 008: a "session" for the interstitial cap is one app launch (process start to close); backgrounding and returning doesn't reset it.
@@ -78,6 +89,7 @@ The living state of the project. Each run updates it.
 - See "Needs Eugene" items 10, 21, 22 (device and store work, no code) in `_reports/2026-11-28-001-fresh-review.md` (found 2026-11-28, not fixed yet). Items 1–5 were fixed by brief 002, items 6–7 by brief 003, items 8–9 by brief 005, items 11–12 by brief 006, item 13 by brief 007, items 16, 19, 20 by brief 008, items 17–18 by brief 009, items 14–15 by brief 010. Left: 10, 21, 22 (device and Play Console work).
 
 ## Ideas
+- Banner load failure: the plugin destroys the banner on `onAdFailedToLoad` and nothing re-creates it (offline launch → no banner all session). A retry on the next menu would recover the impressions (brief 018 found it; not built).
 - `tools/test-revive.mjs` could use the shared `tools/boot-game.mjs` too (it has its own copy of the vm setup).
 - Restore from `SAVE_BACKUP_KEY`: a hidden support action (or a check at boot) that offers to repair a backed-up save. Not built; the backup only keeps the data safe for now.
 - Run `Billing.reconcile(true)` on app resume too, so a pending payment that clears while the game is in the background is added without a relaunch.

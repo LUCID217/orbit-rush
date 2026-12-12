@@ -81,8 +81,8 @@ const ctx = {
 ctx.window = ctx; ctx.globalThis = ctx;
 vm.createContext(ctx);
 // Top-level const/let live in the script scope, not on the global: export them.
-vm.runInContext(scripts.join("\n;\n") + "\n;globalThis.__T={Game,UI,Ads,S:()=>S,setS:v=>{S=v},CONFIG,Progress,xpMult};", ctx, { filename: "index.html" });
-const { Game, UI, Ads, CONFIG } = ctx.__T;
+vm.runInContext(scripts.join("\n;\n") + "\n;globalThis.__T={Game,UI,Ads,Crew,S:()=>S,setS:v=>{S=v},CONFIG,Progress,xpMult};", ctx, { filename: "index.html" });
+const { Game, UI, Ads, Crew, CONFIG } = ctx.__T;
 const S = ctx.__T.S();
 
 let fails = 0;
@@ -211,6 +211,30 @@ check(Game.state === "menu", "pause → Home goes home");
   check(S.coins === coins + pay, "page closed: paid once");
   const st = JSON.parse(local.get(CONFIG.SAVE_KEY));      // written at once: no timer runs after pagehide
   check(st.best === score && st.coins === S.coins, `page closed: best and coins are already in storage (best ${st.best}, coins ${st.coins})`);
+}
+
+// Brief 020 (review 019 F2): reach a new best, background the page (the run
+// is banked, so S.best already holds it), come back, resume and die at once
+// without scoring more: still NEW BEST, and the crew-list offer gets newBest.
+{
+  const offers = [];
+  const maybeOffer = Crew.maybeOffer;
+  Crew.maybeOffer = (newBest, legendary) => { offers.push(newBest); };
+  const oldBest = Math.max(5, CONFIG.CREW_NEW_BEST_MIN);
+  UI.home();
+  S.best = oldBest;
+  Game.startRun();
+  while (Game.score <= oldBest) land(true);
+  const score = Game.score;
+  setHidden(true);
+  check(S.best === score, `hidden at a new best: best banked (${S.best}, want ${score})`);
+  setHidden(false);
+  UI.resume();
+  die();                                                    // no ring landed since coming back
+  const head = element("o-head").textContent;
+  check(Game.score === score && head.includes("NEW BEST"), `die right after resuming: game over still says NEW BEST ("${head}")`);
+  check(offers.length === 1 && offers[0] === true, `…and the crew-list offer is told it's a new best (got ${JSON.stringify(offers)})`);
+  Crew.maybeOffer = maybeOffer;
 }
 
 console.log(fails ? `REVIVE TEST: FAILED (${fails})` : "REVIVE TEST: OK");

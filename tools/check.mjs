@@ -124,11 +124,60 @@ if (CONFIG) {
     else if (iGrant < 0 || iConsume < 0 || !(iBuy < iGrant && iGrant < iConsume)) fail("buyCoinPack must call grantPack() before consumePurchase(): a pack consumed before it is granted can be lost");
     else ok("coin packs are granted before they are consumed");
   }
+  // Brief 020 (review 019 F1): every consumePurchase( in Billing (buy and
+  // boot/resume reconcile) waits for the grant to reach storage first:
+  // `await this.saved()` earlier in the same method, after its grantPack(.
+  // Text scan: comments blanked (newlines kept), a method starts at a
+  // two-space-indented `name(...){` line.
+  if (billing) {
+    const start = html.indexOf(billing[0]);
+    const src = billing[0].replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, c => c.replace(/[^\n]/g, " "));
+    const lineAt = i => html.slice(0, start + i).split("\n").length;
+    const methods = [...src.matchAll(/\n  (?:async\s+)?[A-Za-z_$][\w$]*\s*\([^)\n]*\)\s*\{/g)].map(m => m.index);
+    let n = 0;
+    for (const m of src.matchAll(/consumePurchase\(/g)) {
+      n++;
+      const from = Math.max(0, ...methods.filter(i => i < m.index));
+      const before = src.slice(from, m.index);
+      const iSaved = before.lastIndexOf("await this.saved()"), iGrant = before.lastIndexOf("grantPack(");
+      if (iSaved < 0 || iSaved < iGrant) fail(`www/index.html:${lineAt(m.index)}: consumePurchase() in Billing without \`await this.saved()\` after the grant in the same method: a kill before the save loses a paid pack`);
+    }
+    if (n === 0) fail("no consumePurchase( found in Billing: update the save-before-consume rule in check.mjs");
+    else ok(`${n} consumePurchase() call(s) in Billing each wait for the grant to be saved`);
+  }
   // Remove Ads is non-consumable: consuming it would make it unrestorable.
   const raBuy = html.match(/async\s+buyRemoveAds\s*\([\s\S]*?\{[\s\S]*?purchaseProduct\(\s*\{([^}]*)\}/);
   if (raBuy && /isConsumable\s*:\s*true/.test(raBuy[1])) fail("Remove Ads is bought with isConsumable:true: it would be consumed and could never be restored");
   // restorePurchases() resolves to void in 7.x; owned items come from getPurchases().
   if (/=\s*await\s+NP\.restorePurchases\(\)/.test(html)) fail("Billing.restore reads the result of restorePurchases(), which returns nothing in native-purchases 7.x: Remove Ads can never be restored");
+}
+
+// 5b. Brief 020 (review 019 F3): a .screen is never centred with
+// justify-content:center: when its content is taller than the space above
+// the banner, the top is clipped out of reach (it centres with the
+// ::before/::after auto-margin spacers instead). Checks every CSS rule whose
+// selector targets a screen itself (.screen, #over, #over.screen…), not its children.
+{
+  const screenIds = [...html.matchAll(/<[a-z]+\s[^>]*\bclass="(?:[^"]*\s)?screen(?:\s[^"]*)?"[^>]*>/g)]
+    .map(m => (m[0].match(/\bid="([^"]+)"/) || [])[1]).filter(Boolean);
+  const targetsScreen = sel => {
+    const last = sel.trim().split(/[\s>+~]+/).pop() || "";
+    if (/::?(?:before|after)\b/.test(last)) return false;
+    return /\.screen(?![\w-])/.test(last) || screenIds.some(id => new RegExp("#" + id + "(?![\\w-])").test(last));
+  };
+  let rules = 0, bad = 0;
+  for (const st of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) {
+    const css = st[1].replace(/\/\*[\s\S]*?\*\//g, c => c.replace(/[^\n]/g, " "));
+    const base = st.index + st[0].indexOf(st[1]);
+    for (const r of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!r[1].split(",").some(targetsScreen)) continue;
+      rules++;
+      const jc = r[2].match(/justify-content\s*:\s*center\b/);
+      if (jc) { bad++; fail(`www/index.html:${html.slice(0, base + r.index + r[1].length + 1 + jc.index).split("\n").length}: justify-content:center on a .screen clips its top out of reach (keep flex-start and the centring spacers)`); }
+    }
+  }
+  if (!rules) fail("no .screen CSS rule found: update the .screen centring rule in check.mjs");
+  else if (!bad) ok(`${rules} .screen rule(s), none use justify-content:center`);
 }
 
 // 6. Old Android WebViews: structuredClone needs Chrome 98+. In loadSave() a

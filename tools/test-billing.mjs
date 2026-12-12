@@ -111,10 +111,20 @@ const savedCoins = (g, local) => JSON.parse(local.get(g.CONFIG.SAVE_KEY) || "{}"
   ok(coins(g) === c0 && calls(store, "consumePurchase").length === 0, "died mid-purchase: nothing paid or consumed yet");
   ok(store.owned.length === 1, "the charged pack is still owned on the account (reconcile can find it)");
   store.die = false;
+  // Brief 020 (review 019 F1): reconcile, like buyCoinPack, consumes only
+  // once the grant (coins + token) is in storage; a kill in between must not lose the pack.
+  let atConsume = null;
+  store.onConsume = (o) => {
+    const disk = JSON.parse(local.get(g.CONFIG.SAVE_KEY) || "{}");
+    atConsume = { token: o.purchaseToken, diskCoins: disk.coins, diskHasToken: (disk.iapGranted || []).includes(o.purchaseToken) };
+  };
   const g2 = await bootWith(store, local);
+  store.onConsume = null;
   ok(coins(g2) === c0 + pack.coins && savedCoins(g2, local) === c0 + pack.coins, `next boot's reconcile pays it once (+${pack.coins}) and saves`);
   const cons = calls(store, "consumePurchase");
   ok(cons.length === 1 && cons[0][1].purchaseToken === "tok-1" && store.owned.length === 0, "…and consumes it");
+  ok(atConsume?.token === "tok-1" && atConsume?.diskCoins === c0 + pack.coins && atConsume?.diskHasToken,
+    `when reconcile calls consume the coins and token are already saved (disk coins ${atConsume?.diskCoins}, want ${c0 + pack.coins}; token ${atConsume?.diskHasToken ? "saved" : "missing"})`);
   const g3 = await bootWith(store, local);
   ok(coins(g3) === c0 + pack.coins, "a second boot pays nothing");
 }

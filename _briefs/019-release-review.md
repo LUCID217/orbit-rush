@@ -1,6 +1,6 @@
 # 019: Release review of 016–018
 
-**Status:** open
+**Status:** done (2026-12-12; report `_reports/2026-12-12-019-release-review.md`, verdict merge yes)
 **Written:** 2026-12-12 by Claude (chat). Runs as a one-off cloud session under Eugene's standing yes for release reviews (10 Dec 2026). The reviewer built none of 016–018.
 
 ## Goal

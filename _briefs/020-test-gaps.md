@@ -1,5 +1,7 @@
 # 020: Test gaps from review 019 (F1–F3), tests only
 
+**Status:** done 2026-12-13 (cloud run, branch `fix/020-test-gaps`; report `_reports/2026-12-13-020-test-gaps.md`)
+
 **Written:** 2026-12-13 by Claude (chat). Approval: Eugene, 13 Dec 2026, in chat ("get today's work scheduled so this operates in the background"), on the 13 Dec morning report's "READY TO RUN NEXT: OR next build brief: the three test gaps from review 019" (review 019 E2, recommendation yes, about 1.05× of a brief). Runs as a one-off scheduled cloud session.
 
 ## Goal

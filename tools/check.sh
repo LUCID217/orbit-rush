@@ -2,6 +2,10 @@
 # Orbit Rush check: the one command that must pass before any commit.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+if ! command -v node >/dev/null 2>&1; then
+  echo "Node not found: install Node LTS from nodejs.org (default options), then open a new terminal." >&2
+  exit 1
+fi
 node tools/check.mjs
 # Brief 003: a revived run pays coins/XP once, counts once, 2× XP once per run.
 node tools/test-revive.mjs
@@ -13,3 +17,10 @@ node tools/test-shot.mjs
 node tools/test-ads.mjs
 # Brief 009: no per-frame gradient allocation.
 node tools/test-render.mjs
+# Brief 016: coin packs granted before consumed; unacknowledged Remove Ads acknowledged at boot.
+node tools/test-billing.mjs
+# Brief 017: coming back to the game counts as opening it (daily streak, silent purchase check).
+node tools/test-resume.mjs
+# Brief 018: banner off in play, first-minute grace, live ad buttons, privacy button (in test-ads.mjs above);
+# small-phone layout in real Chromium (skipped with a message when Playwright isn't installed).
+node tools/test-layout.mjs

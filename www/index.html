@@ -39,14 +39,25 @@ canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block}
 #probe-bottom{position:absolute;bottom:0;height:calc(var(--sab) + var(--banner-h));width:1px;visibility:hidden}
 
 /* ── Overlay screens ────────────────────────────────────────────────── */
+/* A screen fits the space above the banner (padding-bottom reserves it).
+   It is centred by the two auto margins below when there's room; when the
+   content is taller, the info blocks (.fit: home missions, game-over card)
+   give up height first and scroll inside, then the screen itself scrolls.
+   Never justify-content:center: it clips the top out of reach. */
 .screen{
+  --gap:14px;
   position:absolute; inset:0; z-index:10;
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:14px; padding:calc(var(--sat) + 16px) 22px calc(var(--sab) + var(--banner-h) + 16px);
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+  gap:var(--gap); padding:calc(var(--sat) + 16px) 22px calc(var(--sab) + var(--banner-h) + 16px);
   background:linear-gradient(165deg,#3d74ffeb 0%,#7b3cffeb 55%,#ff4fa0eb 100%);
   backdrop-filter:blur(2px);
   text-align:center;
+  overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y;
 }
+.screen::before{content:"";flex:none;margin:auto 0 calc(-1 * var(--gap))}  /* centring spacers: */
+.screen::after{content:"";flex:none;margin:calc(-1 * var(--gap)) 0 auto}   /* no extra gap */
+.screen>*{flex-shrink:0}
+.screen>.fit{flex-shrink:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 .screen.hidden{display:none}
 h1.logo{
   font-size:clamp(38px,11vw,64px); font-weight:900; letter-spacing:.04em;
@@ -86,7 +97,7 @@ button:disabled{opacity:.35; animation:none}
 .headline{font-size:clamp(22px,7vw,30px);font-weight:900;color:#ffe86b;text-shadow:0 3px 0 var(--deep);
   animation:pulseBtn 1.2s ease-in-out infinite;max-width:92vw}
 .headline.calm{color:#fff;animation:none}
-#over{gap:11px}
+#over{--gap:11px}
 .carry{width:min(340px,88vw);background:#00000024;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .carryrow{display:flex;justify-content:space-between;font-size:14px;font-weight:800}
 .mission .up{color:#3dffb4;font-weight:900;margin-left:4px}
@@ -192,6 +203,26 @@ button:disabled{opacity:.35; animation:none}
 #crew .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 #crew.done h3{padding-right:0}
 
+/* Short screens (16:9 phones once the status, navigation and banner bars
+   are taken): tighter gaps and smaller type so the buttons stay above the
+   banner; buttons keep a 48 px touch height. */
+@media (max-height:700px){
+  .screen{--gap:7px;padding-top:calc(var(--sat) + 10px);padding-bottom:calc(var(--sab) + var(--banner-h) + 10px)}
+  #over{--gap:6px}
+  h1.logo{font-size:clamp(28px,6vh,48px)}
+  .tag{margin-top:-3px;font-size:13px}
+  .statline{font-size:13px}
+  button{min-height:48px;padding:10px 16px;font-size:15px}
+  button.primary{font-size:19px;padding:12px 40px}
+  .row{gap:8px}
+  #over .row button{flex:1 1 0;min-width:0;max-width:150px;padding:8px 6px;font-size:14px}
+  .bigscore{font-size:clamp(36px,9vh,64px)}
+  .headline{font-size:clamp(18px,5.5vw,24px)}
+  .mission{padding:6px 10px;font-size:12px}
+  .missions{gap:5px}
+  .carry{padding:8px 10px;gap:6px}
+}
+
 /* small util */
 .hidden{display:none !important}
 .dimtxt{color:var(--dim);font-size:12px;max-width:300px}
@@ -223,8 +254,8 @@ button:disabled{opacity:.35; animation:none}
   </div>
   <button class="ghostbtn" id="btn-lang" style="min-height:44px;padding:8px 16px;font-size:14px">🌐 English</button>
   <button class="ghostbtn hidden" id="btn-rebirth">🌀 REBIRTH — permanent XP boost</button>
-  <div class="missions" id="s-missions"></div>
-  <button class="ghostbtn" id="btn-privacy" style="min-height:40px;padding:8px 14px;font-size:12px;font-weight:400" data-i18n="privacy">Privacy &amp; ad options</button>
+  <div class="missions fit" id="s-missions"></div>
+  <button class="ghostbtn hidden" id="btn-privacy" style="min-height:40px;padding:8px 14px;font-size:12px;font-weight:400" data-i18n="privacy">Privacy &amp; ad options</button>
 </div>
 
 <!-- ── GAME OVER SCREEN ─────────────────────────────────────────────── -->
@@ -240,7 +271,7 @@ button:disabled{opacity:.35; animation:none}
   </div>
   <button class="primary" id="btn-retry" data-i18n="play_again">TAP TO PLAY AGAIN</button>
   <!-- progress that carries over: a loss still moves you forward -->
-  <div class="carry">
+  <div class="carry fit">
     <div class="carryrow"><span id="o-xp"></span><span id="o-coins"></span></div>
     <div class="xpwrap" style="width:100%">
       <div class="xplabel"><span><span data-i18n="lvl">LVL</span> <b id="o-level">1</b></span><span id="o-xptext"></span></div>
@@ -365,6 +396,10 @@ const CONFIG = {
   FLY_SPEED: 760,               // px/s (in 480-wide virtual units)
   FLIGHT_STEP_S: 1/240,         // flight runs in fixed steps of this length, so a shot's outcome never depends on frame rate
   FLIGHT_PREDICT_MAX_S: 3,      // traffic light simulates at most this long; a flight still unresolved by then is a miss (it left the screen long before)
+  FLIGHT_OFF_SIDE_PX: 40,       // a flight ends as a miss this far past either screen side…
+  FLIGHT_OFF_BOTTOM_PX: 80,     // …this far below the screen…
+  FLIGHT_OFF_TOP_PX: 120,       // …or this far above it (checked in flightStep(), so the light sees them too). They
+                                //   must stay outside any ring (SPAWN_MARGIN_PX − MOVE_AMP_MAX − TARGET_R_BASE > −FLIGHT_OFF_SIDE_PX; test-shot.mjs)
   MISS_SLACK_PX: 10,            // a flight moving away from the ring is a miss once it is this far outside the ring's edge
   ORBIT_GAP: 26,                // dot's orbit sits this far outside the ring
   DOT_R: 9,
@@ -725,6 +760,7 @@ const DEFAULT_SAVE={
   muted:false, lowFX:false, musicOn:true,
   lang:"",                     // "" = follow ?lang= link / ETS site / device
   crew:{sess:0,last:-99,closes:0,done:false}, // email invite: visits, visit last shown, times closed, joined
+  saveCount:0,                 // save counter: +1 on every write; a tab never writes over a newer save (missing = 0)
 };
 const SHOP_CATS=["trail","skin","bg","sound","fx"];
 let S=loadSave();
@@ -759,13 +795,46 @@ function backupUnreadableSave(raw){
     if(localStorage.getItem(CONFIG.SAVE_BACKUP_KEY)==null) localStorage.setItem(CONFIG.SAVE_BACKUP_KEY, raw);
   }catch(e){ console.warn("[save] backup failed", e); }
 }
-let saveQueued=false;
+let saveQueued=0;
 function save(){ // micro-batched: many systems call save(); write once per frame
-  if(saveQueued) return; saveQueued=true;
-  setTimeout(()=>{ saveQueued=false;
-    try{ localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(S)); }
-    catch(e){ console.warn("[save] write failed", e); }
-  },0);
+  if(saveQueued) return;
+  saveQueued=setTimeout(()=>{ saveQueued=0; writeSave(); },0)||1;
+}
+/* write now (page hidden or closing: a queued write might never run) */
+function saveNow(){
+  if(saveQueued){ clearTimeout(saveQueued); saveQueued=0; }
+  writeSave();
+}
+/* Two open tabs share one save (E4). Each write bumps S.saveCount; a tab
+   whose copy is older than the stored one never writes it back: it reloads
+   the stored save instead (the change it was about to write is dropped). */
+function writeSave(){
+  try{
+    const raw=localStorage.getItem(CONFIG.SAVE_KEY);
+    const stored=storedSaveCount(raw);
+    if(stored>S.saveCount){ adoptStoredSave(); return; }
+    if(stored<0) backupUnreadableSave(raw);   // never overwrite an unreadable save without a copy
+    S.saveCount++;
+    localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(S));
+  }catch(e){ console.warn("[save] write failed", e); }
+}
+/* save counter of a stored save: 0 if none or no counter, −1 if unreadable */
+function storedSaveCount(raw){
+  if(!raw) return 0;
+  try{ const n=JSON.parse(raw).saveCount; return typeof n==="number"&&n>=0?n:0; }
+  catch(e){ return -1; }
+}
+/* load the stored save if another tab has written a newer one */
+function syncSave(){
+  try{ if(storedSaveCount(localStorage.getItem(CONFIG.SAVE_KEY))>S.saveCount) adoptStoredSave(); }
+  catch(e){ console.warn("[save] sync failed", e); }
+}
+/* Another tab wrote a newer save: load it and redraw. A run in progress
+   carries on; its best and coins are banked onto this save, never by writing
+   the old copy back (Game.bankRun pays only what's new). */
+function adoptStoredSave(){
+  S=loadSave();
+  UI.redrawSave();
 }
 
 /* XP cost of a given level — endless curve, never plateaus. */
@@ -1369,6 +1438,7 @@ const Progress={
 const Game={
   canvas:null, ctx:null,
   dpr:1, scale:1, vw:480, vh:800,      // virtual view size
+  playW:0,                             // play area width, fixed for a run (set in startRun; 0 = none)
   safeTop:0, safeBottom:0,             // safe-area + banner, in virtual units
   state:"menu",                        // menu | playing | dying | over | paused
   camY:0,
@@ -1382,6 +1452,7 @@ const Game={
   paidScore:0, paidPerfects:0, paidXP:0, payouts:0,
   payoutCoins:0, payoutXP:0,           // what the latest game over added
   runXPBonus:0, doubleXPUsed:false,    // rewarded 2× XP: once per run
+  bestBeforeBank:null,                 // S.best before bankRun() raised it mid-run (game-over headline)
 
   cur:null, next:null, prevRing:null,  // ring objects
   rings:0,                       // rings passed this run (n); drives difficulty (reset in startRun)
@@ -1406,7 +1477,13 @@ const Game={
     this.ctx=this.canvas.getContext("2d");
     for(let i=0;i<12;i++) this.floats.push({on:false,x:0,y:0,txt:"",life:0,maxLife:1,color:"#fff",size:16,world:true});
     this.resize();
-    window.addEventListener("resize",()=>this.resize());
+    // A screen-size change mid-run (rotation, split screen, desktop window)
+    // pauses the run; the play area keeps its width until the run ends (E7).
+    window.addEventListener("resize",()=>{
+      const w=window.innerWidth, h=window.innerHeight, changed=w!==this.cssW||h!==this.cssH;
+      this.resize();
+      if(changed&&this.state==="playing") UI.pause();
+    });
     // Input: pointerdown covers touch + mouse with zero delay
     // (touch-action:none in CSS suppresses browser gestures).
     this.canvas.addEventListener("pointerdown",e=>{e.preventDefault();this.onTap();},{passive:false});
@@ -1427,6 +1504,7 @@ const Game={
     // by that poisons vw/vh with NaN and crashes the renderer. Keep the
     // last good size and wait for the next real resize event.
     if(!(cssW>0&&cssH>0)) return;
+    this.cssW=cssW; this.cssH=cssH;
     // Cap DPR: cheap-GPU phones burn fill-rate fast; lowFX drops to 1.
     this.dpr=S.lowFX?1:Math.min(window.devicePixelRatio||1,CONFIG.DPR_CAP);
     this.canvas.width=Math.round(cssW*this.dpr);
@@ -1434,13 +1512,25 @@ const Game={
     // Fit by width on phones (portrait), but never let the view get
     // shorter than VIRTUAL_MIN_H — on tablets/landscape/desktop the world
     // widens instead, so the next ring can't spawn off the top edge.
-    this.scale=Math.min(cssW/CONFIG.VIRTUAL_W, cssH/CONFIG.VIRTUAL_MIN_H);
+    this.fit(cssW,cssH);
+    this.buildStars();
+  },
+  /* fit the view again for the current state (no new canvas); new stars only if the width changed */
+  refit(){
+    if(!(this.cssW>0)) return;
+    const vw=this.vw; this.fit(this.cssW,this.cssH);
+    if(this.vw!==vw) this.buildStars();
+  },
+  /* view size in virtual units. During a run the whole play area stays in
+     view at its run-start width, so rings never end up off screen (E7). */
+  fit(cssW,cssH){
+    const w=this.state!=="menu"&&this.playW>0?this.playW:CONFIG.VIRTUAL_W;
+    this.scale=Math.min(cssW/w, cssH/CONFIG.VIRTUAL_MIN_H);
     this.vw=cssW/this.scale;
     this.vh=cssH/this.scale;
     // safe-area probes → virtual units, so the HUD clears notches & banner
     this.safeTop=($("probe-top").offsetHeight||0)/this.scale;
     this.safeBottom=($("probe-bottom").offsetHeight||0)/this.scale;
-    this.buildStars();
   },
   buildStars(){
     // Static parallax starfield, generated once per resize (not per frame).
@@ -1473,14 +1563,17 @@ const Game={
     let a=rand(-cone,cone);
     let x=this.cur.x+Math.sin(a)*dist;
     const margin=CONFIG.SPAWN_MARGIN_PX;
-    if(x<margin||x>this.vw-margin) { a=-a; x=this.cur.x+Math.sin(a)*dist; }
-    x=clamp(x,margin,this.vw-margin);
+    if(x<margin||x>this.playW-margin) { a=-a; x=this.cur.x+Math.sin(a)*dist; }
+    x=clamp(x,margin,this.playW-margin);
     const y=this.cur.y-Math.cos(a)*dist;
     this.next=this.makeRing(x,y,this.targetR(n),n);
   },
 
   startRun(){
     this.state="playing";
+    // a new run takes the play area's width from the screen as it is now
+    this.playW=0; this.refit();
+    this.playW=this.vw;
     this.score=0; this.combo=1; this.peakCombo=1; this.perfectRow=0; this.revived=false;
     this.beatBestThisRun=false; this.word.age=9;
     this.rings=0; this.savesLeft=CONFIG.FREE_SAVES_PER_RUN;
@@ -1489,13 +1582,14 @@ const Game={
     this.paidScore=0; this.paidPerfects=0; this.paidXP=0; this.payouts=0;
     this.payoutCoins=0; this.payoutXP=0;
     this.runXPBonus=0; this.doubleXPUsed=false;
+    this.bestBeforeBank=null;
     // a run counts once, here: a revive continues it, it doesn't start one
     S.runsPlayed++;
     Missions.snapshot();
     Missions.progress({run:true});
     save();
-    this.cur=this.makeRing(this.vw/2, 0, CONFIG.TARGET_R_BASE, 0);
-    this.camY=this.cur.y-this.vh*0.62;
+    this.cur=this.makeRing(this.playW/2, 0, CONFIG.TARGET_R_BASE, 0);
+    this.camY=this.camTarget();
     this.prevRing=null;
     this.spawnNext();
     const d=this.dot;
@@ -1506,6 +1600,7 @@ const Game={
     UI.showScreen(null);
     $("btn-pause").style.display="block";
     Music.play("game");
+    Ads.onRunStart();
   },
 
   /* what would a release RIGHT NOW score? Flies a copy of the shot
@@ -1516,7 +1611,7 @@ const Game={
     const d=this.dot, ring=this.next;
     if(d.mode!=="orbit"||!ring) return null;
     const s=this.sim, h=CONFIG.FLIGHT_STEP_S;
-    launchFlight(s,d.x,d.y,d.angle,d.dir);
+    this.launch(s);
     let t=this.time;
     for(let i=0, n=Math.ceil(CONFIG.FLIGHT_PREDICT_MAX_S/h); i<n; i++){
       t+=h;
@@ -1532,10 +1627,23 @@ const Game={
     const d=this.dot;
     if(d.mode!=="orbit") return;
     // Release: fly along the orbit tangent, in fixed steps from now.
-    launchFlight(d,d.x,d.y,d.angle,d.dir);
+    this.launch(d);
     d.mode="fly"; d.simT=this.time; d.acc=0;
     Audio2.release(); Haptics.tap();
   },
+
+  /* set flight f (the dot or the light's copy) off from the dot, with the
+     off-screen bounds of this view: the play width and the camera's resting
+     place for the current ring. Fixed for the flight, so the light sees the
+     same bounds as the real shot. */
+  launch(f){
+    const d=this.dot, top=this.camTarget();
+    launchFlight(f,d.x,d.y,d.angle,d.dir);
+    f.offL=-CONFIG.FLIGHT_OFF_SIDE_PX; f.offR=this.playW+CONFIG.FLIGHT_OFF_SIDE_PX;
+    f.offT=top-CONFIG.FLIGHT_OFF_TOP_PX; f.offB=top+this.vh+CONFIG.FLIGHT_OFF_BOTTOM_PX;
+  },
+  /* where the camera rests: the current ring ~62% down the screen */
+  camTarget(){ return this.cur.y-this.vh*0.62; },
 
   /* dot captured by `next` ring; perp = straight-line closest-approach
      distance to the ring's center → hit quality + near-miss feedback. */
@@ -1642,6 +1750,25 @@ const Game={
     this.payouts++;
     return coins;
   },
+  /* Bank the run so far: the best-score update and payout() coins, once
+     (payout pays only what's new since the run's last payout). The one path
+     for game over and for every way out of a run without a death (E5). */
+  bankRun(){
+    if(this.score>S.best){
+      if(this.bestBeforeBank===null) this.bestBeforeBank=S.best;
+      S.best=this.score;
+    }
+    S.coins+=this.payout();
+    save();
+  },
+  /* leaving a run without a death (pause → Home / Restart, page hidden or
+     closed): bank it if there is one in progress and something new to bank */
+  leaveRun(){
+    if(this.state!=="playing"&&this.state!=="paused"&&this.state!=="dying") return;
+    if(this.score===this.paidScore&&this.runPerfects===this.paidPerfects&&this.score<=S.best) return;
+    if(this.score>S.best) this.beatBestThisRun=true;   // no second "NEW BEST!" for the best just banked
+    this.bankRun();
+  },
   /* rewarded 2× XP: once per run; doubles the landing XP, never a bonus */
   doubleXP(){
     if(this.doubleXPUsed) return 0;
@@ -1680,6 +1807,7 @@ const Game={
     $("btn-pause").style.display="block";
     Awake.on();
     Music.play("game");
+    Ads.onRunStart();
   },
 
   float(x,y,txt,color,size){
@@ -1743,9 +1871,7 @@ const Game={
         d.acc-=h; d.simT+=h;
         const res=flightStep(d,ring,d.simT,h);
         if(res===FLIGHT_CAPTURE){ this.capture(d.perp); break; }
-        // off-screen only ever ends a flight that can no longer reach the ring
-        const off=d.x<-40||d.x>this.vw+40||d.y-this.camY>this.vh+80||d.y-this.camY<-120;
-        if(res===FLIGHT_MISS||off){
+        if(res===FLIGHT_MISS){
           const margin=Math.max(0,d.minDist-ring.r);
           if(this.savesLeft>0) this.freeSave(margin); else this.die(margin);
           break;
@@ -1757,7 +1883,7 @@ const Game={
     }
 
     // camera eases so current ring rests ~62% down the screen
-    const targetCam=this.cur.y-this.vh*0.62;
+    const targetCam=this.camTarget();
     this.camY=lerp(this.camY,targetCam,1-Math.exp(-dt*4));
   },
 };
@@ -1773,7 +1899,8 @@ const FLIGHT_FLYING=0, FLIGHT_CAPTURE=1, FLIGHT_MISS=2;
 function ringXAt(ring,t){
   return ring.moveAmp>0?ring.baseX+Math.sin(t*ring.moveSpeed+ring.movePhase)*ring.moveAmp:ring.baseX;
 }
-/* set a flight (the dot, or the look-ahead copy) off along the orbit tangent */
+/* set a flight (the dot, or the look-ahead copy) off along the orbit tangent;
+   Game.launch() adds its off-screen bounds (offL/offR/offT/offB, world units) */
 function launchFlight(f,x,y,angle,dir){
   f.x=x; f.y=y;
   f.vx=-Math.sin(angle)*dir*CONFIG.FLY_SPEED; f.vy=Math.cos(angle)*dir*CONFIG.FLY_SPEED;
@@ -1796,6 +1923,8 @@ function flightStep(f,ring,t,h){
     f.perp=Math.min(perp,f.minDist);
     return FLIGHT_CAPTURE;
   }
+  // off screen: only ever ends a flight that can no longer reach the ring
+  if(f.x<f.offL||f.x>f.offR||f.y<f.offT||f.y>f.offB) return FLIGHT_MISS;
   const movingAway=((rx-f.x)*f.vx+(ry-f.y)*f.vy)<0;
   if(movingAway&&Math.hypot(f.x-rx,f.y-ry)>ring.r+CONFIG.MISS_SLACK_PX) return FLIGHT_MISS;
   return FLIGHT_FLYING;
@@ -2219,7 +2348,7 @@ const UI={
     });
     $("btn-pause").addEventListener("click",()=>this.pause());
     $("btn-resume").addEventListener("click",()=>this.resume());
-    $("btn-p-restart").addEventListener("click",()=>{ Audio2.ui(); Game.startRun(); });
+    $("btn-p-restart").addEventListener("click",()=>{ Audio2.ui(); Game.leaveRun(); Game.startRun(); });
     $("btn-p-home").addEventListener("click",()=>{ Audio2.ui(); this.home(); });
     $("btn-sound").addEventListener("click",()=>{
       S.muted=!S.muted; save(); this.refreshHome();
@@ -2295,12 +2424,15 @@ const UI={
     for(const id of ["start","over","pause","unlocks"])
       $(id).classList.toggle("hidden",id!==name);
     if(name!=="over") Crew.close(false);   // a new run / home quietly closes the email card
+    if(name==="start"||name==="over") Ads.onSafeScreen(); // a consent form that had to wait
     if(name!==null) $("btn-pause").style.display="none";
   },
   home(){
-    Game.state="menu"; Awake.off();
+    Game.leaveRun();          // pause → Home (button or hardware back) banks the run
+    Game.state="menu"; Awake.off(); Game.refit();
     Music.play("menu");
     this.refreshHome(); this.showScreen("start");
+    Ads.onMenu();
   },
   refreshHome(){
     $("s-best").textContent=S.best;
@@ -2333,6 +2465,16 @@ const UI={
     }
   },
 
+  /* another tab's save was loaded: redraw whatever screen is showing */
+  redrawSave(){
+    this.refreshHome();
+    if(!$("unlocks").classList.contains("hidden")) this.renderUnlocks();
+    if(Game.state==="over"){
+      this.showPayout(false); this.gameOverXPRefresh();
+      $("btn-coinrevive").classList.toggle("hidden",S.coins<Game.nextRevivePrice());
+    }
+  },
+
   pause(){
     if(Game.state!=="playing") return;
     Game.state="paused";
@@ -2345,35 +2487,38 @@ const UI={
     $("btn-pause").style.display="block";
     Audio2.ensure(); Awake.on();
     Game.state="playing";
+    Ads.onRunStart();
   },
 
   gameOver(){
     Game.state="over";
     Awake.off();
     const score=Game.score;
-    const wasBest=score>S.best, prevBest=S.best;
+    // the best as it was before this run banked part of itself (pause, hidden)
+    const prevBest=Game.bestBeforeBank??S.best, wasBest=score>prevBest;
     // near-miss feedback: the "one more run" hook
     const m=Game.missMargin;
     $("o-miss").textContent = m!==null ? tr("missed_by",{n:Math.max(1,Math.round(m))}) : "";
     // headline = the "so close, again!" hook, shown first and biggest
-    const gap=S.best-score, head=$("o-head");
+    const gap=prevBest-score, head=$("o-head");
     head.classList.remove("calm");
-    if(wasBest&&S.best>0)                   head.textContent=tr("head_new_best");
+    if(wasBest&&prevBest>0)                 head.textContent=tr("head_new_best");
     else if(wasBest)                        head.textContent=tr("head_first");
     else if(gap===0)                        head.textContent=tr("head_tied");
-    else if(gap<=Math.max(CONFIG.OVER_ONLY_GAP_MIN,Math.ceil(S.best*CONFIG.OVER_ONLY_GAP_FRAC))) head.textContent=tr("head_only",{n:gap});
+    else if(gap<=Math.max(CONFIG.OVER_ONLY_GAP_MIN,Math.ceil(prevBest*CONFIG.OVER_ONLY_GAP_FRAC))) head.textContent=tr("head_only",{n:gap});
     else if(m!==null&&m<=CONFIG.NEAR_MISS_SHOW_PX)    head.textContent=tr("so_close");
-    else { head.textContent=tr("head_calm",{n:S.best}); head.classList.add("calm"); }
+    else { head.textContent=tr("head_calm",{n:prevBest}); head.classList.add("calm"); }
     // ghost bar: this run vs best, marker = previous run
-    const ref=Math.max(S.best,score,1);
+    const ref=Math.max(prevBest,score,1);
     $("o-you").style.width=`${clamp(score/ref*100,0,100)}%`;
     $("o-mark").style.left=`${clamp(S.lastRun/ref*100,0,100)}%`;
-    $("o-bestn").textContent=Math.max(S.best,score);
-    if(wasBest){ S.best=score; Audio2.unlock(); }
+    $("o-bestn").textContent=Math.max(prevBest,score);
+    if(wasBest) Audio2.unlock();
     this.countUp($("o-score"),score);
-    // coin payout: score-scaled + a bonus per PERFECT landed, only for
-    // what this run earned since its last payout (revives pay once)
-    S.coins+=Game.payout();
+    // best score and coin payout (score-scaled + a bonus per PERFECT), only
+    // for what this run earned since its last payout (revives pay once)
+    Game.bankRun();
+    Game.bestBeforeBank=null;   // a revive's next game over compares with this best
     this.showPayout(false);
     $("o-level").textContent=S.level;
     const need=xpForLevel(S.level);
@@ -2382,11 +2527,10 @@ const UI={
     // revive paths (both resolve BEFORE any pending interstitial):
     // ad continue once per run; coin continue at an escalating price
     // offers you can't take are hidden, not greyed out — less clutter
-    if(Ads.plugin()) $("btn-continue").classList.toggle("hidden",Game.revived||!Ads.rewardedReady());
+    this.adButtons();
     const revPrice=Game.nextRevivePrice();
     $("o-revcost").textContent=revPrice;
     $("btn-coinrevive").classList.toggle("hidden",S.coins<revPrice);
-    $("btn-doublexp").disabled=Game.doubleXPUsed||Game.runXPGained<=0||!Ads.rewardedReady();
     S.lastRun=score;
     S.deaths++;              // every death (interstitial cadence); runs count in startRun
     Missions.progress({score});
@@ -2397,6 +2541,13 @@ const UI={
     Music.play("game");        // keep the energy up — next run is one tap away
     Ads.onGameOver();       // marks interstitial pending; fires only after revive is resolved
     Crew.maybeOffer(wasBest&&prevBest>=CONFIG.CREW_NEW_BEST_MIN, Game.peakCombo>=CONFIG.COMBO_MAX);
+  },
+
+  /* game-over CONTINUE (ad) and 2× XP from the rewarded ad's state now;
+     re-run by Ads whenever that state changes on the game-over screen */
+  adButtons(){
+    if(Ads.plugin()) $("btn-continue").classList.toggle("hidden",Game.revived||!Ads.rewardedReady());
+    $("btn-doublexp").disabled=Game.doubleXPUsed||Game.runXPGained<=0||!Ads.rewardedReady();
   },
 
   /* game-over XP and coin lines: what this payout added; after a revive
@@ -2573,8 +2724,11 @@ const UI={
    never crashes and never even touches ad code paths.
 
    Placement policy:
-   · Banner       → anchored bottom, shown once at app start; its height
-                    is fed into --banner-h so no UI sits behind it.
+   · Banner       → anchored bottom, on menus and game over only: hidden
+                    while a run is on screen (the whole screen is the tap
+                    target, so a banner there invites accidental clicks),
+                    back on game over and home (onRunStart / onMenu). Its
+                    height is fed into --banner-h so no UI sits behind it.
    · Interstitial → on game-over, only every Nth death
                     (CONFIG.ADS_INTERSTITIAL_EVERY_N_DEATHS) AND at most
                     once per ADS_INTERSTITIAL_MIN_INTERVAL_S seconds —
@@ -2591,7 +2745,11 @@ const UI={
                     (offline) it retries with the ads backoff. "Privacy &
                     ad options" re-shows the form and re-checks.
    · Cap          → at most ADS_INTERSTITIAL_MAX_PER_SESSION interstitials
-                    per session, on top of the cadence and interval.
+                    per session, on top of the cadence and interval. The
+                    interval counts from launch too: no interstitial in a
+                    new player's first ADS_INTERSTITIAL_MIN_INTERVAL_S.
+   · Privacy      → "Privacy & ad options" shows only where UMP says a
+                    privacy entry point is required.
    ═══════════════════════════════════════════════════════════════════════ */
 const Ads={
   interstitialLoaded:false, rewardedLoaded:false,
@@ -2599,12 +2757,18 @@ const Ads={
   interstitialPending:false,   // cadence-eligible, waiting on the revive decision
   interstitialsShown:0,        // this session, for ADS_INTERSTITIAL_MAX_PER_SESSION
   canRequest:false,            // UMP says ads may be requested (canRequestAds)
+  formPending:false,           // consent form needed but waiting for a safe screen (or it failed to load)
   started:false,               // SDK initialized, listeners added (once)
+  bannerUp:false,              // showBanner done (the banner exists; it may be hidden)
+  bannerH:0,                   // last banner height reported, restored at once on resume
+  privacyRequired:false,       // UMP: the privacy options entry point is required
   retry:{ interstitial:{delay:0,timer:0}, rewarded:{delay:0,timer:0}, consent:{delay:0,timer:0} }, // failure backoff
 
   plugin(){ return (CONFIG.ADS_ENABLED && window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.AdMob) || null; },
 
   async init(){
+    // the interstitial interval counts from launch (once; init also re-runs on a consent retry)
+    if(!this.lastInterstitialAt) this.lastInterstitialAt=Date.now();
     const AdMob=this.plugin();
     if(!AdMob){ console.log("[ads] AdMob plugin not available — ads disabled (browser/dev mode)"); return; }
     await this.checkConsent();
@@ -2617,17 +2781,89 @@ const Ads={
          failed check (offline) retries with backoff, then starts ads. ── */
   async checkConsent(){
     const AdMob=this.plugin(); if(!AdMob) return;
-    try{
-      let info=await AdMob.requestConsentInfo({});
-      if(info?.isConsentFormAvailable && info?.status==="REQUIRED") info=await AdMob.showConsentForm();
-      this.canRequest=info?.canRequestAds===true;
-      this.retryReset("consent");
-      if(!this.canRequest) console.log("[ads] consent doesn't allow ads — none requested");
-    }catch(e){
+    let info;
+    try{ info=await AdMob.requestConsentInfo({}); }
+    catch(e){
       this.canRequest=false;
       console.warn("[ads] consent check failed — no ads until it succeeds",e);
-      this.retryLater("consent",e);
+      this.retryLater("consent",e);       // retries the check only, never the form
+      return;
     }
+    this.retryReset("consent");
+    if(info?.isConsentFormAvailable && info?.status==="REQUIRED"){
+      // never open the form over a run: wait for the home or game-over screen
+      if(!this.safeForForm()) this.formPending=true;
+      else{
+        this.formPending=false;
+        try{ info=await AdMob.showConsentForm(); }
+        catch(e){ this.formPending=true; console.warn("[ads] consent form failed — will try on the next home/game-over screen",e); }
+      }
+    }
+    this.canRequest=info?.canRequestAds===true;
+    if(!this.canRequest) console.log("[ads] consent doesn't allow ads — none requested");
+    this.privacyRequired=info?.privacyOptionsRequirementStatus==="REQUIRED";
+    $("btn-privacy").classList.toggle("hidden",!this.privacyRequired);
+  },
+  /* the consent form may only open on the home or game-over screen */
+  safeForForm(){ return Game.state==="menu"||Game.state==="over"; },
+  /* UI.showScreen("start"/"over"): a form that had to wait can open now */
+  async onSafeScreen(){
+    if(!this.formPending||!this.plugin()) return;
+    await this.checkConsent();
+    await this.afterConsent();
+  },
+  /* after consent changes: start ads, or bring them back after a re-allow */
+  async afterConsent(){
+    if(!this.canRequest) return;
+    if(!this.started) await this.start();
+    else await this.resume();
+  },
+  /* consent was withdrawn and given again in the same session: banner back
+     (unless Remove Ads), both full-screen formats reloaded */
+  async resume(){
+    const AdMob=this.plugin(); if(!AdMob||!this.started||!this.canRequest) return;
+    if(!S.removeAds){
+      await this.bannerOn();
+      this.prepInterstitial();
+    }
+    this.prepRewarded();
+  },
+  /* banner on: menus and game over (a run in progress waits for onMenu) */
+  async bannerOn(){
+    const AdMob=this.plugin();
+    if(!AdMob||!this.started||!this.canRequest||S.removeAds||this.inRun()) return;
+    try{
+      if(this.bannerUp){ this.setBannerSpace(this.bannerH); await AdMob.resumeBanner(); }
+      else{
+        this.bannerUp=true;
+        try{ await AdMob.showBanner(this.bannerOptions()); }
+        catch(e){ this.bannerUp=false; throw e; }   // not created: the next menu tries again
+      }
+    }catch(e){ console.warn("[ads] banner failed",e); }
+  },
+  /* banner off for a run; its space goes back to the game at once */
+  async bannerOff(){
+    const AdMob=this.plugin(); if(!AdMob||!this.bannerUp) return;
+    this.setBannerSpace(0);
+    try{ await AdMob.hideBanner(); }
+    catch(e){ console.warn("[ads] banner hide failed",e); }
+  },
+  /* the banner was destroyed (Remove Ads, consent withdrawn): space back */
+  bannerGone(){ this.bannerUp=false; this.setBannerSpace(0); },
+  setBannerSpace(h){
+    document.documentElement.style.setProperty("--banner-h",h+"px");
+    Game.resize();
+  },
+  /* a run is on screen (dying = the slow-mo before game over): no banner */
+  inRun(){ return Game.state==="playing"||Game.state==="paused"||Game.state==="dying"; },
+  /* a run starts, resumes or continues (startRun, revive, resume from pause) */
+  onRunStart(){ this.bannerOff(); },
+  /* home or game over: banner back */
+  onMenu(){ this.bannerOn(); },
+  /* game-over CONTINUE / 2× XP follow the rewarded ad's real state */
+  refreshAdButtons(){ if(Game.state==="over") UI.adButtons(); },
+  bannerOptions(){
+    return { adId: CONFIG.BANNER_AD_UNIT_ID, adSize: "ADAPTIVE_BANNER", position: "BOTTOM_CENTER", margin: 0, isTesting: CONFIG.ADS_TESTING_MODE };
   },
 
   async start(){
@@ -2642,30 +2878,27 @@ const Ads={
       AdMob.addListener("bannerAdSizeChanged",(size)=>{
         // reserve layout space so the banner never covers game UI
         const h=clamp(Math.round(size?.height||0),0,140);
-        document.documentElement.style.setProperty("--banner-h",h+"px");
-        Game.resize();
+        if(h>0) this.bannerH=h;
+        // a banner that finished loading after a run started: keep it off
+        if(this.inRun()){ if(h>0) this.bannerOff(); return; }
+        this.setBannerSpace(h);
       });
       AdMob.addListener("interstitialAdLoaded",()=>{ this.interstitialLoaded=true; this.retryReset("interstitial"); });
       AdMob.addListener("interstitialAdFailedToLoad",(err)=>{ this.interstitialLoaded=false; this.retryLater("interstitial",err); });
       AdMob.addListener("interstitialAdDismissed",()=>{ this.interstitialLoaded=false; this.prepInterstitial(); });
-      AdMob.addListener("onRewardedVideoAdLoaded",()=>{ this.rewardedLoaded=true; this.retryReset("rewarded"); });
-      AdMob.addListener("onRewardedVideoAdFailedToLoad",(err)=>{ this.rewardedLoaded=false; this.retryLater("rewarded",err); });
+      AdMob.addListener("onRewardedVideoAdLoaded",()=>{ this.rewardedLoaded=true; this.retryReset("rewarded"); this.refreshAdButtons(); });
+      AdMob.addListener("onRewardedVideoAdFailedToLoad",(err)=>{ this.rewardedLoaded=false; this.retryLater("rewarded",err); this.refreshAdButtons(); });
       AdMob.addListener("onRewardedVideoAdReward",()=>{ this.grantPendingReward(); });
-      AdMob.addListener("onRewardedVideoAdDismissed",()=>{ this.rewardedLoaded=false; this.pendingReward=null; this.prepRewarded(); });
+      AdMob.addListener("onRewardedVideoAdDismissed",()=>{ this.rewardedLoaded=false; this.pendingReward=null; this.refreshAdButtons(); this.prepRewarded(); });
 
-      /* ── 4. Banner up immediately, full-screen formats pre-loaded.
+      /* ── 4. Banner up now (unless a run is on screen: then on the next
+             menu), full-screen formats pre-loaded.
              Remove-Ads IAP suppresses banner + interstitial ONLY —
              rewarded ads stay live (players opt in for the reward). ── */
       if(S.removeAds){
         console.log("[ads] Remove-Ads owned — banner/interstitial suppressed");
       }else{
-        await AdMob.showBanner({
-          adId: CONFIG.BANNER_AD_UNIT_ID,
-          adSize: "ADAPTIVE_BANNER",
-          position: "BOTTOM_CENTER",
-          margin: 0,
-          isTesting: CONFIG.ADS_TESTING_MODE,
-        });
+        await this.bannerOn();
         // the boot purchase check (Billing.reconcile) runs in parallel and
         // may have restored Remove Ads while the banner was loading
         if(S.removeAds) this.applyRemoveAds();
@@ -2716,6 +2949,7 @@ const Ads={
      here. The revive decision resolves first (see reviveDeclined /
      showRewarded); the interstitial fires only after it. */
   onGameOver(){
+    this.onMenu();                    // banner back on the game-over screen
     const AdMob=this.plugin();
     if(!AdMob){ console.log("[ads] (no-op) interstitial check, death #"+S.deaths); return; }
     const everyN=CONFIG.ADS_INTERSTITIAL_EVERY_N_DEATHS;
@@ -2767,7 +3001,7 @@ const Ads={
     if(kind==="doublexp"){
       const extra=Game.doubleXP();
       UI.showPayout(true);
-      $("btn-doublexp").disabled=true;
+      this.refreshAdButtons();
       UI.toast(tr("bonus_xp",{n:extra}),true);
       UI.gameOverXPRefresh?.();
     }else if(kind==="continue"){
@@ -2784,8 +3018,7 @@ const Ads={
     const AdMob=this.plugin(); if(!AdMob) return;
     try{
       await AdMob.removeBanner();
-      document.documentElement.style.setProperty("--banner-h","0px");
-      Game.resize();
+      this.bannerGone();
     }catch(e){ console.warn("[ads] banner removal failed",e); }
   },
 
@@ -2801,10 +3034,10 @@ const Ads={
     // the player may have changed their choice: re-check, then start or stop
     const was=this.canRequest;
     await this.checkConsent();
-    if(this.canRequest&&!this.started) await this.start();
+    if(this.canRequest&&!was) await this.afterConsent();
     else if(was&&!this.canRequest){
       this.interstitialPending=false; this.interstitialLoaded=false; this.rewardedLoaded=false;
-      try{ await AdMob.removeBanner(); document.documentElement.style.setProperty("--banner-h","0px"); Game.resize(); }
+      try{ await AdMob.removeBanner(); this.bannerGone(); }
       catch(e){ console.warn("[ads] banner removal failed",e); }
     }
   },
@@ -2817,12 +3050,16 @@ const Ads={
 
    Products (all placeholder IDs in CONFIG):
    · Coin packs   → consumables, repeat-purchasable, grant into S.coins
-                    (the same save the shop already spends from).
+                    (the same save the shop already spends from). Bought
+                    with isConsumable:false, granted, THEN consumed by us
+                    (consumePurchase), so a killed app never loses a pack.
    · Remove Ads   → non-consumable, persisted as S.removeAds; kills
                     banner + interstitial ONLY. Rewarded ads are exempt
                     by design — players opt into those for rewards.
    · Restore      → Play requires non-consumables to be restorable;
                     re-grants Remove-Ads found in purchase history.
+   · Reconcile    → at boot: pays unpaid coin packs, acknowledges a
+                    Remove Ads purchase that cleared after being pending.
    Test with Play's License Testing accounts (Play Console → Settings →
    License testing) — testers see test-card purchase flows, no charge.
    ═══════════════════════════════════════════════════════════════════════ */
@@ -2852,8 +3089,17 @@ const Billing={
     const NP=this.plugin(); if(!NP) return {removeAds:false};
     const res=await NP.getPurchases({ productType:"inapp" });
     const list=Array.isArray(res?.purchases)?res.purchases:[];
-    const removeAds=list.some(t=>t?.productIdentifier===CONFIG.IAP_REMOVE_ADS_PRODUCT_ID && this.completed(t));
+    const ra=list.find(t=>t?.productIdentifier===CONFIG.IAP_REMOVE_ADS_PRODUCT_ID && this.completed(t));
+    const removeAds=!!ra;
     if(removeAds) this.grantRemoveAds(silent);
+    // A Remove Ads purchase that was pending at buy time (cash, slow card)
+    // clears later and is only seen here. getPurchases() never acknowledges,
+    // and Play refunds an unacknowledged purchase after 3 days. On failure
+    // the next boot tries again.
+    if(ra && ra.isAcknowledged===false && ra.purchaseToken){
+      try{ await NP.acknowledgePurchase({ purchaseToken:ra.purchaseToken }); }
+      catch(e){ console.warn("[iap] acknowledge failed (retried next launch)",e); }
+    }
     // Coin packs still on the account were paid but never consumed: the
     // app died mid-flow, a pending (cash) payment cleared later, or the
     // plugin's consume failed. Pay each token once, then consume it so
@@ -2863,6 +3109,7 @@ const Billing={
       if(!this.packFor(t) || !this.completed(t)) continue;
       if(this.grantPack(t,silent)) granted++;
       if(t.purchaseToken){
+        await this.saved();
         try{ await NP.consumePurchase({ purchaseToken:t.purchaseToken }); }
         catch(e){ console.warn("[iap] consume failed (retried next launch)",e); }
       }
@@ -2877,6 +3124,9 @@ const Billing={
   isPendingError(e){ return /pending/i.test(String(e?.message||e?.errorMessage||e||"")); },
   tokenOf(t){ return t?.purchaseToken||t?.orderId||t?.transactionId||""; },
   packFor(t){ return CONFIG.IAP_COIN_PACKS.find(p=>p.productId===t?.productIdentifier)||null; },
+  /* save() writes on a 0 ms timer; timers run in order, so once this
+     resolves the grant (coins + token) is on disk. Consume only after. */
+  saved(){ return new Promise(r=>setTimeout(r,0)); },
   /* pay a completed coin-pack purchase exactly once per token */
   grantPack(t,silent){
     const pack=this.packFor(t), key=this.tokenOf(t);
@@ -2899,11 +3149,20 @@ const Billing={
     }
     try{
       // resolves only on a completed purchase; throws on cancel/failure.
-      // isConsumable:true → the plugin consumes the token so the pack can
-      // be bought again (the 7.19.3 default is false = owned forever).
-      const t=await NP.purchaseProduct({ productIdentifier:pack.productId, productType:"inapp", quantity:1, isConsumable:true });
+      // isConsumable:false: in 7.19.3 the consumable flag makes the plugin
+      // consume the token BEFORE it resolves here, so an app killed in
+      // between charges the player for coins that reconcile can never find.
+      // Instead: grant first (token saved in S.iapGranted), then consume so
+      // the pack can be bought again. If anything dies in between, the next
+      // boot's reconcile() pays the token once and consumes it.
+      const t=await NP.purchaseProduct({ productIdentifier:pack.productId, productType:"inapp", quantity:1, isConsumable:false });
       if(!this.completed(t)){ UI.toast(tr("iap_pending")); return; }
       if(!this.grantPack(t,false)) console.warn("[iap] purchase already granted, not paid again",t);
+      if(t.purchaseToken){
+        await this.saved();
+        try{ await NP.consumePurchase({ purchaseToken:t.purchaseToken }); }
+        catch(e){ console.warn("[iap] consume failed (retried next launch)",e); }
+      }
     }catch(e){
       if(this.isPendingError(e)) UI.toast(tr("iap_pending"));
       else console.warn("[iap] purchase failed/cancelled",e);
@@ -3083,13 +3342,31 @@ const Crew={
    visibility API + Capacitor App plugin when native).
    ═══════════════════════════════════════════════════════════════════════ */
 function wireLifecycle(){
+  // Hidden or closed: pause, and bank the run so far (best, coins) in case
+  // the app is killed in the background (E5). A run resumed later pays only
+  // what's new at its game over.
+  const away=()=>{ Audio2.suspend(); UI.pause(); Game.leaveRun(); saveNow(); };
+  // Back in the foreground counts as opening the game: daily streak and the
+  // silent purchase check (brief 012 #1). Both are safe to repeat.
+  let purchaseCheck=null;
+  const back=()=>{
+    syncSave();               // a tab coming back may have missed another tab's write
+    Progress.checkDaily();
+    if(Game.state==="menu") UI.refreshHome();
+    if(!purchaseCheck) purchaseCheck=Promise.resolve().then(()=>Billing.reconcile(true))
+      .catch(e=>console.warn("[iap] resume purchase check failed (silent)",e))
+      .finally(()=>{ purchaseCheck=null; });
+  };
   document.addEventListener("visibilitychange",()=>{
-    if(document.hidden){ Audio2.suspend(); UI.pause(); }
+    if(document.hidden) away(); else back();
   });
+  window.addEventListener("pagehide",()=>{ Game.leaveRun(); saveNow(); });
+  // another tab wrote the save (E4): load it rather than ever writing ours over it
+  window.addEventListener("storage",e=>{ if(e.key===CONFIG.SAVE_KEY) syncSave(); });
   const App=window.Capacitor?.Plugins?.App;
   if(App){
-    App.addListener("appStateChange",({isActive})=>{
-      if(!isActive){ Audio2.suspend(); UI.pause(); }
+    App.addListener("appStateChange",({isActive})=>{   // @capacitor/app 7.1.2: AppState {isActive}
+      if(!isActive) away(); else back();
     });
     // Android hardware back: pause instead of killing the activity mid-run.
     // "dying" (the short slow-mo before game over) ignores back, and back

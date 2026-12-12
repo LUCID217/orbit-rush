@@ -5,10 +5,13 @@
 // releases, then plays the flight with jittery frame times (30–144 fps plus
 // lag spikes) and asserts the real outcome (perfect / hit / miss) is the one
 // the light showed. Also asserts capture() scores through classifyShot().
-// Usage: node tools/test-shot.mjs   (exit 1 on failure)
+// Brief 017 (E7): a screen-size change mid-run pauses the run and keeps the
+// play area's width; shots after it still match the light (the off-screen
+// miss is inside flightStep(), so the light sees the same bounds).
+// Usage: node tools/test-shot.mjs [path/to/index.html]   (exit 1 on failure)
 import { boot } from "./boot-game.mjs";
 
-const r = boot(new Map(), { seed: 777 });
+const r = boot(new Map(), { seed: 777, file: process.argv[2] });
 if (r.error) { console.log("FAIL: game didn't boot: " + r.error.message); process.exit(1); }
 const { Game: G, CONFIG } = r;
 
@@ -77,6 +80,49 @@ const ok = (cond, msg) => { console.log((cond ? "ok:   " : "FAIL: ") + msg); if 
 ok(fails === 0, `the traffic light matched every shot's outcome (${trials - fails}/${trials})`);
 ok(["perfect", "hit", "miss"].every(a => seen.moving[a] > 20 && seen.static[a] > 5), "covered perfect, hit and miss on static and moving rings");
 ok(edges > 100, `tested ${edges} releases at the exact moment the light changes`);
+
+// 3. Screen-size change mid-run (rotation, split screen, a desktop window):
+//    the review's case starts wide (915×412) and turns tall (412×915) with
+//    the ring at x≈800. The run pauses, keeps its width, and every shot after
+//    the change, released when the light was read, matches it.
+const UI = r.run("UI");
+const sizes = [[915, 412], [412, 915], [1280, 720], [360, 800], [800, 1280], [600, 600]];
+function resizeTo([w, h]) { r.ctx.innerWidth = w; r.ctx.innerHeight = h; r.fire("resize"); }
+let resized = 0, paused = 0, keptW = 0, inView = 0, after = 0;
+const failsBefore = fails, shownBefore = mismatches.length;
+for (let i = 0; i < 120; i++) {
+  const from = sizes[i % 2 === 0 ? 0 : Math.floor(rnd() * sizes.length)];
+  const to = sizes[i % 2 === 0 ? 1 : Math.floor(rnd() * sizes.length)];
+  if (from === to) continue;
+  G.state = "menu"; resizeTo(from);
+  setUp(i % 3 === 0 ? 0 : CONFIG.MOVE_START_N + Math.floor(rnd() * 40));
+  for (let t = 0, n = rnd() * 2; t < n; t += 1 / 60) step(1 / 60);
+  const w0 = G.vw;
+  G.predictRelease();                                  // the light the player saw…
+  resizeTo(to); resized++;                             // …then the screen changes
+  if (G.state === "paused") paused++;
+  UI.resume();
+  if (Math.abs((G.playW ?? G.vw) - w0) < 1e-9 && G.vw >= w0 - 1e-9) keptW++;
+  if (G.cur.x >= 0 && G.cur.x <= G.vw && G.next.x >= 0 && G.next.x <= G.vw) inView++;
+  for (let k = 0; k < 3 && G.state === "playing"; k++) {   // the rest of the run plays on
+    for (let t = 0, n = rnd(); t < n; t += 1 / 60) step(1 / 60);
+    record(G.rings >= CONFIG.MOVE_START_N ? "moving" : "static", shoot(), `after resize ${from.join("×")}→${to.join("×")}`);
+    after++;
+  }
+}
+G.state = "menu"; resizeTo([480, 800]);
+for (const m of mismatches.slice(shownBefore)) console.log("      " + m);
+ok(fails === failsBefore, `the light matched every shot after a mid-run screen-size change (${after} shots)`);
+ok(paused === resized, `a screen-size change mid-run pauses the run (${paused}/${resized})`);
+ok(keptW === resized, `the play area keeps its width for the rest of the run (${keptW}/${resized})`);
+ok(inView === resized, `both rings stay on screen after the change (${inView}/${resized})`);
+
+// The off-screen bounds must stay outside every ring: they only ever end a
+// flight that can no longer reach it (review 011 #3, now inside flightStep()).
+{
+  const edge = CONFIG.SPAWN_MARGIN_PX - CONFIG.MOVE_AMP_MAX - CONFIG.TARGET_R_BASE;
+  ok(edge > -CONFIG.FLIGHT_OFF_SIDE_PX, `a ring's outer edge (x ≥ ${edge}) stays inside the side bound (−${CONFIG.FLIGHT_OFF_SIDE_PX})`);
+}
 
 // capture() scores through classifyShot(): at the perfect threshold exactly.
 setUp(0);

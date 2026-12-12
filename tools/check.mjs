@@ -107,12 +107,23 @@ if (CONFIG) {
   }
   if (prepares.length) ok(`${prepares.length} AdMob prepare call(s), each with a FailedToLoad listener`);
 
-  // @capgo/native-purchases 7.19.3: consumables need isConsumable:true or Play
-  // treats the pack as owned forever (one purchase per player, ever).
-  const coinBuy = html.match(/async\s+buyCoinPack\s*\([\s\S]*?\{[\s\S]*?purchaseProduct\(\s*\{([^}]*)\}/);
-  if (!coinBuy) fail("Billing.buyCoinPack purchaseProduct({...}) call not found");
-  else if (!/isConsumable\s*:\s*true/.test(coinBuy[1])) fail("coin packs are bought without isConsumable:true: each pack can only ever be bought once");
-  else ok("coin packs are bought as consumables");
+  // @capgo/native-purchases 7.19.3 (brief 016): isConsumable:true makes the
+  // plugin consume the token before purchaseProduct() resolves, so an app
+  // killed in between charges the player and reconcile() can never pay it.
+  // Coin packs are bought non-consumable, granted, then consumed by Billing.
+  const billing = html.match(/const\s+Billing\s*=\s*\{([\s\S]*?)\n\};/);
+  if (!billing) fail("Billing object not found");
+  else if (/isConsumable\s*:\s*true/.test(billing[1])) fail("isConsumable:true is used in Billing: the plugin would consume a coin pack before the game grants it");
+  else ok("Billing never asks the plugin to consume (isConsumable:true absent)");
+  const coinBuy = html.match(/async\s+buyCoinPack\s*\([^)]*\)\s*\{([\s\S]*?)\n  \},/);
+  if (!coinBuy) fail("Billing.buyCoinPack() not found");
+  else {
+    const body = coinBuy[1];
+    const iBuy = body.indexOf("purchaseProduct("), iGrant = body.indexOf("grantPack("), iConsume = body.indexOf("consumePurchase(");
+    if (iBuy < 0) fail("Billing.buyCoinPack purchaseProduct({...}) call not found");
+    else if (iGrant < 0 || iConsume < 0 || !(iBuy < iGrant && iGrant < iConsume)) fail("buyCoinPack must call grantPack() before consumePurchase(): a pack consumed before it is granted can be lost");
+    else ok("coin packs are granted before they are consumed");
+  }
   // Remove Ads is non-consumable: consuming it would make it unrestorable.
   const raBuy = html.match(/async\s+buyRemoveAds\s*\([\s\S]*?\{[\s\S]*?purchaseProduct\(\s*\{([^}]*)\}/);
   if (raBuy && /isConsumable\s*:\s*true/.test(raBuy[1])) fail("Remove Ads is bought with isConsumable:true: it would be consumed and could never be restored");
@@ -149,6 +160,7 @@ if (/\bstructuredClone\(/.test(html)) fail("structuredClone() is used (needs Web
     "spawnNext()": region("spawnNext(){", "startRun(){"),
     "Missions.gen()/ensure()": region("gen(seed){", "save();", "const Missions"),
     "Progress.checkDaily()": region("checkDaily(){", "save();", "const Progress"),
+    "Game.update() flight": region("}else{ // fly:", "// trail:"),
   };
   for (const [name, src] of Object.entries(regions)) {
     if (!src) { fail(`tuning check: couldn't find ${name}`); continue; }

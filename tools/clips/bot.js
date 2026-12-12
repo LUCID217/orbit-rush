@@ -10,12 +10,17 @@
      x        a plain miss, 32..60 px outside the ring (no "SO CLOSE" effects)
      m        a wide miss (used to spend the free save before the filmed part)
      restart  on the game-over screen: Space, once the game's own 450 ms guard is over
+     hold     don't tap for opts.holdMs (a player lining up the next shot): the clip's
+              hook plays over this, so no landing moves a ring under it
    After the list runs out the bot keeps tapping perfects. */
 window.__clipBot = function (intents, opts) {
   const bot = { intents: intents.slice(), i: 0, frames: [], events: [], lastPerp: null, waitUntil: 0 };
   const c = document.getElementById("game");
   const now = () => performance.now();
   const prev = { st: Game.state, score: Game.score, combo: Game.combo, saves: Game.savesLeft, best: Game.beatBestThisRun, runs: S.runsPlayed, rp: Game.runPerfects };
+  // text widths from our own canvas (the game's canvas state is left alone)
+  const mctx = document.createElement("canvas").getContext("2d"), wCache = new Map();
+  const textW = (txt, size) => { const k = size + "|" + txt; if (!wCache.has(k)) { mctx.font = `900 ${size}px system-ui,sans-serif`; wCache.set(k, mctx.measureText(txt).width); } return wCache.get(k); };
   const screenShown = () => { for (const id of ["start", "over", "pause", "unlocks"]) if (!document.getElementById(id).classList.contains("hidden")) return id; return null; };
   bot.waitUntil = now() + (opts.firstTapDelayMs || 0);
   if (Game.state === "playing") bot.events.push({ t: now(), type: "start" });  // the run PLAY just started
@@ -27,8 +32,24 @@ window.__clipBot = function (intents, opts) {
     const d = Game.dot, t = now();
     // per-frame log (virtual units; the editor converts to pixels)
     const ac = Audio2.ctx;
-    bot.frames.push({ t, st: Game.state, mode: d.mode, x: d.x, y: d.y - Game.camY, score: Game.score, combo: Game.combo,
-      scr: screenShown(), ac: ac ? ac.currentTime : null, next: Game.next ? { moving: Game.next.moveAmp > 0 } : null });
+    // what is on screen, in virtual units (the editor turns them into pixels): rings as
+    // [x, y, outer radius incl. glow/orbit path], game text as [centre x, centre y, w, h]
+    const cam = Game.camY, rings = [], texts = [];
+    if (Game.state === "playing" || Game.state === "dying") {
+      if (Game.cur) rings.push([Game.cur.x, Game.cur.y - cam, Math.max(Game.cur.r + Game.cur.pulse * 8 + 6, d.orbRT + 2)]);
+      if (Game.next) rings.push([Game.next.x, Game.next.y - cam, Game.next.r + 16]);
+      if (Game.prevRing && Game.prevRingFade > 0.3) rings.push([Game.prevRing.x, Game.prevRing.y - cam, Game.prevRing.r + 3]);
+    }
+    for (const f of Game.floats) if (f.on) texts.push([f.x, f.y - cam, textW(f.txt, f.size) + 10, f.size * 1.2, f.txt]);
+    const w = Game.word;
+    if (w.age < 1.1 && w.txt) {
+      const pop = w.age < 0.12 ? w.age / 0.12 * 1.35 : w.age < 0.22 ? 1.35 - (w.age - 0.12) / 0.1 * 0.35 : 1;
+      const tw = textW(w.txt, w.size), fit = Math.min(1, Game.vw * 0.86 / tw), k = pop * fit;
+      if (k > 0.05) texts.push([Game.vw / 2, Game.vh * 0.82 - w.age * 18, tw * k + 16, w.size * 1.2 * k, w.txt]);
+    }
+    bot.frames.push({ t, st: Game.state, mode: d.mode, x: d.x, y: d.y - cam, score: Game.score, combo: Game.combo,
+      scr: screenShown(), ac: ac ? ac.currentTime : null, next: Game.next ? { moving: Game.next.moveAmp > 0 } : null,
+      rings, texts });
     // events from state changes
     if (S.runsPlayed !== prev.runs) ev("start");
     if (Game.score > prev.score && Game.state === "playing") ev("capture", { perfect: Game.runPerfects !== prev.rp, score: Game.score, combo: Game.combo, moving: !!(Game.cur && Game.cur.moveAmp > 0) });
@@ -49,6 +70,7 @@ window.__clipBot = function (intents, opts) {
       return;
     }
     if (Game.state !== "playing" || d.mode !== "orbit" || Game.fx.hitstop > 0 || intent === "restart") return;
+    if (intent === "hold") { ev("hold"); bot.i++; bot.waitUntil = t + (opts.holdMs || 3200); bot.lastPerp = null; return; }
     const res = Game.predictRelease(), ring = Game.next;
     const margin = Game.sim.minDist - ring.r;
     let go = false;

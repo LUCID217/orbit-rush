@@ -19,11 +19,11 @@ export const VIEW = { width: 390, height: 693, scale: 1080 / 390 };   // 1080 ×
 /* What each moment asks the scripted player to do (see bot.js for intents),
    and when the take has what it needs. */
 export const MOMENTS = {
-  fever:    { intents: [], done: s => s.maxCombo >= 8 && s.since("combo8") > 7000 },
-  record:   { intents: [], done: s => s.has("newbest") && s.since("newbest") > 6000 },
-  nearmiss: { intents: ["m", "p", "p", "p", "p", "p", "n"], done: s => s.has("over") && s.since("over") > 4000, fail: s => s.deaths.some(d => d.margin > 12) },
-  onemore:  { intents: ["m", "p", "p", "x", "restart"], done: s => s.runCaptures(2) >= 6 && s.sinceStart(2) > 9000 },
-  perfects: { intents: [], done: s => s.movingCaptures >= 10 && s.since("firstMoving") > 15000 },
+  fever:    { intents: ["hold"], done: s => s.maxCombo >= 8 && s.since("combo8") > 7000 },
+  record:   { intents: ["hold"], done: s => s.has("newbest") && s.since("newbest") > 6000 },
+  nearmiss: { intents: ["m", "hold", "p", "p", "p", "p", "p", "n"], done: s => s.has("over") && s.since("over") > 4000, fail: s => s.deaths.some(d => d.margin > 12) },
+  onemore:  { intents: ["m", "hold", "p", "p", "x", "restart"], done: s => s.runCaptures(2) >= 6 && s.sinceStart(2) > 9000 },
+  perfects: { intents: ["p", "p", "p", "p", "p", "p", "p", "p", "p", "hold"], done: s => s.movingCaptures >= 10 && s.since("firstMoving") > 15000 },
 };
 
 /* A save a player can reach: level 10, every hand-made shop item unlocked by
@@ -124,7 +124,7 @@ export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = (
       };
       return ac.sampleRate;
     }, WORKLET);
-    await page.evaluate(([intents]) => window.__clipBot(intents, { firstTapDelayMs: 1300, restartDelayMs: 600 }), [moment.intents]);
+    await page.evaluate(([intents]) => window.__clipBot(intents, { firstTapDelayMs: 300, restartDelayMs: 600, holdMs: 3200 }), [moment.intents]);
 
     // wait until the take has its moment
     const t0 = Date.now();

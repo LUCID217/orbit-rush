@@ -14,26 +14,31 @@ export const LEN = { min: 10000, max: 15000, target: 13000, endCard: 1500, hook:
 
 /* Edit decision for one take: source time ranges (epoch ms) and where the payoff
    lands. Returns { ok:false, reason } when the take doesn't hold the moment. */
-export function planCut(log) {
+export function planCut(log, { band = [236, 386] } = {}) {
   const ev = log.events, moment = log.clip.moment;
+  const startOK = makeStartCheck(log, band);
   const of = (type, after = -Infinity, pred = () => true) => ev.find(e => e.type === type && e.t > after && pred(e));
   const all = (type, a = -Infinity, b = Infinity) => ev.filter(e => e.type === type && e.t > a && e.t <= b);
   const lastFrameT = log.frames[log.frames.length - 1].t;
-  let s, payoff, payoffEnd, note = "";
+  let s, payoff, payoffEnd, note = "", anchor;
+  // the clip opens on ~2.5 s of play with no landing (the hook shows over it), then the
+  // first landing: try each candidate landing in turn until one passes startOK
+  const pick = cands => { for (const c of cands) { const t0 = startOK(c); if (t0 !== null) { anchor = c; return t0; } } return null; };
   if (moment === "fever" || moment === "record") {
-    const first = of("tap", -Infinity, e => e.intent === "p");
     payoff = moment === "fever" ? of("capture", -Infinity, e => e.combo >= 8) : of("newbest");
-    if (!first || !payoff) return { ok: false, reason: `no ${moment} payoff in the take` };
+    if (!payoff) return { ok: false, reason: `no ${moment} payoff in the take` };
     if (moment === "fever" && !of("capture", -Infinity, e => e.combo >= 5)) return { ok: false, reason: "no FEVER" };
-    if (all("capture", first.t - 1, payoff.t).some(e => !e.perfect)) return { ok: false, reason: "streak broken" };
-    s = first.t - 900; payoffEnd = payoff.t + (moment === "fever" ? 1300 : 1500);
+    s = pick(all("capture", -Infinity, payoff.t - 1).filter(c => c.combo <= 3));
+    if (s === null) return { ok: false, reason: "no clean opening" };
+    if (all("capture", anchor.t - 1, payoff.t).some(e => !e.perfect)) return { ok: false, reason: "streak broken" };
+    payoffEnd = payoff.t + (moment === "fever" ? 1300 : 1500);
     note = moment === "fever" ? "perfect streak → FEVER (combo 5) → max combo 8" : `beats the save's best (${log.clip.best}) at ${payoff.score}`;
   } else if (moment === "nearmiss" || moment === "onemore") {
     const save = of("save");
-    const first = save && of("tap", save.t, e => e.intent === "p");
-    const death = first && of("death", first.t);
+    const death = save && of("death", save.t);
     if (!death) return { ok: false, reason: "no death after the save" };
-    s = first.t - 900;
+    s = pick(all("capture", save.t, death.t).slice(0, 2));
+    if (s === null) return { ok: false, reason: "no clean opening" };
     if (moment === "nearmiss") {
       if (!(death.margin >= 1 && death.margin <= 12)) return { ok: false, reason: `miss margin ${death.margin}` };
       payoff = death; payoffEnd = death.t + 950;
@@ -46,15 +51,12 @@ export function planCut(log) {
       note = `run 1 dies at ${death.score}, instant restart, run 2 reaches FEVER at ${payoff.score}`;
     }
   } else if (moment === "perfects") {
-    const firstMoving = of("capture", -Infinity, e => e.moving && e.perfect);
-    const tap = firstMoving && [...ev].reverse().find(e => e.type === "tap" && e.t < firstMoving.t);
-    if (!tap) return { ok: false, reason: "no moving rings" };
-    s = tap.t - 700;
+    s = pick(all("capture").filter(e => e.moving && e.perfect));
+    if (s === null) return { ok: false, reason: "no clean opening on moving rings" };
     const caps = all("capture", s, s + LEN.target - LEN.endCard);
-    // every landing perfect; every ring aimed at in the clip moves (the landing just before the first tap may not)
-    if (caps.length < 6 || caps.some(e => !e.perfect) || caps.some(e => e.t > tap.t && !e.moving)) return { ok: false, reason: "chain not clean on moving rings" };
+    if (caps.length < 6 || caps.some(e => !e.perfect || !e.moving)) return { ok: false, reason: "chain not clean on moving rings" };
     payoff = caps[caps.length - 1]; payoffEnd = payoff.t + 900;
-    note = `${caps.filter(e => e.t > tap.t).length} perfects in a row on moving rings`;
+    note = `${caps.length} perfects in a row on moving rings`;
   }
 
   // protected moments: the run-up to each tap, each landing's feedback, deaths/game over/restart
@@ -65,6 +67,7 @@ export function planCut(log) {
     if (e.type === "newbest") prot.push([e.t, e.t + 1500]);
     if (e.type === "death") { const r = of("tap", e.t, x => x.intent === "restart"); prot.push([e.t - 300, (r ? r.t : e.t + 2000) + 700]); }
   }
+  prot.push([s, anchor.t + 800]);                      // the opening plays uncut
   prot.sort((a, b) => a[0] - b[0]);
   // free gaps inside [s, payoffEnd]
   const gaps = []; let cur = s;
@@ -99,6 +102,34 @@ export function planCut(log) {
     events: ev.map(e => ({ ...e, out: outOf(e.t) })).filter(e => e.out !== null) };
 }
 
+export const OPEN_MS = 2600;      // the first landing comes this long after frame 0 (hook shows 0–2.5 s)
+const DOT_V = 9 + 3;                // CONFIG.DOT_R plus a margin, virtual units
+
+/* Returns startOK(capture) → the clip start (epoch ms) or null. A start is clean when, for the
+   hook's 2.5 s: no landing happens, the game is in play with no panel (game over, pause, shop)
+   on screen, no ring or the orbiter is inside the hook band; and frame 0 has no game text cut
+   by the frame edge. */
+export function makeStartCheck(log, band) {
+  const fr = log.frames, caps = log.events.filter(e => e.type === "capture");
+  const vw = W / PX, vh = H / PX;
+  const at = t => { let i = 0; while (i + 1 < fr.length && fr[i + 1].t <= t) i++; return i; };
+  return cap => {
+    const s = cap.t - OPEN_MS, e = s + LEN.hook;
+    if (s < fr[0].t) return null;
+    if (caps.some(c => c.t > s - 400 && c.t < cap.t)) return null;
+    const i0 = at(s);
+    if (fr[i0].texts.some(([x, y, w, h]) => x - w / 2 < 0 || x + w / 2 > vw || y - h / 2 < 0 || y + h / 2 > vh)) return null;
+    for (let i = i0; i < fr.length && fr[i].t <= e + 20; i++) if (!frameClear(fr[i], band)) return null;
+    return s;
+  };
+}
+export function frameClear(f, band) {
+  if (f.st !== "playing" || f.scr !== null) return false;
+  const inBand = (y, r) => (y + r) * PX > band[0] && (y - r) * PX < band[1];
+  if (inBand(f.y, DOT_V)) return false;
+  return !f.rings.some(([, y, r]) => inBand(y, r));
+}
+
 /* Build the text-free master from a take and a plan. Returns per-frame timeline. */
 export function renderMaster(takeDir, plan, outFile) {
   const log = JSON.parse(fs.readFileSync(path.join(takeDir, "log.json")));
@@ -118,7 +149,9 @@ export function renderMaster(takeDir, plan, outFile) {
     while (li + 1 < log.frames.length && log.frames[li + 1].t <= src) li++;
     fs.symlinkSync(path.join(takeDir, "frames", frames[fi].file), path.join(seq, String(k).padStart(5, "0") + ".jpg"));
     const g = log.frames[li];
-    timeline.push({ k, src, frame: frames[fi].file, st: g.st, scr: g.scr, dot: [g.x * PX, g.y * PX], score: g.score, combo: g.combo });
+    const r1 = v => Math.round(v * PX);
+    timeline.push({ k, src, frame: frames[fi].file, st: g.st, scr: g.scr, dot: [g.x * PX, g.y * PX], score: g.score, combo: g.combo,
+      rings: g.rings.map(([x, y, r]) => [r1(x), r1(y), r1(r)]), texts: g.texts.map(([x, y, w, h, txt]) => [r1(x), r1(y), r1(w), r1(h), txt]) });
   }
   // audio: the game's own output, same ranges
   const am = JSON.parse(fs.readFileSync(path.join(takeDir, "audio.json")));
@@ -153,17 +186,23 @@ export function renderMaster(takeDir, plan, outFile) {
   return timeline;
 }
 
-/* Burn hook, pill and end card onto a master. */
+/* Burn hook, pill and end card onto a master. The end card sits on a still of the clip's
+   last gameplay frame, blurred and darkened so no game text reads through it. */
 export function burn(master, ov, outFile, plan) {
   const E = (plan.endCardAt / 1000).toFixed(3), hookEnd = LEN.hook / 1000, pillFrom = LEN.pillFrom / 1000;
   const dur = (Math.round(plan.len / 1000 * FPS) / FPS).toFixed(4);
-  ff(["-y", "-i", master, "-loop", "1", "-i", ov.hook, "-loop", "1", "-i", ov.pill, "-loop", "1", "-i", ov.end,
+  const endStill = outFile.replace(/\.mp4$/, ".endcard.png");
+  ff(["-y", "-ss", E, "-i", master, "-i", ov.end, "-filter_complex",
+    `[0]scale=${W}:${H},boxblur=luma_radius=48:luma_power=3:chroma_radius=24:chroma_power=2,eq=brightness=-0.12:saturation=0.85[b];[b][1]overlay,format=rgba`,
+    "-frames:v", "1", endStill]);
+  ff(["-y", "-i", master, "-loop", "1", "-i", ov.hook, "-loop", "1", "-i", ov.pill, "-loop", "1", "-i", endStill,
     "-filter_complex",
     `[1]format=rgba,fade=out:st=${hookEnd - 0.2}:d=0.2:alpha=1[h];[2]format=rgba,fade=in:st=${pillFrom}:d=0.15:alpha=1[p];` +
     `[3]format=rgba,fade=in:st=${E}:d=0.15:alpha=1[e];` +
     `[0][h]overlay=enable='lt(t,${hookEnd})'[a];[a][p]overlay=enable='between(t,${pillFrom},${E})'[b];[b][e]overlay=enable='gte(t,${E})',format=yuv420p[v]`,
     "-map", "[v]", "-map", "0:a", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-r", String(FPS),
     "-c:a", "copy", "-t", dur, "-movflags", "+faststart", outFile]);
+  fs.rmSync(endStill, { force: true });
 }
 
 export function ff(args) { execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", ...args], { stdio: ["ignore", "inherit", "inherit"] }); }

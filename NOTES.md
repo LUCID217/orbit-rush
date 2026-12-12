@@ -52,6 +52,8 @@ The living state of the project. Each run updates it.
 
 - 2026-12-12, brief 014 (marketing clips), report `_reports/2026-12-12-014-marketing-clips.md`. New `tools/clips/` (README there): Playwright films `www/` of a clean `origin/main` worktree (`output/live-main`), a scripted player (`bot.js`) taps through the game's own input using the traffic light, the game's own Web Audio is tapped from `Audio2.master`, waits are cut in whole beats (128 BPM), text burnt per language, `verify.mjs` self-check. W51: 10 clips × EN/ES/PT-BR + 10 masters in `output/clips/2026-W51/`, SELF-CHECK OK; `www/` unchanged. Run: `node tools/clips/make.mjs` (about 25 min; needs Node, ffmpeg, Playwright).
 
+- 2026-12-12, brief 015 (clip fixes, W52), report `_reports/2026-12-12-015-clip-fixes-w52.md`. `bot.js` logs rings, orbiter and floats per frame. After every landing the next ring passes through the hook band, so the script now holds ~3 s and each clip starts 2.6 s before its first landing (the first payoff lands at ~2.6 s, was ~1 s). Hook on a full-width dark strip (85%); end card over the last frame, blurred and darkened. New self-checks: hook strip clear of rings/orbiter/panels, frame-0 floats in frame, `nearmiss.2` needs the "Npx!" float, no game text under the end card (24-px block edge energy ≤ 1.9; old W51 cards scored 2.5–4.5), skin+world unique across weeks. Plans are now `tools/clips/clips-<week>.json`. W51 refilmed (old timelines had no ring positions; old files in `output/clips/2026-W51/_replaced/`) and W52 made: SELF-CHECK OK for both. `www/` unchanged.
+
 ## Test on a device before upload (brief 002)
 - A real interstitial shows: die 3 times with 60 s or more since the last one, decline revive, and the ad appears; after it closes, the next one loads.
 - Buy the same coin pack twice with a Play license tester: both go through and coins are added each time. Kill and relaunch: no extra coins.
@@ -80,7 +82,7 @@ The living state of the project. Each run updates it.
 - See "Needs Eugene" items 10, 21, 22 (device and store work, no code) in `_reports/2026-11-28-001-fresh-review.md` (found 2026-11-28, not fixed yet). Items 1–5 were fixed by brief 002, items 6–7 by brief 003, items 8–9 by brief 005, items 11–12 by brief 006, item 13 by brief 007, items 16, 19, 20 by brief 008, items 17–18 by brief 009, items 14–15 by brief 010. Left: 10, 21, 22 (device and Play Console work).
 
 ## Ideas
-- Clips: the hook line can cross a ring on mid-run clips; the recorder could also log ring positions and place the hook per clip (top or bottom) where no ring is. Not built.
+- Clips: if the 2.6 s wait before the first payoff costs watch time, let the hook sit lower on clips whose rings stay high (per clip, from the logged ring positions), so the first landing can come sooner. Not built.
 - Clips: ID and FIL versions once a native speaker has checked the pill/bio/sub lines (out of scope for brief 014).
 - `tools/test-revive.mjs` could use the shared `tools/boot-game.mjs` too (it has its own copy of the vm setup).
 - Restore from `SAVE_BACKUP_KEY`: a hidden support action (or a check at boot) that offers to repair a backed-up save. Not built; the backup only keeps the data safe for now.

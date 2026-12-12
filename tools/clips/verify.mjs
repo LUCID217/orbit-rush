@@ -10,6 +10,7 @@ import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { W, H, FPS, LEN, PX } from "./edit.mjs";
+const ENDCARD_EDGE_MAX = 1.9;   // highest 24×24-block mean |Laplacian| (0-255 grey, 540×960) allowed in the end card's empty bands
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.join(here, "..", "..");
@@ -50,6 +51,41 @@ function burnt(file, master, ovPng, t) {
   return n > 0 && dComp < dPlain * 0.5;
 }
 
+/* edge energy of a grey frame at 540×960: the highest mean |Laplacian| of any 24×24 block
+   (half-overlapping) inside the given row bands. Faded game text under the W51 end cards
+   scored 2.5-4.5; a blurred, darkened frame scores about 1.3 (codec noise) */
+function edgeEnergy(file, t, bands) {
+  const w = 540, h = 960, B = 24;
+  const g = execFileSync("ffmpeg", ["-v", "error", "-ss", String(t), "-i", file, "-frames:v", "1", "-vf", `scale=${w}:${h}`, "-f", "rawvideo", "-pix_fmt", "gray", "-"], { maxBuffer: 1 << 24 });
+  return bands.map(([y0, y1]) => {
+    let max = 0;
+    for (let by = Math.max(1, y0); by + B <= Math.min(h - 1, y1); by += B / 2) for (let bx = 1; bx + B < w - 1; bx += B / 2) {
+      let sum = 0;
+      for (let y = by; y < by + B; y++) for (let x = bx; x < bx + B; x++) {
+        const i = y * w + x;
+        sum += Math.abs(4 * g[i] - g[i - 1] - g[i + 1] - g[i - w] - g[i + w]);
+      }
+      max = Math.max(max, sum / (B * B));
+    }
+    return max;
+  });
+}
+/* bands of the end card with no card content, in 540×960 rows (from the overlay layout) */
+function emptyBands(content) {
+  return [[0, Math.floor(content.top / 2) - 20], [Math.ceil(content.bottom / 2) + 20, 960]].filter(([a, b]) => b - a > 20);
+}
+
+/* the end card's opaque content (title, pill, lines) is in the frame */
+function cardShown(file, endPng, t) {
+  const f = grab(file, t), o = grab(endPng, null, true);
+  let d = 0, n = 0;
+  for (let i = 0, j = 0; i < f.length; i += 3, j += 4) {
+    if (o[j + 3] < 250) continue;
+    n++; for (let c = 0; c < 3; c++) d += Math.abs(f[i + c] - o[j + c]);
+  }
+  return n > 0 && d / (n * 3) < 28;
+}
+
 export function verify(weekDir) {
   const fails = [], ok = [];
   const fail = (what, why) => fails.push(`${what}: ${why}`);
@@ -67,6 +103,14 @@ export function verify(weekDir) {
     const key = `${c.moment}+skin${c.look.skin}`;
     if (seen.has(key)) fail(c.id, `shares moment and skin (${key}) with another clip`);
     seen.add(key);
+  }
+  // no skin + world pair repeats across the weekly plans
+  const pairs = new Map();
+  for (const f of fs.readdirSync(here).filter(f => /^clips-\d{4}-W\d\d\.json$/.test(f)).sort()) {
+    for (const c of JSON.parse(fs.readFileSync(path.join(here, f))).clips) {
+      const k = `skin${c.look.skin}+world${c.look.bg}`, who = `${f.slice(6, -5)} #${c.nn}`;
+      if (pairs.has(k)) fail(who, `repeats ${k} from ${pairs.get(k)}`); else pairs.set(k, who);
+    }
   }
   let files = 0;
   for (const c of manifest.clips) {
@@ -92,6 +136,21 @@ export function verify(weekDir) {
       if (f0.st !== "playing" || f0.scr !== null) fail(tag, `frame 0 is not gameplay (${f0.st}, screen ${f0.scr})`);
       if (!(f0.dot[0] > 0 && f0.dot[0] < W && f0.dot[1] > 0 && f0.dot[1] < H)) fail(tag, "frame 0: orbiter off screen");
       if (L === "master") continue;
+      // the hook's 2.5 s: in play, no panel, no ring or orbiter inside the hook strip
+      const hb = boxes[`${L}_hook-${c.hook}`].box;
+      if (!f0.rings) fail(tag, "timeline has no ring positions (filmed before brief 015): refilm");
+      else {
+        for (const f of tl.filter(f => f.k < LEN.hook / 1000 * FPS)) {
+          const why = f.st !== "playing" ? `game state ${f.st}` : f.scr !== null ? `${f.scr} panel on screen` :
+            (f.dot[1] + DOT_PAD > hb.y && f.dot[1] - DOT_PAD < hb.y + hb.h) ? "orbiter in the hook strip" :
+            f.rings.some(([, y, r]) => y + r > hb.y && y - r < hb.y + hb.h) ? "a ring in the hook strip" : null;
+          if (why) { fail(tag, `hook at ${(f.k / FPS).toFixed(2)} s: ${why}`); break; }
+        }
+        // frame 0: no game text cut by the frame edge
+        const cut = f0.texts.find(([x, y, w, h]) => x - w / 2 < 0 || x + w / 2 > W || y - h / 2 < 0 || y + h / 2 > H);
+        if (cut) fail(tag, `frame 0: game text "${cut[4]}" cut by the edge`);
+        if (c.hook === "nearmiss.2" && !tl.some(f => f.texts.some(t => /px!$/.test(t[4] || "")))) fail(tag, `hook nearmiss.2 but no "Npx!" float on screen`);
+      }
       // pill never over the orbiter while it is shown
       const plan = JSON.parse(fs.readFileSync(path.join(dir, "_work", `${L}.plan.json`)));
       const pb = boxes[`${L}_pill`].box, pad = { x: pb.x - DOT_PAD, y: pb.y - DOT_PAD, w: pb.w + 2 * DOT_PAD, h: pb.h + 2 * DOT_PAD };
@@ -101,7 +160,11 @@ export function verify(weekDir) {
       const master = path.join(dir, "_work", `${L}.master.mp4`), ov = n => path.join(weekDir, "_overlays", `${L}_${n}.png`);
       if (!burnt(file, master, ov(`hook-${c.hook}`), 0)) fail(tag, "hook not on frame 0");
       if (!burnt(file, master, ov("pill"), (plan.endCardAt - 400) / 1000)) fail(tag, "pill missing");
-      if (!burnt(file, master, ov("end"), p.dur - 0.3)) fail(tag, "end card missing");
+      // end card: its own content is there, and nothing readable shows through its empty bands
+      const endT = p.dur - 0.3;
+      if (!cardShown(file, ov("end"), endT)) fail(tag, "end card missing");
+      const ee = edgeEnergy(file, endT, emptyBands(boxes[`${L}_end`].content));
+      if (ee.some(v => v > ENDCARD_EDGE_MAX)) fail(tag, `text readable under the end card (edge energy ${ee.map(v => v.toFixed(1)).join("/")})`);
     }
   }
   // the game is untouched
@@ -116,7 +179,7 @@ export function verify(weekDir) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf("--week");
-  const week = i > 0 ? process.argv[i + 1] : JSON.parse(fs.readFileSync(path.join(here, "clips.json"))).week;
+  const week = i > 0 ? process.argv[i + 1] : fs.readdirSync(here).filter(f => /^clips-\d{4}-W\d\d\.json$/.test(f)).sort().pop().slice(6, -5);
   const { fails, files } = verify(path.join(repo, "output", "clips", week));
   for (const f of fails) console.error("FAIL " + f);
   console.log(fails.length ? `SELF-CHECK: FAILED (${fails.length})` : `SELF-CHECK: OK (${files} files)`);

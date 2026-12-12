@@ -8,11 +8,12 @@
   html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
   body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
   .box{position:absolute;left:0;width:1080px;display:flex;justify-content:center;align-items:center}
-  /* hook: white, heavy, deep shadow; two lines at most inside a 940 px box, tucked
-     right under the score/combo HUD (ends at ~225 px) so it stays off the rings */
-  #hook{top:244px;height:160px;align-items:flex-start}
-  #hook p{margin:0;width:940px;text-align:center;font-weight:900;font-size:66px;line-height:1.08;letter-spacing:.01em;
-    text-shadow:0 6px 0 #24107a,0 0 22px #24107acc,0 0 4px #24107a;text-wrap:balance}
+  /* hook: white, heavy, on a full-width strip of the game's deep tone (85%) so nothing in
+     play shows through behind the words; sits right under the score/combo HUD (ends ~225 px).
+     The editor picks each clip's start so no ring or orbiter is inside the strip meanwhile. */
+  #hook{top:236px;height:auto;padding:12px 0;background:rgba(36,16,122,.85)}
+  #hook p{margin:0;width:940px;text-align:center;font-weight:900;font-size:58px;line-height:1.08;letter-spacing:.01em;
+    text-shadow:0 4px 0 #120847;text-wrap:balance}
   /* pill: the game's yellow PLAY button */
   #pill{top:1712px;height:128px}   /* below the praise words (82% down), clear of the HUD */
   #pill span{display:inline-block;padding:26px 64px;border-radius:40px;font-weight:900;font-size:58px;letter-spacing:.03em;
@@ -52,14 +53,19 @@ window.show = (kind, t) => {
     el.querySelector("#endpill span").textContent = t.pill;
     el.querySelector(".bio").textContent = t.bio; el.querySelector(".sub").textContent = t.sub;
   }
-  const inner = kind === "hook" ? el.querySelector("p") : kind === "pill" ? el.querySelector("span") : el;
+  const inner = kind === "pill" ? el.querySelector("span") : kind === "hook" ? el.querySelector("p") : el;
   const r = inner.getBoundingClientRect();
   const lineH = kind === "hook" ? parseFloat(getComputedStyle(inner).lineHeight) : 0;
   const lines = kind === "hook" ? Math.round(r.height / lineH) : 1;
   // fits: inside the frame and its box, hook at most two lines, no word wider than the box
   let fits = r.left >= 0 && r.right <= 1080 && inner.scrollWidth <= inner.clientWidth + 1;
-  if (kind === "hook") fits = fits && lines <= 2 && r.height <= el.getBoundingClientRect().height;
-  if (kind === "end") fits = fits && [...el.children].every(c => { const b = c.getBoundingClientRect(); return b.left >= 40 && b.right <= 1040; });
+  if (kind === "hook") fits = fits && lines <= 2;
+  if (kind === "hook") { const b = el.getBoundingClientRect(); return { fits, lines, box: { x: b.left, y: b.top, w: b.width, h: b.height }, text: { x: r.left, y: r.top, w: r.width, h: r.height } }; }
+  if (kind === "end") {
+    fits = fits && [...el.children].every(c => { const b = c.getBoundingClientRect(); return b.left >= 40 && b.right <= 1040; });
+    const bs = [...el.children].map(c => c.getBoundingClientRect());
+    return { fits, lines: 1, box: { x: 0, y: 0, w: 1080, h: 1920 }, content: { top: Math.min(...bs.map(b => b.top)), bottom: Math.max(...bs.map(b => b.bottom)) } };
+  }
   return { fits, lines, box: { x: r.left, y: r.top, w: r.width, h: r.height } };
 };
 </script>

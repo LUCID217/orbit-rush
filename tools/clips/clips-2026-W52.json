@@ -1,0 +1,136 @@
+{
+  "_note": "W52 plan (brief 015). Same moment mix as W51; no skin + world pair from W51 (verify checks across weeks); neighbouring clips never share a hook line.",
+  "week": "2026-W52",
+  "clips": [
+    {
+      "nn": "01",
+      "moment": "fever",
+      "hook": "fever.3",
+      "best": 150,
+      "look": {
+        "skin": 3,
+        "trail": 5,
+        "bg": 6,
+        "sound": 1,
+        "fx": 3
+      }
+    },
+    {
+      "nn": "02",
+      "moment": "record",
+      "hook": "record.2",
+      "best": 24,
+      "look": {
+        "skin": 0,
+        "trail": 6,
+        "bg": 4,
+        "sound": 2,
+        "fx": 1
+      }
+    },
+    {
+      "nn": "03",
+      "moment": "nearmiss",
+      "hook": "nearmiss.2",
+      "best": 150,
+      "look": {
+        "skin": 7,
+        "trail": 3,
+        "bg": 1,
+        "sound": 0,
+        "fx": 2
+      }
+    },
+    {
+      "nn": "04",
+      "moment": "fever",
+      "hook": "fever.1",
+      "best": 150,
+      "look": {
+        "skin": 4,
+        "trail": 1,
+        "bg": 5,
+        "sound": 3,
+        "fx": 0
+      }
+    },
+    {
+      "nn": "05",
+      "moment": "onemore",
+      "hook": "onemore.2",
+      "best": 150,
+      "look": {
+        "skin": 2,
+        "trail": 0,
+        "bg": 7,
+        "sound": 1,
+        "fx": 4
+      }
+    },
+    {
+      "nn": "06",
+      "moment": "perfects",
+      "hook": "perfects.2",
+      "best": 400,
+      "look": {
+        "skin": 6,
+        "trail": 4,
+        "bg": 0,
+        "sound": 2,
+        "fx": 3
+      }
+    },
+    {
+      "nn": "07",
+      "moment": "fever",
+      "hook": "fever.2",
+      "best": 150,
+      "look": {
+        "skin": 1,
+        "trail": 7,
+        "bg": 3,
+        "sound": 0,
+        "fx": 1
+      }
+    },
+    {
+      "nn": "08",
+      "moment": "nearmiss",
+      "hook": "nearmiss.1",
+      "best": 150,
+      "look": {
+        "skin": 5,
+        "trail": 2,
+        "bg": 2,
+        "sound": 3,
+        "fx": 4
+      }
+    },
+    {
+      "nn": "09",
+      "moment": "record",
+      "hook": "record.1",
+      "best": 31,
+      "look": {
+        "skin": 3,
+        "trail": 6,
+        "bg": 0,
+        "sound": 1,
+        "fx": 2
+      }
+    },
+    {
+      "nn": "10",
+      "moment": "onemore",
+      "hook": "onemore.1",
+      "best": 150,
+      "look": {
+        "skin": 5,
+        "trail": 4,
+        "bg": 1,
+        "sound": 0,
+        "fx": 0
+      }
+    }
+  ]
+}

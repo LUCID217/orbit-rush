@@ -16,9 +16,11 @@ import { verify } from "./verify.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.join(here, "..", "..");
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const plan = JSON.parse(fs.readFileSync(path.join(here, "clips.json")));
+// one plan per week: clips-<week>.json; default the newest
+const latest = fs.readdirSync(here).filter(f => /^clips-\d{4}-W\d\d\.json$/.test(f)).sort().pop().slice(6, -5);
+const week = arg("--week", latest);
+const plan = JSON.parse(fs.readFileSync(path.join(here, `clips-${week}.json`)));
 const strings = JSON.parse(fs.readFileSync(path.join(here, "strings.json")));
-const week = arg("--week", plan.week);
 const only = arg("--only", "") ? arg("--only").split(",") : null;
 const tries = +arg("--tries", 4);
 const reburn = process.argv.includes("--reburn");
@@ -48,7 +50,7 @@ log(`filming origin/main ${filmedAt} at ${base}`);
 fs.mkdirSync(weekDir, { recursive: true });
 const ovDir = path.join(weekDir, "_overlays");
 const hookKeys = [...new Set(plan.clips.map(c => c.hook))];
-const { bad } = await renderOverlays({ strings, langs: LANGS, hookKeys, outDir: ovDir });
+const { bad, boxes } = await renderOverlays({ strings, langs: LANGS, hookKeys, outDir: ovDir });
 if (bad.length) { console.error(bad.join("\n")); throw new Error("overlay text does not fit"); }
 
 // 3. clips
@@ -83,7 +85,8 @@ for (const c of plan.clips) {
       const rec = await recordTake({ url: `${base}?lang=${strings.langs[L]}`, clip: c, outDir: takeDir, log: m => log(`${id} ${L} try ${t}: ${m}`) });
       if (rec.errors.length) log(`${id} ${L}: page errors: ${rec.errors.join(" | ")}`);
       if (!rec.ok) continue;
-      const p = planCut(JSON.parse(fs.readFileSync(path.join(takeDir, "log.json"))));
+      const hb = boxes[`${L}_hook-${c.hook}`].box;
+      const p = planCut(JSON.parse(fs.readFileSync(path.join(takeDir, "log.json"))), { band: [hb.y, hb.y + hb.h] });
       if (!p.ok) { log(`${id} ${L} try ${t}: cut refused: ${p.reason}`); continue; }
       const master = path.join(work, `${L}.master.mp4`);
       const tl = renderMaster(takeDir, p, master);
@@ -162,7 +165,9 @@ ${rows.join("\n")}
 - The player is a script. It reads the game's traffic light (\`Game.predictRelease()\`) to choose when to tap and taps through the game's own input (pointerdown on the canvas; Space on the game-over screen). Near misses and the deaths in \`onemore\` were aimed for by the script; the game itself decided the miss and the pixel count. A real player could make the same taps.
 - Test save: level 10, 12 500 lifetime XP (all eight hand-made items of every shop tab unlocked), the eight items bought, 35 coins, best score set per clip (record clips: a best the run then beats). Nothing in it is outside what a player can reach.
 - Before the filmed part, \`nearmiss\` and \`onemore\` takes spend the run's free save with a wide miss (cut out), so the filmed miss is a real one.
-- The hook line (0 to 2.5 s) sits right under the score. On clips that start mid-run (05 perfects especially) a ring can pass under it for a moment; the self-check only keeps it off the HUD.
+- The hook line (0 to 2.5 s) sits on a full-width dark strip right under the score. To keep rings out of that strip, the script holds its first tap of the filmed part for about 3 s, and each clip starts 2.6 s before its first landing: after every landing the next ring passes through the strip, so the first payoff lands at about 2.6 s, not about 1 s as in W51. The self-check reads the game's per-frame ring, orbiter and text positions and fails any frame under the hook with a ring or the orbiter in the strip, or with a panel (game over, shop, pause) up.
+- Frame 0 shows no game text cut by the frame edge (checked from the game's own float positions); the start frame is chosen, nothing is cropped.
+- The end card sits on the clip's last frame, blurred and darkened, so no game text reads through it (checked: no sharp edges outside the card's own text).
 - No speed change. Waits are cut, each cut a whole number of beats of the game's 128 BPM track, with a 10 ms crossfade, so the music stays on the beat.
 - Sound is the game's own Web Audio output (its master bus), recorded with the picture. No added or downloaded music. The music-bed rule in ets-creative (Pixabay track) does not apply: brief 014 asks for the game's own sound.
 - The frame carries only the hook line, the PLAY FREE pill and the end card. Captions and hashtags are for ets-marketing to write; captions must not be first person (a script played).

@@ -21,3 +21,6 @@ node tools/test-render.mjs
 node tools/test-billing.mjs
 # Brief 017: coming back to the game counts as opening it (daily streak, silent purchase check).
 node tools/test-resume.mjs
+# Brief 018: banner off in play, first-minute grace, live ad buttons, privacy button (in test-ads.mjs above);
+# small-phone layout in real Chromium (skipped with a message when Playwright isn't installed).
+node tools/test-layout.mjs

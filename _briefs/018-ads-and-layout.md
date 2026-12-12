@@ -1,6 +1,6 @@
 # 018: Ads and layout: nothing under the banner, banner off during play, first-minute grace, live ad buttons
 
-**Status:** open
+**Status:** done 2026-12-12 (cloud run, branch `fix/018-ads-layout`; report `_reports/2026-12-12-018-ads-layout.md`)
 **Written:** 2026-12-12 by Claude (chat). Approval: Eugene, 12 Dec 2026, in chat, replying to the 2026-12-12 Fable review's E1–E7 (recommendations: E2 yes before upload, E3 yes, E6 yes: count the 60 s gap from launch): "Lets get this fixed tonight please". Runs as a one-off cloud session Claude starts for him.
 
 ## Goal

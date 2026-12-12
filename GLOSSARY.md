@@ -43,7 +43,8 @@ The shared language for Orbit Rush. Use these exact terms in code, docs, commit 
 | --- | --- | --- |
 | **Banner / Interstitial / Rewarded** | The three ad formats | `Ads` |
 | **Consent gate** | No ad is initialized, shown or loaded unless Google's consent check (UMP) says ads may be requested; re-checked after "Privacy & ad options" | `Ads.checkConsent()`, `Ads.canRequest` |
-| **Interstitial cap** | At most this many interstitials per session (app launch to close), on top of the every-N-deaths cadence and minimum interval | `ADS_INTERSTITIAL_MAX_PER_SESSION`, `Ads.interstitialsShown` |
+| **Banner off in play** | The banner shows on home, menus and game over only; it is hidden while a run is on screen (playing, paused, dying) and its space goes back to the game | `Ads.onRunStart()`, `Ads.onMenu()` |
+| **Interstitial cap** | At most this many interstitials per session (app launch to close), on top of the every-N-deaths cadence and minimum interval (the interval counts from launch, so none in a new player's first minute) | `ADS_INTERSTITIAL_MAX_PER_SESSION`, `Ads.interstitialsShown` |
 | **Remove Ads** | Non-consumable purchase | `IAP_REMOVE_ADS_PRODUCT_ID` |
 | **Coin pack** | Consumable purchase | `IAP_COIN_PACKS` |
 | **Pending purchase** | A purchase whose payment hasn't cleared (cash, convenience store); never granted until it completes | `Billing.completed()`, `iap_pending` |

@@ -20,7 +20,8 @@ The shared language for Orbit Rush. Use these exact terms in code, docs, commit 
 | **Free save** | The first miss each run bounces back ("SAVED!") | `FREE_SAVES_PER_RUN` |
 | **Revive** | Continue after a miss: once per run by watching a rewarded ad, or paid in coins (price grows per use in a run) | `Game.revive()`, `Game.revived`, `REVIVE_*` |
 | **Traffic-light assist** | The next ring's edge tinted by what a release now would score; exact, moving rings included (green = guaranteed perfect) | `TRAFFIC_LIGHT_ASSIST`, `Game.predictRelease()` |
-| **Flight step** | The fixed time step a flying dot moves in; the real flight and the traffic light both run it, so a shot's outcome never depends on frame rate | `flightStep()`, `FLIGHT_STEP_S` |
+| **Flight step** | The fixed time step a flying dot moves in; the real flight and the traffic light both run it, so a shot's outcome never depends on frame rate. It also ends a flight that leaves the screen (bounds fixed at release) | `flightStep()`, `FLIGHT_STEP_S`, `FLIGHT_OFF_*` |
+| **Play width** | The play area's width, fixed for a run; a screen-size change mid-run pauses the run and keeps it, so both rings stay on screen | `Game.playW` |
 | **Juice** | Feedback effects only (hitstop, zoom, shake) | `Juice`, `JUICE_*` |
 
 ## Progress
@@ -34,6 +35,7 @@ The shared language for Orbit Rush. Use these exact terms in code, docs, commit 
 | **Unlock** | A shop item opened by lifetime XP | `unlockCost()` |
 | **Coins** | Soft currency from runs and coin packs | `coins`, `COINS_*` |
 | **Payout** | What a game over adds: coins and XP for score and perfects earned since the run's last payout, so a revived run pays once in total | `Game.payout()`, `runCoins()` |
+| **Bank** | Applying a run's best score and payout coins so far, once. Game over banks; so does leaving a run without a death (pause → Home or Restart, page hidden or closed), and a later death in the same run pays only what's new | `Game.bankRun()`, `Game.leaveRun()` |
 | **Shop categories** | trail, skin, bg, sound, fx | `SHOP_CATS` |
 
 ## Money and reach
@@ -48,4 +50,5 @@ The shared language for Orbit Rush. Use these exact terms in code, docs, commit 
 | **Reconcile** | Silent boot check of `getPurchases()`: pays completed coin packs not yet paid, consumes them, restores Remove Ads | `Billing.reconcile()`, `S.iapGranted` |
 | **Crew invite** | Optional web-only email card after a best or LEGENDARY run | `Crew`, `CREW_*` |
 | **Save** | Local progress in localStorage | `S`, `DEFAULT_SAVE`, `SAVE_KEY` |
+| **Save counter** | +1 on every save write. A tab never writes a copy older than the stored save: it loads the stored one instead (another tab's `storage` event, coming back to the game, or a refused write) | `S.saveCount`, `syncSave()` |
 | **Save backup** | Raw copy of an unreadable save, kept before it is reset; the first one is never overwritten | `SAVE_BACKUP_KEY`, `backupUnreadableSave()` |

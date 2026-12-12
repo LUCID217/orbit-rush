@@ -1,6 +1,6 @@
 # 017: Runs and saves: two tabs, leaving a run, resume, screen-size change
 
-**Status:** open
+**Status:** done (2026-12-12; report `_reports/2026-12-12-017-runs-saves.md`)
 **Written:** 2026-12-12 by Claude (chat). Approval: Eugene, 12 Dec 2026, in chat, replying to the 2026-12-12 Fable review's E1–E7: "Lets get this fixed tonight please". Runs as a one-off cloud session Claude starts for him.
 **Restart (E5):** the review left Restart to Eugene and he hasn't said either way. Chat's pick: Restart banks the run the same as Home, so every way out of a run follows one rule. If he says no, it's a one-line change. Write it up under Needs Eugene.
 

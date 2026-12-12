@@ -50,7 +50,11 @@ The living state of the project. Each run updates it.
 
 - 2026-11-29, `.gitattributes` added (kit sync): LF line endings for every text file whatever the editor, CRLF only for `.bat`/`.cmd`; binaries untouched. A Windows session had saved NOTES/CLAUDE.md with CRLF, turning a 7-line edit into a 229-line diff.
 
+- 2026-12-12, brief 017 (runs and saves), report `_reports/2026-12-12-017-runs-saves.md`, branch `fix/017-runs-saves`: E4 a second tab can't wipe the save (`S.saveCount`, `storage` listener, refused stale writes); E5 leaving a run without dying banks its best and coins once (`Game.bankRun()`/`leaveRun()`: pause → Home/Restart, hidden, `pagehide`; save written at once on hide/close); 012 #1 resume runs the daily streak and the silent purchase check; E7 a screen-size change mid-run pauses, the play width is kept (`Game.playW`) and the off-screen miss is inside `flightStep()`. New `tools/test-resume.mjs`. Needs Eugene: Restart banks (yes recommended), schema `v` kept at 1, last-run marker.
+
 ## Test on a device before upload (brief 002)
+- (brief 017) Open the app, background it, move the date forward a day, resume: the streak toast shows (streak +1, daily XP once).
+- (brief 017) Mid-run, swipe the app away, relaunch: the best score and coins from that run are kept.
 - A real interstitial shows: die 3 times with 60 s or more since the last one, decline revive, and the ad appears; after it closes, the next one loads.
 - Buy the same coin pack twice with a Play license tester: both go through and coins are added each time. Kill and relaunch: no extra coins.
 - Buy Remove Ads, uninstall, reinstall: the banner is gone at launch with no tap and no toast. Then tap Restore: it shows "Ads removed".
@@ -80,6 +84,5 @@ The living state of the project. Each run updates it.
 ## Ideas
 - `tools/test-revive.mjs` could use the shared `tools/boot-game.mjs` too (it has its own copy of the vm setup).
 - Restore from `SAVE_BACKUP_KEY`: a hidden support action (or a check at boot) that offers to repair a backed-up save. Not built; the backup only keeps the data safe for now.
-- Run `Billing.reconcile(true)` on app resume too, so a pending payment that clears while the game is in the background is added without a relaunch.
 - Show a toast when Restore fails (no network), rather than only logging it.
 - "Rogue asteroid": after a couple of bad runs, randomly turn a miss into a hit. Not decided; must pass ADR 0006 (fair, never hidden rigging) before it's built.

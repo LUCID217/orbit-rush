@@ -17,3 +17,5 @@ node tools/test-shot.mjs
 node tools/test-ads.mjs
 # Brief 009: no per-frame gradient allocation.
 node tools/test-render.mjs
+# Brief 017: coming back to the game counts as opening it (daily streak, silent purchase check).
+node tools/test-resume.mjs

@@ -14,6 +14,8 @@ import { boot } from "./boot-game.mjs";
 let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? "ok:   " : "FAIL: ") + msg); if (!cond) fails++; };
 const tick = () => new Promise(res => setTimeout(res, 0));
+// Let a resume's purchase check finish (Billing waits a timer tick for the save before each consume, brief 016).
+const settle = async () => { for (let i = 0; i < 6; i++) { g.flushTimers(); await tick(); } };
 
 // A clock the test moves: noon local time on 10 Dec 2026, then a day at a time.
 let now = new Date(2026, 11, 10, 12, 0, 0).getTime();
@@ -39,7 +41,7 @@ const appState = isActive => { for (const f of appListeners.appStateChange || []
 
 const g = boot(new Map(), { globals: { Date: FakeDate, Capacitor }, file: process.argv[2] });
 if (g.error) { console.log("FAIL: game didn't boot: " + g.error.message); process.exit(1); }
-await tick(); await tick();
+await settle();
 const S = () => g.run("S"), CONFIG = g.CONFIG;
 const toasts = [];
 g.ctx.__toasts = toasts;
@@ -56,7 +58,7 @@ nextDay();
 const pack = CONFIG.IAP_COIN_PACKS[0];
 purchases = [{ productIdentifier: pack.productId, purchaseState: "1", purchaseToken: "tok-cleared" }]; // cleared while away
 let xp = S().lifetimeXP, coins = S().coins;
-visible(); await tick(); await tick();
+visible(); await settle();
 ok(S().streak === 2, `day 2 resume: streak 2 (got ${S().streak})`);
 const gained = S().lifetimeXP - xp;
 ok(gained === dailyXP(2), `day 2 resume: the daily XP once (+${gained}, want ${dailyXP(2)})`);
@@ -67,7 +69,7 @@ ok(!toasts.some(t => t.includes(String(pack.coins))), "…silently (no coin toas
 // 2. A second resume the same day: nothing changes, the pack isn't paid again.
 const snap = JSON.stringify({ streak: S().streak, xp: S().lifetimeXP, lvl: S().level, day: S().lastDay, coins: S().coins });
 const checks1 = getPurchasesCalls;
-visible(); await tick(); await tick();
+visible(); await settle();
 ok(JSON.stringify({ streak: S().streak, xp: S().lifetimeXP, lvl: S().level, day: S().lastDay, coins: S().coins }) === snap,
   "a second resume the same day changes nothing (streak, XP, coins)");
 ok(getPurchasesCalls > checks1, "…though it still checks purchases");
@@ -75,11 +77,11 @@ ok(getPurchasesCalls > checks1, "…though it still checks purchases");
 // 3. Day 3, native resume (App appStateChange isActive:true, @capacitor/app 7.1.2).
 nextDay();
 xp = S().lifetimeXP;
-appState(false); appState(true); await tick(); await tick();
+appState(false); appState(true); await settle();
 ok(S().streak === 3, `day 3 native resume: streak 3 (got ${S().streak})`);
 ok(S().lifetimeXP - xp === dailyXP(3), `…and the daily XP once (+${S().lifetimeXP - xp}, want ${dailyXP(3)})`);
 xp = S().lifetimeXP;
-appState(true); visible(); await tick(); await tick();          // Android sends both; same day → nothing
+appState(true); visible(); await settle();          // Android sends both; same day → nothing
 ok(S().streak === 3 && S().lifetimeXP === xp, "appStateChange and visibilitychange together count once");
 ok(S().coins === coins + pack.coins, "the cleared pack is still paid exactly once");
 

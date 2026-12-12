@@ -367,8 +367,8 @@ const CONFIG = {
   FLIGHT_PREDICT_MAX_S: 3,      // traffic light simulates at most this long; a flight still unresolved by then is a miss (it left the screen long before)
   FLIGHT_OFF_SIDE_PX: 40,       // a flight ends as a miss this far past either screen side…
   FLIGHT_OFF_BOTTOM_PX: 80,     // …this far below the screen…
-  FLIGHT_OFF_TOP_PX: 120,       // …or this far above it. The light doesn't simulate these: they must stay outside
-                                //   any ring (SPAWN_MARGIN_PX − MOVE_AMP_MAX − TARGET_R_BASE > −FLIGHT_OFF_SIDE_PX; test-shot.mjs)
+  FLIGHT_OFF_TOP_PX: 120,       // …or this far above it (checked in flightStep(), so the light sees them too). They
+                                //   must stay outside any ring (SPAWN_MARGIN_PX − MOVE_AMP_MAX − TARGET_R_BASE > −FLIGHT_OFF_SIDE_PX; test-shot.mjs)
   MISS_SLACK_PX: 10,            // a flight moving away from the ring is a miss once it is this far outside the ring's edge
   ORBIT_GAP: 26,                // dot's orbit sits this far outside the ring
   DOT_R: 9,
@@ -729,6 +729,7 @@ const DEFAULT_SAVE={
   muted:false, lowFX:false, musicOn:true,
   lang:"",                     // "" = follow ?lang= link / ETS site / device
   crew:{sess:0,last:-99,closes:0,done:false}, // email invite: visits, visit last shown, times closed, joined
+  saveCount:0,                 // save counter: +1 on every write; a tab never writes over a newer save (missing = 0)
 };
 const SHOP_CATS=["trail","skin","bg","sound","fx"];
 let S=loadSave();
@@ -763,13 +764,46 @@ function backupUnreadableSave(raw){
     if(localStorage.getItem(CONFIG.SAVE_BACKUP_KEY)==null) localStorage.setItem(CONFIG.SAVE_BACKUP_KEY, raw);
   }catch(e){ console.warn("[save] backup failed", e); }
 }
-let saveQueued=false;
+let saveQueued=0;
 function save(){ // micro-batched: many systems call save(); write once per frame
-  if(saveQueued) return; saveQueued=true;
-  setTimeout(()=>{ saveQueued=false;
-    try{ localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(S)); }
-    catch(e){ console.warn("[save] write failed", e); }
-  },0);
+  if(saveQueued) return;
+  saveQueued=setTimeout(()=>{ saveQueued=0; writeSave(); },0)||1;
+}
+/* write now (page hidden or closing: a queued write might never run) */
+function saveNow(){
+  if(saveQueued){ clearTimeout(saveQueued); saveQueued=0; }
+  writeSave();
+}
+/* Two open tabs share one save (E4). Each write bumps S.saveCount; a tab
+   whose copy is older than the stored one never writes it back: it reloads
+   the stored save instead (the change it was about to write is dropped). */
+function writeSave(){
+  try{
+    const raw=localStorage.getItem(CONFIG.SAVE_KEY);
+    const stored=storedSaveCount(raw);
+    if(stored>S.saveCount){ adoptStoredSave(); return; }
+    if(stored<0) backupUnreadableSave(raw);   // never overwrite an unreadable save without a copy
+    S.saveCount++;
+    localStorage.setItem(CONFIG.SAVE_KEY, JSON.stringify(S));
+  }catch(e){ console.warn("[save] write failed", e); }
+}
+/* save counter of a stored save: 0 if none or no counter, −1 if unreadable */
+function storedSaveCount(raw){
+  if(!raw) return 0;
+  try{ const n=JSON.parse(raw).saveCount; return typeof n==="number"&&n>=0?n:0; }
+  catch(e){ return -1; }
+}
+/* load the stored save if another tab has written a newer one */
+function syncSave(){
+  try{ if(storedSaveCount(localStorage.getItem(CONFIG.SAVE_KEY))>S.saveCount) adoptStoredSave(); }
+  catch(e){ console.warn("[save] sync failed", e); }
+}
+/* Another tab wrote a newer save: load it and redraw. A run in progress
+   carries on; its best and coins are banked onto this save, never by writing
+   the old copy back (Game.bankRun pays only what's new). */
+function adoptStoredSave(){
+  S=loadSave();
+  UI.redrawSave();
 }
 
 /* XP cost of a given level — endless curve, never plateaus. */
@@ -1373,6 +1407,7 @@ const Progress={
 const Game={
   canvas:null, ctx:null,
   dpr:1, scale:1, vw:480, vh:800,      // virtual view size
+  playW:0,                             // play area width, fixed for a run (set in startRun; 0 = none)
   safeTop:0, safeBottom:0,             // safe-area + banner, in virtual units
   state:"menu",                        // menu | playing | dying | over | paused
   camY:0,
@@ -1386,6 +1421,7 @@ const Game={
   paidScore:0, paidPerfects:0, paidXP:0, payouts:0,
   payoutCoins:0, payoutXP:0,           // what the latest game over added
   runXPBonus:0, doubleXPUsed:false,    // rewarded 2× XP: once per run
+  bestBeforeBank:null,                 // S.best before bankRun() raised it mid-run (game-over headline)
 
   cur:null, next:null, prevRing:null,  // ring objects
   rings:0,                       // rings passed this run (n); drives difficulty (reset in startRun)
@@ -1410,7 +1446,13 @@ const Game={
     this.ctx=this.canvas.getContext("2d");
     for(let i=0;i<12;i++) this.floats.push({on:false,x:0,y:0,txt:"",life:0,maxLife:1,color:"#fff",size:16,world:true});
     this.resize();
-    window.addEventListener("resize",()=>this.resize());
+    // A screen-size change mid-run (rotation, split screen, desktop window)
+    // pauses the run; the play area keeps its width until the run ends (E7).
+    window.addEventListener("resize",()=>{
+      const w=window.innerWidth, h=window.innerHeight, changed=w!==this.cssW||h!==this.cssH;
+      this.resize();
+      if(changed&&this.state==="playing") UI.pause();
+    });
     // Input: pointerdown covers touch + mouse with zero delay
     // (touch-action:none in CSS suppresses browser gestures).
     this.canvas.addEventListener("pointerdown",e=>{e.preventDefault();this.onTap();},{passive:false});
@@ -1431,6 +1473,7 @@ const Game={
     // by that poisons vw/vh with NaN and crashes the renderer. Keep the
     // last good size and wait for the next real resize event.
     if(!(cssW>0&&cssH>0)) return;
+    this.cssW=cssW; this.cssH=cssH;
     // Cap DPR: cheap-GPU phones burn fill-rate fast; lowFX drops to 1.
     this.dpr=S.lowFX?1:Math.min(window.devicePixelRatio||1,CONFIG.DPR_CAP);
     this.canvas.width=Math.round(cssW*this.dpr);
@@ -1438,13 +1481,25 @@ const Game={
     // Fit by width on phones (portrait), but never let the view get
     // shorter than VIRTUAL_MIN_H — on tablets/landscape/desktop the world
     // widens instead, so the next ring can't spawn off the top edge.
-    this.scale=Math.min(cssW/CONFIG.VIRTUAL_W, cssH/CONFIG.VIRTUAL_MIN_H);
+    this.fit(cssW,cssH);
+    this.buildStars();
+  },
+  /* fit the view again for the current state (no new canvas); new stars only if the width changed */
+  refit(){
+    if(!(this.cssW>0)) return;
+    const vw=this.vw; this.fit(this.cssW,this.cssH);
+    if(this.vw!==vw) this.buildStars();
+  },
+  /* view size in virtual units. During a run the whole play area stays in
+     view at its run-start width, so rings never end up off screen (E7). */
+  fit(cssW,cssH){
+    const w=this.state!=="menu"&&this.playW>0?this.playW:CONFIG.VIRTUAL_W;
+    this.scale=Math.min(cssW/w, cssH/CONFIG.VIRTUAL_MIN_H);
     this.vw=cssW/this.scale;
     this.vh=cssH/this.scale;
     // safe-area probes → virtual units, so the HUD clears notches & banner
     this.safeTop=($("probe-top").offsetHeight||0)/this.scale;
     this.safeBottom=($("probe-bottom").offsetHeight||0)/this.scale;
-    this.buildStars();
   },
   buildStars(){
     // Static parallax starfield, generated once per resize (not per frame).
@@ -1477,14 +1532,17 @@ const Game={
     let a=rand(-cone,cone);
     let x=this.cur.x+Math.sin(a)*dist;
     const margin=CONFIG.SPAWN_MARGIN_PX;
-    if(x<margin||x>this.vw-margin) { a=-a; x=this.cur.x+Math.sin(a)*dist; }
-    x=clamp(x,margin,this.vw-margin);
+    if(x<margin||x>this.playW-margin) { a=-a; x=this.cur.x+Math.sin(a)*dist; }
+    x=clamp(x,margin,this.playW-margin);
     const y=this.cur.y-Math.cos(a)*dist;
     this.next=this.makeRing(x,y,this.targetR(n),n);
   },
 
   startRun(){
     this.state="playing";
+    // a new run takes the play area's width from the screen as it is now
+    this.playW=0; this.refit();
+    this.playW=this.vw;
     this.score=0; this.combo=1; this.peakCombo=1; this.perfectRow=0; this.revived=false;
     this.beatBestThisRun=false; this.word.age=9;
     this.rings=0; this.savesLeft=CONFIG.FREE_SAVES_PER_RUN;
@@ -1493,13 +1551,14 @@ const Game={
     this.paidScore=0; this.paidPerfects=0; this.paidXP=0; this.payouts=0;
     this.payoutCoins=0; this.payoutXP=0;
     this.runXPBonus=0; this.doubleXPUsed=false;
+    this.bestBeforeBank=null;
     // a run counts once, here: a revive continues it, it doesn't start one
     S.runsPlayed++;
     Missions.snapshot();
     Missions.progress({run:true});
     save();
-    this.cur=this.makeRing(this.vw/2, 0, CONFIG.TARGET_R_BASE, 0);
-    this.camY=this.cur.y-this.vh*0.62;
+    this.cur=this.makeRing(this.playW/2, 0, CONFIG.TARGET_R_BASE, 0);
+    this.camY=this.camTarget();
     this.prevRing=null;
     this.spawnNext();
     const d=this.dot;
@@ -1520,7 +1579,7 @@ const Game={
     const d=this.dot, ring=this.next;
     if(d.mode!=="orbit"||!ring) return null;
     const s=this.sim, h=CONFIG.FLIGHT_STEP_S;
-    launchFlight(s,d.x,d.y,d.angle,d.dir);
+    this.launch(s);
     let t=this.time;
     for(let i=0, n=Math.ceil(CONFIG.FLIGHT_PREDICT_MAX_S/h); i<n; i++){
       t+=h;
@@ -1536,10 +1595,23 @@ const Game={
     const d=this.dot;
     if(d.mode!=="orbit") return;
     // Release: fly along the orbit tangent, in fixed steps from now.
-    launchFlight(d,d.x,d.y,d.angle,d.dir);
+    this.launch(d);
     d.mode="fly"; d.simT=this.time; d.acc=0;
     Audio2.release(); Haptics.tap();
   },
+
+  /* set flight f (the dot or the light's copy) off from the dot, with the
+     off-screen bounds of this view: the play width and the camera's resting
+     place for the current ring. Fixed for the flight, so the light sees the
+     same bounds as the real shot. */
+  launch(f){
+    const d=this.dot, top=this.camTarget();
+    launchFlight(f,d.x,d.y,d.angle,d.dir);
+    f.offL=-CONFIG.FLIGHT_OFF_SIDE_PX; f.offR=this.playW+CONFIG.FLIGHT_OFF_SIDE_PX;
+    f.offT=top-CONFIG.FLIGHT_OFF_TOP_PX; f.offB=top+this.vh+CONFIG.FLIGHT_OFF_BOTTOM_PX;
+  },
+  /* where the camera rests: the current ring ~62% down the screen */
+  camTarget(){ return this.cur.y-this.vh*0.62; },
 
   /* dot captured by `next` ring; perp = straight-line closest-approach
      distance to the ring's center → hit quality + near-miss feedback. */
@@ -1646,6 +1718,25 @@ const Game={
     this.payouts++;
     return coins;
   },
+  /* Bank the run so far: the best-score update and payout() coins, once
+     (payout pays only what's new since the run's last payout). The one path
+     for game over and for every way out of a run without a death (E5). */
+  bankRun(){
+    if(this.score>S.best){
+      if(this.bestBeforeBank===null) this.bestBeforeBank=S.best;
+      S.best=this.score;
+    }
+    S.coins+=this.payout();
+    save();
+  },
+  /* leaving a run without a death (pause → Home / Restart, page hidden or
+     closed): bank it if there is one in progress and something new to bank */
+  leaveRun(){
+    if(this.state!=="playing"&&this.state!=="paused"&&this.state!=="dying") return;
+    if(this.score===this.paidScore&&this.runPerfects===this.paidPerfects&&this.score<=S.best) return;
+    if(this.score>S.best) this.beatBestThisRun=true;   // no second "NEW BEST!" for the best just banked
+    this.bankRun();
+  },
   /* rewarded 2× XP: once per run; doubles the landing XP, never a bonus */
   doubleXP(){
     if(this.doubleXPUsed) return 0;
@@ -1747,10 +1838,7 @@ const Game={
         d.acc-=h; d.simT+=h;
         const res=flightStep(d,ring,d.simT,h);
         if(res===FLIGHT_CAPTURE){ this.capture(d.perp); break; }
-        // off-screen only ever ends a flight that can no longer reach the ring
-        const off=d.x<-CONFIG.FLIGHT_OFF_SIDE_PX||d.x>this.vw+CONFIG.FLIGHT_OFF_SIDE_PX
-          ||d.y-this.camY>this.vh+CONFIG.FLIGHT_OFF_BOTTOM_PX||d.y-this.camY<-CONFIG.FLIGHT_OFF_TOP_PX;
-        if(res===FLIGHT_MISS||off){
+        if(res===FLIGHT_MISS){
           const margin=Math.max(0,d.minDist-ring.r);
           if(this.savesLeft>0) this.freeSave(margin); else this.die(margin);
           break;
@@ -1762,7 +1850,7 @@ const Game={
     }
 
     // camera eases so current ring rests ~62% down the screen
-    const targetCam=this.cur.y-this.vh*0.62;
+    const targetCam=this.camTarget();
     this.camY=lerp(this.camY,targetCam,1-Math.exp(-dt*4));
   },
 };
@@ -1778,7 +1866,8 @@ const FLIGHT_FLYING=0, FLIGHT_CAPTURE=1, FLIGHT_MISS=2;
 function ringXAt(ring,t){
   return ring.moveAmp>0?ring.baseX+Math.sin(t*ring.moveSpeed+ring.movePhase)*ring.moveAmp:ring.baseX;
 }
-/* set a flight (the dot, or the look-ahead copy) off along the orbit tangent */
+/* set a flight (the dot, or the look-ahead copy) off along the orbit tangent;
+   Game.launch() adds its off-screen bounds (offL/offR/offT/offB, world units) */
 function launchFlight(f,x,y,angle,dir){
   f.x=x; f.y=y;
   f.vx=-Math.sin(angle)*dir*CONFIG.FLY_SPEED; f.vy=Math.cos(angle)*dir*CONFIG.FLY_SPEED;
@@ -1801,6 +1890,8 @@ function flightStep(f,ring,t,h){
     f.perp=Math.min(perp,f.minDist);
     return FLIGHT_CAPTURE;
   }
+  // off screen: only ever ends a flight that can no longer reach the ring
+  if(f.x<f.offL||f.x>f.offR||f.y<f.offT||f.y>f.offB) return FLIGHT_MISS;
   const movingAway=((rx-f.x)*f.vx+(ry-f.y)*f.vy)<0;
   if(movingAway&&Math.hypot(f.x-rx,f.y-ry)>ring.r+CONFIG.MISS_SLACK_PX) return FLIGHT_MISS;
   return FLIGHT_FLYING;
@@ -2224,7 +2315,7 @@ const UI={
     });
     $("btn-pause").addEventListener("click",()=>this.pause());
     $("btn-resume").addEventListener("click",()=>this.resume());
-    $("btn-p-restart").addEventListener("click",()=>{ Audio2.ui(); Game.startRun(); });
+    $("btn-p-restart").addEventListener("click",()=>{ Audio2.ui(); Game.leaveRun(); Game.startRun(); });
     $("btn-p-home").addEventListener("click",()=>{ Audio2.ui(); this.home(); });
     $("btn-sound").addEventListener("click",()=>{
       S.muted=!S.muted; save(); this.refreshHome();
@@ -2304,7 +2395,8 @@ const UI={
     if(name!==null) $("btn-pause").style.display="none";
   },
   home(){
-    Game.state="menu"; Awake.off();
+    Game.leaveRun();          // pause → Home (button or hardware back) banks the run
+    Game.state="menu"; Awake.off(); Game.refit();
     Music.play("menu");
     this.refreshHome(); this.showScreen("start");
   },
@@ -2339,6 +2431,16 @@ const UI={
     }
   },
 
+  /* another tab's save was loaded: redraw whatever screen is showing */
+  redrawSave(){
+    this.refreshHome();
+    if(!$("unlocks").classList.contains("hidden")) this.renderUnlocks();
+    if(Game.state==="over"){
+      this.showPayout(false); this.gameOverXPRefresh();
+      $("btn-coinrevive").classList.toggle("hidden",S.coins<Game.nextRevivePrice());
+    }
+  },
+
   pause(){
     if(Game.state!=="playing") return;
     Game.state="paused";
@@ -2357,29 +2459,31 @@ const UI={
     Game.state="over";
     Awake.off();
     const score=Game.score;
-    const wasBest=score>S.best, prevBest=S.best;
+    // the best as it was before this run banked part of itself (pause, hidden)
+    const prevBest=Game.bestBeforeBank??S.best, wasBest=score>prevBest;
     // near-miss feedback: the "one more run" hook
     const m=Game.missMargin;
     $("o-miss").textContent = m!==null ? tr("missed_by",{n:Math.max(1,Math.round(m))}) : "";
     // headline = the "so close, again!" hook, shown first and biggest
-    const gap=S.best-score, head=$("o-head");
+    const gap=prevBest-score, head=$("o-head");
     head.classList.remove("calm");
-    if(wasBest&&S.best>0)                   head.textContent=tr("head_new_best");
+    if(wasBest&&prevBest>0)                 head.textContent=tr("head_new_best");
     else if(wasBest)                        head.textContent=tr("head_first");
     else if(gap===0)                        head.textContent=tr("head_tied");
-    else if(gap<=Math.max(CONFIG.OVER_ONLY_GAP_MIN,Math.ceil(S.best*CONFIG.OVER_ONLY_GAP_FRAC))) head.textContent=tr("head_only",{n:gap});
+    else if(gap<=Math.max(CONFIG.OVER_ONLY_GAP_MIN,Math.ceil(prevBest*CONFIG.OVER_ONLY_GAP_FRAC))) head.textContent=tr("head_only",{n:gap});
     else if(m!==null&&m<=CONFIG.NEAR_MISS_SHOW_PX)    head.textContent=tr("so_close");
-    else { head.textContent=tr("head_calm",{n:S.best}); head.classList.add("calm"); }
+    else { head.textContent=tr("head_calm",{n:prevBest}); head.classList.add("calm"); }
     // ghost bar: this run vs best, marker = previous run
-    const ref=Math.max(S.best,score,1);
+    const ref=Math.max(prevBest,score,1);
     $("o-you").style.width=`${clamp(score/ref*100,0,100)}%`;
     $("o-mark").style.left=`${clamp(S.lastRun/ref*100,0,100)}%`;
-    $("o-bestn").textContent=Math.max(S.best,score);
-    if(wasBest){ S.best=score; Audio2.unlock(); }
+    $("o-bestn").textContent=Math.max(prevBest,score);
+    if(wasBest) Audio2.unlock();
     this.countUp($("o-score"),score);
-    // coin payout: score-scaled + a bonus per PERFECT landed, only for
-    // what this run earned since its last payout (revives pay once)
-    S.coins+=Game.payout();
+    // best score and coin payout (score-scaled + a bonus per PERFECT), only
+    // for what this run earned since its last payout (revives pay once)
+    Game.bankRun();
+    Game.bestBeforeBank=null;   // a revive's next game over compares with this best
     this.showPayout(false);
     $("o-level").textContent=S.level;
     const need=xpForLevel(S.level);
@@ -3147,13 +3251,31 @@ const Crew={
    visibility API + Capacitor App plugin when native).
    ═══════════════════════════════════════════════════════════════════════ */
 function wireLifecycle(){
+  // Hidden or closed: pause, and bank the run so far (best, coins) in case
+  // the app is killed in the background (E5). A run resumed later pays only
+  // what's new at its game over.
+  const away=()=>{ Audio2.suspend(); UI.pause(); Game.leaveRun(); saveNow(); };
+  // Back in the foreground counts as opening the game: daily streak and the
+  // silent purchase check (brief 012 #1). Both are safe to repeat.
+  let purchaseCheck=null;
+  const back=()=>{
+    syncSave();               // a tab coming back may have missed another tab's write
+    Progress.checkDaily();
+    if(Game.state==="menu") UI.refreshHome();
+    if(!purchaseCheck) purchaseCheck=Promise.resolve().then(()=>Billing.reconcile(true))
+      .catch(e=>console.warn("[iap] resume purchase check failed (silent)",e))
+      .finally(()=>{ purchaseCheck=null; });
+  };
   document.addEventListener("visibilitychange",()=>{
-    if(document.hidden){ Audio2.suspend(); UI.pause(); }
+    if(document.hidden) away(); else back();
   });
+  window.addEventListener("pagehide",()=>{ Game.leaveRun(); saveNow(); });
+  // another tab wrote the save (E4): load it rather than ever writing ours over it
+  window.addEventListener("storage",e=>{ if(e.key===CONFIG.SAVE_KEY) syncSave(); });
   const App=window.Capacitor?.Plugins?.App;
   if(App){
-    App.addListener("appStateChange",({isActive})=>{
-      if(!isActive){ Audio2.suspend(); UI.pause(); }
+    App.addListener("appStateChange",({isActive})=>{   // @capacitor/app 7.1.2: AppState {isActive}
+      if(!isActive) away(); else back();
     });
     // Android hardware back: pause instead of killing the activity mid-run.
     // "dying" (the short slow-mo before game over) ignores back, and back

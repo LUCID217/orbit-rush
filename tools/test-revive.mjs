@@ -6,6 +6,9 @@
 //   → coin revive → land → die
 // and asserts that the run pays coins and XP once in total, counts as one run,
 // and that 2× XP is granted once per run.
+// Brief 017 (E5): leaving a run without a death (pause → Home, pause → Restart,
+// page hidden, page closed) banks its best score and coins once; a later death
+// in the same run pays only what's new.
 // Usage: node tools/test-revive.mjs [path/to/index.html]   (exit 1 on failure)
 import fs from "node:fs";
 import vm from "node:vm";
@@ -43,6 +46,9 @@ function element(id) {
     el.classList = { add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c),
       toggle: (c, on) => { (on ?? !classes.has(c)) ? classes.add(c) : classes.delete(c); return classes.has(c); } };
     el.style = { setProperty() {} };
+    el.listeners = {};
+    el.addEventListener = (type, f) => { (el.listeners[type] ||= []).push(f); };
+    el.click = () => { for (const f of el.listeners.click || []) f({ target: { closest: () => null } }); };
     elements.set(id, el);
   }
   return elements.get(id);
@@ -51,6 +57,7 @@ const local = new Map();
 let seed = 12345;
 const rng = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x80000000; };
 const timers = [];
+const docListeners = {}, winListeners = {};
 const ctx = {
   console: { log() {}, warn() {}, error: console.error },
   Math: Object.assign(Object.create(Math), { random: rng }),
@@ -59,7 +66,7 @@ const ctx = {
   document: Object.assign(stub(), {
     getElementById: element,
     createElement: () => element("_tmp" + Math.random()),
-    addEventListener() {}, hidden: false,
+    addEventListener: (type, f) => { (docListeners[type] ||= []).push(f); }, hidden: false,
   }),
   navigator: { language: "en-US", languages: ["en-US"], vibrate() {}, sendBeacon: () => true },
   location: { protocol: "file:", search: "", hostname: "", href: "file:///index.html" },
@@ -67,7 +74,7 @@ const ctx = {
   requestAnimationFrame() {}, cancelAnimationFrame() {},
   setTimeout: (f) => { timers.push(f); return timers.length; }, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
   fetch: () => Promise.resolve({}),
-  addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }),
+  addEventListener: (type, f) => { (winListeners[type] ||= []).push(f); }, matchMedia: () => ({ matches: false, addEventListener() {} }),
   devicePixelRatio: 1, innerWidth: 480, innerHeight: 800,
   URLSearchParams,
 };
@@ -158,6 +165,53 @@ const xpB = lifeXP();
 watchAd(() => Ads.rewardDoubleXP());
 check(lifeXP() > xpB, "a new run can take 2× XP again");
 check(S.runsPlayed === 2, `second run counts (runsPlayed ${S.runsPlayed}, want 2)`);
+
+// ── Brief 017: leave a run without dying. Each way out banks the best score
+//    and the coins once; XP and the run counter are left alone.
+const fire = (list, type) => { for (const f of list[type] || []) f({}); };
+const setHidden = h => { ctx.document.hidden = h; fire(docListeners, "visibilitychange"); };
+const runPay = () => Math.round(Game.score * CONFIG.COINS_PER_SCORE) + Game.runPerfects * CONFIG.COINS_COMBO_BONUS;
+function leaveCase(name, leave, newRuns = 1) {   // Restart starts (and counts) one more run
+
+  UI.home();
+  S.best = 5; const coins = S.coins, runs = S.runsPlayed;
+  Game.startRun();
+  for (let i = 0; i < 8; i++) land(i % 2 === 0);          // past the best of 5
+  const score = Game.score, pay = runPay(), xp = lifeXP();
+  leave();
+  check(S.best === score, `${name}: the run's best is kept (best ${S.best}, want ${score})`);
+  check(S.coins === coins + pay, `${name}: the run's coins are paid (${S.coins - coins}, want ${pay})`);
+  check(lifeXP() === xp && S.runsPlayed === runs + newRuns, `${name}: XP and the run counter are unchanged by leaving`);
+  return { coins, pay, score };
+}
+UI.pause();
+leaveCase("pause → Home", () => { UI.pause(); element("btn-p-home").click(); });
+check(Game.state === "menu", "pause → Home goes home");
+{
+  const { coins, pay } = leaveCase("pause → Restart", () => { UI.pause(); element("btn-p-restart").click(); }, 2);
+  check(Game.state === "playing" && Game.score === 0, "pause → Restart starts a new run");
+  die();                                                    // the new run's death pays nothing for the old one
+  check(S.coins === coins + pay, `pause → Restart: the left run isn't paid again by the next run (${S.coins - coins - pay} extra)`);
+}
+{
+  const { coins, pay } = leaveCase("page hidden", () => setHidden(true));
+  check(Game.state === "paused", "page hidden pauses the run");
+  setHidden(false); setHidden(true); fire(winListeners, "pagehide"); setHidden(false);
+  check(S.coins === coins + pay, `page hidden again / closed: paid once (${S.coins - coins}, want ${pay})`);
+  UI.resume();
+  for (let i = 0; i < 3; i++) land(true);
+  const total = runPay();
+  die();                                                    // same run: a death after coming back
+  check(S.coins === coins + total, `a later death in the same run pays only what's new (run paid ${S.coins - coins}, want ${total})`);
+  check(S.best === Game.score, `…and the best follows the run (${S.best})`);
+  check(element("o-head").textContent.includes("NEW BEST"), `…and the game over still says NEW BEST ("${element("o-head").textContent}")`);
+}
+{
+  const { coins, pay, score } = leaveCase("page closed (pagehide)", () => fire(winListeners, "pagehide"));
+  check(S.coins === coins + pay, "page closed: paid once");
+  const st = JSON.parse(local.get(CONFIG.SAVE_KEY));      // written at once: no timer runs after pagehide
+  check(st.best === score && st.coins === S.coins, `page closed: best and coins are already in storage (best ${st.best}, coins ${st.coins})`);
+}
 
 console.log(fails ? `REVIVE TEST: FAILED (${fails})` : "REVIVE TEST: OK");
 process.exit(fails ? 1 : 0);

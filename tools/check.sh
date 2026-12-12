@@ -19,3 +19,5 @@ node tools/test-ads.mjs
 node tools/test-render.mjs
 # Brief 016: coin packs granted before consumed; unacknowledged Remove Ads acknowledged at boot.
 node tools/test-billing.mjs
+# Brief 017: coming back to the game counts as opening it (daily streak, silent purchase check).
+node tools/test-resume.mjs

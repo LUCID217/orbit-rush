@@ -17,3 +17,5 @@ node tools/test-shot.mjs
 node tools/test-ads.mjs
 # Brief 009: no per-frame gradient allocation.
 node tools/test-render.mjs
+# Brief 016: coin packs granted before consumed; unacknowledged Remove Ads acknowledged at boot.
+node tools/test-billing.mjs

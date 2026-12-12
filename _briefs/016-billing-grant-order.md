@@ -1,6 +1,6 @@
 # 016: Billing: grant coin packs before consuming, acknowledge Remove Ads
 
-**Status:** open
+**Status:** done (2026-12-12; report `_reports/2026-12-12-016-billing.md`)
 **Written:** 2026-12-12 by Claude (chat). Approval: Eugene, 12 Dec 2026, in chat, replying to the 2026-12-12 Fable review: "Lets get this fixed tonight please" (review item E1: build the billing fixes before any Play upload, and let this brief change the check rule at `tools/check.mjs:114`). Runs as a one-off cloud session Claude starts for him.
 **Replaces:** brief 013 on branch `brief-012-resume-and-ad-buttons` (that number clashes with the laptop's 013 kit-sync brief, so it's renumbered here). Its text is the spec: `git show origin/brief-012-resume-and-ad-buttons:_briefs/013-billing-grant-order-and-acknowledge.md`.
 

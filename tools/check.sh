@@ -17,3 +17,6 @@ node tools/test-shot.mjs
 node tools/test-ads.mjs
 # Brief 009: no per-frame gradient allocation.
 node tools/test-render.mjs
+# Brief 018: banner off in play, first-minute grace, live ad buttons, privacy button (in test-ads.mjs above);
+# small-phone layout in real Chromium (skipped with a message when Playwright isn't installed).
+node tools/test-layout.mjs

@@ -39,14 +39,25 @@ canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block}
 #probe-bottom{position:absolute;bottom:0;height:calc(var(--sab) + var(--banner-h));width:1px;visibility:hidden}
 
 /* ── Overlay screens ────────────────────────────────────────────────── */
+/* A screen fits the space above the banner (padding-bottom reserves it).
+   It is centred by the two auto margins below when there's room; when the
+   content is taller, the info blocks (.fit: home missions, game-over card)
+   give up height first and scroll inside, then the screen itself scrolls.
+   Never justify-content:center: it clips the top out of reach. */
 .screen{
+  --gap:14px;
   position:absolute; inset:0; z-index:10;
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:14px; padding:calc(var(--sat) + 16px) 22px calc(var(--sab) + var(--banner-h) + 16px);
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+  gap:var(--gap); padding:calc(var(--sat) + 16px) 22px calc(var(--sab) + var(--banner-h) + 16px);
   background:linear-gradient(165deg,#3d74ffeb 0%,#7b3cffeb 55%,#ff4fa0eb 100%);
   backdrop-filter:blur(2px);
   text-align:center;
+  overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y;
 }
+.screen::before{content:"";flex:none;margin:auto 0 calc(-1 * var(--gap))}  /* centring spacers: */
+.screen::after{content:"";flex:none;margin:calc(-1 * var(--gap)) 0 auto}   /* no extra gap */
+.screen>*{flex-shrink:0}
+.screen>.fit{flex-shrink:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 .screen.hidden{display:none}
 h1.logo{
   font-size:clamp(38px,11vw,64px); font-weight:900; letter-spacing:.04em;
@@ -86,7 +97,7 @@ button:disabled{opacity:.35; animation:none}
 .headline{font-size:clamp(22px,7vw,30px);font-weight:900;color:#ffe86b;text-shadow:0 3px 0 var(--deep);
   animation:pulseBtn 1.2s ease-in-out infinite;max-width:92vw}
 .headline.calm{color:#fff;animation:none}
-#over{gap:11px}
+#over{--gap:11px}
 .carry{width:min(340px,88vw);background:#00000024;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .carryrow{display:flex;justify-content:space-between;font-size:14px;font-weight:800}
 .mission .up{color:#3dffb4;font-weight:900;margin-left:4px}
@@ -192,6 +203,26 @@ button:disabled{opacity:.35; animation:none}
 #crew .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 #crew.done h3{padding-right:0}
 
+/* Short screens (16:9 phones once the status, navigation and banner bars
+   are taken): tighter gaps and smaller type so the buttons stay above the
+   banner; buttons keep a 48 px touch height. */
+@media (max-height:700px){
+  .screen{--gap:7px;padding-top:calc(var(--sat) + 10px);padding-bottom:calc(var(--sab) + var(--banner-h) + 10px)}
+  #over{--gap:6px}
+  h1.logo{font-size:clamp(28px,6vh,48px)}
+  .tag{margin-top:-3px;font-size:13px}
+  .statline{font-size:13px}
+  button{min-height:48px;padding:10px 16px;font-size:15px}
+  button.primary{font-size:19px;padding:12px 40px}
+  .row{gap:8px}
+  #over .row button{flex:1 1 0;min-width:0;max-width:150px;padding:8px 6px;font-size:14px}
+  .bigscore{font-size:clamp(36px,9vh,64px)}
+  .headline{font-size:clamp(18px,5.5vw,24px)}
+  .mission{padding:6px 10px;font-size:12px}
+  .missions{gap:5px}
+  .carry{padding:8px 10px;gap:6px}
+}
+
 /* small util */
 .hidden{display:none !important}
 .dimtxt{color:var(--dim);font-size:12px;max-width:300px}
@@ -223,8 +254,8 @@ button:disabled{opacity:.35; animation:none}
   </div>
   <button class="ghostbtn" id="btn-lang" style="min-height:44px;padding:8px 16px;font-size:14px">🌐 English</button>
   <button class="ghostbtn hidden" id="btn-rebirth">🌀 REBIRTH — permanent XP boost</button>
-  <div class="missions" id="s-missions"></div>
-  <button class="ghostbtn" id="btn-privacy" style="min-height:40px;padding:8px 14px;font-size:12px;font-weight:400" data-i18n="privacy">Privacy &amp; ad options</button>
+  <div class="missions fit" id="s-missions"></div>
+  <button class="ghostbtn hidden" id="btn-privacy" style="min-height:40px;padding:8px 14px;font-size:12px;font-weight:400" data-i18n="privacy">Privacy &amp; ad options</button>
 </div>
 
 <!-- ── GAME OVER SCREEN ─────────────────────────────────────────────── -->
@@ -240,7 +271,7 @@ button:disabled{opacity:.35; animation:none}
   </div>
   <button class="primary" id="btn-retry" data-i18n="play_again">TAP TO PLAY AGAIN</button>
   <!-- progress that carries over: a loss still moves you forward -->
-  <div class="carry">
+  <div class="carry fit">
     <div class="carryrow"><span id="o-xp"></span><span id="o-coins"></span></div>
     <div class="xpwrap" style="width:100%">
       <div class="xplabel"><span><span data-i18n="lvl">LVL</span> <b id="o-level">1</b></span><span id="o-xptext"></span></div>
@@ -1510,6 +1541,7 @@ const Game={
     UI.showScreen(null);
     $("btn-pause").style.display="block";
     Music.play("game");
+    Ads.onRunStart();
   },
 
   /* what would a release RIGHT NOW score? Flies a copy of the shot
@@ -1684,6 +1716,7 @@ const Game={
     $("btn-pause").style.display="block";
     Awake.on();
     Music.play("game");
+    Ads.onRunStart();
   },
 
   float(x,y,txt,color,size){
@@ -2307,6 +2340,7 @@ const UI={
     Game.state="menu"; Awake.off();
     Music.play("menu");
     this.refreshHome(); this.showScreen("start");
+    Ads.onMenu();
   },
   refreshHome(){
     $("s-best").textContent=S.best;
@@ -2351,6 +2385,7 @@ const UI={
     $("btn-pause").style.display="block";
     Audio2.ensure(); Awake.on();
     Game.state="playing";
+    Ads.onRunStart();
   },
 
   gameOver(){
@@ -2388,11 +2423,10 @@ const UI={
     // revive paths (both resolve BEFORE any pending interstitial):
     // ad continue once per run; coin continue at an escalating price
     // offers you can't take are hidden, not greyed out — less clutter
-    if(Ads.plugin()) $("btn-continue").classList.toggle("hidden",Game.revived||!Ads.rewardedReady());
+    this.adButtons();
     const revPrice=Game.nextRevivePrice();
     $("o-revcost").textContent=revPrice;
     $("btn-coinrevive").classList.toggle("hidden",S.coins<revPrice);
-    $("btn-doublexp").disabled=Game.doubleXPUsed||Game.runXPGained<=0||!Ads.rewardedReady();
     S.lastRun=score;
     S.deaths++;              // every death (interstitial cadence); runs count in startRun
     Missions.progress({score});
@@ -2403,6 +2437,13 @@ const UI={
     Music.play("game");        // keep the energy up — next run is one tap away
     Ads.onGameOver();       // marks interstitial pending; fires only after revive is resolved
     Crew.maybeOffer(wasBest&&prevBest>=CONFIG.CREW_NEW_BEST_MIN, Game.peakCombo>=CONFIG.COMBO_MAX);
+  },
+
+  /* game-over CONTINUE (ad) and 2× XP from the rewarded ad's state now;
+     re-run by Ads whenever that state changes on the game-over screen */
+  adButtons(){
+    if(Ads.plugin()) $("btn-continue").classList.toggle("hidden",Game.revived||!Ads.rewardedReady());
+    $("btn-doublexp").disabled=Game.doubleXPUsed||Game.runXPGained<=0||!Ads.rewardedReady();
   },
 
   /* game-over XP and coin lines: what this payout added; after a revive
@@ -2579,8 +2620,11 @@ const UI={
    never crashes and never even touches ad code paths.
 
    Placement policy:
-   · Banner       → anchored bottom, shown once at app start; its height
-                    is fed into --banner-h so no UI sits behind it.
+   · Banner       → anchored bottom, on menus and game over only: hidden
+                    while a run is on screen (the whole screen is the tap
+                    target, so a banner there invites accidental clicks),
+                    back on game over and home (onRunStart / onMenu). Its
+                    height is fed into --banner-h so no UI sits behind it.
    · Interstitial → on game-over, only every Nth death
                     (CONFIG.ADS_INTERSTITIAL_EVERY_N_DEATHS) AND at most
                     once per ADS_INTERSTITIAL_MIN_INTERVAL_S seconds —
@@ -2597,7 +2641,11 @@ const UI={
                     (offline) it retries with the ads backoff. "Privacy &
                     ad options" re-shows the form and re-checks.
    · Cap          → at most ADS_INTERSTITIAL_MAX_PER_SESSION interstitials
-                    per session, on top of the cadence and interval.
+                    per session, on top of the cadence and interval. The
+                    interval counts from launch too: no interstitial in a
+                    new player's first ADS_INTERSTITIAL_MIN_INTERVAL_S.
+   · Privacy      → "Privacy & ad options" shows only where UMP says a
+                    privacy entry point is required.
    ═══════════════════════════════════════════════════════════════════════ */
 const Ads={
   interstitialLoaded:false, rewardedLoaded:false,
@@ -2607,11 +2655,16 @@ const Ads={
   canRequest:false,            // UMP says ads may be requested (canRequestAds)
   formPending:false,           // consent form needed but waiting for a safe screen (or it failed to load)
   started:false,               // SDK initialized, listeners added (once)
+  bannerUp:false,              // showBanner done (the banner exists; it may be hidden)
+  bannerH:0,                   // last banner height reported, restored at once on resume
+  privacyRequired:false,       // UMP: the privacy options entry point is required
   retry:{ interstitial:{delay:0,timer:0}, rewarded:{delay:0,timer:0}, consent:{delay:0,timer:0} }, // failure backoff
 
   plugin(){ return (CONFIG.ADS_ENABLED && window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.AdMob) || null; },
 
   async init(){
+    // the interstitial interval counts from launch (once; init also re-runs on a consent retry)
+    if(!this.lastInterstitialAt) this.lastInterstitialAt=Date.now();
     const AdMob=this.plugin();
     if(!AdMob){ console.log("[ads] AdMob plugin not available — ads disabled (browser/dev mode)"); return; }
     await this.checkConsent();
@@ -2644,6 +2697,8 @@ const Ads={
     }
     this.canRequest=info?.canRequestAds===true;
     if(!this.canRequest) console.log("[ads] consent doesn't allow ads — none requested");
+    this.privacyRequired=info?.privacyOptionsRequirementStatus==="REQUIRED";
+    $("btn-privacy").classList.toggle("hidden",!this.privacyRequired);
   },
   /* the consent form may only open on the home or game-over screen */
   safeForForm(){ return Game.state==="menu"||Game.state==="over"; },
@@ -2664,12 +2719,45 @@ const Ads={
   async resume(){
     const AdMob=this.plugin(); if(!AdMob||!this.started||!this.canRequest) return;
     if(!S.removeAds){
-      try{ await AdMob.showBanner(this.bannerOptions()); }
-      catch(e){ console.warn("[ads] banner failed",e); }
+      await this.bannerOn();
       this.prepInterstitial();
     }
     this.prepRewarded();
   },
+  /* banner on: menus and game over (a run in progress waits for onMenu) */
+  async bannerOn(){
+    const AdMob=this.plugin();
+    if(!AdMob||!this.started||!this.canRequest||S.removeAds||this.inRun()) return;
+    try{
+      if(this.bannerUp){ this.setBannerSpace(this.bannerH); await AdMob.resumeBanner(); }
+      else{
+        this.bannerUp=true;
+        try{ await AdMob.showBanner(this.bannerOptions()); }
+        catch(e){ this.bannerUp=false; throw e; }   // not created: the next menu tries again
+      }
+    }catch(e){ console.warn("[ads] banner failed",e); }
+  },
+  /* banner off for a run; its space goes back to the game at once */
+  async bannerOff(){
+    const AdMob=this.plugin(); if(!AdMob||!this.bannerUp) return;
+    this.setBannerSpace(0);
+    try{ await AdMob.hideBanner(); }
+    catch(e){ console.warn("[ads] banner hide failed",e); }
+  },
+  /* the banner was destroyed (Remove Ads, consent withdrawn): space back */
+  bannerGone(){ this.bannerUp=false; this.setBannerSpace(0); },
+  setBannerSpace(h){
+    document.documentElement.style.setProperty("--banner-h",h+"px");
+    Game.resize();
+  },
+  /* a run is on screen (dying = the slow-mo before game over): no banner */
+  inRun(){ return Game.state==="playing"||Game.state==="paused"||Game.state==="dying"; },
+  /* a run starts, resumes or continues (startRun, revive, resume from pause) */
+  onRunStart(){ this.bannerOff(); },
+  /* home or game over: banner back */
+  onMenu(){ this.bannerOn(); },
+  /* game-over CONTINUE / 2× XP follow the rewarded ad's real state */
+  refreshAdButtons(){ if(Game.state==="over") UI.adButtons(); },
   bannerOptions(){
     return { adId: CONFIG.BANNER_AD_UNIT_ID, adSize: "ADAPTIVE_BANNER", position: "BOTTOM_CENTER", margin: 0, isTesting: CONFIG.ADS_TESTING_MODE };
   },
@@ -2686,24 +2774,27 @@ const Ads={
       AdMob.addListener("bannerAdSizeChanged",(size)=>{
         // reserve layout space so the banner never covers game UI
         const h=clamp(Math.round(size?.height||0),0,140);
-        document.documentElement.style.setProperty("--banner-h",h+"px");
-        Game.resize();
+        if(h>0) this.bannerH=h;
+        // a banner that finished loading after a run started: keep it off
+        if(this.inRun()){ if(h>0) this.bannerOff(); return; }
+        this.setBannerSpace(h);
       });
       AdMob.addListener("interstitialAdLoaded",()=>{ this.interstitialLoaded=true; this.retryReset("interstitial"); });
       AdMob.addListener("interstitialAdFailedToLoad",(err)=>{ this.interstitialLoaded=false; this.retryLater("interstitial",err); });
       AdMob.addListener("interstitialAdDismissed",()=>{ this.interstitialLoaded=false; this.prepInterstitial(); });
-      AdMob.addListener("onRewardedVideoAdLoaded",()=>{ this.rewardedLoaded=true; this.retryReset("rewarded"); });
-      AdMob.addListener("onRewardedVideoAdFailedToLoad",(err)=>{ this.rewardedLoaded=false; this.retryLater("rewarded",err); });
+      AdMob.addListener("onRewardedVideoAdLoaded",()=>{ this.rewardedLoaded=true; this.retryReset("rewarded"); this.refreshAdButtons(); });
+      AdMob.addListener("onRewardedVideoAdFailedToLoad",(err)=>{ this.rewardedLoaded=false; this.retryLater("rewarded",err); this.refreshAdButtons(); });
       AdMob.addListener("onRewardedVideoAdReward",()=>{ this.grantPendingReward(); });
-      AdMob.addListener("onRewardedVideoAdDismissed",()=>{ this.rewardedLoaded=false; this.pendingReward=null; this.prepRewarded(); });
+      AdMob.addListener("onRewardedVideoAdDismissed",()=>{ this.rewardedLoaded=false; this.pendingReward=null; this.refreshAdButtons(); this.prepRewarded(); });
 
-      /* ── 4. Banner up immediately, full-screen formats pre-loaded.
+      /* ── 4. Banner up now (unless a run is on screen: then on the next
+             menu), full-screen formats pre-loaded.
              Remove-Ads IAP suppresses banner + interstitial ONLY —
              rewarded ads stay live (players opt in for the reward). ── */
       if(S.removeAds){
         console.log("[ads] Remove-Ads owned — banner/interstitial suppressed");
       }else{
-        await AdMob.showBanner(this.bannerOptions());
+        await this.bannerOn();
         // the boot purchase check (Billing.reconcile) runs in parallel and
         // may have restored Remove Ads while the banner was loading
         if(S.removeAds) this.applyRemoveAds();
@@ -2754,6 +2845,7 @@ const Ads={
      here. The revive decision resolves first (see reviveDeclined /
      showRewarded); the interstitial fires only after it. */
   onGameOver(){
+    this.onMenu();                    // banner back on the game-over screen
     const AdMob=this.plugin();
     if(!AdMob){ console.log("[ads] (no-op) interstitial check, death #"+S.deaths); return; }
     const everyN=CONFIG.ADS_INTERSTITIAL_EVERY_N_DEATHS;
@@ -2805,7 +2897,7 @@ const Ads={
     if(kind==="doublexp"){
       const extra=Game.doubleXP();
       UI.showPayout(true);
-      $("btn-doublexp").disabled=true;
+      this.refreshAdButtons();
       UI.toast(tr("bonus_xp",{n:extra}),true);
       UI.gameOverXPRefresh?.();
     }else if(kind==="continue"){
@@ -2822,8 +2914,7 @@ const Ads={
     const AdMob=this.plugin(); if(!AdMob) return;
     try{
       await AdMob.removeBanner();
-      document.documentElement.style.setProperty("--banner-h","0px");
-      Game.resize();
+      this.bannerGone();
     }catch(e){ console.warn("[ads] banner removal failed",e); }
   },
 
@@ -2842,7 +2933,7 @@ const Ads={
     if(this.canRequest&&!was) await this.afterConsent();
     else if(was&&!this.canRequest){
       this.interstitialPending=false; this.interstitialLoaded=false; this.rewardedLoaded=false;
-      try{ await AdMob.removeBanner(); document.documentElement.style.setProperty("--banner-h","0px"); Game.resize(); }
+      try{ await AdMob.removeBanner(); this.bannerGone(); }
       catch(e){ console.warn("[ads] banner removal failed",e); }
     }
   },

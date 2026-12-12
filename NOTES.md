@@ -102,3 +102,5 @@ The living state of the project. Each run updates it.
 - Restore from `SAVE_BACKUP_KEY`: a hidden support action (or a check at boot) that offers to repair a backed-up save. Not built; the backup only keeps the data safe for now.
 - Show a toast when Restore fails (no network), rather than only logging it.
 - "Rogue asteroid": after a couple of bad runs, randomly turn a miss into a hit. Not decided; must pass ADR 0006 (fair, never hidden rigging) before it's built.
+
+- 2026-12-13 (Eugene, in chat): review 019 E3 accepted: pause → Home may leave a doomed shot without a death (same coins, no interstitial count). Revisit only if interstitials per session come in well under plan after launch.

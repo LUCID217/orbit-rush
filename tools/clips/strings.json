@@ -1,0 +1,17 @@
+{
+  "_note": "Brief 014. Pill, bio and sub lines from the ETS table; hook lines one per clip, rotated within a moment. In-game text comes from the game itself (?lang=).",
+  "langs": { "EN": "en", "ES": "es", "PT-BR": "pt-br" },
+  "pill": { "EN": "PLAY FREE", "ES": "JUEGA GRATIS", "PT-BR": "JOGUE GRÁTIS" },
+  "bio":  { "EN": "link in bio", "ES": "enlace en el perfil", "PT-BR": "link na bio" },
+  "sub":  { "EN": "in your browser · no download", "ES": "en tu navegador · sin descargas", "PT-BR": "no navegador · sem download" },
+  "title": "ORBIT RUSH",
+  "studio": "by Ebon Tide Studios",
+  "hooks": {
+    "fever.1":    { "EN": "WAIT FOR THE MUSIC TO BUILD",   "ES": "ESPERA A QUE SUBA LA MÚSICA",   "PT-BR": "ESPERA A MÚSICA CRESCER" },
+    "fever.2":    { "EN": "HOW LONG CAN THE STREAK LAST?", "ES": "¿CUÁNTO DURA LA RACHA?",        "PT-BR": "ATÉ ONDE VAI A SEQUÊNCIA?" },
+    "nearmiss.1": { "EN": "THAT WAS SO CLOSE",             "ES": "¡ESTUVO CERCA!",                "PT-BR": "FOI POR POUCO!" },
+    "record.1":   { "EN": "NEW BEST. ONE MORE RUN?",       "ES": "NUEVO RÉCORD. ¿OTRA PARTIDA?",  "PT-BR": "NOVO RECORDE. MAIS UMA?" },
+    "onemore.1":  { "EN": "JUST ONE MORE RUN",             "ES": "SOLO UNA PARTIDA MÁS",          "PT-BR": "SÓ MAIS UMA PARTIDA" },
+    "perfects.1": { "EN": "ONE TAP. PERFECT TIMING.",      "ES": "UN TOQUE. TIEMPO PERFECTO.",    "PT-BR": "UM TOQUE. NO TEMPO CERTO." }
+  }
+}

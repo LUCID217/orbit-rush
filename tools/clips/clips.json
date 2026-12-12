@@ -1,0 +1,16 @@
+{
+  "_note": "W51 plan (brief 014). look = equipped shop items by index: skin (shape), trail (colour), bg (world), sound (pack), fx (pack). best = the test save's best score. Moments are ordered so neighbouring clips never share a hook line.",
+  "week": "2026-W51",
+  "clips": [
+    { "nn": "01", "moment": "fever",    "hook": "fever.1",    "best": 150, "look": { "skin": 0, "trail": 0, "bg": 0, "sound": 0, "fx": 0 } },
+    { "nn": "02", "moment": "nearmiss", "hook": "nearmiss.1", "best": 150, "look": { "skin": 1, "trail": 2, "bg": 1, "sound": 1, "fx": 1 } },
+    { "nn": "03", "moment": "record",   "hook": "record.1",   "best": 24,  "look": { "skin": 2, "trail": 1, "bg": 2, "sound": 2, "fx": 3 } },
+    { "nn": "04", "moment": "onemore",  "hook": "onemore.1",  "best": 150, "look": { "skin": 3, "trail": 4, "bg": 3, "sound": 3, "fx": 2 } },
+    { "nn": "05", "moment": "perfects", "hook": "perfects.1", "best": 400, "look": { "skin": 4, "trail": 3, "bg": 7, "sound": 0, "fx": 4 } },
+    { "nn": "06", "moment": "fever",    "hook": "fever.2",    "best": 150, "look": { "skin": 5, "trail": 6, "bg": 4, "sound": 1, "fx": 1 } },
+    { "nn": "07", "moment": "nearmiss", "hook": "nearmiss.1", "best": 150, "look": { "skin": 6, "trail": 5, "bg": 6, "sound": 2, "fx": 0 } },
+    { "nn": "08", "moment": "record",   "hook": "record.1",   "best": 31,  "look": { "skin": 7, "trail": 7, "bg": 5, "sound": 3, "fx": 3 } },
+    { "nn": "09", "moment": "onemore",  "hook": "onemore.1",  "best": 150, "look": { "skin": 1, "trail": 0, "bg": 7, "sound": 2, "fx": 4 } },
+    { "nn": "10", "moment": "fever",    "hook": "fever.1",    "best": 150, "look": { "skin": 6, "trail": 1, "bg": 2, "sound": 3, "fx": 2 } }
+  ]
+}

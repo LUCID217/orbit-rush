@@ -46,6 +46,12 @@ The living state of the project. Each run updates it.
 
 - 2026-11-29, brief 011 (fresh review of 005–010), report `_reports/2026-11-29-011-fresh-review-005-010.md`. All six briefs do what they asked; check passes. Fixed: glossary-symbol check now matches script code with STR taken out (a decoy passed the old check). Needs Eugene: ads stay off after re-allowing consent in the same session; the consent form can open mid-run after an offline launch; off-screen flight bounds are outside `flightStep()`/`CONFIG` (safe today by ~8 px; 36,000 chained shots matched the light). Node isn't installed on Eugene's PC: run checks with Node LTS (or VS Code's Node via `ELECTRON_RUN_AS_NODE=1`).
 
+- 2026-11-29, brief 012 (review 011 fixes), report `_reports/2026-11-29-012-review-011-fixes.md`: ads come back when consent is given again in the same session (`Ads.resume()`); the consent form only opens on the home or game-over screen, a failed form waits for the next one (`formPending`, `onSafeScreen()`); off-screen flight bounds in `CONFIG` (`FLIGHT_OFF_*`) with a guard that they stay outside every ring; `check.sh` says clearly when Node is missing.
+
+- 2026-11-29, `.gitattributes` added (kit sync): LF line endings for every text file whatever the editor, CRLF only for `.bat`/`.cmd`; binaries untouched. A Windows session had saved NOTES/CLAUDE.md with CRLF, turning a 7-line edit into a 229-line diff.
+
+- 2026-12-12, brief 014 (marketing clips), report `_reports/2026-12-12-014-marketing-clips.md`. New `tools/clips/` (README there): Playwright films `www/` of a clean `origin/main` worktree (`output/live-main`), a scripted player (`bot.js`) taps through the game's own input using the traffic light, the game's own Web Audio is tapped from `Audio2.master`, waits are cut in whole beats (128 BPM), text burnt per language, `verify.mjs` self-check. W51: 10 clips × EN/ES/PT-BR + 10 masters in `output/clips/2026-W51/`, SELF-CHECK OK; `www/` unchanged. Run: `node tools/clips/make.mjs` (about 25 min; needs Node, ffmpeg, Playwright).
+
 ## Test on a device before upload (brief 002)
 - A real interstitial shows: die 3 times with 60 s or more since the last one, decline revive, and the ad appears; after it closes, the next one loads.
 - Buy the same coin pack twice with a Play license tester: both go through and coins are added each time. Kill and relaunch: no extra coins.
@@ -54,6 +60,7 @@ The living state of the project. Each run updates it.
 - Airplane mode at launch, then reconnect: within about 2 minutes, CONTINUE and 2× XP work again (logcat shows `[ads] … retry in Ns`).
 - (brief 008) Consent: with UMP debug geography set to EEA on a test device, decline → no banner, no CONTINUE/2× XP ad buttons; accept → ads appear. Then "Privacy & ad options" → withdraw → banner goes. Airplane mode at launch → ads appear within ~2 min of reconnecting.
 - (brief 009) Shop → Skins: each cell shows its shape symbol (● ○ ■ ◆ ☄ ★ ◉ ▲) and they render on the phone's font (☄ is the one most likely to be missing).
+- (brief 012) EEA debug geography, airplane mode at launch, start a run, reconnect: no consent form during the run; it opens on the game-over screen.
 - (brief 008) Hardware back on the game-over screen when an interstitial is due → it shows, as with the Home button.
 - (brief 006) Moving rings (after ring 8): release on green → always PERFECT; the light doesn't flicker oddly; no stutter on an old phone (the light simulates up to 3 s of flight each frame).
 - (brief 003) Die, take 2× XP, CONTINUE, die again: 2× XP is greyed out; the coin and XP lines read `+N · run total M` and fit on a small phone in every language.
@@ -69,10 +76,12 @@ The living state of the project. Each run updates it.
 - Brief 002: Remove Ads is restored from ownership (`getPurchases`) every time and never gated on the token list. Only coin packs use `S.iapGranted`.
 
 ## Known bugs
-- **Blocker (2026-11-29, brief 011):** Node isn't installed on Eugene's PC, so `tools/check.sh` and the Stop hook fail with `node: command not found` on every local run. The check itself passes when run with VS Code's Node (`ELECTRON_RUN_AS_NODE=1 Code.exe`). Fix: install Node LTS. Not worked around in `check.sh` (Eugene's call).
+- **Blocker (2026-11-29, brief 011):** Node isn't installed on Eugene's PC, so `tools/check.sh` and the Stop hook fail on every local run (since brief 012 with a clear "Node not found: install Node LTS" message). The check itself passes when run with VS Code's Node (`ELECTRON_RUN_AS_NODE=1 Code.exe`). Fix: install Node LTS. Not worked around in `check.sh` (Eugene's call).
 - See "Needs Eugene" items 10, 21, 22 (device and store work, no code) in `_reports/2026-11-28-001-fresh-review.md` (found 2026-11-28, not fixed yet). Items 1–5 were fixed by brief 002, items 6–7 by brief 003, items 8–9 by brief 005, items 11–12 by brief 006, item 13 by brief 007, items 16, 19, 20 by brief 008, items 17–18 by brief 009, items 14–15 by brief 010. Left: 10, 21, 22 (device and Play Console work).
 
 ## Ideas
+- Clips: the hook line can cross a ring on mid-run clips; the recorder could also log ring positions and place the hook per clip (top or bottom) where no ring is. Not built.
+- Clips: ID and FIL versions once a native speaker has checked the pill/bio/sub lines (out of scope for brief 014).
 - `tools/test-revive.mjs` could use the shared `tools/boot-game.mjs` too (it has its own copy of the vm setup).
 - Restore from `SAVE_BACKUP_KEY`: a hidden support action (or a check at boot) that offers to repair a backed-up save. Not built; the backup only keeps the data safe for now.
 - Run `Billing.reconcile(true)` on app resume too, so a pending payment that clears while the game is in the background is added without a relaunch.

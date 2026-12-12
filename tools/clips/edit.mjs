@@ -1,0 +1,178 @@
+// Orbit Rush clip tool: cut a take into a clip, then burn the text (brief 014).
+// No speed change anywhere. Waits are cut instead, and every cut removes a whole
+// number of beats of the game's 128 BPM track so the music stays on the grid
+// (with a 10 ms crossfade at the join).
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+
+export const FPS = 30;
+export const W = 1080, H = 1920;
+export const PX = W / 480;                  // game virtual unit → output pixel (390/480 CSS × 1080/390)
+const BEAT = 60000 / 128;                   // Music.SONGS.game.bpm
+export const LEN = { min: 10000, max: 15000, target: 13000, endCard: 1500, hook: 2500, pillFrom: 2000 };
+
+/* Edit decision for one take: source time ranges (epoch ms) and where the payoff
+   lands. Returns { ok:false, reason } when the take doesn't hold the moment. */
+export function planCut(log) {
+  const ev = log.events, moment = log.clip.moment;
+  const of = (type, after = -Infinity, pred = () => true) => ev.find(e => e.type === type && e.t > after && pred(e));
+  const all = (type, a = -Infinity, b = Infinity) => ev.filter(e => e.type === type && e.t > a && e.t <= b);
+  const lastFrameT = log.frames[log.frames.length - 1].t;
+  let s, payoff, payoffEnd, note = "";
+  if (moment === "fever" || moment === "record") {
+    const first = of("tap", -Infinity, e => e.intent === "p");
+    payoff = moment === "fever" ? of("capture", -Infinity, e => e.combo >= 8) : of("newbest");
+    if (!first || !payoff) return { ok: false, reason: `no ${moment} payoff in the take` };
+    if (moment === "fever" && !of("capture", -Infinity, e => e.combo >= 5)) return { ok: false, reason: "no FEVER" };
+    if (all("capture", first.t - 1, payoff.t).some(e => !e.perfect)) return { ok: false, reason: "streak broken" };
+    s = first.t - 900; payoffEnd = payoff.t + (moment === "fever" ? 1300 : 1500);
+    note = moment === "fever" ? "perfect streak → FEVER (combo 5) → max combo 8" : `beats the save's best (${log.clip.best}) at ${payoff.score}`;
+  } else if (moment === "nearmiss" || moment === "onemore") {
+    const save = of("save");
+    const first = save && of("tap", save.t, e => e.intent === "p");
+    const death = first && of("death", first.t);
+    if (!death) return { ok: false, reason: "no death after the save" };
+    s = first.t - 900;
+    if (moment === "nearmiss") {
+      if (!(death.margin >= 1 && death.margin <= 12)) return { ok: false, reason: `miss margin ${death.margin}` };
+      payoff = death; payoffEnd = death.t + 950;
+      note = `near miss: missed by ${Math.max(1, Math.round(death.margin))} px (the game's own float)`;
+    } else {
+      const run2 = of("start", death.t);
+      payoff = run2 && of("capture", run2.t, e => e.combo >= 5 && e.score > death.score);   // run 2 hits FEVER
+      if (!payoff) return { ok: false, reason: "second run never beat the first" };
+      payoffEnd = payoff.t + 1200;
+      note = `run 1 dies at ${death.score}, instant restart, run 2 reaches FEVER at ${payoff.score}`;
+    }
+  } else if (moment === "perfects") {
+    const firstMoving = of("capture", -Infinity, e => e.moving && e.perfect);
+    const tap = firstMoving && [...ev].reverse().find(e => e.type === "tap" && e.t < firstMoving.t);
+    if (!tap) return { ok: false, reason: "no moving rings" };
+    s = tap.t - 700;
+    const caps = all("capture", s, s + LEN.target - LEN.endCard);
+    // every landing perfect; every ring aimed at in the clip moves (the landing just before the first tap may not)
+    if (caps.length < 6 || caps.some(e => !e.perfect) || caps.some(e => e.t > tap.t && !e.moving)) return { ok: false, reason: "chain not clean on moving rings" };
+    payoff = caps[caps.length - 1]; payoffEnd = payoff.t + 900;
+    note = `${caps.filter(e => e.t > tap.t).length} perfects in a row on moving rings`;
+  }
+
+  // protected moments: the run-up to each tap, each landing's feedback, deaths/game over/restart
+  const prot = [];
+  for (const e of ev) {
+    if (e.type === "tap") prot.push([e.t - 450, e.t + 60]);
+    if (e.type === "capture") prot.push([e.t - 50, e.t + 800]);
+    if (e.type === "newbest") prot.push([e.t, e.t + 1500]);
+    if (e.type === "death") { const r = of("tap", e.t, x => x.intent === "restart"); prot.push([e.t - 300, (r ? r.t : e.t + 2000) + 700]); }
+  }
+  prot.sort((a, b) => a[0] - b[0]);
+  // free gaps inside [s, payoffEnd]
+  const gaps = []; let cur = s;
+  for (const [a, b] of prot) { if (b <= cur) continue; if (a > cur && a < payoffEnd) gaps.push([cur, Math.min(a, payoffEnd)]); cur = Math.max(cur, b); if (cur >= payoffEnd) break; }
+  if (cur < payoffEnd) gaps.push([cur, payoffEnd]);
+  const cuts = [];
+  const cutGaps = (keep, minGap) => {
+    for (const [a, b] of gaps) {
+      const g = b - a, done = cuts.filter(c => c[0] >= a && c[1] <= b).reduce((n, c) => n + c[1] - c[0], 0);
+      if (g < minGap) continue;
+      const k = Math.floor((g - keep) / BEAT) - Math.round(done / BEAT);
+      if (k < 1) continue;
+      for (let i = cuts.length - 1; i >= 0; i--) if (cuts[i][0] >= a && cuts[i][1] <= b) cuts.splice(i, 1);
+      const kk = k + Math.round(done / BEAT), len = kk * BEAT, c0 = a + (g - len) / 2;
+      cuts.push([c0, c0 + len]);
+    }
+  };
+  const total = () => payoffEnd - s - cuts.reduce((n, c) => n + c[1] - c[0], 0) + LEN.endCard;
+  cutGaps(350, 900);                                        // dead air always goes
+  if (total() > LEN.max - 300) cutGaps(120, 300);           // tighter if still long
+  if (total() > LEN.max - 200) return { ok: false, reason: `too long after cuts (${(total() / 1000).toFixed(1)} s)` };
+  if (total() < LEN.min + 300) payoffEnd += LEN.min + 300 - total();   // let the play run on a little
+  const end = payoffEnd + LEN.endCard;
+  if (end > lastFrameT) return { ok: false, reason: "take ends too early" };
+  cuts.sort((a, b) => a[0] - b[0]);
+  const segs = []; let a = s;
+  for (const [c0, c1] of cuts) { segs.push([a, c0]); a = c1; }
+  segs.push([a, end]);
+  const outOf = t => { let o = 0; for (const [x, y] of segs) { if (t >= x && t <= y) return o + t - x; o += y - x; } return null; };
+  const len = segs.reduce((n, [x, y]) => n + y - x, 0);
+  return { ok: true, segs, len, payoffOut: outOf(payoff.t), endCardAt: len - LEN.endCard, cuts: cuts.length, note,
+    events: ev.map(e => ({ ...e, out: outOf(e.t) })).filter(e => e.out !== null) };
+}
+
+/* Build the text-free master from a take and a plan. Returns per-frame timeline. */
+export function renderMaster(takeDir, plan, outFile) {
+  const log = JSON.parse(fs.readFileSync(path.join(takeDir, "log.json")));
+  const frames = JSON.parse(fs.readFileSync(path.join(takeDir, "frames.json")));
+  const nOut = Math.round(plan.len / 1000 * FPS);
+  const seq = path.join(takeDir, "seq");
+  fs.rmSync(seq, { recursive: true, force: true }); fs.mkdirSync(seq);
+  const srcOf = k => { let o = k * 1000 / FPS; for (const [x, y] of plan.segs) { if (o < y - x) return x + o; o -= y - x; } const l = plan.segs[plan.segs.length - 1]; return l[1]; };
+  const timeline = [];
+  let fi = 0, li = 0;
+  for (let k = 0; k < nOut; k++) {
+    const src = srcOf(k);
+    // the frame on screen at src: the last one composited at or before it
+    if (frames[fi].ts > src) fi = 0;
+    while (fi + 1 < frames.length && frames[fi + 1].ts <= src + 8) fi++;
+    if (log.frames[li].t > src) li = 0;
+    while (li + 1 < log.frames.length && log.frames[li + 1].t <= src) li++;
+    fs.symlinkSync(path.join(takeDir, "frames", frames[fi].file), path.join(seq, String(k).padStart(5, "0") + ".jpg"));
+    const g = log.frames[li];
+    timeline.push({ k, src, frame: frames[fi].file, st: g.st, scr: g.scr, dot: [g.x * PX, g.y * PX], score: g.score, combo: g.combo });
+  }
+  // audio: the game's own output, same ranges
+  const am = JSON.parse(fs.readFileSync(path.join(takeDir, "audio.json")));
+  const raw = fs.readFileSync(path.join(takeDir, "audio.f32"));
+  const pcm = new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4);
+  const f0 = am.chunks[0].f0, lastC = am.chunks[am.chunks.length - 1], nCtx = lastC.f0 + lastC.n - f0;
+  const ctxPcm = new Float32Array(nCtx * 2);
+  for (const c of am.chunks) ctxPcm.set(pcm.subarray(c.at * 2, (c.at + c.n) * 2), (c.f0 - f0) * 2);
+  const sr = am.sr, idx = t => Math.round((t - am.epochOfCtxFrame0) / 1000 * sr) - f0;
+  const nSamp = Math.round(nOut / FPS * sr), out = new Float32Array(nSamp * 2), XF = Math.round(0.010 * sr);
+  let pos = 0;
+  plan.segs.forEach(([x, y], j) => {
+    const i0 = idx(x), n = Math.min(Math.round((y - x) / 1000 * sr), nSamp - pos);
+    for (let i = 0; i < n; i++) {
+      const si = i0 + i;
+      let l = si >= 0 && si < nCtx ? ctxPcm[si * 2] : 0, r = si >= 0 && si < nCtx ? ctxPcm[si * 2 + 1] : 0;
+      if (j > 0 && i < XF) {               // crossfade from the previous range's continuation
+        const w = i / XF, pi = idx(plan.segs[j - 1][1]) + i;
+        const pl = pi >= 0 && pi < nCtx ? ctxPcm[pi * 2] : 0, pr = pi >= 0 && pi < nCtx ? ctxPcm[pi * 2 + 1] : 0;
+        l = pl * (1 - w) + l * w; r = pr * (1 - w) + r * w;
+      }
+      out[(pos + i) * 2] = l; out[(pos + i) * 2 + 1] = r;
+    }
+    pos += n;
+  });
+  const wav = path.join(takeDir, "audio.wav");
+  writeWav(wav, out, sr);
+  const dur = (nOut / FPS).toFixed(4);
+  ff(["-y", "-framerate", String(FPS), "-i", path.join(seq, "%05d.jpg"), "-i", wav,
+    "-vf", `scale=${W}:${H}:flags=lanczos,format=yuv420p`, "-r", String(FPS), "-c:v", "libx264", "-preset", "slow", "-crf", "17",
+    "-profile:v", "high", "-c:a", "aac", "-b:a", "192k", "-t", dur, "-movflags", "+faststart", outFile]);
+  return timeline;
+}
+
+/* Burn hook, pill and end card onto a master. */
+export function burn(master, ov, outFile, plan) {
+  const E = (plan.endCardAt / 1000).toFixed(3), hookEnd = LEN.hook / 1000, pillFrom = LEN.pillFrom / 1000;
+  const dur = (Math.round(plan.len / 1000 * FPS) / FPS).toFixed(4);
+  ff(["-y", "-i", master, "-loop", "1", "-i", ov.hook, "-loop", "1", "-i", ov.pill, "-loop", "1", "-i", ov.end,
+    "-filter_complex",
+    `[1]format=rgba,fade=out:st=${hookEnd - 0.2}:d=0.2:alpha=1[h];[2]format=rgba,fade=in:st=${pillFrom}:d=0.15:alpha=1[p];` +
+    `[3]format=rgba,fade=in:st=${E}:d=0.15:alpha=1[e];` +
+    `[0][h]overlay=enable='lt(t,${hookEnd})'[a];[a][p]overlay=enable='between(t,${pillFrom},${E})'[b];[b][e]overlay=enable='gte(t,${E})',format=yuv420p[v]`,
+    "-map", "[v]", "-map", "0:a", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-r", String(FPS),
+    "-c:a", "copy", "-t", dur, "-movflags", "+faststart", outFile]);
+}
+
+export function ff(args) { execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", ...args], { stdio: ["ignore", "inherit", "inherit"] }); }
+
+function writeWav(file, f32, sr) {
+  const n = f32.length, b = Buffer.alloc(44 + n * 2);
+  b.write("RIFF", 0); b.writeUInt32LE(36 + n * 2, 4); b.write("WAVE", 8); b.write("fmt ", 12);
+  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(sr, 24);
+  b.writeUInt32LE(sr * 4, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) b.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(f32[i] * 32767))), 44 + i * 2);
+  fs.writeFileSync(file, b);
+}

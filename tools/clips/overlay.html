@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- Orbit Rush clip tool: text overlays (brief 014). Rendered by overlays.mjs at
+     1080 × 1920 with a transparent background, one PNG per overlay and language.
+     Look follows the game's own menu: white chunky title on a deep drop shadow,
+     the yellow PLAY button for the pill, the menu gradient for the end card. -->
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+  body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+  .box{position:absolute;left:0;width:1080px;display:flex;justify-content:center;align-items:center}
+  /* hook: white, heavy, deep shadow; two lines at most inside a 940 px box, tucked
+     right under the score/combo HUD (ends at ~225 px) so it stays off the rings */
+  #hook{top:244px;height:160px;align-items:flex-start}
+  #hook p{margin:0;width:940px;text-align:center;font-weight:900;font-size:66px;line-height:1.08;letter-spacing:.01em;
+    text-shadow:0 6px 0 #24107a,0 0 22px #24107acc,0 0 4px #24107a;text-wrap:balance}
+  /* pill: the game's yellow PLAY button */
+  #pill{top:1712px;height:128px}   /* below the praise words (82% down), clear of the HUD */
+  #pill span{display:inline-block;padding:26px 64px;border-radius:40px;font-weight:900;font-size:58px;letter-spacing:.03em;
+    color:#5a2a00;background:linear-gradient(180deg,#ffe86b,#ffb01f);box-shadow:0 10px 0 #c96a00,0 16px 40px #00000055;white-space:nowrap}
+  /* end card: the game's menu gradient over the last 1.5 s */
+  #end{inset:0;height:1920px;flex-direction:column;gap:0;
+    background:linear-gradient(165deg,#3d74ffee 0%,#7b3cffee 55%,#ff4fa0ee 100%)}
+  #end h1{margin:0;font-size:150px;font-weight:900;letter-spacing:.04em;line-height:1;text-shadow:0 12px 0 #24107a,0 0 60px #ffffff99}
+  #end .by{margin-top:34px;font-size:46px;font-weight:700;opacity:.95}
+  #end .pill{margin-top:120px}
+  #end .bio{margin-top:70px;font-size:64px;font-weight:900;text-shadow:0 5px 0 #24107a}
+  #end .sub{margin-top:22px;font-size:42px;font-weight:600;opacity:.92}
+  .hidden{display:none !important}
+</style></head>
+<body>
+  <div class="box hidden" id="hook"><p></p></div>
+  <div class="box hidden" id="pill"><span></span></div>
+  <div class="box hidden" id="end">
+    <h1></h1><div class="by"></div>
+    <div class="pill" id="endpill"><span style="display:inline-block;padding:26px 64px;border-radius:40px;font-weight:900;font-size:58px;letter-spacing:.03em;color:#5a2a00;background:linear-gradient(180deg,#ffe86b,#ffb01f);box-shadow:0 10px 0 #c96a00,0 16px 40px #00000055;white-space:nowrap"></span></div>
+    <div class="bio"></div><div class="sub"></div>
+  </div>
+<script>
+/* show(kind, text): fills one overlay and returns its box and whether the text fits */
+window.show = (kind, t) => {
+  for (const id of ["hook", "pill", "end"]) document.getElementById(id).classList.toggle("hidden", id !== kind);
+  const el = document.getElementById(kind);
+  if (kind === "hook") {
+    // two sentences ("NEW BEST. ONE MORE RUN?") break between them, not mid-sentence
+    const p = el.querySelector("p"), parts = t.hook.split(/(?<=[.?!]) /);
+    p.textContent = "";
+    parts.forEach((s, i) => { if (i) p.appendChild(document.createElement("br")); p.appendChild(document.createTextNode(s)); });
+  }
+  if (kind === "pill") el.querySelector("span").textContent = t.pill;
+  if (kind === "end") {
+    el.querySelector("h1").textContent = t.title; el.querySelector(".by").textContent = t.studio;
+    el.querySelector("#endpill span").textContent = t.pill;
+    el.querySelector(".bio").textContent = t.bio; el.querySelector(".sub").textContent = t.sub;
+  }
+  const inner = kind === "hook" ? el.querySelector("p") : kind === "pill" ? el.querySelector("span") : el;
+  const r = inner.getBoundingClientRect();
+  const lineH = kind === "hook" ? parseFloat(getComputedStyle(inner).lineHeight) : 0;
+  const lines = kind === "hook" ? Math.round(r.height / lineH) : 1;
+  // fits: inside the frame and its box, hook at most two lines, no word wider than the box
+  let fits = r.left >= 0 && r.right <= 1080 && inner.scrollWidth <= inner.clientWidth + 1;
+  if (kind === "hook") fits = fits && lines <= 2 && r.height <= el.getBoundingClientRect().height;
+  if (kind === "end") fits = fits && [...el.children].every(c => { const b = c.getBoundingClientRect(); return b.left >= 40 && b.right <= 1040; });
+  return { fits, lines, box: { x: r.left, y: r.top, w: r.width, h: r.height } };
+};
+</script>
+</body></html>

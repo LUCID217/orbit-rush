@@ -1,0 +1,174 @@
+// Orbit Rush clip tool: make the week's clips (brief 014).
+//   node tools/clips/make.mjs [--week 2026-W51] [--only 03,07] [--tries 4]
+// Films www/ of a clean origin/main checkout (output/live-main), one real take
+// per clip and language, then cuts, burns, checks and writes the hand-off.
+// Output: output/clips/<week>/ (gitignored). Needs Node 18+, ffmpeg, Playwright.
+import fs from "node:fs";
+import path from "node:path";
+import http from "node:http";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { recordTake } from "./record.mjs";
+import { planCut, renderMaster, burn, ff, FPS } from "./edit.mjs";
+import { renderOverlays } from "./overlays.mjs";
+import { verify } from "./verify.mjs";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repo = path.join(here, "..", "..");
+const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
+const plan = JSON.parse(fs.readFileSync(path.join(here, "clips.json")));
+const strings = JSON.parse(fs.readFileSync(path.join(here, "strings.json")));
+const week = arg("--week", plan.week);
+const only = arg("--only", "") ? arg("--only").split(",") : null;
+const tries = +arg("--tries", 4);
+const reburn = process.argv.includes("--reburn");
+const runLangs = arg("--langs", "") ? arg("--langs").split(",") : null;   // e.g. --langs EN: refilm just that language   // re-apply the text to existing cuts, no filming
+const LANGS = Object.keys(strings.langs);          // EN, ES, PT-BR
+const weekDir = path.join(repo, "output", "clips", week);
+const git = (...a) => execFileSync("git", ["-C", repo, ...a], { encoding: "utf8" }).trim();
+const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+
+// 1. the live game: a clean checkout of origin/main
+try { git("fetch", "-q", "origin", "main"); } catch { log("fetch failed, using the local origin/main"); }
+const live = path.join(repo, "output", "live-main");
+if (!fs.existsSync(live)) git("worktree", "add", "-q", "--detach", live, "origin/main");
+execFileSync("git", ["-C", live, "checkout", "-q", "--detach", git("rev-parse", "origin/main")]);
+if (execFileSync("git", ["-C", live, "status", "--porcelain"], { encoding: "utf8" }).trim()) throw new Error("output/live-main has local changes");
+const filmedAt = git("rev-parse", "--short", "origin/main");
+const srv = http.createServer((q, r) => {
+  const p = path.join(live, "www", decodeURIComponent(new URL(q.url, "http://x").pathname).replace(/\/$/, "/index.html"));
+  if (!p.startsWith(path.join(live, "www"))) { r.writeHead(403); return r.end(); }
+  fs.readFile(p, (e, b) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { "content-type": p.endsWith(".html") ? "text/html; charset=utf-8" : "application/octet-stream" }); r.end(b); } });
+});
+await new Promise(res => srv.listen(0, "127.0.0.1", res));
+const base = `http://127.0.0.1:${srv.address().port}/`;
+log(`filming origin/main ${filmedAt} at ${base}`);
+
+// 2. overlays
+fs.mkdirSync(weekDir, { recursive: true });
+const ovDir = path.join(weekDir, "_overlays");
+const hookKeys = [...new Set(plan.clips.map(c => c.hook))];
+const { bad } = await renderOverlays({ strings, langs: LANGS, hookKeys, outDir: ovDir });
+if (bad.length) { console.error(bad.join("\n")); throw new Error("overlay text does not fit"); }
+
+// 3. clips
+const manifestFile = path.join(weekDir, "manifest.json");
+const manifest = fs.existsSync(manifestFile) ? JSON.parse(fs.readFileSync(manifestFile)) : { clips: [] };
+manifest.week = week; manifest.game = "Orbit Rush"; manifest.filmed = `origin/main ${filmedAt}`;
+for (const c of plan.clips) {
+  const id = `or-${week}-${c.nn}-${c.moment}`;
+  if (only && !only.includes(c.nn)) continue;
+  const dir = path.join(weekDir, id), work = path.join(dir, "_work");
+  fs.mkdirSync(work, { recursive: true });
+  if (reburn) {
+    const entry = manifest.clips.find(x => x.id === id);
+    for (const L of entry ? entry.langs : []) {
+      const p = JSON.parse(fs.readFileSync(path.join(work, `${L}.plan.json`)));
+      burn(path.join(work, `${L}.master.mp4`), { hook: path.join(ovDir, `${L}_hook-${c.hook}.png`), pill: path.join(ovDir, `${L}_pill.png`), end: path.join(ovDir, `${L}_end.png`) }, path.join(dir, `${id}_${L}.mp4`), p);
+      log(`${id} ${L}: text burnt again`);
+    }
+    if (entry && entry.langs.includes("EN")) writeStrip(dir, id);
+    continue;
+  }
+  const prevEntry = manifest.clips.find(x => x.id === id);
+  const entry = { id, ...c, langs: [], masterLang: "EN", takes: {}, files: {} };
+  if (runLangs && prevEntry) for (const L of prevEntry.langs) if (!runLangs.includes(L)) {
+    entry.langs.push(L); entry.takes[L] = prevEntry.takes[L]; entry.files[L] = prevEntry.files[L];
+  }
+  for (const L of LANGS) {
+    if (runLangs && !runLangs.includes(L)) continue;
+    let done = false;
+    for (let t = 1; t <= tries && !done; t++) {
+      const takeDir = path.join(work, `take-${L}`);
+      const rec = await recordTake({ url: `${base}?lang=${strings.langs[L]}`, clip: c, outDir: takeDir, log: m => log(`${id} ${L} try ${t}: ${m}`) });
+      if (rec.errors.length) log(`${id} ${L}: page errors: ${rec.errors.join(" | ")}`);
+      if (!rec.ok) continue;
+      const p = planCut(JSON.parse(fs.readFileSync(path.join(takeDir, "log.json"))));
+      if (!p.ok) { log(`${id} ${L} try ${t}: cut refused: ${p.reason}`); continue; }
+      const master = path.join(work, `${L}.master.mp4`);
+      const tl = renderMaster(takeDir, p, master);
+      fs.writeFileSync(path.join(work, `${L}.timeline.json`), JSON.stringify(tl));
+      fs.writeFileSync(path.join(work, `${L}.plan.json`), JSON.stringify({ ...p, events: p.events.map(e => ({ type: e.type, out: Math.round(e.out), intent: e.intent, combo: e.combo, score: e.score, margin: e.margin })) }));
+      const out = path.join(dir, `${id}_${L}.mp4`);
+      burn(master, { hook: path.join(ovDir, `${L}_hook-${c.hook}.png`), pill: path.join(ovDir, `${L}_pill.png`), end: path.join(ovDir, `${L}_end.png`) }, out, p);
+      fs.rmSync(takeDir, { recursive: true, force: true });       // raw frames are big; the plan and timeline stay
+      entry.langs.push(L); entry.takes[L] = { tries: t, len: +(p.len / 1000).toFixed(2), cuts: p.cuts, note: p.note, payoffAt: +(p.payoffOut / 1000).toFixed(2) };
+      entry.files[L] = path.relative(weekDir, out);
+      log(`${id} ${L}: ${(p.len / 1000).toFixed(1)} s, ${p.cuts} cut(s), ${p.note}`);
+      done = true;
+    }
+    if (!done) log(`${id} ${L}: NOT MADE after ${tries} tries`);
+  }
+  entry.langs.sort((a, b) => LANGS.indexOf(a) - LANGS.indexOf(b));
+  if (entry.langs.includes("EN")) {
+    fs.copyFileSync(path.join(work, "EN.master.mp4"), path.join(dir, "_master-no-text.mp4"));
+    const en = path.join(dir, `${id}_EN.mp4`), pl = JSON.parse(fs.readFileSync(path.join(work, "EN.plan.json")));
+    ff(["-y", "-ss", String(Math.min(pl.payoffOut / 1000 + 0.15, pl.endCardAt / 1000 - 0.2)), "-i", path.join(dir, "_master-no-text.mp4"), "-frames:v", "1", "-q:v", "2", path.join(dir, "cover.jpg")]);
+    writeStrip(dir, id);
+  }
+  manifest.clips = manifest.clips.filter(x => x.id !== id).concat(entry).sort((a, b) => a.nn.localeCompare(b.nn));
+  fs.writeFileSync(manifestFile, JSON.stringify(manifest, null, 1));
+}
+srv.close();
+
+// 4. upload folder, contact sheet, hand-off
+const up = path.join(weekDir, "_upload");
+fs.rmSync(up, { recursive: true, force: true }); fs.mkdirSync(up);
+for (const c of manifest.clips) for (const L of c.langs) fs.copyFileSync(path.join(weekDir, c.files[L]), path.join(up, path.basename(c.files[L])));
+const covers = manifest.clips.filter(c => fs.existsSync(path.join(weekDir, c.id, "cover.jpg")));
+if (covers.length) {
+  const ins = covers.map(c => ["-i", path.join(weekDir, c.id, "cover.jpg")]).flat();
+  const lab = covers.map((c, i) => `[${i}]scale=324:576,drawtext=text='${c.nn} ${c.moment} skin ${c.look.skin}':x=12:y=12:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=6[c${i}]`).join(";");
+  const cols = 5, rows = Math.ceil(covers.length / cols);
+  const layout = covers.map((_, i) => `${(i % cols) * 324}_${Math.floor(i / cols) * 576}`).join("|");
+  const stack = covers.length > 1 ? `;${covers.map((_, i) => `[c${i}]`).join("")}xstack=inputs=${covers.length}:layout=${layout}:fill=black` : "";
+  ff(["-y", ...ins, "-filter_complex", lab.replace(/\[c0\]$/, covers.length > 1 ? "[c0]" : "") + stack, "-frames:v", "1", "-q:v", "3", path.join(weekDir, "sheet.jpg")]);
+}
+const { fails, files } = verify(weekDir);
+writeHandoff(manifest, fails);
+for (const f of fails) console.error("FAIL " + f);
+console.log(fails.length ? `SELF-CHECK: FAILED (${fails.length})` : `SELF-CHECK: OK (${files} files)`);
+process.exit(fails.length ? 1 : 0);
+
+function writeStrip(dir, id) {
+  const en = path.join(dir, `${id}_EN.mp4`);
+  const strip = [0, 1, 2, 5, 8].map(s => ["-ss", String(s), "-i", en]).flat();
+  ff(["-y", ...strip, "-filter_complex", "[0][1][2][3][4]hstack=inputs=5,scale=1800:-2", "-frames:v", "1", "-q:v", "3", path.join(dir, "strip.jpg")]);
+}
+
+function writeHandoff(m, fails) {
+  const SK = ["Classic ●", "Halo ○", "Cube ■", "Gem ◆", "Comet ☄", "Star ★", "Watcher ◉", "Dart ▲"];
+  const TR = ["Sunburst", "Hot Pink", "Cyan", "Mint", "Tangerine", "Lime", "Cherry", "Snow"];
+  const BG = ["Hyperdrive", "Bubblegum", "Lagoon", "Grape Soda", "Jungle", "Electric", "Sunrise", "Deep Space"];
+  const SND = ["Classic", "8-Bit", "Laser", "Glass"];
+  const rows = m.clips.map(c => {
+    const lens = c.langs.map(L => `${L} ${c.takes[L].len}s`).join(", ");
+    const ff_ = fails.filter(f => f.startsWith(c.id));
+    const notes = [...new Set(c.langs.map(L => c.takes[L].note))].join("; ");
+    return `| ${c.id} | ${c.moment} | ${SK[c.look.skin]} · ${TR[c.look.trail]} trail · ${BG[c.look.bg]} world · ${SND[c.look.sound]} sound | \`${c.hook}\` | ${lens} | yes: scripted player on live origin/main, game's own audio, no speed change (${notes}) | ${c.langs.length === 3 ? "yes: hook, pill, end card" : "PARTIAL"} | ${c.langs.length < 3 ? "missing " + ["EN", "ES", "PT-BR"].filter(L => !c.langs.includes(L)).join(", ") + "; " : ""}${ff_.length ? ff_.join("; ") : "ID and FIL not made (out of scope)"} |`;
+  });
+  const md = `# Orbit Rush clips ${m.week}: hand-off
+
+Game: Orbit Rush · type: gameplay clip · source: capture (Playwright, scripted player) · filmed: ${m.filmed} (the live web build) · languages: EN, ES, PT-BR (ID and FIL out of scope for brief 014).
+
+Upload files: \`_upload/\` (${m.clips.reduce((n, c) => n + c.langs.length, 0)} files). Text-free masters: \`<id>/_master-no-text.mp4\` (the EN take). Covers \`<id>/cover.jpg\`, strips \`<id>/strip.jpg\` (EN at 0, 1, 2, 5, 8 s), contact sheet \`sheet.jpg\`.
+
+| id | moment | skin | hook key | length | real-gameplay check | CTA present | anything unchecked |
+|---|---|---|---|---|---|---|---|
+${rows.join("\n")}
+
+## How these were made (honesty notes)
+- Each language file is its own real take with \`?lang=\`, so in-game words (PERFECT, FEVER, NEW BEST, SO CLOSE) are the game's own translations. The three languages of one clip are three different plays of the same moment and skin, not one take re-labelled.
+- The player is a script. It reads the game's traffic light (\`Game.predictRelease()\`) to choose when to tap and taps through the game's own input (pointerdown on the canvas; Space on the game-over screen). Near misses and the deaths in \`onemore\` were aimed for by the script; the game itself decided the miss and the pixel count. A real player could make the same taps.
+- Test save: level 10, 12 500 lifetime XP (all eight hand-made items of every shop tab unlocked), the eight items bought, 35 coins, best score set per clip (record clips: a best the run then beats). Nothing in it is outside what a player can reach.
+- Before the filmed part, \`nearmiss\` and \`onemore\` takes spend the run's free save with a wide miss (cut out), so the filmed miss is a real one.
+- The hook line (0 to 2.5 s) sits right under the score. On clips that start mid-run (05 perfects especially) a ring can pass under it for a moment; the self-check only keeps it off the HUD.
+- No speed change. Waits are cut, each cut a whole number of beats of the game's 128 BPM track, with a 10 ms crossfade, so the music stays on the beat.
+- Sound is the game's own Web Audio output (its master bus), recorded with the picture. No added or downloaded music. The music-bed rule in ets-creative (Pixabay track) does not apply: brief 014 asks for the game's own sound.
+- The frame carries only the hook line, the PLAY FREE pill and the end card. Captions and hashtags are for ets-marketing to write; captions must not be first person (a script played).
+
+## Self-check
+${fails.length ? fails.map(f => "- FAIL " + f).join("\n") : "SELF-CHECK: OK on every language file and master."}
+`;
+  fs.writeFileSync(path.join(weekDir, "handoff.md"), md);
+}

@@ -54,6 +54,8 @@ The living state of the project. Each run updates it.
 
 - 2026-12-12, brief 017 (runs and saves), report `_reports/2026-12-12-017-runs-saves.md`, branch `fix/017-runs-saves`: E4 a second tab can't wipe the save (`S.saveCount`, `storage` listener, refused stale writes); E5 leaving a run without dying banks its best and coins once (`Game.bankRun()`/`leaveRun()`: pause → Home/Restart, hidden, `pagehide`; save written at once on hide/close); 012 #1 resume runs the daily streak and the silent purchase check; E7 a screen-size change mid-run pauses, the play width is kept (`Game.playW`) and the off-screen miss is inside `flightStep()`. New `tools/test-resume.mjs`. Needs Eugene: Restart banks (yes recommended), schema `v` kept at 1, last-run marker.
 
+- 2026-12-13, brief 020 (review 019 E2: test gaps F1–F3), report `_reports/2026-12-13-020-test-gaps.md`, branch `fix/020-test-gaps` (`d7a869a`), no change under `www/`: `test-billing.mjs` case 2 checks the coins and token are in storage when `Billing.reconcile` consumes; `check.mjs` fails if any `consumePurchase(` in `Billing` lacks `await this.saved()` after the method's `grantPack(`; `test-revive.mjs` dies right after resuming a banked new-best run and expects NEW BEST and `newBest` for the crew-list offer; `check.mjs` fails on `justify-content:center` in any rule targeting a `.screen`. Each of the three reverted fixes now fails `check.sh`. Still open from review 019: F4 (two-tab race), F6 (`Billing.busy`).
+
 ## Test on a device before upload (brief 002)
 - (brief 017) Open the app, background it, move the date forward a day, resume: the streak toast shows (streak +1, daily XP once).
 - (brief 017) Mid-run, swipe the app away, relaunch: the best score and coins from that run are kept.
@@ -102,3 +104,5 @@ The living state of the project. Each run updates it.
 - Restore from `SAVE_BACKUP_KEY`: a hidden support action (or a check at boot) that offers to repair a backed-up save. Not built; the backup only keeps the data safe for now.
 - Show a toast when Restore fails (no network), rather than only logging it.
 - "Rogue asteroid": after a couple of bad runs, randomly turn a miss into a hit. Not decided; must pass ADR 0006 (fair, never hidden rigging) before it's built.
+
+- 2026-12-13 (Eugene, in chat): review 019 E3 accepted: pause → Home may leave a doomed shot without a death (same coins, no interstitial count). Revisit only if interstitials per session come in well under plan after launch.

@@ -1,6 +1,6 @@
 # 023: Web ads: fix review 022 F1/F3, ship switched off
 
-**Status:** open
+**Status:** done 2026-12-14 (report `_reports/2026-12-14-023-web-ads-fixes.md`)
 **Written:** 2026-12-14 by Claude (chat). Eugene asked in chat on 14 Dec for Orbit Rush's day of work to land as one merge. This brief carries review 022's fixes and its Needs Eugene 1 recommendation ("Yes"). Runs as a one-off cloud session.
 
 ## Goal

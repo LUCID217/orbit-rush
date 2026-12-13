@@ -348,6 +348,17 @@ const CONFIG = {
   ADS_RETRY_MAX_S: 120,         // …doubling each failure up to this cap; reset on a successful load
   REWARDED_DOUBLE_XP_MULT: 2,   // ⚖ revenue-vs-retention knob #2
 
+  /* ── WEB ADS (brief 021) — browser build only: AdSense H5 Games Ads
+        (Ad Placement API, adBreak/adConfig). Never loaded in the app
+        (Capacitor keeps AdMob). Same cadence, grace and cap as above.
+        WEB_ADS_CLIENT is a PLACEHOLDER: Eugene enters the real publisher
+        ID once AdSense approves the site; agents never do. ── */
+  WEB_ADS_ENABLED: true,
+  WEB_ADS_CLIENT: "ca-pub-0000000000000000",  // TODO(Eugene): real AdSense publisher ID
+  WEB_ADS_TEST: true,           // data-adbreak-test="on": Google's mock ads, no real ad requests. Off only after AdSense approval
+  WEB_ADS_SCRIPT_URL: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
+  WEB_ADS_CONSENT_WAIT_S: 8,    // Google's consent message (AdSense Privacy & messaging) not loaded by then: test mode goes on without it, live mode shows no ads
+
   /* ── XP / LEVELS (endless: cost = BASE_XP · level^EXPONENT) ───────── */
   BASE_XP: 90,
   XP_LEVEL_EXPONENT: 1.5,
@@ -2353,6 +2364,7 @@ const UI={
     $("btn-sound").addEventListener("click",()=>{
       S.muted=!S.muted; save(); this.refreshHome();
       if(S.muted){ Music.stop(); Audio2.suspend(); } else { Audio2.ensure(); Audio2.ui(); Music.play(Music.want); }
+      Ads.onSound();
     });
     $("btn-music").addEventListener("click",()=>{
       S.musicOn=!S.musicOn; save(); this.refreshHome(); Audio2.ui();
@@ -2546,8 +2558,10 @@ const UI={
   /* game-over CONTINUE (ad) and 2× XP from the rewarded ad's state now;
      re-run by Ads whenever that state changes on the game-over screen */
   adButtons(){
-    if(Ads.plugin()) $("btn-continue").classList.toggle("hidden",Game.revived||!Ads.rewardedReady());
+    if(Ads.plugin()||Ads.webOn()) $("btn-continue").classList.toggle("hidden",Game.revived||!Ads.rewardedReady());
     $("btn-doublexp").disabled=Game.doubleXPUsed||Game.runXPGained<=0||!Ads.rewardedReady();
+    // web (brief 021): 2× XP shows only while the H5 API offers a reward
+    if(Ads.webOn()) $("btn-doublexp").classList.toggle("hidden",!Ads.rewardedReady());
   },
 
   /* game-over XP and coin lines: what this payout added; after a revive
@@ -2763,12 +2777,15 @@ const Ads={
   bannerH:0,                   // last banner height reported, restored at once on resume
   privacyRequired:false,       // UMP: the privacy options entry point is required
   retry:{ interstitial:{delay:0,timer:0}, rewarded:{delay:0,timer:0}, consent:{delay:0,timer:0} }, // failure backoff
+  // web build (brief 021): H5 Games Ads state
+  web:{ loading:false, blocked:false, ready:false, cmp:false, showAdFn:null, rewardOpen:false, offerId:0, adOpen:false },
 
   plugin(){ return (CONFIG.ADS_ENABLED && window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.AdMob) || null; },
 
   async init(){
     // the interstitial interval counts from launch (once; init also re-runs on a consent retry)
     if(!this.lastInterstitialAt) this.lastInterstitialAt=Date.now();
+    if(this.webOn()) return this.webInit();   // browser build: H5 Games Ads, never AdMob
     const AdMob=this.plugin();
     if(!AdMob){ console.log("[ads] AdMob plugin not available — ads disabled (browser/dev mode)"); return; }
     await this.checkConsent();
@@ -2857,7 +2874,7 @@ const Ads={
   /* a run is on screen (dying = the slow-mo before game over): no banner */
   inRun(){ return Game.state==="playing"||Game.state==="paused"||Game.state==="dying"; },
   /* a run starts, resumes or continues (startRun, revive, resume from pause) */
-  onRunStart(){ this.bannerOff(); },
+  onRunStart(){ this.bannerOff(); this.webDropOffer(); },
   /* home or game over: banner back */
   onMenu(){ this.bannerOn(); },
   /* game-over CONTINUE / 2× XP follow the rewarded ad's real state */
@@ -2950,8 +2967,9 @@ const Ads={
      showRewarded); the interstitial fires only after it. */
   onGameOver(){
     this.onMenu();                    // banner back on the game-over screen
+    if(this.webOn()) this.webOfferReward();   // web: ask the H5 API for a reward offer first
     const AdMob=this.plugin();
-    if(!AdMob){ console.log("[ads] (no-op) interstitial check, death #"+S.deaths); return; }
+    if(!AdMob&&!this.webOn()){ console.log("[ads] (no-op) interstitial check, death #"+S.deaths); return; }
     const everyN=CONFIG.ADS_INTERSTITIAL_EVERY_N_DEATHS;
     const cooled=(Date.now()-this.lastInterstitialAt)/1000>=CONFIG.ADS_INTERSTITIAL_MIN_INTERVAL_S;
     // Remove-Ads layers ON TOP of the cadence + revive gate (kills the
@@ -2969,6 +2987,7 @@ const Ads={
     if(S.removeAds){ this.interstitialPending=false; return; }  // IAP guard
     if(!this.interstitialPending) return;
     this.interstitialPending=false;
+    if(this.webOn()) return this.webNext();
     const AdMob=this.plugin(); if(!AdMob) return;
     try{
       Audio2.suspend();               // never play game audio under an ad
@@ -2979,6 +2998,7 @@ const Ads={
   },
 
   async showRewarded(kind){
+    if(this.webOn()) return this.webShowReward(kind);
     const AdMob=this.plugin();
     if(!AdMob){ console.log("[ads] (no-op) rewarded requested:",kind); return; }
     if(!this.rewardedLoaded||!this.canRequest) return;
@@ -3025,6 +3045,7 @@ const Ads={
   /* "Privacy & ad options" — re-show the UMP form so users can change
      consent any time (required by Google in consent regions). */
   async showPrivacyOptions(){
+    if(this.webOn()) return this.webPrivacy();
     const AdMob=this.plugin();
     if(!AdMob){ UI.toast(tr("privacy_web")); return; }
     try{
@@ -3040,6 +3061,144 @@ const Ads={
       try{ await AdMob.removeBanner(); this.bannerGone(); }
       catch(e){ console.warn("[ads] banner removal failed",e); }
     }
+  },
+
+  /* ═════ WEB BUILD (brief 021): AdSense H5 Games Ads, Ad Placement API.
+     Setup per support.google.com/adsense/answer/9955214 and
+     developers.google.com/ad-placement/apis (adBreak / adConfig):
+     adsbygoogle.js?client=… with data-ad-client, crossorigin, optional
+     data-adbreak-test="on" and data-ad-frequency-hint; the shim
+     `adBreak = adConfig = o => adsbygoogle.push(o)`.
+     · Only in a browser: the app (Capacitor) never loads the script.
+     · Consent: Google's consent message (AdSense Privacy & messaging) loads
+       with the script; nothing is configured or requested until it says
+       consent data is ready (googlefc CONSENT_DATA_READY). With no consent
+       message after WEB_ADS_CONSENT_WAIT_S, test mode (mock ads, no real
+       requests) goes on; live mode shows no ads.
+     · Same rules as the app: interstitial ("next") only through
+       onGameOver/flushInterstitial (cadence, grace, session cap, revive
+       first); rewarded ("reward") granted only in adViewed; no banner;
+       an ad that opens over a run pauses it; audio off in beforeAd, back
+       in afterAd. No fill or a blocked script: the game simply goes on. ═════ */
+  webOn(){ return !!(CONFIG.ADS_ENABLED && CONFIG.WEB_ADS_ENABLED && !window.Capacitor?.isNativePlatform?.() && !this.plugin()); },
+  webReady(){ return this.canRequest && this.web.ready && !this.web.blocked; },
+  webInit(){
+    if(this.web.loading) return;
+    this.web.loading=true;
+    window.adsbygoogle=window.adsbygoogle||[];
+    window.adBreak=window.adConfig=function(o){ window.adsbygoogle.push(o); };
+    const fc=window.googlefc=window.googlefc||{};
+    fc.callbackQueue=fc.callbackQueue||[];
+    fc.callbackQueue.push({ CONSENT_DATA_READY:()=>this.webConsentReady() });
+    try{
+      const s=document.createElement("script");
+      s.async=true;
+      s.src=CONFIG.WEB_ADS_SCRIPT_URL+"?client="+encodeURIComponent(CONFIG.WEB_ADS_CLIENT);
+      s.crossOrigin="anonymous";
+      s.setAttribute("data-ad-client",CONFIG.WEB_ADS_CLIENT);
+      s.setAttribute("data-ad-frequency-hint",CONFIG.ADS_INTERSTITIAL_MIN_INTERVAL_S+"s");
+      if(CONFIG.WEB_ADS_TEST) s.setAttribute("data-adbreak-test","on");
+      s.onerror=()=>{ this.web.blocked=true; console.log("[ads] web ad script blocked or offline — playing on without ads"); };
+      document.head.appendChild(s);
+    }catch(e){ this.web.blocked=true; console.warn("[ads] web ad script failed",e); }
+    setTimeout(()=>this.webNoConsentMessage(),CONFIG.WEB_ADS_CONSENT_WAIT_S*1000);
+  },
+  /* Google's consent message has run (or isn't needed here): ads may be configured */
+  webConsentReady(){
+    this.web.cmp=true;
+    this.webAllow();
+    // "Privacy & ad options" only where GDPR applies (same rule as UMP REQUIRED in the app)
+    if(typeof window.__tcfapi==="function"){
+      try{
+        window.__tcfapi("addEventListener",2.2,(tc,success)=>{
+          if(!success||!tc) return;
+          this.privacyRequired=tc.gdprApplies===true;
+          $("btn-privacy").classList.toggle("hidden",!this.privacyRequired);
+        });
+      }catch(e){ console.warn("[ads] TCF listener failed",e); }
+    }
+  },
+  webNoConsentMessage(){
+    if(this.web.cmp||this.canRequest) return;
+    if(CONFIG.WEB_ADS_TEST){ console.log("[ads] no consent message loaded — test mode (mock ads) goes on"); this.webAllow(); }
+    else console.log("[ads] no consent message loaded — no web ads requested");
+  },
+  webAllow(){
+    if(this.canRequest) return;
+    this.canRequest=true;
+    window.adConfig({
+      preloadAdBreaks:"on",
+      sound:S.muted?"off":"on",
+      onReady:()=>{
+        this.web.ready=true;
+        this.interstitialLoaded=true;     // fill is the H5 API's call; adBreak() is safe either way
+        if(Game.state==="over") this.webOfferReward();
+      },
+    });
+  },
+  /* the game's mute changed: tell the API (it picks ad types by sound) */
+  onSound(){ if(this.webOn()&&this.canRequest) window.adConfig({ sound:S.muted?"off":"on" }); },
+  webBeforeAd(kind){
+    this.web.adOpen=true;
+    if(Game.state==="playing") UI.pause();   // never an ad over a live run
+    Audio2.suspend();
+    if(kind==="next"){ this.lastInterstitialAt=Date.now(); this.interstitialsShown++; }
+  },
+  webAfterAd(){
+    this.web.adOpen=false;
+    if(!S.muted&&Game.state!=="paused") Audio2.ensure();
+  },
+  /* game over: ask for a reward offer; CONTINUE / 2× XP show only if beforeReward comes */
+  webOfferReward(){
+    if(!this.webReady()||this.web.rewardOpen) return;
+    const id=++this.web.offerId;
+    this.web.rewardOpen=true;
+    window.adBreak({
+      type:"reward", name:"game-over-reward",
+      beforeAd:()=>this.webBeforeAd("reward"),
+      afterAd:()=>this.webAfterAd(),
+      beforeReward:(showAdFn)=>{
+        if(id!==this.web.offerId) return;
+        this.web.showAdFn=showAdFn; this.rewardedLoaded=true; this.refreshAdButtons();
+      },
+      adDismissed:()=>{ this.pendingReward=null; },          // no reward
+      adViewed:()=>{ this.grantPendingReward(); },            // the only place a web reward is granted
+      adBreakDone:(info)=>{
+        const st=info?.breakStatus;
+        console.log("[ads] web reward break:",st);
+        if(id!==this.web.offerId) return;                     // a newer offer (or a run) replaced it
+        this.web.showAdFn=null; this.web.rewardOpen=false; this.rewardedLoaded=false; this.pendingReward=null;
+        this.refreshAdButtons();
+        if(Game.state==="over"&&(st==="viewed"||st==="dismissed")) this.webOfferReward();  // the other button may still want one
+      },
+    });
+  },
+  /* a run starts: the game-over offer is gone (the next adBreak marks it ignored) */
+  webDropOffer(){
+    if(!this.webOn()) return;
+    this.web.offerId++;
+    this.web.showAdFn=null; this.web.rewardOpen=false; this.rewardedLoaded=false;
+  },
+  webShowReward(kind){
+    if(!this.canRequest||!this.web.showAdFn) return;
+    this.interstitialPending=false;   // rewarded impression wins this death
+    this.pendingReward=kind;
+    const show=this.web.showAdFn; this.web.showAdFn=null; this.rewardedLoaded=false;
+    try{ show(); }catch(e){ console.warn("[ads] web rewarded show failed",e); this.pendingReward=null; }
+  },
+  webNext(){
+    if(!this.webReady()) return;
+    window.adBreak({
+      type:"next", name:"game-over",
+      beforeAd:()=>this.webBeforeAd("next"),
+      afterAd:()=>this.webAfterAd(),
+      adBreakDone:(info)=>console.log("[ads] web interstitial break:",info?.breakStatus),
+    });
+  },
+  webPrivacy(){
+    const fc=window.googlefc;
+    if(typeof fc?.showRevocationMessage==="function") fc.showRevocationMessage();
+    else UI.toast(tr("privacy_web"));
   },
 };
 

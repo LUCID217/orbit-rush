@@ -45,6 +45,7 @@ The shared language for Orbit Rush. Use these exact terms in code, docs, commit 
 | **Consent gate** | No ad is initialized, shown or loaded unless Google's consent check (UMP) says ads may be requested; re-checked after "Privacy & ad options" | `Ads.checkConsent()`, `Ads.canRequest` |
 | **Banner off in play** | The banner shows on home, menus and game over only; it is hidden while a run is on screen (playing, paused, dying) and its space goes back to the game | `Ads.onRunStart()`, `Ads.onMenu()` |
 | **Interstitial cap** | At most this many interstitials per session (app launch to close), on top of the every-N-deaths cadence and minimum interval (the interval counts from launch, so none in a new player's first minute) | `ADS_INTERSTITIAL_MAX_PER_SESSION`, `Ads.interstitialsShown` |
+| **Web ads** | The browser build's ads: AdSense H5 Games Ads (Ad Placement API, `adBreak`/`adConfig`), never loaded in the app. Same cadence, grace, cap and once-per-run rewards as the app; no banner; consent gate = Google's consent message (AdSense Privacy & messaging) reporting consent data ready; test mode until AdSense approval | `Ads.webOn()`, `Ads.webInit()`, `WEB_ADS_*` |
 | **Remove Ads** | Non-consumable purchase | `IAP_REMOVE_ADS_PRODUCT_ID` |
 | **Coin pack** | Consumable purchase | `IAP_COIN_PACKS` |
 | **Pending purchase** | A purchase whose payment hasn't cleared (cash, convenience store); never granted until it completes | `Billing.completed()`, `iap_pending` |

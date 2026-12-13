@@ -15,8 +15,31 @@
 //   · audio off in beforeAd, back in afterAd
 //   · no fill and a blocked script leave the game playable
 //   · the app (Capacitor native) never loads the AdSense script
+// Brief 023: the fake answers on a LATER tick by default (Google's SDK works
+// through iframes), with a 250 ms case; an open reward offer is marked
+// "ignored" when another break is asked for. Adds:
+//   · F1: the interstitial never fires over an unused ad continue while the
+//     reward request is still waiting for an answer
+//   · F3: an offer "ignored" by the interstitial is asked for again (2× XP kept)
+//   · shipped off (CONFIG.WEB_ADS_ENABLED false): no Google script, no adConfig/adBreak
+// The other cases boot a temp copy with WEB_ADS_ENABLED switched on.
 // Usage: node tools/test-web-ads.mjs [path/to/index.html]   (exit 1 on failure)
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { boot } from "./boot-game.mjs";
+
+const SRC = process.argv[2] || path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "www/index.html");
+const ON_RE = /WEB_ADS_ENABLED:\s*(true|false)/;
+// a temp copy of the game with web ads switched on (the shipped file has them off)
+const ON_FILE = (() => {
+  const html = fs.readFileSync(SRC, "utf8");
+  if ((html.match(new RegExp(ON_RE, "g")) || []).length !== 1) throw new Error("WEB_ADS_ENABLED not found exactly once in CONFIG");
+  const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "web-ads-")), "index.html");
+  fs.writeFileSync(f, html.replace(ON_RE, "WEB_ADS_ENABLED: true"));
+  return f;
+})();
 
 let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? "ok:   " : "FAIL: ") + msg); if (!cond) fails++; };
@@ -59,24 +82,48 @@ function fakeDom() {
 }
 
 // Fake Ad Placement API. mode: "fill" | "nofill"; reward outcome: "viewed" | "dismissed".
+// rewardDelay: ms before the reward request is answered (beforeReward or no fill);
+// 0 = the next tick (still async). Nothing answers until api.advance()/settle().
 function fakeApi() {
-  const api = { pushes: [], configs: [], breaks: [], mode: "fill", outcome: "viewed", audio: [], deferNext: false, pendingNext: null };
+  const api = { pushes: [], configs: [], breaks: [], mode: "fill", outcome: "viewed", audio: [], deferNext: false, pendingNext: null,
+    rewardDelay: 0, now: 0, queue: [], open: [] };
   const done = (o, st) => o.adBreakDone?.({ breakType: o.type, breakName: o.name, breakFormat: o.type === "reward" ? "reward" : "interstitial", breakStatus: st });
+  api.later = (ms, f) => api.queue.push({ at: api.now + ms, f });
+  api.advance = ms => {
+    const end = api.now + ms;
+    for (;;) {
+      const due = api.queue.filter(q => q.at <= end).sort((a, b) => a.at - b.at)[0];
+      if (!due) break;
+      api.queue.splice(api.queue.indexOf(due), 1); api.now = Math.max(api.now, due.at); due.f();
+    }
+    api.now = end;
+  };
+  api.settle = () => api.advance(10000);
   api.push = o => {
     api.pushes.push(o);
     if (!o.type) { api.configs.push(o); if (o.onReady) o.onReady(); return; }
+    // a new break replaces any reward offer still open: that one is "ignored"
+    for (const r of api.open.splice(0)) done(r, "ignored");
     api.breaks.push(o);
-    if (api.mode === "nofill") return done(o, "noAdPreloaded");
     if (o.type === "reward") {
-      // showAdFn plays the ad: beforeAd → adViewed|adDismissed → afterAd → adBreakDone
-      o.beforeReward?.(() => {
-        o.beforeAd?.(); api.audio.push(api.audioState());
-        if (api.outcome === "viewed") o.adViewed?.(); else o.adDismissed?.();
-        o.afterAd?.(); api.audio.push(api.audioState());
-        done(o, api.outcome);
+      api.open.push(o);
+      const mode = api.mode;
+      api.later(api.rewardDelay, () => {
+        if (!api.open.includes(o)) return;                   // already ignored
+        if (mode === "nofill") { api.open.splice(api.open.indexOf(o), 1); return done(o, "noAdPreloaded"); }
+        // showAdFn plays the ad: beforeAd → adViewed|adDismissed → afterAd → adBreakDone
+        o.beforeReward?.(() => {
+          if (!api.open.includes(o)) return;
+          api.open.splice(api.open.indexOf(o), 1);
+          o.beforeAd?.(); api.audio.push(api.audioState());
+          if (api.outcome === "viewed") o.adViewed?.(); else o.adDismissed?.();
+          o.afterAd?.(); api.audio.push(api.audioState());
+          done(o, api.outcome);
+        });
       });
       return;
     }
+    if (api.mode === "nofill") return done(o, "noAdPreloaded");
     const play = () => { o.beforeAd?.(); api.audio.push(api.audioState()); o.afterAd?.(); api.audio.push(api.audioState()); done(o, "viewed"); };
     if (api.deferNext) api.pendingNext = play; else play();
   };
@@ -84,7 +131,7 @@ function fakeApi() {
 }
 
 // Boot the browser build. native: a Capacitor app with a fake AdMob instead.
-function bootWeb({ native = false, clock } = {}) {
+function bootWeb({ native = false, clock, enabled = true } = {}) {
   const dom = fakeDom(), api = fakeApi(), timers = [];
   const audio = { suspends: 0, resumes: 0 };
   api.audioState = () => audio.state;
@@ -104,7 +151,7 @@ function bootWeb({ native = false, clock } = {}) {
       showBanner: noop, hideBanner: noop, resumeBanner: noop, removeBanner: noop, prepareInterstitial: noop, prepareRewardVideoAd: noop,
     } } };
   }
-  const g = boot(new Map(), { globals, file: process.argv[2] });
+  const g = boot(new Map(), { globals, file: enabled ? ON_FILE : SRC });
   if (g.error) throw g.error;
   const Ads = g.run("Ads");
   // watch the game's audio context through Audio2 (a fake context)
@@ -184,13 +231,13 @@ const adsenseScripts = dom => dom.scripts.filter(s => /pagead2\.googlesyndicatio
   consentReady();
   clock.now += CONFIG.ADS_INTERSTITIAL_MIN_INTERVAL_S * 1000 + 1000;
   S.deaths = CONFIG.ADS_INTERSTITIAL_EVERY_N_DEATHS - 1; S.coins = 0;   // UI.gameOver counts this death
-  Game.startRun(); g.run("UI.gameOver()");
+  Game.startRun(); g.run("UI.gameOver()"); api.settle();
   ok(Ads.interstitialPending && breaksOf(api, "next").length === 0, "a reward on offer: the interstitial waits for the revive decision");
   api.deferNext = true;
   Ads.reviveDeclined(); Game.startRun();            // Retry: the run starts before the ad opens
   ok(Game.state === "playing", "Retry starts the next run");
   api.audio.length = 0;
-  api.pendingNext();                                // the API opens the ad now
+  api.pendingNext?.();                              // the API opens the ad now
   ok(Game.state === "paused", "an interstitial that opens over the new run pauses it (no ad over live play)");
   ok(api.audio[0] === "suspended", "game audio off in beforeAd");
   ok(api.audio[1] === "suspended" && Game.state === "paused", "…and left off after the ad while the run is paused (Resume brings it back)");
@@ -206,19 +253,21 @@ const adsenseScripts = dom => dom.scripts.filter(s => /pagead2\.googlesyndicatio
   const cont = () => !dom.hidden("btn-continue"), dbl = () => !dom.hidden("btn-doublexp") && !dom.el("btn-doublexp").disabled;
   api.mode = "nofill";
   Game.startRun(); Game.runXPGained = 40; g.run("UI.gameOver()");
+  ok(!cont() && !dbl(), "reward request not answered yet: CONTINUE and 2× XP hidden");
+  api.settle();
   ok(!cont() && !dbl(), "no reward on offer (no fill): CONTINUE and 2× XP hidden");
   ok(Game.state === "over" && typeof Game.startRun === "function", "…game over screen still up and playable");
   api.mode = "fill";
-  Game.startRun(); Game.runXPGained = 40; g.run("UI.gameOver()");
-  ok(cont() && dbl(), "reward on offer (beforeReward): CONTINUE and 2× XP show");
+  Game.startRun(); Game.runXPGained = 40; g.run("UI.gameOver()"); api.settle();
+  ok(cont() && dbl(), "reward on offer (beforeReward, a later tick): CONTINUE and 2× XP show");
   const xp0 = S.lifetimeXP;
   ok(!Game.doubleXPUsed && Ads.pendingReward === null, "beforeReward alone grants nothing");
   api.outcome = "dismissed";
-  Ads.rewardDoubleXP();
+  Ads.rewardDoubleXP(); api.settle();
   ok(S.lifetimeXP === xp0 && !Game.doubleXPUsed, "ad dismissed before the end: no reward");
   ok(dbl(), "…a new offer brings 2× XP back");
   api.outcome = "viewed"; audio.state = "running"; api.audio.length = 0;
-  Ads.rewardDoubleXP();
+  Ads.rewardDoubleXP(); api.settle();
   ok(Game.doubleXPUsed && S.lifetimeXP > xp0, "ad viewed: 2× XP granted (adViewed)");
   ok(api.audio[0] === "suspended" && api.audio[1] === "running", "audio off during the rewarded ad, back after");
   const xp1 = S.lifetimeXP;
@@ -233,6 +282,52 @@ const adsenseScripts = dom => dom.scripts.filter(s => /pagead2\.googlesyndicatio
   const stale = breaksOf(api, "reward")[0];
   stale.adViewed?.();
   ok(Game.state === "over", "a stale offer can't revive (pendingReward cleared)");
+}
+
+// 3b. F1 (review 022): the answer to the reward request comes late (250 ms).
+// Cadence death after the first minute, ad continue unused, coins short of a
+// coin revive. The interstitial must not fire over the ad continue.
+function cadenceDeath({ revived = false, mode = "fill" } = {}) {
+  const clock = { now: Date.UTC(2026, 11, 14, 6, 0, 0) };
+  const w = bootWeb({ clock });
+  const { g, api, consentReady } = w;
+  const { S, Game, CONFIG } = g;
+  consentReady();
+  clock.now += CONFIG.ADS_INTERSTITIAL_MIN_INTERVAL_S * 1000 + 1000;
+  S.deaths = CONFIG.ADS_INTERSTITIAL_EVERY_N_DEATHS - 1; S.coins = 0;   // UI.gameOver counts this death
+  api.rewardDelay = 250; api.mode = mode;
+  Game.startRun(); Game.runXPGained = 40; Game.revived = revived; g.run("UI.gameOver()");
+  return w;
+}
+{
+  const { g, dom, api, Ads } = cadenceDeath();
+  const { Game } = g;
+  ok(breaksOf(api, "next").length === 0, "F1: reward request still waiting at game over: no interstitial yet");
+  api.advance(250);
+  ok(!dom.hidden("btn-continue") && breaksOf(api, "next").length === 0, "F1: beforeReward at 250 ms: CONTINUE shows, interstitial still held");
+  ok(Ads.interstitialPending, "F1: …the interstitial waits for Retry / Home");
+  Ads.reviveDeclined();
+  ok(breaksOf(api, "next").length === 1, "F1: Retry / Home: the held interstitial plays then");
+  ok(Game.state === "over", "…on the game-over screen it was asked for");
+}
+{
+  const { api, Ads } = cadenceDeath({ mode: "nofill" });
+  ok(breaksOf(api, "next").length === 0, "F1: no answer yet: interstitial held");
+  api.advance(250);
+  ok(breaksOf(api, "next").length === 1 && !Ads.interstitialPending, "F1: request ends with no offer (no fill): the held interstitial plays at once");
+}
+
+// 3c. F3: ad continue already used (no revive on offer): the interstitial
+// plays at once, the open offer is marked "ignored", and is asked for again.
+{
+  const { g, dom, api } = cadenceDeath({ revived: true });
+  const { Game } = g;
+  ok(breaksOf(api, "next").length === 1, "F3: no revive on offer: the interstitial plays at game over");
+  ok(breaksOf(api, "reward").length === 2, "F3: the offer it replaced (\"ignored\") is asked for again");
+  api.settle();
+  ok(!dom.hidden("btn-doublexp") && !dom.el("btn-doublexp").disabled, "F3: 2× XP is offered after the interstitial");
+  ok(dom.hidden("btn-continue") && Game.revived, "…and no second ad continue");
+  ok(breaksOf(api, "reward").length === 2, "F3: asked again once, not in a loop");
 }
 
 // 4. Blocked script / no API at all: the game goes on, no buttons.
@@ -256,6 +351,19 @@ const adsenseScripts = dom => dom.scripts.filter(s => /pagead2\.googlesyndicatio
   g.Game.startRun(); g.run("UI.gameOver()"); g.run("Ads.reviveDeclined()");
   ok(adsenseScripts(dom).length === 0, "Capacitor app: the AdSense script is never loaded");
   ok(api.pushes.length === 0, "Capacitor app: no adConfig / adBreak");
+}
+
+// 6. Shipped off (brief 023): the real file has WEB_ADS_ENABLED false.
+{
+  const { g, dom, api, runTimers, consentReady } = bootWeb({ enabled: false });
+  ok(g.CONFIG.WEB_ADS_ENABLED === false, "shipped file: CONFIG.WEB_ADS_ENABLED is false");
+  ok(g.CONFIG.WEB_ADS_TEST === true && /^ca-pub-0+$/.test(g.CONFIG.WEB_ADS_CLIENT), "…test mode kept, placeholder publisher ID kept");
+  runTimers(); consentReady();
+  g.Game.startRun(); g.Game.runXPGained = 40; g.run("UI.gameOver()"); g.run("Ads.reviveDeclined()"); api.settle();
+  g.Game.startRun(); g.run("UI.gameOver()"); g.run("Ads.rewardDoubleXP()");
+  ok(dom.scripts.length === 0 && adsenseScripts(dom).length === 0, "web ads off: Google's script is never loaded");
+  ok(api.pushes.length === 0, "web ads off: no adConfig / adBreak (got " + api.pushes.length + ")");
+  ok(typeof g.ctx.adBreak !== "function" && typeof g.ctx.adConfig !== "function", "web ads off: the adBreak / adConfig shim is never set up");
 }
 
 console.log(fails ? "WEB ADS TEST: FAIL" : "WEB ADS TEST: OK");

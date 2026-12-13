@@ -353,10 +353,11 @@ const CONFIG = {
         (Capacitor keeps AdMob). Same cadence, grace and cap as above.
         WEB_ADS_CLIENT is a PLACEHOLDER: Eugene enters the real publisher
         ID once AdSense approves the site; agents never do. ── */
-  WEB_ADS_ENABLED: true,
+  WEB_ADS_ENABLED: false,       // brief 023: shipped OFF (no Google script, no ad calls) until the "Switching web ads on" list in NOTES.md is done
   WEB_ADS_CLIENT: "ca-pub-0000000000000000",  // TODO(Eugene): real AdSense publisher ID
   WEB_ADS_TEST: true,           // data-adbreak-test="on": Google's mock ads, no real ad requests. Off only after AdSense approval
   WEB_ADS_SCRIPT_URL: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",
+  WEB_ADS_IGNORED_REASKS: 1,    // brief 023 F3: times per game-over screen a reward offer marked "ignored" is asked for again
   WEB_ADS_CONSENT_WAIT_S: 8,    // Google's consent message (AdSense Privacy & messaging) not loaded by then: test mode goes on without it, live mode shows no ads
 
   /* ── XP / LEVELS (endless: cost = BASE_XP · level^EXPONENT) ───────── */
@@ -2778,7 +2779,7 @@ const Ads={
   privacyRequired:false,       // UMP: the privacy options entry point is required
   retry:{ interstitial:{delay:0,timer:0}, rewarded:{delay:0,timer:0}, consent:{delay:0,timer:0} }, // failure backoff
   // web build (brief 021): H5 Games Ads state
-  web:{ loading:false, blocked:false, ready:false, cmp:false, showAdFn:null, rewardOpen:false, offerId:0, adOpen:false },
+  web:{ loading:false, blocked:false, ready:false, cmp:false, showAdFn:null, rewardOpen:false, offerId:0, adOpen:false, ignoredReasks:0 },
 
   plugin(){ return (CONFIG.ADS_ENABLED && window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.AdMob) || null; },
 
@@ -2967,7 +2968,7 @@ const Ads={
      showRewarded); the interstitial fires only after it. */
   onGameOver(){
     this.onMenu();                    // banner back on the game-over screen
-    if(this.webOn()) this.webOfferReward();   // web: ask the H5 API for a reward offer first
+    if(this.webOn()){ this.web.ignoredReasks=0; this.webOfferReward(); }   // web: ask the H5 API for a reward offer first
     const AdMob=this.plugin();
     if(!AdMob&&!this.webOn()){ console.log("[ads] (no-op) interstitial check, death #"+S.deaths); return; }
     const everyN=CONFIG.ADS_INTERSTITIAL_EVERY_N_DEATHS;
@@ -2978,8 +2979,14 @@ const Ads={
     this.interstitialPending=!S.removeAds && this.canRequest && this.interstitialLoaded && cooled && underCap && S.deaths%everyN===0;
     // Revive not on offer this death (ad continue spent AND coins short)?
     // Then there's nothing to contend with — resolve immediately.
-    const reviveOffered=(!Game.revived && this.rewardedLoaded) || S.coins>=Game.nextRevivePrice();
-    if(!reviveOffered) this.flushInterstitial();
+    // Web (brief 023 F1): a reward request still waiting for the H5 API's
+    // answer counts as "revive may be on offer"; webOfferReward's callbacks
+    // resolve it (beforeReward → wait for Retry/Home; no offer → flush).
+    if(!this.reviveMayBeOffered()) this.flushInterstitial();
+  },
+  reviveMayBeOffered(){
+    const adContinue=this.rewardedLoaded || (this.webOn() && this.web.rewardOpen);
+    return (!Game.revived && adContinue) || S.coins>=Game.nextRevivePrice();
   },
   /* player passed on revive: Retry / Home tapped on the over screen */
   reviveDeclined(){ this.flushInterstitial(); },
@@ -3152,6 +3159,7 @@ const Ads={
   webOfferReward(){
     if(!this.webReady()||this.web.rewardOpen) return;
     const id=++this.web.offerId;
+    let offered=false;                 // beforeReward came for this request
     this.web.rewardOpen=true;
     window.adBreak({
       type:"reward", name:"game-over-reward",
@@ -3159,6 +3167,7 @@ const Ads={
       afterAd:()=>this.webAfterAd(),
       beforeReward:(showAdFn)=>{
         if(id!==this.web.offerId) return;
+        offered=true;
         this.web.showAdFn=showAdFn; this.rewardedLoaded=true; this.refreshAdButtons();
       },
       adDismissed:()=>{ this.pendingReward=null; },          // no reward
@@ -3169,7 +3178,13 @@ const Ads={
         if(id!==this.web.offerId) return;                     // a newer offer (or a run) replaced it
         this.web.showAdFn=null; this.web.rewardOpen=false; this.rewardedLoaded=false; this.pendingReward=null;
         this.refreshAdButtons();
-        if(Game.state==="over"&&(st==="viewed"||st==="dismissed")) this.webOfferReward();  // the other button may still want one
+        if(Game.state!=="over") return;
+        // F1: the request ended with no offer: a held interstitial may go now
+        if(!offered&&!this.reviveMayBeOffered()) this.flushInterstitial();
+        // the other button may still want one; F3: "ignored" (another break,
+        // e.g. the interstitial, replaced the offer) asks again, so 2× XP isn't lost
+        if(st==="viewed"||st==="dismissed") this.webOfferReward();
+        else if(st==="ignored"&&this.web.ignoredReasks<CONFIG.WEB_ADS_IGNORED_REASKS){ this.web.ignoredReasks++; this.webOfferReward(); }
       },
     });
   },

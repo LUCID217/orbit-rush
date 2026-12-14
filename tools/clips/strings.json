@@ -121,6 +121,12 @@
       "PT-BR": "QUAL SKIN VOCÊ ESCOLHERIA?",
       "ID": "KAMU PILIH SKIN YANG MANA?",
       "FIL": "ALING SKIN ANG PIPILIIN MO?"
+    },
+    "levelup.1": {
+      "EN": "LEVEL UP. NEW LOOKS UNLOCK."
+    },
+    "newlook.1": {
+      "EN": "UNLOCK IT. EQUIP IT. PLAY."
     }
   }
 }

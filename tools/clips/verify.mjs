@@ -15,7 +15,7 @@ const ENDCARD_EDGE_MAX = 1.9;   // highest 24×24-block mean |Laplacian| (0-255 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.join(here, "..", "..");
 const HUD = { x: 0, y: 0, w: W, h: 232 };          // ghost bar, score, combo, shield chip, pause button (combo line ends at virtual y ~100 → 225 px)
-const NLANGS = Object.keys(JSON.parse(fs.readFileSync(path.join(here, "strings.json"))).langs).length;
+const NLANGS_ALL = Object.keys(JSON.parse(fs.readFileSync(path.join(here, "strings.json"))).langs).length;
 const DOT_PAD = 9 * PX + 6;                         // CONFIG.DOT_R in pixels, plus a margin
 
 const sh = (cmd, args) => execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
@@ -92,6 +92,7 @@ export function verify(weekDir) {
   const fail = (what, why) => fails.push(`${what}: ${why}`);
   const manifest = JSON.parse(fs.readFileSync(path.join(weekDir, "manifest.json")));
   const boxes = JSON.parse(fs.readFileSync(path.join(weekDir, "_overlays", "boxes.json")));
+  const NLANGS = manifest.langs ? manifest.langs.length : NLANGS_ALL;   // a sample plan may name fewer languages
 
   // hooks and pills fit; the pill stays off the HUD
   for (const [k, b] of Object.entries(boxes)) {
@@ -158,7 +159,7 @@ export function verify(weekDir) {
       // pill never over the orbiter while it is shown
       const plan = JSON.parse(fs.readFileSync(path.join(dir, "_work", `${L}.plan.json`)));
       const pb = boxes[`${L}_pill`].box, pad = { x: pb.x - DOT_PAD, y: pb.y - DOT_PAD, w: pb.w + 2 * DOT_PAD, h: pb.h + 2 * DOT_PAD };
-      const hit = tl.find(f => f.k / FPS * 1000 >= LEN.pillFrom && f.k / FPS * 1000 < plan.endCardAt && f.st !== "over" && f.dot[0] > pad.x && f.dot[0] < pad.x + pad.w && f.dot[1] > pad.y && f.dot[1] < pad.y + pad.h);
+      const hit = tl.find(f => f.k / FPS * 1000 >= LEN.pillFrom && f.k / FPS * 1000 < plan.endCardAt && f.st !== "over" && !(c.moment === "newlook" && f.scr !== null) && f.dot[0] > pad.x && f.dot[0] < pad.x + pad.w && f.dot[1] > pad.y && f.dot[1] < pad.y + pad.h);
       if (hit) fail(tag, `pill covers the orbiter at ${(hit.k / FPS).toFixed(2)} s`);
       // the text is really in the picture
       const master = path.join(dir, "_work", `${L}.master.mp4`), ov = n => path.join(weekDir, "_overlays", `${L}_${n}.png`);

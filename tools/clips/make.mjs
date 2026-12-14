@@ -26,7 +26,7 @@ const only = arg("--only", "") ? arg("--only").split(",") : null;
 const tries = +arg("--tries", 4);
 const reburn = process.argv.includes("--reburn");
 const runLangs = arg("--langs", "") ? arg("--langs").split(",") : null;   // e.g. --langs EN: refilm just that language   // re-apply the text to existing cuts, no filming
-const LANGS = Object.keys(strings.langs);          // EN, ES, PT-BR, ID, FIL
+const LANGS = plan.langs || Object.keys(strings.langs);   // EN, ES, PT-BR, ID, FIL; a sample plan may name fewer ("langs")
 const PRE = week.startsWith("or-") ? "" : "or-";   // file names start or-<week>; a week already named or-… is not doubled
 const CALM = process.env.CLIP_PROFILE === "calm-hd";
 if (plan.profile === "calm-hd" && !CALM) throw new Error(`clips-${week}.json is a calm-hd plan: run it with bash tools/clips/run-batch.sh ${week}`);
@@ -66,7 +66,7 @@ if (bad.length) { console.error(bad.join("\n")); throw new Error("overlay text d
 // 3. clips
 const manifestFile = path.join(weekDir, "manifest.json");
 const manifest = fs.existsSync(manifestFile) ? JSON.parse(fs.readFileSync(manifestFile)) : { clips: [] };
-manifest.week = week; manifest.game = "Orbit Rush"; manifest.filmed = `origin/main ${filmedAt}`;
+manifest.week = week; manifest.game = "Orbit Rush"; manifest.langs = LANGS; manifest.filmed = `origin/main ${filmedAt}`;
 for (const c of plan.clips) {
   const id = `${PRE}${week}-${c.nn}-${c.moment}`;
   if (only && !only.includes(c.nn)) continue;
@@ -204,7 +204,7 @@ function writeHandoffCalm(m, fails) {
     const files = c.langs.map(L => `${L}: \`${c.id}_${L}.mp4\` ${c.takes[L].len} s`).join("<br>");
     const sv = c.save ? `level ${c.save.level}, ${c.save.lifetimeXP} lifetime XP` : "level 3, 360 lifetime XP";
     const unchecked = [missing.length ? "missing " + missing.join(", ") : "", ...ff_, c.langs.some(L => newLangs.includes(L)) ? "ID and FIL text unchecked by a native speaker" : ""].filter(Boolean).join("; ") || "nothing";
-    return `| ${c.id} | ${c.moment} | ${lookNames(c.look)} | \`${c.hook}\`: ${strings.hooks[c.hook].EN} | ${files} | ${sv} | yes: scripted player on the live game, the game's own sound, no cuts, no speed change | ${missing.length ? "PARTIAL" : "yes: hook, pill, end card"} | ${unchecked} |`;
+    return `| ${c.id} | ${c.moment} | ${lookNames(c.look)} | \`${c.hook}\`: ${strings.hooks[c.hook].EN} | ${files} | ${sv} | yes: scripted player on the live game, the game's own sound, ${c.langs.some(L => c.takes[L].cuts) ? "one cut (whole beats)" : "no cuts"}, no speed change | ${missing.length ? "PARTIAL" : "yes: hook, pill, end card"} | ${unchecked} |`;
   });
   const md = `# Orbit Rush clips ${m.week}: hand-off
 

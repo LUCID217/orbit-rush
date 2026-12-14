@@ -1,0 +1,57 @@
+{
+ "_note": "OR upgrades sample (job 261214-1341): two new moments, EN only, calm-hd. levelup: a level-2 save 142 XP under level 3 (345 lifetime XP) and 147 XP under the first shop tier (350), so the calm run crosses the level and then the tier. newlook: a level-4 save 13 XP past the tier at 1137 XP, that tier not yet seen in the shop, 260 coins; the bot buys the tier's skin (the plan's `buy`) through the game's own buttons. Run: bash tools/clips/run-batch.sh or-upgrades-sample",
+ "week": "or-upgrades-sample",
+ "profile": "calm-hd",
+ "samples": true,
+ "langs": [
+  "EN"
+ ],
+ "clips": [
+  {
+   "nn": "01",
+   "moment": "levelup",
+   "hook": "levelup.1",
+   "best": 40,
+   "look": {
+    "skin": 0,
+    "trail": 0,
+    "bg": 0,
+    "sound": 0,
+    "fx": 0
+   },
+   "save": {
+    "expect": "levelup",
+    "level": 2,
+    "xpInLevel": 113,
+    "lifetimeXP": 203,
+    "seen": 1,
+    "coins": 24
+   }
+  },
+  {
+   "nn": "02",
+   "moment": "newlook",
+   "hook": "newlook.1",
+   "best": 40,
+   "look": {
+    "skin": 0,
+    "trail": 0,
+    "bg": 0,
+    "sound": 0,
+    "fx": 0
+   },
+   "buy": {
+    "cat": "skin",
+    "i": 2
+   },
+   "save": {
+    "expect": "newtier",
+    "level": 4,
+    "xpInLevel": 337,
+    "lifetimeXP": 1150,
+    "seen": 2,
+    "coins": 260
+   }
+  }
+ ]
+}

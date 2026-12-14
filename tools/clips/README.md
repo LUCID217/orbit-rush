@@ -117,3 +117,15 @@ native speaker). A plan with `"profile": "calm-hd"` only runs through `run-batch
   toast or the level-up flash shows at any time.
 - **File names** start `or-<week>`; a week already named `or-…` is not doubled.
 - The skin + world check in `verify.mjs` now reads every `clips-*.json` (weeks, calm-hd, batches).
+
+## Upgrade moments (`clips-or-upgrades-sample.json`, job 261214-1341)
+Two calm-hd moments that show the game's own progression. EN samples only so far (`"langs": ["EN"]` in a plan films just those languages).
+| moment | save (`save.expect`) | what the bot does | payoff |
+|---|---|---|---|
+| `levelup` | `levelup`: a little under the next level and the next shop tier (level 2, 203 lifetime XP: level 3 at 345, first tier at 350) | the usual calm taps | the game's level-up flash, then its "NEW IN SHOP — <tier> tier available!" banner, shown its whole 3.2 s after the hook has gone |
+| `newlook` | `newtier`: the newest tier opened under 100 XP ago and not yet seen in the shop, coins for one item of it (`buy` in the plan) | one landing with the old skin, pause → Home, Shop → tab → the item twice (the game's two-tap buy, which also equips) → Back → PLAY, calm landings | the new skin in play |
+- The bot's `{ ui: selector, after: ms }` intent clicks the game's own DOM buttons; it still never writes game state. It logs `levelup`, `banner` (the toast whose text is the game's own `new_in_shop` line) and `toast` (any other).
+- `newlook` has ONE cut, a whole number of beats, from just before the pause tap to the home screen (the pause panel is never seen). The shop plays at the game's own speed. In `smooth.mjs` the menu and shop seconds read below 58 because almost nothing moves there; the take's `repeats` stays 0.
+- A take with any other toast (a mission, a milestone) is thrown away. A step that doesn't return in 30 s ends the take (seen once: the page stalled at frame 911).
+- `verify.mjs` for these: the language count comes from the plan's `langs`; the pill-over-orbiter check skips `newlook` frames with a menu up (the orbiter isn't drawn there). Everything else is unchanged.
+- A hook of three short sentences ("UNLOCK IT. EQUIP IT. PLAY.") puts the last one on the second line.

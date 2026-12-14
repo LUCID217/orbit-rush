@@ -48,6 +48,22 @@ if (CALM) {
   // before the first landing and runs 15.3 s at least, 17.5 s for perfects)
   MOMENTS.perfects = { intents: CALM_TAPS, done: s => s.captures >= 13 && s.since("lastCapture") > 600 && s.sinceStart(1) > 23000, fail: s => s.maxCombo >= 5 || s.deaths.length > 0 };
   MOMENTS.record = { intents: CALM_TAPS, done: s => s.has("newbest") && s.since("newbest") > 9000 && s.sinceStart(1) > 20500, fail: s => s.maxCombo >= 5 || s.deaths.length > 0 };
+  // job 261214-1341 (upgrades): these two show the game's own toasts, so `banners` lets them through
+  // levelup: the save is a little under the next level and the next shop tier; the same calm taps
+  // cross both. The take needs the level-up flash, then the game's "NEW IN SHOP" banner, and no other toast.
+  MOMENTS.levelup = { intents: CALM_TAPS, banners: true,
+    done: s => s.has("levelup") && s.has("banner") && s.since("banner") > 6000 && s.sinceStart(1) > 18500,
+    fail: s => s.maxCombo >= 5 || s.deaths.length > 0 || s.has("toast") };
+  // newlook: one landing with the old skin, pause → Home, Shop → Skins → the new skin twice (the
+  // game's two-tap buy, which also equips) → Back → PLAY, then calm perfects with the new skin.
+  const cell = c => `#u-grid .cell:nth-child(${c.buy.i + 1})`;
+  MOMENTS.newlook = { banners: true,
+    intents: c => ["hold", "p", { ui: "#btn-pause", after: 1300 }, { ui: "#btn-p-home", after: 500 },
+      { ui: "#btn-unlocks", after: 1400 }, { ui: `#unlocks .tabs button[data-tab="${c.buy.cat}"]`, after: 900 },
+      { ui: cell(c), after: 1000 }, { ui: cell(c), after: 1100 }, { ui: "#btn-u-back", after: 1400 }, { ui: "#btn-play", after: 800 },
+      "p", "p", "p", ...Array(8).fill(["h", "p", "p"]).flat()],
+    done: s => s.runCaptures(2) >= 4 && s.since("lastCapture") > 600 && s.sinceStart(2) > 10000,
+    fail: s => s.maxCombo >= 5 || s.deaths.length > 0 || s.has("levelup") || s.has("banner") || s.has("uifail") };
 }
 
 /* A save a player can reach: level 10, every hand-made shop item unlocked by
@@ -70,7 +86,7 @@ export function testSave(clip) {
       v: 1, level: sv.level, xpInLevel: sv.xpInLevel, lifetimeXP: sv.lifetimeXP, rebirths: 0,
       best: clip.best, lastRun: Math.max(1, Math.round(clip.best * 0.6)),
       runsPlayed: runs, ringsTotal: Math.round(runs * 6.7), perfectsTotal: runs * 2, deaths: runs,
-      streak: 1, lastDay: today, missions: [], missionSeed: 1, coins: 0,
+      streak: 1, lastDay: today, missions: [], missionSeed: 1, coins: sv.coins || 0,
       removeAds: false, iapGranted: [],
       owned: { trail: own("trail"), skin: own("skin"), bg: own("bg"), sound: own("sound"), fx: own("fx") },
       equip: { trail: L.trail, skin: L.skin, bg: L.bg, sound: L.sound, fx: L.fx },
@@ -143,7 +159,36 @@ export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = (
 
     // a plan-set save must be one the game itself agrees a player can have, with no
     // level-up and no new shop tier within reach of one clip (asked of the game's own functions)
-    if (clip.save) {
+    if (clip.save && clip.save.expect) {
+      // upgrades moments: the save must be the one the moment needs, by the game's own curves
+      const why = await page.evaluate(([look, expect, buy]) => {
+        let cum = 0; for (let l = 1; l < S.level; l++) cum += xpForLevel(l);
+        const n = unlockedCount(), bad = [];
+        if (cum + S.xpInLevel !== S.lifetimeXP || S.xpInLevel >= xpForLevel(S.level)) bad.push(`level ${S.level} + ${S.xpInLevel} XP is not ${S.lifetimeXP} lifetime XP`);
+        for (const k of Object.keys(look)) {
+          if (look[k] >= n) bad.push(`${k} ${look[k]} is not unlocked (${n} tiers open)`);
+          if (S.equip[k] !== look[k] || !S.owned[k].includes(look[k])) bad.push(`${k} ${look[k]} not owned and equipped`);
+        }
+        const toLevel = xpForLevel(S.level) - S.xpInLevel, toTier = unlockCost(n) - S.lifetimeXP;
+        if (expect === "levelup") {
+          // a little under both: one calm run (about 150 to 550 XP) really crosses the level, then the tier
+          if (toLevel > 200 || toTier > 250) bad.push(`level-up ${toLevel} XP away, next tier ${toTier} XP away: not within one calm run`);
+          if (toTier < toLevel) bad.push("the tier would open before the level-up");
+          if (UI.shopHasNew()) bad.push("the shop already shows a NEW badge");
+        } else if (expect === "newtier") {
+          // the newest tier is open but not yet seen in the shop; coins for one item in it; nothing else in reach
+          if (buy.i !== n - 1) bad.push(`${buy.cat} ${buy.i} is not in the newest open tier (${n - 1})`);
+          if (S.owned[buy.cat].includes(buy.i)) bad.push("the item is already owned");
+          if (S.coins < coinPrice(buy.i)) bad.push(`${S.coins} coins, the item costs ${coinPrice(buy.i)}`);
+          if (S.coins >= coinPrice(buy.i) * 2) bad.push("coins for more than one item of the tier");
+          if (S.shopSeen[buy.cat] !== n - 1 || !UI.shopHasNew()) bad.push("the tier is not new in the shop");
+          if (S.lifetimeXP - unlockCost(n - 1) > 100) bad.push("the tier was not opened just now");
+          if (toLevel < 350 || toTier < 350) bad.push("a level-up or another tier is within reach of the clip");
+        } else bad.push("unknown save.expect " + expect);
+        return bad;
+      }, [clip.look, clip.save.expect, clip.buy || null]);
+      if (why.length) throw new Error("test save refused: " + why.join("; "));
+    } else if (clip.save) {
       const why = await page.evaluate(([look, room]) => {
         let cum = 0; for (let l = 1; l < S.level; l++) cum += xpForLevel(l);
         const n = unlockedCount(), bad = [];
@@ -167,7 +212,10 @@ export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = (
     const frames = [];
     let writing = Promise.resolve();
     const timeOrigin = await page.evaluate(() => { window.__clock.freeze(); return performance.timeOrigin; });
-    const step = () => page.evaluate(() => window.__clock.step());
+    // a step that never comes back (page stuck) ends the take instead of hanging the job
+    const step = () => Promise.race([page.evaluate(() => window.__clock.step()),
+      new Promise((_, rej) => setTimeout(() => rej(new Error(`step ${frames.length} did not return in 30 s; last events: ${JSON.stringify((lastState.events || []).slice(-6))}`)), 30000).unref())]);
+    let lastState = {};
     const grab = async vt => {
       const shot = await cdp.send("Page.captureScreenshot", FMT === "png" ? { format: "png", optimizeForSpeed: true } : { format: "jpeg", quality: 100 });
       const file = String(frames.length).padStart(5, "0") + "." + EXT;
@@ -198,7 +246,7 @@ export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = (
       };
       return ac.sampleRate;
     }, WORKLET);
-    await page.evaluate(([intents]) => window.__clipBot(intents, { firstTapDelayMs: 300, restartDelayMs: 600, holdMs: 3200 }), [moment.intents]);
+    await page.evaluate(([intents]) => window.__clipBot(intents, { firstTapDelayMs: 300, restartDelayMs: 600, holdMs: 3200 }), [typeof moment.intents === "function" ? moment.intents(clip) : moment.intents]);
 
     // film: one step, one picture, until the take has its moment (limit in game time)
     const realT0 = Date.now(), maxSteps = Math.round(timeoutMs / 1000 * 60);
@@ -208,10 +256,11 @@ export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = (
       if (k % 15 !== 14) continue;
       state = await page.evaluate(() => ({ events: window.__bot.events, now: performance.now(), level: S.level,
         toasts: [...document.querySelectorAll("#toasts > *")].map(e => e.textContent), lvlfx: document.getElementById("lvlfx").classList.contains("on") }));
+      lastState = state;
       const s = summarize(state.events, state.now);
       // calm: nothing may cover the play (toasts live 3.2 s, so a look every 0.25 s sees each one)
-      if (CALM && (state.toasts.length || state.lvlfx)) { reason = "banner on screen: " + (state.toasts[0] || "level-up flash"); break; }
-      if (moment.fail && moment.fail(s)) { reason = "moment failed: " + JSON.stringify(s.deaths); break; }
+      if (CALM && !moment.banners && (state.toasts.length || state.lvlfx)) { reason = "banner on screen: " + (state.toasts[0] || "level-up flash"); break; }
+      if (moment.fail && moment.fail(s)) { reason = "moment failed: " + JSON.stringify({ deaths: s.deaths, maxCombo: s.maxCombo, other: state.events.filter(e => ["toast", "uifail", "levelup", "banner"].includes(e.type)).map(e => e.type + " " + (e.txt || e.sel || e.level)) }); break; }
       if (moment.done(s)) { ok = true; reason = "ok"; break; }
     }
     const msPerFrame = Math.round((Date.now() - realT0) / Math.max(1, frames.length));

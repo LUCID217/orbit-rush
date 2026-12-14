@@ -43,7 +43,8 @@ window.show = (kind, t) => {
   const el = document.getElementById(kind);
   if (kind === "hook") {
     // two sentences ("NEW BEST. ONE MORE RUN?") break between them, not mid-sentence
-    const p = el.querySelector("p"), parts = t.hook.split(/(?<=[.?!]) /);
+    // three short sentences ("UNLOCK IT. EQUIP IT. PLAY."): the last one gets the second line
+    const p = el.querySelector("p"), all = t.hook.split(/(?<=[.?!]) /), parts = all.length > 2 ? [all.slice(0, -1).join(" "), all[all.length - 1]] : all;
     p.textContent = "";
     parts.forEach((s, i) => { if (i) p.appendChild(document.createElement("br")); p.appendChild(document.createTextNode(s)); });
   }

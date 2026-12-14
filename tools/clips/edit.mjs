@@ -117,7 +117,24 @@ function planCalm(log, ev, startOK, of, all, lastFrameT) {
   for (const c of caps.slice(0, 3)) { const t0 = startOK(c); if (t0 !== null) { anchor = c; s = t0; break; } }
   if (s === null) return { ok: false, reason: "no clean opening at the start of the run" };
   let payoff, end, note;
-  if (moment === "record") {
+  if (moment === "levelup") {
+    // payoff: the game's own level-up flash, then its "NEW IN SHOP" banner. The banner is the
+    // point: it shows after the hook has gone (they share the strip under the score) and stays
+    // its whole 3.2 s before the end card.
+    const lv = of("levelup", s), bn = of("banner", s);
+    if (!lv || !bn) return { ok: false, reason: "no level-up or no NEW IN SHOP banner" };
+    if (bn.t < s + LEN.hook + 100) return { ok: false, reason: "banner under the hook" };
+    end = Math.max(bn.t + 3300 + LEN.endCard, s + LEN.min + 300);
+    if (end - s > LEN.max - 100) return { ok: false, reason: `banner too late (${((bn.t - s) / 1000).toFixed(1)} s in)` };
+    const other = all("toast", s, end);
+    if (other.length) return { ok: false, reason: "another toast in the clip: " + other[0].txt };
+    const shown = log.frames.filter(f => f.t >= bn.t + 40 && f.t <= bn.t + 2500);
+    if (!shown.length || shown.some(f => f.toast !== bn.txt)) return { ok: false, reason: "banner not on screen for 2.5 s" };
+    payoff = bn;
+    note = `level ${lv.level - 1} → ${lv.level} at ${((lv.t - s) / 1000).toFixed(1)} s, then the game's banner "${bn.txt}" from ${((bn.t - s) / 1000).toFixed(1)} s for 3.2 s, no FEVER`;
+  } else if (moment === "newlook") {
+    return planNewlook(log, ev, of, all, lastFrameT, s, anchor);
+  } else if (moment === "record") {
     payoff = of("newbest");
     if (!payoff) return { ok: false, reason: "no NEW BEST" };
     end = Math.max(payoff.t + 2500 + LEN.endCard, s + LEN.min + 300);
@@ -135,6 +152,41 @@ function planCalm(log, ev, startOK, of, all, lastFrameT) {
   const segs = [[s, end]], len = end - s;
   const outOf = t => (t >= s && t <= end ? t - s : null);
   return { ok: true, segs, len, payoffOut: outOf(payoff.t), endCardAt: len - LEN.endCard, cuts: 0, note,
+    events: ev.map(e => ({ ...e, out: outOf(e.t) })).filter(e => e.out !== null) };
+}
+
+/* newlook (job 261214-1341): one landing with the old skin (the hook plays over the run-up),
+   then ONE cut, a whole number of beats long, over the pause panel to the home screen; the
+   shop taps, the buy and the next run play uncut at the game's own speed. */
+function planNewlook(log, ev, of, all, lastFrameT, s, anchor) {
+  const ui = sel => ev.find(e => e.type === "ui" && e.sel.includes(sel));
+  const pause = ui("#btn-pause"), home = ui("#btn-p-home"), shop = ui("#btn-unlocks"), back = ui("#btn-u-back"), play = ui("#btn-play");
+  const cells = ev.filter(e => e.type === "ui" && e.sel.includes("#u-grid"));
+  if (!pause || !home || !shop || !back || !play || cells.length !== 2) return { ok: false, reason: "a shop tap is missing" };
+  if (anchor.t > pause.t) return { ok: false, reason: "opening landing is after the pause" };
+  // the cut: from just before the pause tap to the home screen 700 ms before the Shop tap
+  const c1 = shop.t - 700, k = Math.ceil((c1 - (pause.t - 50)) / BEAT), c0 = c1 - k * BEAT;
+  if (c1 < home.t + 100) return { ok: false, reason: "home screen not up at the cut" };
+  if (c0 < anchor.t + 700) return { ok: false, reason: "cut too close to the opening landing" };
+  const bought = all("toast", cells[1].t - 1, cells[1].t + 200)[0], armed = all("toast", cells[0].t - 1, cells[0].t + 200)[0];
+  if (!armed || !bought) return { ok: false, reason: "the game did not answer the buy taps" };
+  const stray = all("toast", s).filter(e => e !== armed && e !== bought);
+  if (stray.length) return { ok: false, reason: "another toast in the take: " + stray[0].txt };
+  const caps2 = all("capture", play.t);
+  if (caps2.length < 3) return { ok: false, reason: "fewer than 3 landings with the new skin" };
+  const lenTo = t => c0 - s + t - c1;
+  // end card after the third landing with the new skin (or later, to reach the shortest length)
+  let end = caps2[2].t + 900 + LEN.endCard;
+  if (lenTo(end) < LEN.min + 300) end += LEN.min + 300 - lenTo(end);
+  if (lenTo(end) > LEN.max - 100) return { ok: false, reason: `too long (${(lenTo(end) / 1000).toFixed(1)} s)` };
+  if (end > lastFrameT) return { ok: false, reason: "take ends too early" };
+  if (log.frames.some(f => f.t >= s && f.t <= end && (f.lvl || f.st === "dying" || f.st === "over"))) return { ok: false, reason: "a level-up or a death in the clip" };
+  const inClip = all("capture", play.t, end - LEN.endCard), payoff = inClip[inClip.length - 1];
+  const segs = [[s, c0], [c1, end]], len = lenTo(end);
+  const outOf = t => (t >= s && t <= c0 ? t - s : t >= c1 && t <= end ? c0 - s + t - c1 : null);
+  const note = `old skin lands once; 1 cut of ${k} beats (pause panel → home); Shop → ${cells[0].name} "${cells[0].txt}" → "${armed.txt}" → "${bought.txt}" → Back → PLAY; ${inClip.length} landings (${inClip.filter(e => e.perfect).length} perfect) with the new skin`;
+  return { ok: true, segs, len, payoffOut: outOf(payoff.t), endCardAt: len - LEN.endCard, cuts: 1, note,
+    shop: { from: outOf(c1), to: outOf(play.t), item: cells[0].name, cell: cells[0].txt, armed: armed.txt, bought: bought.txt },
     events: ev.map(e => ({ ...e, out: outOf(e.t) })).filter(e => e.out !== null) };
 }
 

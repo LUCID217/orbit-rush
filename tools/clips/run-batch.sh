@@ -23,7 +23,7 @@ export CLIP_PROFILE=calm-hd CLIP_GPU="${CLIP_GPU:-headless}" CLIP_FPS=60
 # clips of the plan that don't have every language yet
 TODO="$(node -e "
 const fs=require('fs'),d='tools/clips/';
-const plan=JSON.parse(fs.readFileSync(d+'clips-$WEEK.json')),langs=Object.keys(JSON.parse(fs.readFileSync(d+'strings.json')).langs);
+const plan=JSON.parse(fs.readFileSync(d+'clips-$WEEK.json')),langs=plan.langs||Object.keys(JSON.parse(fs.readFileSync(d+'strings.json')).langs);
 let m={clips:[]};try{m=JSON.parse(fs.readFileSync('output/clips/$WEEK/manifest.json'))}catch{}
 console.log(plan.clips.filter(c=>{const id='$PRE$WEEK-'+c.nn+'-'+c.moment,e=m.clips.find(x=>x.id===id);
  return !(e&&langs.every(L=>e.langs.includes(L)&&fs.existsSync('output/clips/$WEEK/'+id+'/'+id+'_'+L+'.mp4')))}).map(c=>c.nn).join(','))")"

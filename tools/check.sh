@@ -24,3 +24,5 @@ node tools/test-resume.mjs
 # Brief 018: banner off in play, first-minute grace, live ad buttons, privacy button (in test-ads.mjs above);
 # small-phone layout in real Chromium (skipped with a message when Playwright isn't installed).
 node tools/test-layout.mjs
+# Brief 021: web ads (H5 Games Ads): consent first, same cap/grace/cadence, reward only on adViewed, no ads in the app.
+node tools/test-web-ads.mjs

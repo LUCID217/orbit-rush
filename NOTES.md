@@ -56,6 +56,19 @@ The living state of the project. Each run updates it.
 
 - 2026-12-13, brief 020 (review 019 E2: test gaps F1–F3), report `_reports/2026-12-13-020-test-gaps.md`, branch `fix/020-test-gaps` (`d7a869a`), no change under `www/`: `test-billing.mjs` case 2 checks the coins and token are in storage when `Billing.reconcile` consumes; `check.mjs` fails if any `consumePurchase(` in `Billing` lacks `await this.saved()` after the method's `grantPack(`; `test-revive.mjs` dies right after resuming a banked new-best run and expects NEW BEST and `newBest` for the crew-list offer; `check.mjs` fails on `justify-content:center` in any rule targeting a `.screen`. Each of the three reverted fixes now fails `check.sh`. Still open from review 019: F4 (two-tab race), F6 (`Billing.busy`).
 
+- 2026-12-13, brief 021 (web ads, AdSense H5 Games Ads), report `_reports/2026-12-14-021-web-ads.md`, branch `feat/021-web-ads` (not merged): the browser build loads `adsbygoogle.js` (test mode `data-adbreak-test="on"`, placeholder `WEB_ADS_CLIENT`) and uses `adBreak`/`adConfig`; interstitial (`next`) through the same `onGameOver`/`flushInterstitial` gate (cadence, first-minute grace, session cap, revive first); rewarded (`reward`) for CONTINUE and 2× XP granted only in `adViewed`, buttons only while `beforeReward` has offered one; no banner on web; an ad that opens over a run pauses it; audio off in `beforeAd`, back in `afterAd`; consent = Google's consent message (`googlefc` `CONSENT_DATA_READY`), test mode goes on without one after `WEB_ADS_CONSENT_WAIT_S`, live mode doesn't; privacy button only where TCF `gdprApplies`, opens `googlefc.showRevocationMessage()`. The app (Capacitor) never loads the script; AdMob paths unchanged, `android/` untouched. New `tools/test-web-ads.mjs`.
+- 2026-12-14, review 022 of brief 021, report `_reports/2026-12-14-022-review-021.md`: merge no. F1 (interstitial over an unused ad continue when `beforeReward` comes a moment late), F2 (Google's script on the live site before consent), F3 (interstitial cost the 2× XP offer), F4 (privacy toast fallback on web, left for when the consent message is live).
+- 2026-12-14, brief 023 (web ads fixes, ship off), report `_reports/2026-12-14-023-web-ads-fixes.md`, branch `feat/021-web-ads`: F1 fixed (a reward request still waiting counts as "revive may be on offer"; the interstitial waits for `beforeReward` then Retry/Home, or plays as soon as the request ends with no offer); F3 fixed (an offer marked "ignored" at game over is asked for again, `WEB_ADS_IGNORED_REASKS` = once per screen); F2 answered by shipping web ads **off** (`WEB_ADS_ENABLED: false`: no Google script, no `adConfig`/`adBreak`, tested). `test-web-ads.mjs` fake now answers on a later tick (plus a 250 ms case) and marks open offers "ignored". Merging puts no web ads on the live site.
+
+## Switching web ads on (brief 023)
+Web ads ship switched off. In this order, then set `CONFIG.WEB_ADS_ENABLED: true` on a branch:
+1. AdSense has approved the site (the Netlify domain).
+2. H5 Games Ads (Ad Placement API) is approved on the AdSense account.
+3. Eugene has entered the real publisher ID in `CONFIG.WEB_ADS_CLIENT` (agents never do), and `www/ads.txt` holds AdSense's line.
+4. The AdSense consent message (Privacy & messaging: European regulations, plus US states if offered) is live.
+5. Tested on a Netlify branch preview with `WEB_ADS_ENABLED: true` and `WEB_ADS_TEST: true`: the device line under "Test on a device before upload", plus F1 timing (CONTINUE shows and no interstitial covers it on a cadence death).
+6. Then `WEB_ADS_ENABLED: true` in a reviewed PR; `WEB_ADS_TEST: false` only after steps 1–2.
+
 ## Test on a device before upload (brief 002)
 - (brief 017) Open the app, background it, move the date forward a day, resume: the streak toast shows (streak +1, daily XP once).
 - (brief 017) Mid-run, swipe the app away, relaunch: the best score and coins from that run are kept.
@@ -78,6 +91,7 @@ The living state of the project. Each run updates it.
 - (brief 018) Outside the EEA/UK, "Privacy & ad options" is gone from home; with UMP debug geography EEA it shows and opens the form.
 - (brief 003) Die, take 2× XP, CONTINUE, die again: 2× XP is greyed out; the coin and XP lines read `+N · run total M` and fit on a small phone in every language.
 
+- (brief 021, 023) Web, on a Netlify preview with `WEB_ADS_ENABLED: true`, once Eugene has entered the publisher ID and set up the AdSense consent message: open the Netlify site in a phone browser in test mode, die three times (60 s+ after opening): Google's mock interstitial shows on game over; CONTINUE / 2× XP show Google's mock rewarded ad and pay only after it ends. With an ad blocker on, the game plays normally with no ad buttons.
 ## Interpretations
 - Brief 018: the banner also stays hidden on the pause screen (pause is part of the run); resume from pause calls `Ads.onRunStart()` anyway, which is harmless. Shop is reached from home, so the banner is up there.
 - Brief 018: the CONTINUE / 2× XP buttons also update when the rewarded ad fails to load (not only loaded / dismissed / reward), since the brief's goal is that they follow the ad's real state.
@@ -94,6 +108,14 @@ The living state of the project. Each run updates it.
 - Brief 016: only a completed Remove Ads purchase with `isAcknowledged === false` is acknowledged (a missing field is left alone; the 7.19.3 Android code always sets it).
 - Brief 002: Remove Ads is restored from ownership (`getPurchases`) every time and never gated on the token list. Only coin packs use `S.iapGranted`.
 
+- Brief 021: Google's consent message only loads once Eugene sets up AdSense Privacy & messaging; until then, test mode (mock ads, no real requests per Google's testing-mode page) goes on after `WEB_ADS_CONSENT_WAIT_S`, while live mode (`WEB_ADS_TEST` false) shows no web ads at all without it.
+- Brief 021: an interstitial counts toward the session cap and interval when its `beforeAd` fires (the ad actually opens), not when it is asked for.
+- Brief 021: a web interstitial that opens after Retry, over the new run, pauses the run (pause screen; Resume continues). The run never plays under an ad.
+- Brief 021: on web 2× XP is hidden (not just greyed) while no reward is on offer, as the brief asks; the app keeps the greyed button.
+- Brief 021: when no revive is on offer, the interstitial fires at game over and the H5 API then marks the open reward offer "ignored". Since brief 023 that offer is asked for again once, so 2× XP comes back after the interstitial (as in the app).
+- Brief 023: a held interstitial plays as soon as the reward request ends with no offer (no fill, frequency capped, etc.) while game over is up, without waiting for Retry/Home: with no offer, nothing is contending with it (the AdMob path does the same when nothing is loaded). The brief listed "Retry or Home" as the other release; both are kept.
+- Brief 023: the re-ask after "ignored" is capped (`WEB_ADS_IGNORED_REASKS`, 1 per game-over screen) so a real SDK that keeps answering "ignored" can't make a request loop. Not in the brief's words.
+- Brief 021: `data-ad-frequency-hint` is built from `ADS_INTERSTITIAL_MIN_INTERVAL_S` (60s), so Google's own pacing and ours use one number.
 ## Known bugs
 - **Blocker (2026-11-29, brief 011):** Node isn't installed on Eugene's PC, so `tools/check.sh` and the Stop hook fail on every local run (since brief 012 with a clear "Node not found: install Node LTS" message). The check itself passes when run with VS Code's Node (`ELECTRON_RUN_AS_NODE=1 Code.exe`). Fix: install Node LTS. Not worked around in `check.sh` (Eugene's call).
 - See "Needs Eugene" items 10, 21, 22 (device and store work, no code) in `_reports/2026-11-28-001-fresh-review.md` (found 2026-11-28, not fixed yet). Items 1–5 were fixed by brief 002, items 6–7 by brief 003, items 8–9 by brief 005, items 11–12 by brief 006, item 13 by brief 007, items 16, 19, 20 by brief 008, items 17–18 by brief 009, items 14–15 by brief 010. Left: 10, 21, 22 (device and Play Console work).

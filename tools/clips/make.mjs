@@ -9,11 +9,12 @@ import http from "node:http";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { recordTake } from "./record.mjs";
-import { planCut, renderMaster, burn, ff, FPS } from "./edit.mjs";
 import { renderOverlays } from "./overlays.mjs";
 import { verify } from "./verify.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+// calm-hd: CLIP_FPS must be set before edit.mjs loads (run-calm-hd.sh sets it from a test take)
+const { planCut, renderMaster, burn, ff, FPS } = await import("./edit.mjs");
 const repo = path.join(here, "..", "..");
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 // one plan per week: clips-<week>.json; default the newest
@@ -95,7 +96,7 @@ for (const c of plan.clips) {
       const out = path.join(dir, `${id}_${L}.mp4`);
       burn(master, { hook: path.join(ovDir, `${L}_hook-${c.hook}.png`), pill: path.join(ovDir, `${L}_pill.png`), end: path.join(ovDir, `${L}_end.png`) }, out, p);
       fs.rmSync(takeDir, { recursive: true, force: true });       // raw frames are big; the plan and timeline stay
-      entry.langs.push(L); entry.takes[L] = { tries: t, len: +(p.len / 1000).toFixed(2), cuts: p.cuts, note: p.note, payoffAt: +(p.payoffOut / 1000).toFixed(2) };
+      entry.langs.push(L); entry.takes[L] = { tries: t, len: +(p.len / 1000).toFixed(2), cuts: p.cuts, note: p.note, payoffAt: +(p.payoffOut / 1000).toFixed(2), captureFps: rec.fps ? { mean: rec.fps.mean, median: rec.fps.median, min: rec.fps.min, stepped: true, msPerFrame: rec.fps.msPerFrame, repeats: rec.fps.repeats, soundJitterMs: rec.fps.soundJitterMs } : null, renderer: recordTake.gpu || null };
       entry.files[L] = path.relative(weekDir, out);
       log(`${id} ${L}: ${(p.len / 1000).toFixed(1)} s, ${p.cuts} cut(s), ${p.note}`);
       done = true;
@@ -118,14 +119,19 @@ srv.close();
 const up = path.join(weekDir, "_upload");
 fs.rmSync(up, { recursive: true, force: true }); fs.mkdirSync(up);
 for (const c of manifest.clips) for (const L of c.langs) fs.copyFileSync(path.join(weekDir, c.files[L]), path.join(up, path.basename(c.files[L])));
+// drawtext gets a font file directly: ffmpeg on Windows has no fontconfig (CLIP_FONT to override)
+const fontFile = process.env.CLIP_FONT || ["C:/Windows/Fonts/arial.ttf", "/System/Library/Fonts/Helvetica.ttc", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"].find(f => fs.existsSync(f));
+const FONT = fontFile ? `fontfile='${fontFile.replace(/\\/g, "/").replace(":", "\\:")}':` : "";
 const covers = manifest.clips.filter(c => fs.existsSync(path.join(weekDir, c.id, "cover.jpg")));
 if (covers.length) {
   const ins = covers.map(c => ["-i", path.join(weekDir, c.id, "cover.jpg")]).flat();
-  const lab = covers.map((c, i) => `[${i}]scale=324:576,drawtext=text='${c.nn} ${c.moment} skin ${c.look.skin}':x=12:y=12:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=6[c${i}]`).join(";");
+  const lab = covers.map((c, i) => `[${i}]scale=324:576,drawtext=${FONT}text='${c.nn} ${c.moment} skin ${c.look.skin}':x=12:y=12:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=6[c${i}]`).join(";");
   const cols = 5, rows = Math.ceil(covers.length / cols);
   const layout = covers.map((_, i) => `${(i % cols) * 324}_${Math.floor(i / cols) * 576}`).join("|");
   const stack = covers.length > 1 ? `;${covers.map((_, i) => `[c${i}]`).join("")}xstack=inputs=${covers.length}:layout=${layout}:fill=black` : "";
-  ff(["-y", ...ins, "-filter_complex", lab.replace(/\[c0\]$/, covers.length > 1 ? "[c0]" : "") + stack, "-frames:v", "1", "-q:v", "3", path.join(weekDir, "sheet.jpg")]);
+  try { ff(["-y", ...ins, "-filter_complex", lab.replace(/\[c0\]$/, covers.length > 1 ? "[c0]" : "") + stack, "-frames:v", "1", "-q:v", "3", path.join(weekDir, "sheet.jpg")]); }
+  catch { log("contact sheet: labels failed (no font for drawtext?), making it without labels");
+    ff(["-y", ...ins, "-filter_complex", covers.map((_, i) => `[${i}]scale=324:576[c${i}]`).join(";") + stack, "-frames:v", "1", "-q:v", "3", path.join(weekDir, "sheet.jpg")]); }
 }
 const { fails, files } = verify(weekDir);
 writeHandoff(manifest, fails);

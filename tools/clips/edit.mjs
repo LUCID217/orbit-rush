@@ -6,11 +6,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 
-export const FPS = 30;
+// CLIP_PROFILE=calm-hd: CLIP_FPS (60 or 30, set by make.mjs from the measured capture),
+// 15–20 s with no cuts, CRF 15. The default profile is unchanged.
+const CALM = process.env.CLIP_PROFILE === "calm-hd";
+export const FPS = +(process.env.CLIP_FPS || 30);
+const CRF = CALM ? "15" : "17", MASTER_CRF = CALM ? "12" : "17";
 export const W = 1080, H = 1920;
 export const PX = W / 480;                  // game virtual unit → output pixel (390/480 CSS × 1080/390)
 const BEAT = 60000 / 128;                   // Music.SONGS.game.bpm
-export const LEN = { min: 10000, max: 15000, target: 13000, endCard: 1500, hook: 2500, pillFrom: 2000 };
+export const LEN = CALM ? { min: 15000, max: 20000, target: 17500, endCard: 1500, hook: 2500, pillFrom: 2000 }
+  : { min: 10000, max: 15000, target: 13000, endCard: 1500, hook: 2500, pillFrom: 2000 };
 
 /* Edit decision for one take: source time ranges (epoch ms) and where the payoff
    lands. Returns { ok:false, reason } when the take doesn't hold the moment. */
@@ -24,6 +29,7 @@ export function planCut(log, { band = [236, 386] } = {}) {
   // the clip opens on ~2.5 s of play with no landing (the hook shows over it), then the
   // first landing: try each candidate landing in turn until one passes startOK
   const pick = cands => { for (const c of cands) { const t0 = startOK(c); if (t0 !== null) { anchor = c; return t0; } } return null; };
+  if (CALM) return planCalm(log, ev, startOK, of, all, lastFrameT);
   if (moment === "fever" || moment === "record") {
     payoff = moment === "fever" ? of("capture", -Infinity, e => e.combo >= 8) : of("newbest");
     if (!payoff) return { ok: false, reason: `no ${moment} payoff in the take` };
@@ -102,6 +108,36 @@ export function planCut(log, { band = [236, 386] } = {}) {
     events: ev.map(e => ({ ...e, out: outOf(e.t) })).filter(e => e.out !== null) };
 }
 
+/* calm-hd: one uncut range of real play from the start of the run. The hook and frame-0
+   rules are the same (startOK); no beat cuts, no FEVER (combo stays under 5). */
+function planCalm(log, ev, startOK, of, all, lastFrameT) {
+  const moment = log.clip.moment, caps = all("capture");
+  if (caps.some(e => e.combo >= 5)) return { ok: false, reason: "combo reached FEVER" };
+  let anchor = null, s = null;
+  for (const c of caps.slice(0, 3)) { const t0 = startOK(c); if (t0 !== null) { anchor = c; s = t0; break; } }
+  if (s === null) return { ok: false, reason: "no clean opening at the start of the run" };
+  let payoff, end, note;
+  if (moment === "record") {
+    payoff = of("newbest");
+    if (!payoff) return { ok: false, reason: "no NEW BEST" };
+    end = Math.max(payoff.t + 2500 + LEN.endCard, s + LEN.min + 300);
+    if (end - s > LEN.max - 100) return { ok: false, reason: `NEW BEST too late (${((payoff.t - s) / 1000).toFixed(1)} s in)` };
+    note = `run from ring 1, beats the save's best (${log.clip.best}) at ${payoff.score}, no FEVER`;
+  } else {
+    end = s + LEN.target;
+    const inClip = all("capture", s, end - LEN.endCard);
+    if (inClip.length < 6) return { ok: false, reason: `only ${inClip.length} landings` };
+    payoff = inClip[inClip.length - 1];
+    const perf = inClip.filter(e => e.perfect).length;
+    note = `rings 1–${inClip[inClip.length - 1].ring ?? inClip.length}: ${perf} perfects of ${inClip.length} landings, combo kept under FEVER`;
+  }
+  if (end > lastFrameT) return { ok: false, reason: "take ends too early" };
+  const segs = [[s, end]], len = end - s;
+  const outOf = t => (t >= s && t <= end ? t - s : null);
+  return { ok: true, segs, len, payoffOut: outOf(payoff.t), endCardAt: len - LEN.endCard, cuts: 0, note,
+    events: ev.map(e => ({ ...e, out: outOf(e.t) })).filter(e => e.out !== null) };
+}
+
 export const OPEN_MS = 2600;      // the first landing comes this long after frame 0 (hook shows 0–2.5 s)
 const DOT_V = 9 + 3;                // CONFIG.DOT_R plus a margin, virtual units
 
@@ -139,7 +175,7 @@ export function renderMaster(takeDir, plan, outFile) {
   fs.rmSync(seq, { recursive: true, force: true }); fs.mkdirSync(seq);
   const srcOf = k => { let o = k * 1000 / FPS; for (const [x, y] of plan.segs) { if (o < y - x) return x + o; o -= y - x; } const l = plan.segs[plan.segs.length - 1]; return l[1]; };
   const timeline = [];
-  let fi = 0, li = 0;
+  let fi = 0, li = 0, seqExt = ".jpg";
   for (let k = 0; k < nOut; k++) {
     const src = srcOf(k);
     // the frame on screen at src: the last one composited at or before it
@@ -147,7 +183,9 @@ export function renderMaster(takeDir, plan, outFile) {
     while (fi + 1 < frames.length && frames[fi + 1].ts <= src + 8) fi++;
     if (log.frames[li].t > src) li = 0;
     while (li + 1 < log.frames.length && log.frames[li + 1].t <= src) li++;
-    fs.symlinkSync(path.join(takeDir, "frames", frames[fi].file), path.join(seq, String(k).padStart(5, "0") + ".jpg"));
+    const ext = path.extname(frames[fi].file), dst = path.join(seq, String(k).padStart(5, "0") + ext);
+    seqExt = ext;
+    try { fs.linkSync(path.join(takeDir, "frames", frames[fi].file), dst); } catch { fs.copyFileSync(path.join(takeDir, "frames", frames[fi].file), dst); }
     const g = log.frames[li];
     const r1 = v => Math.round(v * PX);
     timeline.push({ k, src, frame: frames[fi].file, st: g.st, scr: g.scr, dot: [g.x * PX, g.y * PX], score: g.score, combo: g.combo,
@@ -180,8 +218,8 @@ export function renderMaster(takeDir, plan, outFile) {
   const wav = path.join(takeDir, "audio.wav");
   writeWav(wav, out, sr);
   const dur = (nOut / FPS).toFixed(4);
-  ff(["-y", "-framerate", String(FPS), "-i", path.join(seq, "%05d.jpg"), "-i", wav,
-    "-vf", `scale=${W}:${H}:flags=lanczos,format=yuv420p`, "-r", String(FPS), "-c:v", "libx264", "-preset", "slow", "-crf", "17",
+  ff(["-y", "-framerate", String(FPS), "-i", path.join(seq, "%05d" + seqExt), "-i", wav,
+    "-vf", `scale=${W}:${H}:flags=lanczos,format=yuv420p`, "-r", String(FPS), "-c:v", "libx264", "-preset", "slow", "-crf", MASTER_CRF,
     "-profile:v", "high", "-c:a", "aac", "-b:a", "192k", "-t", dur, "-movflags", "+faststart", outFile]);
   return timeline;
 }
@@ -200,8 +238,8 @@ export function burn(master, ov, outFile, plan) {
     `[1]format=rgba,fade=out:st=${hookEnd - 0.2}:d=0.2:alpha=1[h];[2]format=rgba,fade=in:st=${pillFrom}:d=0.15:alpha=1[p];` +
     `[3]format=rgba,fade=in:st=${E}:d=0.15:alpha=1[e];` +
     `[0][h]overlay=enable='lt(t,${hookEnd})'[a];[a][p]overlay=enable='between(t,${pillFrom},${E})'[b];[b][e]overlay=enable='gte(t,${E})',format=yuv420p[v]`,
-    "-map", "[v]", "-map", "0:a", "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-r", String(FPS),
-    "-c:a", "copy", "-t", dur, "-movflags", "+faststart", outFile]);
+    "-map", "[v]", "-map", "0:a", "-c:v", "libx264", "-preset", "slow", "-crf", CRF, "-profile:v", "high", "-r", String(FPS),
+    ...(CALM ? ["-x264-params", "aq-mode=3", "-g", String(FPS * 2)] : []), "-c:a", "copy", "-t", dur, "-movflags", "+faststart", outFile]);
   fs.rmSync(endStill, { force: true });
 }
 

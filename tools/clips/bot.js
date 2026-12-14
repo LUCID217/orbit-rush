@@ -9,6 +9,7 @@
      n        a near miss: a miss the light predicts passes 2..12 px outside the ring
      x        a plain miss, 32..60 px outside the ring (no "SO CLOSE" effects)
      m        a wide miss (used to spend the free save before the filmed part)
+     h        a plain landing well inside the ring (no PERFECT, no combo step up)
      restart  on the game-over screen: Space, once the game's own 450 ms guard is over
      hold     don't tap for opts.holdMs (a player lining up the next shot): the clip's
               hook plays over this, so no landing moves a ring under it
@@ -52,7 +53,7 @@ window.__clipBot = function (intents, opts) {
       rings, texts });
     // events from state changes
     if (S.runsPlayed !== prev.runs) ev("start");
-    if (Game.score > prev.score && Game.state === "playing") ev("capture", { perfect: Game.runPerfects !== prev.rp, score: Game.score, combo: Game.combo, moving: !!(Game.cur && Game.cur.moveAmp > 0) });
+    if (Game.score > prev.score && Game.state === "playing") ev("capture", { ring: Game.rings, perfect: Game.runPerfects !== prev.rp, score: Game.score, combo: Game.combo, moving: !!(Game.cur && Game.cur.moveAmp > 0) });
     if (Game.savesLeft < prev.saves) ev("save");
     if (Game.beatBestThisRun && !prev.best) ev("newbest", { score: Game.score });
     if (Game.state === "dying" && prev.st !== "dying") ev("death", { margin: Game.missMargin, score: Game.score });
@@ -83,6 +84,9 @@ window.__clipBot = function (intents, opts) {
       if (intent === "n") go = res === "miss" && margin >= 2 && margin <= 12;
       if (intent === "x") go = res === "miss" && margin >= 32 && margin <= 60;   // past NEAR_MISS_SHOW_PX: a plain miss, no "SO CLOSE"
       if (intent === "m") go = res === "miss" && margin > 60;
+      // h: a plain landing well inside the ring (not a perfect, not "clipped it!"): resets
+      // the combo by 2 so a calm clip never reaches FEVER
+      if (intent === "h") go = res === "hit" && Game.sim.perp < ring.r - 14;
     }
     if (go) { tap(intent); bot.i++; bot.lastPerp = null; }
   }

@@ -1,8 +1,9 @@
-# Orbit Rush clip tool (briefs 014, 015)
+# Orbit Rush clip tool (briefs 014, 015; frame-stepped since job 005)
 
 Makes short vertical marketing clips of **real Orbit Rush gameplay**: a scripted
-player plays the live game, the picture and the game's own sound are recorded
-together, waits are cut, and the hook line, PLAY FREE pill and end card are
+player plays the live game on a **stepped clock** (one new picture per 1/60 s of
+game time, so clips never stutter), the game's own sound is rendered on the same
+clock, waits are cut, and the hook line, PLAY FREE pill and end card are
 burnt in per language.
 
 ```
@@ -12,11 +13,14 @@ node tools/clips/make.mjs --only 03,07    # just some clips (the manifest keeps 
 node tools/clips/make.mjs --only 09 --langs EN   # refilm one language of one clip
 node tools/clips/make.mjs --reburn        # re-apply the text (after a strings or overlay change), no filming
 node tools/clips/verify.mjs --week 2026-W52   # the self-check on its own
+node tools/clips/smooth.mjs output/clips/<week>/_upload   # distinct frames per second of each mp4
+bash tools/clips/run-calm-hd.sh           # the calm 1080p60 samples (CLIP_PROFILE=calm-hd)
 ```
 
 Needs Node 18+, ffmpeg/ffprobe on PATH and Playwright with Chromium
 (`npm i --no-save playwright && npx playwright install chromium` if it isn't
-installed globally). One run of ten clips takes about 25 minutes.
+installed globally). Filming takes about 60 ms a frame with PNG frames at 1080×1920 on the
+laptop GPU (about 4 times slower than the game runs); the speed never affects smoothness.
 
 ## What it does
 1. **Films the live game.** `output/live-main` is a clean `git worktree` of
@@ -26,17 +30,25 @@ installed globally). One run of ten clips takes about 25 minutes.
    scale 2.769 (= 1080×1920), `?lang=en|es|pt-br`, a test save a player could
    reach (level 10, the eight hand-made items of each shop tab unlocked and
    bought, the clip's skin equipped, a best score set per clip). The device
-   scale is the browser flag, not page emulation: the CDP screencast only
-   returns device pixels that way.
+   scale is the browser flag, not page emulation, so screenshots are device pixels.
+   **Stepped clock** (`clock.js`, loaded before the game): `requestAnimationFrame`,
+   `performance.now`, `Date.now`, `setTimeout` and `setInterval` follow one virtual
+   clock. The recorder moves it 1/60 s, waits for the paint, takes a lossless PNG
+   screenshot (canvas and the DOM layers: toasts, level-up flash), and repeats. CSS
+   animations are paused and moved by the same step. The recorder hashes every
+   picture and reports repeats (expected: 0). Never film in real time: a slow second
+   then repeats frames and the clip stutters.
 3. **The player is a script** (`bot.js`, runs in the page). It reads the game's
    traffic light (`Game.predictRelease()`, `Game.sim`) to choose when to tap,
    and taps through the game's own input (pointerdown on the canvas, Space on
    the game-over screen). It never writes game state. Each frame it logs the
    rings, the orbiter and the game's floating text with their positions, which
    the cut and the self-check use.
-4. **Sound is the game's own**: an AudioWorklet listens to `Audio2.master` (the
-   bus music and effects share) and streams PCM out. Audio and frames are put
-   on one clock (epoch ms); landings line up within ~10 ms.
+4. **Sound is the game's own** (it is all synthesised: `www/` has no music files).
+   `clock.js` swaps the game's `AudioContext` for an `OfflineAudioContext` rendered
+   1/60 s per step, so music and effects sit on the same virtual clock as the
+   picture (within one 128-sample block, under 3 ms). An AudioWorklet listens to
+   `Audio2.master` (the bus music and effects share) and streams the PCM out.
 5. **Cut** (`edit.mjs`): each moment has an edit rule (`planCut`). Frame 0 is
    gameplay 2.6 s before the first landing, chosen so that for the hook's
    2.5 s no ring or the orbiter is in the hook strip, no panel is up, and no
@@ -81,3 +93,10 @@ timeline, text-free cut), `_upload/` (all language files, flat),
 
 Each language is its own take (the in-game words come from `?lang=`), so the
 three files of one clip are three plays of the same moment and skin.
+
+## Calm HD profile (`CLIP_PROFILE=calm-hd`, jobs 002 and 005)
+1080×1920 at 60 fps, CRF 15 `-preset slow`, 15–20 s with no cuts and no FEVER, GPU
+flags on. The test save is a beginner at level 3 with 360 lifetime XP: the first shop
+tier is already open and seen and the next is out of reach of one clip, so the
+"NEW IN SHOP" banner never covers the play (nothing in `www/` is changed).
+`CLIP_FRAME_FMT=jpeg` films JPEG 100 instead of PNG.

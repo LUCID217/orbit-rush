@@ -2,19 +2,37 @@
 // A fresh browser context loads the live game (www/ of origin/main, served
 // locally), starts from a test save a player could reach, taps PLAY, and the
 // scripted player (bot.js) plays through the game's own input. We keep:
-//   frames/NNNNN.jpg + frames.json  (the screen, 1080 px wide, with capture times)
+//   frames/NNNNN.png + frames.json  (the screen, 1080 px wide, one picture per 1/60 s step)
 //   audio.f32 + audio.json          (the game's own Web Audio output, tapped
 //                                    from its master bus with an AudioWorklet)
 //   log.json                        (per-frame game state + events, for the editor)
 // All times are converted to one clock: epoch milliseconds.
+// Frame-stepped (job 005): clock.js makes the page's time virtual. The recorder moves
+// it 1/60 s, waits for the paint, grabs a screenshot, and repeats. Capture speed only
+// changes how long filming takes, never how smooth the clip is. The game's audio
+// context is rendered offline on the same clock (see clock.js).
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 export const VIEW = { width: 390, height: 693, scale: 1080 / 390 };   // 1080 × 1920 device px
+// CLIP_PROFILE=calm-hd: beginner save, natural pace, no FEVER,
+// GPU flags (CLIP_GPU=headless|headed|off, default headless). Default profile unchanged.
+export const CALM = process.env.CLIP_PROFILE === "calm-hd";
+const GPU = process.env.CLIP_GPU || (CALM ? "headless" : "off");
+export const GPU_ARGS = ["--use-angle=d3d11", "--enable-gpu-rasterization", "--ignore-gpu-blocklist", "--enable-zero-copy", "--disable-frame-rate-limit"];
+export function launchOpts(extra = []) {
+  const args = [...extra];
+  if (GPU !== "off") args.push(...GPU_ARGS.filter(a => process.platform === "win32" || !a.startsWith("--use-angle")));
+  return { headless: GPU !== "headed", ...(process.env.CLIP_CHANNEL ? { channel: process.env.CLIP_CHANNEL } : {}), args };
+}
+// calm taps: perfects, with a plain landing ("h") after each run of perfects so the combo
+// never reaches FEVER (combo 5; a perfect adds 1, a plain landing takes 2)
+const CALM_TAPS = ["hold", "p", "p", "p", ...Array(12).fill(["h", "p", "p"]).flat()];
 
 /* What each moment asks the scripted player to do (see bot.js for intents),
    and when the take has what it needs. */
@@ -25,12 +43,35 @@ export const MOMENTS = {
   onemore:  { intents: ["m", "hold", "p", "p", "x", "restart"], done: s => s.runCaptures(2) >= 6 && s.sinceStart(2) > 9000 },
   perfects: { intents: ["p", "p", "p", "p", "p", "p", "p", "p", "p", "hold"], done: s => s.movingCaptures >= 10 && s.since("firstMoving") > 15000 },
 };
+if (CALM) {
+  MOMENTS.perfects = { intents: CALM_TAPS, done: s => s.captures >= 13 && s.since("lastCapture") > 600, fail: s => s.maxCombo >= 5 || s.deaths.length > 0 };
+  MOMENTS.record = { intents: CALM_TAPS, done: s => s.has("newbest") && s.since("newbest") > 9000, fail: s => s.maxCombo >= 5 || s.deaths.length > 0 };
+}
 
 /* A save a player can reach: level 10, every hand-made shop item unlocked by
    lifetime XP (item 8 costs 12 005 XP) and bought, today's streak already
    counted (no boot toast), the email card closed twice (never shown again). */
 export function testSave(clip) {
   const d = new Date(), today = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  if (CALM) {
+    // a beginner: item 0 of each shop tab plus the clip's look
+    const L = clip.look, own = k => [...new Set([0, L[k]])];
+    return {
+      // level 3 with 360 lifetime XP (90 + 255 for levels 1 and 2, 15 into level 3): the
+      // first shop tier (350 XP) is already open and seen, and the next (1 137 XP) is out
+      // of reach of one clip, so no "NEW IN SHOP" banner covers the play
+      v: 1, level: 3, xpInLevel: 15, lifetimeXP: 360, rebirths: 0,
+      best: clip.best, lastRun: Math.max(1, Math.round(clip.best * 0.6)),
+      runsPlayed: 6, ringsTotal: 40, perfectsTotal: 12, deaths: 6,
+      streak: 1, lastDay: today, missions: [], missionSeed: 1, coins: 0,
+      removeAds: false, iapGranted: [],
+      owned: { trail: own("trail"), skin: own("skin"), bg: own("bg"), sound: own("sound"), fx: own("fx") },
+      equip: { trail: L.trail, skin: L.skin, bg: L.bg, sound: L.sound, fx: L.fx },
+      shopSeen: { trail: 9, skin: 9, bg: 9, sound: 9, fx: 9 },
+      muted: false, lowFX: false, musicOn: true, lang: "",
+      crew: { sess: 0, last: -99, closes: 2, done: false },
+    };
+  }
   const own = [0, 1, 2, 3, 4, 5, 6, 7];
   const L = clip.look;
   return {
@@ -61,14 +102,15 @@ export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = (
   fs.mkdirSync(path.join(outDir, "frames"), { recursive: true });
   const moment = MOMENTS[clip.moment];
   const origin = new URL(url).origin;
-  // device scale via the browser flag, not page emulation: the CDP screencast only
-  // returns device pixels (1080 × 1920) that way
-  const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required",
-    `--force-device-scale-factor=${VIEW.scale}`, `--window-size=${VIEW.width},${VIEW.height}`] });
+  // device scale via the browser flag, not page emulation, so screenshots are device pixels
+  const browser = await chromium.launch(launchOpts(["--autoplay-policy=no-user-gesture-required",
+    `--force-device-scale-factor=${VIEW.scale}`, `--window-size=${VIEW.width},${VIEW.height}`]));
   try {
+    if (CALM && !recordTake.gpu) { recordTake.gpu = await gpuReport(browser); log(`renderer: ${recordTake.gpu.renderer} · canvas: ${recordTake.gpu.canvas} · GPU ${recordTake.gpu.gpu ? "yes" : "NO"}`); }
     const ctx = await browser.newContext({ viewport: null, hasTouch: true });
     // nothing leaves the machine: no stats hits, no fonts, no ads
     await ctx.route(u => !u.href.startsWith(origin), r => r.abort());
+    await ctx.addInitScript({ path: path.join(here, "clock.js") });   // first: the stepped clock
     await ctx.addInitScript(save => { localStorage.setItem("orbitRush.save.v1", JSON.stringify(save)); }, testSave(clip));
     await ctx.addInitScript({ path: path.join(here, "bot.js") });
     const page = await ctx.newPage();
@@ -92,22 +134,26 @@ export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = (
     const env = await page.evaluate(() => ({ w: innerWidth, h: innerHeight, dpr: devicePixelRatio }));
     if (env.w !== VIEW.width || env.h !== VIEW.height || Math.abs(env.dpr - VIEW.scale) > 0.01) throw new Error("viewport is not 390×693 @1080 px: " + JSON.stringify(env));
 
-    // video: CDP screencast, every 2nd compositor frame (60 → 30 fps), timestamps in epoch s
+    // from here the page's time only moves when we step it
     const cdp = await ctx.newCDPSession(page);
     const frames = [];
     let writing = Promise.resolve();
-    cdp.on("Page.screencastFrame", f => {
-      const n = frames.length, file = String(n).padStart(5, "0") + ".jpg";
-      frames.push({ file, ts: f.metadata.timestamp * 1000 });
-      writing = writing.then(() => fs.promises.writeFile(path.join(outDir, "frames", file), Buffer.from(f.data, "base64")));
-      cdp.send("Page.screencastFrameAck", { sessionId: f.sessionId }).catch(() => {});
-    });
-    await cdp.send("Page.startScreencast", { format: "jpeg", quality: 92, maxWidth: 1080, maxHeight: 1920, everyNthFrame: 2 });
+    const timeOrigin = await page.evaluate(() => { window.__clock.freeze(); return performance.timeOrigin; });
+    const step = () => page.evaluate(() => window.__clock.step());
+    const grab = async vt => {
+      const shot = await cdp.send("Page.captureScreenshot", FMT === "png" ? { format: "png", optimizeForSpeed: true } : { format: "jpeg", quality: 100 });
+      const file = String(frames.length).padStart(5, "0") + "." + EXT;
+      const buf = Buffer.from(shot.data, "base64");
+      // hash of the picture: two steps in a row with the same hash are a repeated frame
+      frames.push({ file, ts: timeOrigin + vt, h: crypto.createHash("sha1").update(buf).digest("hex").slice(0, 16) });
+      writing = writing.then(() => fs.promises.writeFile(path.join(outDir, "frames", file), buf));
+    };
 
     // the player taps PLAY (a real touch: that is the gesture that starts the game's audio)
     const b = await page.locator("#btn-play").boundingBox();
     await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
-    await page.waitForFunction(() => Game.state === "playing" && Audio2.ctx);
+    for (let i = 0; i < 30; i++) { await step(); if (await page.evaluate(() => Game.state === "playing" && !!Audio2.ctx)) break; }
+    if (!(await page.evaluate(() => Game.state === "playing" && !!Audio2.ctx))) throw new Error("PLAY did not start a run with sound");
     // tap the game's master bus (adds a listener node; the game's own graph is unchanged)
     audioMeta.sr = await page.evaluate(async code => {
       const ac = Audio2.ctx;
@@ -126,20 +172,22 @@ export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = (
     }, WORKLET);
     await page.evaluate(([intents]) => window.__clipBot(intents, { firstTapDelayMs: 300, restartDelayMs: 600, holdMs: 3200 }), [moment.intents]);
 
-    // wait until the take has its moment
-    const t0 = Date.now();
+    // film: one step, one picture, until the take has its moment (limit in game time)
+    const realT0 = Date.now(), maxSteps = Math.round(timeoutMs / 1000 * 60);
     let state, ok = false, reason = "timeout";
-    while (Date.now() - t0 < timeoutMs) {
-      await page.waitForTimeout(250);
+    for (let k = 0; k < maxSteps; k++) {
+      await grab(await step());
+      if (k % 15 !== 14) continue;
       state = await page.evaluate(() => ({ events: window.__bot.events, now: performance.now() }));
       const s = summarize(state.events, state.now);
       if (moment.fail && moment.fail(s)) { reason = "moment failed: " + JSON.stringify(s.deaths); break; }
       if (moment.done(s)) { ok = true; reason = "ok"; break; }
     }
-    await cdp.send("Page.stopScreencast");
-    await page.waitForTimeout(300);
+    const msPerFrame = Math.round((Date.now() - realT0) / Math.max(1, frames.length));
+    for (let i = 0; i < 20; i++) await step();      // flush the last sound blocks out of the tap
+    await new Promise(r => setTimeout(r, 300));
     const dump = await page.evaluate(() => ({
-      frames: window.__bot.frames, events: window.__bot.events, timeOrigin: performance.timeOrigin,
+      frames: window.__bot.frames, events: window.__bot.events, timeOrigin: performance.timeOrigin, audio: window.__clock.audio(),
     }));
     await writing;
     fs.closeSync(audio);
@@ -159,11 +207,61 @@ export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = (
     // audio sample k of chunk c plays at ctx frame f0+k → epoch
     audioMeta.epochOfCtxFrame0 = toEpoch(acOffsetPerf);  // epoch ms of ctx time 0
     fs.writeFileSync(path.join(outDir, "audio.json"), JSON.stringify(audioMeta));
-    log(`take ${clip.nn} ${clip.moment}: ${reason}, ${frames.length} frames, ${(audioFrames / (audioMeta.sr || 1)).toFixed(1)} s audio`);
-    return { ok, reason, errors };
+    // every frame is its own 1/60 s step; msPerFrame is only how long filming took
+    const repeats = frames.filter((f, i) => i > 0 && f.h === frames[i - 1].h).length;
+    const fps = { ...captureFps(frames), stepped: true, msPerFrame, repeats, soundJitterMs: +(offs[offs.length - 1] - offs[0]).toFixed(2) };
+    if (!dump.audio.on) errors.push("the game's sound did not go through the stepped clock");
+    fs.writeFileSync(path.join(outDir, "fps.json"), JSON.stringify(fps));
+    log(`take ${clip.nn} ${clip.moment}: ${reason}, ${frames.length} frames, ${(audioFrames / (audioMeta.sr || 1)).toFixed(1)} s audio, stepped at 60 fps (${fps.min}–${fps.median} frames per game second), ${repeats} repeated picture(s), sound within ${fps.soundJitterMs} ms of the picture clock, filming took ${msPerFrame} ms a frame`);
+    return { ok, reason, errors, fps };
   } finally {
     await browser.close();
   }
+}
+
+// lossless PNG by default; CLIP_FRAME_FMT=jpeg for JPEG 100 (smaller, a little faster)
+const FMT = process.env.CLIP_FRAME_FMT === "jpeg" ? "jpeg" : "png";
+export const EXT = FMT === "png" ? "png" : "jpg";
+
+/* frames per whole second of game time in the take (stepped: always 60) */
+export function captureFps(frames) {
+  if (frames.length < 2) return { mean: 0, median: 0, min: 0, perSecond: [] };
+  const t0 = frames[0].ts, secs = Math.floor((frames[frames.length - 1].ts - t0) / 1000);
+  const per = Array(Math.max(secs, 1)).fill(0);
+  for (const f of frames) { const k = Math.floor((f.ts - t0) / 1000); if (k < per.length) per[k]++; }
+  const sorted = [...per].sort((a, b) => a - b);
+  return { mean: +(per.reduce((a, b) => a + b, 0) / per.length).toFixed(1), median: sorted[Math.floor(sorted.length / 2)], min: sorted[0], perSecond: per };
+}
+
+/* which renderer the page got: the WebGL renderer string and chrome://gpu's feature list */
+export async function gpuReport(browser) {
+  const ctx = await browser.newContext();
+  try {
+    const p = await ctx.newPage();
+    await p.goto("about:blank");
+    const gl = await p.evaluate(() => {
+      const c = document.createElement("canvas"), g = c.getContext("webgl2") || c.getContext("webgl");
+      if (!g) return { renderer: "no WebGL" };
+      const x = g.getExtension("WEBGL_debug_renderer_info");
+      return { vendor: x ? g.getParameter(x.UNMASKED_VENDOR_WEBGL) : g.getParameter(g.VENDOR), renderer: x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER) };
+    });
+    let features = {};
+    try {
+      await p.goto("chrome://gpu");
+      await p.waitForTimeout(1500);
+      features = await p.evaluate(() => {
+        // chrome://gpu nests its lists in shadow roots: walk them all
+        const out = {}, walk = n => { if (!n) return;
+          if (n.tagName === "LI") { const m = n.textContent.match(/^\s*([^:]+):\s*(.+)$/); if (m && !(m[1].trim() in out)) out[m[1].trim()] = m[2].trim(); }
+          if (n.shadowRoot) walk(n.shadowRoot); for (const c of n.children || []) walk(c); };
+        walk(document.documentElement);
+        return out;
+      });
+    } catch (e) { features = { error: "chrome://gpu not available in this browser build; judged from the WebGL renderer" }; }
+    const sw = /swiftshader|llvmpipe|software|basic render/i.test(gl.renderer || "");
+    const canvas = features["Canvas"] || "?";
+    return { ...gl, canvas, webgl: features["WebGL"] || "?", rasterization: features["Rasterization"] || "?", gpu: !sw && (canvas === "?" ? /nvidia|geforce|radeon|amd|intel|direct3d|d3d11/i.test(gl.renderer || "") : /hardware/i.test(canvas)), features };
+  } finally { await ctx.close(); }
 }
 
 function summarize(events, now) {
@@ -176,6 +274,7 @@ function summarize(events, now) {
     has: type => !!last(type),
     deaths: events.filter(e => e.type === "death"),
     movingCaptures: caps.filter(e => e.moving && e.perfect).length,
+    captures: caps.length,
     runCaptures: k => starts.length >= k ? events.slice(starts[k - 1]).filter(e => e.type === "capture").length : 0,
     sinceStart: k => starts.length >= k ? now - events[starts[k - 1]].t : -1,
     since: what => {

@@ -5,7 +5,7 @@
 import { createRequire } from "node:module";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -16,7 +16,7 @@ export async function renderOverlays({ strings, langs, hookKeys, outDir }) {
   const bad = [];
   try {
     const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
-    await page.goto("file://" + path.join(here, "overlay.html"));
+    await page.goto(pathToFileURL(path.join(here, "overlay.html")).href);
     await page.evaluate(() => document.fonts.ready);
     for (const L of langs) {
       const base = { pill: strings.pill[L], bio: strings.bio[L], sub: strings.sub[L], title: strings.title, studio: strings.studio };

@@ -1,24 +1,32 @@
 {
-  "_note": "Brief 014. Pill, bio and sub lines from the ETS table; hook lines one per clip, rotated within a moment. In-game text comes from the game itself (?lang=). nearmiss.2 only where the game's own Npx! float is on screen (verify checks).",
+  "_note": "Brief 014. Pill, bio and sub lines from the ETS table; hook lines one per clip, rotated within a moment. In-game text comes from the game itself (?lang=). nearmiss.2 only where the game's own Npx! float is on screen (verify checks). ID and FIL added for or-looks-1 (job 261214-1340): not yet checked by a native speaker.",
   "langs": {
     "EN": "en",
     "ES": "es",
-    "PT-BR": "pt-br"
+    "PT-BR": "pt-br",
+    "ID": "id",
+    "FIL": "fil"
   },
   "pill": {
     "EN": "PLAY FREE",
     "ES": "JUEGA GRATIS",
-    "PT-BR": "JOGUE GRÁTIS"
+    "PT-BR": "JOGUE GRÁTIS",
+    "ID": "MAIN GRATIS",
+    "FIL": "LARUIN NANG LIBRE"
   },
   "bio": {
     "EN": "link in bio",
     "ES": "enlace en el perfil",
-    "PT-BR": "link na bio"
+    "PT-BR": "link na bio",
+    "ID": "link di bio",
+    "FIL": "link sa bio"
   },
   "sub": {
     "EN": "in your browser · no download",
     "ES": "en tu navegador · sin descargas",
-    "PT-BR": "no navegador · sem download"
+    "PT-BR": "no navegador · sem download",
+    "ID": "di browser · tanpa unduhan",
+    "FIL": "sa browser · walang download"
   },
   "title": "ORBIT RUSH",
   "studio": "by Ebon Tide Studios",
@@ -61,22 +69,58 @@
     "perfects.1": {
       "EN": "ONE TAP. PERFECT TIMING.",
       "ES": "UN TOQUE. TIEMPO PERFECTO.",
-      "PT-BR": "UM TOQUE. NO TEMPO CERTO."
+      "PT-BR": "UM TOQUE. NO TEMPO CERTO.",
+      "ID": "SATU KETUKAN. WAKTU SEMPURNA.",
+      "FIL": "ISANG TAP. SAKTONG TIMING."
     },
     "perfects.2": {
       "EN": "CAN YOU TAP THIS CLEAN?",
       "ES": "¿PUEDES TOCAR ASÍ DE LIMPIO?",
-      "PT-BR": "CONSEGUE TOCAR ASSIM?"
+      "PT-BR": "CONSEGUE TOCAR ASSIM?",
+      "ID": "BISA KETUK SEBERSIH INI?",
+      "FIL": "KAYA MO BANG GANITO KALINIS?"
     },
     "record.1": {
       "EN": "NEW BEST. ONE MORE RUN?",
       "ES": "NUEVO RÉCORD. ¿OTRA PARTIDA?",
-      "PT-BR": "NOVO RECORDE. MAIS UMA?"
+      "PT-BR": "NOVO RECORDE. MAIS UMA?",
+      "ID": "REKOR BARU. MAIN LAGI?",
+      "FIL": "BAGONG RECORD. ISA PA?"
     },
     "record.2": {
       "EN": "THE BEST SCORE JUST FELL",
       "ES": "CAYÓ EL RÉCORD",
-      "PT-BR": "O RECORDE CAIU"
+      "PT-BR": "O RECORDE CAIU",
+      "ID": "REKOR TERTINGGI BARU SAJA PECAH",
+      "FIL": "NABASAG ANG RECORD"
+    },
+    "record.3": {
+      "EN": "BEAT YOUR OWN BEST",
+      "ES": "SUPERA TU PROPIO RÉCORD",
+      "PT-BR": "SUPERE SEU PRÓPRIO RECORDE",
+      "ID": "PECAHKAN REKORMU SENDIRI",
+      "FIL": "TALUNIN ANG SARILI MONG RECORD"
+    },
+    "look.1": {
+      "EN": "NEW LOOK. SAME ONE TAP.",
+      "ES": "NUEVO LOOK. UN SOLO TOQUE.",
+      "PT-BR": "VISUAL NOVO. UM SÓ TOQUE.",
+      "ID": "TAMPILAN BARU. SATU KETUKAN.",
+      "FIL": "BAGONG ITSURA. ISANG TAP LANG."
+    },
+    "look.2": {
+      "EN": "UNLOCK YOUR FAVOURITE WORLD",
+      "ES": "DESBLOQUEA TU MUNDO FAVORITO",
+      "PT-BR": "DESBLOQUEIE SEU MUNDO FAVORITO",
+      "ID": "BUKA DUNIA FAVORITMU",
+      "FIL": "I-UNLOCK ANG PABORITO MONG MUNDO"
+    },
+    "look.3": {
+      "EN": "WHICH SKIN WOULD YOU PICK?",
+      "ES": "¿QUÉ SKIN ELEGIRÍAS?",
+      "PT-BR": "QUAL SKIN VOCÊ ESCOLHERIA?",
+      "ID": "KAMU PILIH SKIN YANG MANA?",
+      "FIL": "ALING SKIN ANG PIPILIIN MO?"
     }
   }
 }

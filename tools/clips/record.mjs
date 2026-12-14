@@ -44,8 +44,10 @@ export const MOMENTS = {
   perfects: { intents: ["p", "p", "p", "p", "p", "p", "p", "p", "p", "hold"], done: s => s.movingCaptures >= 10 && s.since("firstMoving") > 15000 },
 };
 if (CALM) {
-  MOMENTS.perfects = { intents: CALM_TAPS, done: s => s.captures >= 13 && s.since("lastCapture") > 600, fail: s => s.maxCombo >= 5 || s.deaths.length > 0 };
-  MOMENTS.record = { intents: CALM_TAPS, done: s => s.has("newbest") && s.since("newbest") > 9000, fail: s => s.maxCombo >= 5 || s.deaths.length > 0 };
+  // sinceStart: the take must also be long enough for the clip (the cut starts about 2.6 s
+  // before the first landing and runs 15.3 s at least, 17.5 s for perfects)
+  MOMENTS.perfects = { intents: CALM_TAPS, done: s => s.captures >= 13 && s.since("lastCapture") > 600 && s.sinceStart(1) > 23000, fail: s => s.maxCombo >= 5 || s.deaths.length > 0 };
+  MOMENTS.record = { intents: CALM_TAPS, done: s => s.has("newbest") && s.since("newbest") > 9000 && s.sinceStart(1) > 20500, fail: s => s.maxCombo >= 5 || s.deaths.length > 0 };
 }
 
 /* A save a player can reach: level 10, every hand-made shop item unlocked by
@@ -56,18 +58,23 @@ export function testSave(clip) {
   if (CALM) {
     // a beginner: item 0 of each shop tab plus the clip's look
     const L = clip.look, own = k => [...new Set([0, L[k]])];
+    // clip.save (looks batches): the lowest level and lifetime XP at which every item of
+    // the look is unlocked, set per clip in the plan file and checked in the page against
+    // the game's own curves (checkSave). Without it: the level-3 beginner below.
+    const sv = clip.save || { level: 3, xpInLevel: 15, lifetimeXP: 360, seen: 9 };
+    const runs = Math.max(6, Math.round(sv.lifetimeXP / 60));
     return {
       // level 3 with 360 lifetime XP (90 + 255 for levels 1 and 2, 15 into level 3): the
       // first shop tier (350 XP) is already open and seen, and the next (1 137 XP) is out
       // of reach of one clip, so no "NEW IN SHOP" banner covers the play
-      v: 1, level: 3, xpInLevel: 15, lifetimeXP: 360, rebirths: 0,
+      v: 1, level: sv.level, xpInLevel: sv.xpInLevel, lifetimeXP: sv.lifetimeXP, rebirths: 0,
       best: clip.best, lastRun: Math.max(1, Math.round(clip.best * 0.6)),
-      runsPlayed: 6, ringsTotal: 40, perfectsTotal: 12, deaths: 6,
+      runsPlayed: runs, ringsTotal: Math.round(runs * 6.7), perfectsTotal: runs * 2, deaths: runs,
       streak: 1, lastDay: today, missions: [], missionSeed: 1, coins: 0,
       removeAds: false, iapGranted: [],
       owned: { trail: own("trail"), skin: own("skin"), bg: own("bg"), sound: own("sound"), fx: own("fx") },
       equip: { trail: L.trail, skin: L.skin, bg: L.bg, sound: L.sound, fx: L.fx },
-      shopSeen: { trail: 9, skin: 9, bg: 9, sound: 9, fx: 9 },
+      shopSeen: { trail: sv.seen, skin: sv.seen, bg: sv.seen, sound: sv.seen, fx: sv.seen },
       muted: false, lowFX: false, musicOn: true, lang: "",
       crew: { sess: 0, last: -99, closes: 2, done: false },
     };
@@ -134,6 +141,27 @@ export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = (
     const env = await page.evaluate(() => ({ w: innerWidth, h: innerHeight, dpr: devicePixelRatio }));
     if (env.w !== VIEW.width || env.h !== VIEW.height || Math.abs(env.dpr - VIEW.scale) > 0.01) throw new Error("viewport is not 390×693 @1080 px: " + JSON.stringify(env));
 
+    // a plan-set save must be one the game itself agrees a player can have, with no
+    // level-up and no new shop tier within reach of one clip (asked of the game's own functions)
+    if (clip.save) {
+      const why = await page.evaluate(([look, room]) => {
+        let cum = 0; for (let l = 1; l < S.level; l++) cum += xpForLevel(l);
+        const n = unlockedCount(), bad = [];
+        if (cum + S.xpInLevel !== S.lifetimeXP || S.xpInLevel >= xpForLevel(S.level)) bad.push(`level ${S.level} + ${S.xpInLevel} XP is not ${S.lifetimeXP} lifetime XP`);
+        for (const k of Object.keys(look)) {
+          if (look[k] >= n) bad.push(`${k} ${look[k]} is not unlocked (${n} tiers open)`);
+          if (S.equip[k] !== look[k] || !S.owned[k].includes(look[k])) bad.push(`${k} ${look[k]} not owned and equipped`);
+          if (S.owned[k].length !== new Set([0, look[k]]).size) bad.push(`${k}: owns more than item 0 and the look`);
+          if (S.shopSeen[k] !== n) bad.push(`${k}: ${S.shopSeen[k]} tiers seen, ${n} open`);
+        }
+        if (xpForLevel(S.level) - S.xpInLevel < room) bad.push("a level-up is within reach of one clip");
+        if (unlockCost(n) - S.lifetimeXP < room) bad.push("a new shop tier is within reach of one clip");
+        if (UI.shopHasNew()) bad.push("the shop shows a NEW badge");
+        return bad;
+      }, [clip.look, 800]);
+      if (why.length) throw new Error("test save refused: " + why.join("; "));
+    }
+
     // from here the page's time only moves when we step it
     const cdp = await ctx.newCDPSession(page);
     const frames = [];
@@ -178,8 +206,11 @@ export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = (
     for (let k = 0; k < maxSteps; k++) {
       await grab(await step());
       if (k % 15 !== 14) continue;
-      state = await page.evaluate(() => ({ events: window.__bot.events, now: performance.now() }));
+      state = await page.evaluate(() => ({ events: window.__bot.events, now: performance.now(), level: S.level,
+        toasts: [...document.querySelectorAll("#toasts > *")].map(e => e.textContent), lvlfx: document.getElementById("lvlfx").classList.contains("on") }));
       const s = summarize(state.events, state.now);
+      // calm: nothing may cover the play (toasts live 3.2 s, so a look every 0.25 s sees each one)
+      if (CALM && (state.toasts.length || state.lvlfx)) { reason = "banner on screen: " + (state.toasts[0] || "level-up flash"); break; }
       if (moment.fail && moment.fail(s)) { reason = "moment failed: " + JSON.stringify(s.deaths); break; }
       if (moment.done(s)) { ok = true; reason = "ok"; break; }
     }

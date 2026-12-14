@@ -1,6 +1,7 @@
 {
   "_note": "Calm HD (laptop, 2026-12-14). Level-1 save from the start of a run, natural pace, no cuts, no FEVER. Run with CLIP_PROFILE=calm-hd (see run-calm-hd.sh).",
   "week": "calm-hd",
+  "samples": true,
   "clips": [
     { "nn": "01", "moment": "perfects", "hook": "perfects.1", "best": 40, "look": { "skin": 0, "trail": 3, "bg": 2, "sound": 0, "fx": 0 } },
     { "nn": "02", "moment": "record", "hook": "record.1", "best": 17, "look": { "skin": 1, "trail": 2, "bg": 7, "sound": 0, "fx": 0 } }

@@ -26,7 +26,16 @@ const only = arg("--only", "") ? arg("--only").split(",") : null;
 const tries = +arg("--tries", 4);
 const reburn = process.argv.includes("--reburn");
 const runLangs = arg("--langs", "") ? arg("--langs").split(",") : null;   // e.g. --langs EN: refilm just that language   // re-apply the text to existing cuts, no filming
-const LANGS = Object.keys(strings.langs);          // EN, ES, PT-BR
+const LANGS = Object.keys(strings.langs);          // EN, ES, PT-BR, ID, FIL
+const PRE = week.startsWith("or-") ? "" : "or-";   // file names start or-<week>; a week already named or-… is not doubled
+const CALM = process.env.CLIP_PROFILE === "calm-hd";
+if (plan.profile === "calm-hd" && !CALM) throw new Error(`clips-${week}.json is a calm-hd plan: run it with bash tools/clips/run-batch.sh ${week}`);
+const SK = ["Classic", "Halo", "Cube", "Gem", "Comet", "Star", "Watcher", "Dart"];
+const TR = ["Sunburst", "Hot Pink", "Cyan", "Mint", "Tangerine", "Lime", "Cherry", "Snow"];
+const BG = ["Hyperdrive", "Bubblegum", "Lagoon", "Grape Soda", "Jungle", "Electric", "Sunrise", "Deep Space"];
+const SND = ["Classic", "8-Bit", "Laser", "Glass"];
+const FX = ["Shatter", "Nova", "Implode", "Confetti", "Quake"];
+const lookNames = l => `${SK[l.skin]} skin · ${TR[l.trail]} trail · ${BG[l.bg]} world · ${SND[l.sound]} sound · ${FX[l.fx] ?? "fx " + l.fx} FX`;
 const weekDir = path.join(repo, "output", "clips", week);
 const git = (...a) => execFileSync("git", ["-C", repo, ...a], { encoding: "utf8" }).trim();
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
@@ -59,8 +68,9 @@ const manifestFile = path.join(weekDir, "manifest.json");
 const manifest = fs.existsSync(manifestFile) ? JSON.parse(fs.readFileSync(manifestFile)) : { clips: [] };
 manifest.week = week; manifest.game = "Orbit Rush"; manifest.filmed = `origin/main ${filmedAt}`;
 for (const c of plan.clips) {
-  const id = `or-${week}-${c.nn}-${c.moment}`;
+  const id = `${PRE}${week}-${c.nn}-${c.moment}`;
   if (only && !only.includes(c.nn)) continue;
+  if (!reburn && +process.env.CLIP_DEADLINE_MS && Date.now() > +process.env.CLIP_DEADLINE_MS) { log(`${id}: NOT FILMED, past the deadline`); continue; }
   const dir = path.join(weekDir, id), work = path.join(dir, "_work");
   fs.mkdirSync(work, { recursive: true });
   if (reburn) {
@@ -125,8 +135,8 @@ const FONT = fontFile ? `fontfile='${fontFile.replace(/\\/g, "/").replace(":", "
 const covers = manifest.clips.filter(c => fs.existsSync(path.join(weekDir, c.id, "cover.jpg")));
 if (covers.length) {
   const ins = covers.map(c => ["-i", path.join(weekDir, c.id, "cover.jpg")]).flat();
-  const lab = covers.map((c, i) => `[${i}]scale=324:576,drawtext=${FONT}text='${c.nn} ${c.moment} skin ${c.look.skin}':x=12:y=12:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=6[c${i}]`).join(";");
-  const cols = 5, rows = Math.ceil(covers.length / cols);
+  const lab = covers.map((c, i) => `[${i}]scale=324:576,drawtext=${FONT}text='${c.nn} ${c.moment}':x=12:y=12:fontsize=26:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=6,drawtext=${FONT}text='${SK[c.look.skin]} · ${TR[c.look.trail]} · ${BG[c.look.bg]}':x=12:y=530:fontsize=20:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=6[c${i}]`).join(";");
+  const cols = covers.length === 8 ? 4 : 5, rows = Math.ceil(covers.length / cols);
   const layout = covers.map((_, i) => `${(i % cols) * 324}_${Math.floor(i / cols) * 576}`).join("|");
   const stack = covers.length > 1 ? `;${covers.map((_, i) => `[c${i}]`).join("")}xstack=inputs=${covers.length}:layout=${layout}:fill=black` : "";
   try { ff(["-y", ...ins, "-filter_complex", lab.replace(/\[c0\]$/, covers.length > 1 ? "[c0]" : "") + stack, "-frames:v", "1", "-q:v", "3", path.join(weekDir, "sheet.jpg")]); }
@@ -146,6 +156,7 @@ function writeStrip(dir, id) {
 }
 
 function writeHandoff(m, fails) {
+  if (CALM) return writeHandoffCalm(m, fails);
   const SK = ["Classic ●", "Halo ○", "Cube ■", "Gem ◆", "Comet ☄", "Star ★", "Watcher ◉", "Dart ▲"];
   const TR = ["Sunburst", "Hot Pink", "Cyan", "Mint", "Tangerine", "Lime", "Cherry", "Snow"];
   const BG = ["Hyperdrive", "Bubblegum", "Lagoon", "Grape Soda", "Jungle", "Electric", "Sunrise", "Deep Space"];
@@ -177,6 +188,42 @@ ${rows.join("\n")}
 - No speed change. Waits are cut, each cut a whole number of beats of the game's 128 BPM track, with a 10 ms crossfade, so the music stays on the beat.
 - Sound is the game's own Web Audio output (its master bus), recorded with the picture. No added or downloaded music. The music-bed rule in ets-creative (Pixabay track) does not apply: brief 014 asks for the game's own sound.
 - The frame carries only the hook line, the PLAY FREE pill and the end card. Captions and hashtags are for ets-marketing to write; captions must not be first person (a script played).
+
+## Self-check
+${fails.length ? fails.map(f => "- FAIL " + f).join("\n") : "SELF-CHECK: OK on every language file and master."}
+`;
+  fs.writeFileSync(path.join(weekDir, "handoff.md"), md);
+}
+
+/* calm-hd hand-off (ets-creative table): one row per clip, its languages grouped under it */
+function writeHandoffCalm(m, fails) {
+  const newLangs = LANGS.filter(L => L === "ID" || L === "FIL");
+  const rows = m.clips.map(c => {
+    const ff_ = fails.filter(f => f.startsWith(c.id));
+    const missing = LANGS.filter(L => !c.langs.includes(L));
+    const files = c.langs.map(L => `${L}: \`${c.id}_${L}.mp4\` ${c.takes[L].len} s`).join("<br>");
+    const sv = c.save ? `level ${c.save.level}, ${c.save.lifetimeXP} lifetime XP` : "level 3, 360 lifetime XP";
+    const unchecked = [missing.length ? "missing " + missing.join(", ") : "", ...ff_, c.langs.some(L => newLangs.includes(L)) ? "ID and FIL text unchecked by a native speaker" : ""].filter(Boolean).join("; ") || "nothing";
+    return `| ${c.id} | ${c.moment} | ${lookNames(c.look)} | \`${c.hook}\`: ${strings.hooks[c.hook].EN} | ${files} | ${sv} | yes: scripted player on the live game, the game's own sound, no cuts, no speed change | ${missing.length ? "PARTIAL" : "yes: hook, pill, end card"} | ${unchecked} |`;
+  });
+  const md = `# Orbit Rush clips ${m.week}: hand-off
+
+Game: Orbit Rush · type: gameplay clip · source: capture (Playwright, scripted player, stepped clock) · filmed: ${m.filmed} (the live web build) · profile: calm-hd (1080×1920, 60 fps, 15–20 s, no cuts, no FEVER) · languages: ${LANGS.join(", ")}.
+
+Upload files: \`_upload/\` (${m.clips.reduce((n, c) => n + c.langs.length, 0)} files). Text-free masters: \`<id>/_master-no-text.mp4\` (the EN take). Contact sheet \`sheet.jpg\`.
+
+| id | moment | look (item names from the game) | hook | languages | test save | real gameplay | pill and end card | anything unchecked |
+|---|---|---|---|---|---|---|---|---|
+${rows.join("\n")}
+
+## How these were made (honesty notes)
+- Each language file is its own real take with \`?lang=\`, so in-game words (PERFECT, NEW BEST) are the game's own translations. The languages of one clip are different plays of the same moment and look, not one take re-labelled.
+- The player is a script. It reads the game's traffic light to choose when to tap and taps through the game's own input. It never writes game state. A real player could make the same taps.
+- Test save: per clip, the lowest level and lifetime XP at which every item of its look is unlocked (so that no level-up and no new shop tier can happen inside the clip), owning only item 0 of each shop tab and the look. The page checks the save against the game's own XP and unlock curves before filming. Record clips: a best score the run then beats.
+- One uncut range of play from the start of a run at the game's natural pace. No speed change, no cuts. The script lands a plain (non-perfect) landing after each short run of perfects so the combo stays under FEVER.
+- Filmed on a stepped clock: one new picture per 1/60 s of game time; the game's own synthesised sound rendered on the same clock. No added or downloaded music.
+- The frame carries only the hook line (0 to 2.5 s), the pill and the end card (last 1.5 s). Captions and hashtags are for ets-marketing to write; captions must not be first person (a script played).
+- ID and FIL overlay text (hook, pill, end card lines) has not been checked by a native speaker.
 
 ## Self-check
 ${fails.length ? fails.map(f => "- FAIL " + f).join("\n") : "SELF-CHECK: OK on every language file and master."}

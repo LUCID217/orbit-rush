@@ -7,7 +7,7 @@ clock, waits are cut, and the hook line, PLAY FREE pill and end card are
 burnt in per language.
 
 ```
-node tools/clips/make.mjs                 # the newest clips-<week>.json, EN/ES/PT-BR
+node tools/clips/make.mjs                 # the newest clips-<week>.json, every language in strings.json
 node tools/clips/make.mjs --week 2026-W51   # an older week
 node tools/clips/make.mjs --only 03,07    # just some clips (the manifest keeps the others)
 node tools/clips/make.mjs --only 09 --langs EN   # refilm one language of one clip
@@ -15,6 +15,7 @@ node tools/clips/make.mjs --reburn        # re-apply the text (after a strings o
 node tools/clips/verify.mjs --week 2026-W52   # the self-check on its own
 node tools/clips/smooth.mjs output/clips/<week>/_upload   # distinct frames per second of each mp4
 bash tools/clips/run-calm-hd.sh           # the calm 1080p60 samples (CLIP_PROFILE=calm-hd)
+bash tools/clips/run-batch.sh or-looks-1  # a calm-hd batch: films clips-<week>.json, checks, copies the files out
 ```
 
 Needs Node 18+, ffmpeg/ffprobe on PATH and Playwright with Chromium
@@ -100,3 +101,19 @@ flags on. The test save is a beginner at level 3 with 360 lifetime XP: the first
 tier is already open and seen and the next is out of reach of one clip, so the
 "NEW IN SHOP" banner never covers the play (nothing in `www/` is changed).
 `CLIP_FRAME_FMT=jpeg` films JPEG 100 instead of PNG.
+
+## Calm batches (`run-batch.sh <week>`, job 261214-1340)
+`clips-or-looks-1.json` is the first: 8 calm-hd clips, one shop look each, in the five
+languages of `strings.json` (EN, ES, PT-BR, ID, FIL; ID and FIL text is not yet checked by a
+native speaker). A plan with `"profile": "calm-hd"` only runs through `run-batch.sh`.
+- **Order:** every language of a clip is filmed before the next clip starts. A second run
+  films only clips that don't have every language yet. `CLIP_DEADLINE="15:55"` stops
+  starting new clips after that time; the checks still run on what exists.
+- **Save per clip** (`save` in the plan): the lowest level and lifetime XP at which every item
+  of the look is unlocked, moved 15 XP into the next level when a level-up would be within
+  800 XP (a clip earns about 150 to 550 XP). Only item 0 of each tab and the look are owned;
+  every open tier is marked seen. Before filming, the page checks the save with the game's
+  own `xpForLevel`, `unlockCost` and `unlockedCount`, and the take is thrown away if a
+  toast or the level-up flash shows at any time.
+- **File names** start `or-<week>`; a week already named `or-…` is not doubled.
+- The skin + world check in `verify.mjs` now reads every `clips-*.json` (weeks, calm-hd, batches).

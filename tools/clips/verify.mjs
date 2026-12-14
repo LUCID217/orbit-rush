@@ -2,7 +2,7 @@
 //   node tools/clips/verify.mjs [--week 2026-W51]
 // Every file 1080×1920, 30 fps, H.264, 10–15 s, audio present and not silent
 // (mean volume above -40 dB); frame 0 is gameplay with the orbiter on screen;
-// hooks fit their box in all three languages; the pill never overlaps the
+// hooks fit their box in every language of strings.json; the pill never overlaps the
 // score/combo HUD or the orbiter; hook, pill and end card are really burnt in;
 // no two clips share moment + skin; www/ unchanged against origin/main.
 import fs from "node:fs";
@@ -15,6 +15,7 @@ const ENDCARD_EDGE_MAX = 1.9;   // highest 24×24-block mean |Laplacian| (0-255 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.join(here, "..", "..");
 const HUD = { x: 0, y: 0, w: W, h: 232 };          // ghost bar, score, combo, shield chip, pause button (combo line ends at virtual y ~100 → 225 px)
+const NLANGS = Object.keys(JSON.parse(fs.readFileSync(path.join(here, "strings.json"))).langs).length;
 const DOT_PAD = 9 * PX + 6;                         // CONFIG.DOT_R in pixels, plus a margin
 
 const sh = (cmd, args) => execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
@@ -104,10 +105,13 @@ export function verify(weekDir) {
     if (seen.has(key)) fail(c.id, `shares moment and skin (${key}) with another clip`);
     seen.add(key);
   }
-  // no skin + world pair repeats across the weekly plans
+  // no skin + world pair repeats across the plans (weeks, calm-hd, looks batches), oldest first
   const pairs = new Map();
-  for (const f of fs.readdirSync(here).filter(f => /^clips-\d{4}-W\d\d\.json$/.test(f)).sort()) {
-    for (const c of JSON.parse(fs.readFileSync(path.join(here, f))).clips) {
+  const planFiles = fs.readdirSync(here).filter(f => /^clips-.+\.json$/.test(f)).map(f => [execFileSync("git", ["-C", repo, "log", "--diff-filter=A", "--format=%at", "--", `tools/clips/${f}`], { encoding: "utf8" }).trim() || "9999999999", f]).sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1])).map(x => x[1]);
+  for (const f of planFiles) {
+    const pl = JSON.parse(fs.readFileSync(path.join(here, f)));
+    if (pl.samples) continue;            // style samples (calm-hd), never published: not counted
+    for (const c of pl.clips) {
       const k = `skin${c.look.skin}+world${c.look.bg}`, who = `${f.slice(6, -5)} #${c.nn}`;
       if (pairs.has(k)) fail(who, `repeats ${k} from ${pairs.get(k)}`); else pairs.set(k, who);
     }
@@ -116,7 +120,7 @@ export function verify(weekDir) {
   for (const c of manifest.clips) {
     const dir = path.join(weekDir, c.id);
     const list = [["master", path.join(dir, "_master-no-text.mp4")], ...c.langs.map(L => [L, path.join(dir, `${c.id}_${L}.mp4`)])];
-    if (c.langs.length !== 3) fail(c.id, `only ${c.langs.join(", ")} made`);
+    if (c.langs.length !== NLANGS) fail(c.id, `only ${c.langs.join(", ")} made`);
     for (const [L, file] of list) {
       const tag = `${c.id} ${L}`;
       if (!fs.existsSync(file)) { fail(tag, "missing"); continue; }
@@ -180,6 +184,11 @@ export function verify(weekDir) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf("--week");
   const week = i > 0 ? process.argv[i + 1] : fs.readdirSync(here).filter(f => /^clips-\d{4}-W\d\d\.json$/.test(f)).sort().pop().slice(6, -5);
+  // a calm-hd plan is judged at 60 fps and 15–20 s: those come from the environment (run-batch.sh sets them)
+  const planFile = path.join(here, `clips-${week}.json`);
+  if (fs.existsSync(planFile) && JSON.parse(fs.readFileSync(planFile)).profile === "calm-hd" && !(process.env.CLIP_PROFILE === "calm-hd" && FPS === 60)) {
+    console.error(`clips-${week}.json is a calm-hd plan: run CLIP_PROFILE=calm-hd CLIP_FPS=60 node tools/clips/verify.mjs --week ${week}`); process.exit(2);
+  }
   const { fails, files } = verify(path.join(repo, "output", "clips", week));
   for (const f of fails) console.error("FAIL " + f);
   console.log(fails.length ? `SELF-CHECK: FAILED (${fails.length})` : `SELF-CHECK: OK (${files} files)`);

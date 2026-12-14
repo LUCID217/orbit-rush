@@ -1,0 +1,71 @@
+{
+ "_note": "OR looks batch 1 (job 261214-1340): 8 calm-hd clips, one shop look each, 5 languages. Each save is the lowest level and lifetime XP at which every item of the look is unlocked and no level-up or new shop tier can happen inside the clip. Run: bash tools/clips/run-batch.sh or-looks-1",
+ "week": "or-looks-1",
+ "profile": "calm-hd",
+ "clips": [
+  {
+   "nn": "01",
+   "moment": "record",
+   "hook": "record.3",
+   "best": 12,
+   "look": { "skin": 4, "trail": 1, "bg": 0, "sound": 1, "fx": 2 },
+   "save": { "level": 7, "xpInLevel": 15, "lifetimeXP": 3877, "seen": 5 }
+  },
+  {
+   "nn": "02",
+   "moment": "perfects",
+   "hook": "look.1",
+   "best": 40,
+   "look": { "skin": 2, "trail": 5, "bg": 3, "sound": 2, "fx": 1 },
+   "save": { "level": 8, "xpInLevel": 15, "lifetimeXP": 5544, "seen": 6 }
+  },
+  {
+   "nn": "03",
+   "moment": "record",
+   "hook": "look.3",
+   "best": 14,
+   "look": { "skin": 6, "trail": 7, "bg": 5, "sound": 3, "fx": 4 },
+   "save": { "level": 10, "xpInLevel": 15, "lifetimeXP": 10010, "seen": 8 }
+  },
+  {
+   "nn": "04",
+   "moment": "perfects",
+   "hook": "perfects.1",
+   "best": 40,
+   "look": { "skin": 7, "trail": 0, "bg": 4, "sound": 0, "fx": 3 },
+   "save": { "level": 10, "xpInLevel": 15, "lifetimeXP": 10010, "seen": 8 }
+  },
+  {
+   "nn": "05",
+   "moment": "record",
+   "hook": "record.1",
+   "best": 16,
+   "look": { "skin": 5, "trail": 6, "bg": 6, "sound": 1, "fx": 0 },
+   "save": { "level": 9, "xpInLevel": 15, "lifetimeXP": 7580, "seen": 7 }
+  },
+  {
+   "nn": "06",
+   "moment": "perfects",
+   "hook": "look.2",
+   "best": 40,
+   "look": { "skin": 3, "trail": 2, "bg": 1, "sound": 2, "fx": 2 },
+   "save": { "level": 6, "xpInLevel": 15, "lifetimeXP": 2554, "seen": 4 }
+  },
+  {
+   "nn": "07",
+   "moment": "record",
+   "hook": "record.2",
+   "best": 9,
+   "look": { "skin": 1, "trail": 4, "bg": 2, "sound": 3, "fx": 1 },
+   "save": { "level": 7, "xpInLevel": 15, "lifetimeXP": 3877, "seen": 5 }
+  },
+  {
+   "nn": "08",
+   "moment": "perfects",
+   "hook": "perfects.2",
+   "best": 40,
+   "look": { "skin": 0, "trail": 3, "bg": 7, "sound": 0, "fx": 4 },
+   "save": { "level": 10, "xpInLevel": 15, "lifetimeXP": 10010, "seen": 8 }
+  }
+ ]
+}

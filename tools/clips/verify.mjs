@@ -113,8 +113,11 @@ export function verify(weekDir) {
     const pl = JSON.parse(fs.readFileSync(path.join(here, f)));
     if (pl.samples) continue;            // style samples (calm-hd), never published: not counted
     for (const c of pl.clips) {
-      const k = `skin${c.look.skin}+world${c.look.bg}`, who = `${f.slice(6, -5)} #${c.nn}`;
-      if (pairs.has(k)) fail(who, `repeats ${k} from ${pairs.get(k)}`); else pairs.set(k, who);
+      // a newlook clip shows two skins on its world: the old one and the one it buys
+      for (const sk of [c.look.skin, ...(c.buy && c.buy.cat === "skin" ? [c.buy.i] : [])]) {
+        const k = `skin${sk}+world${c.look.bg}`, who = `${f.slice(6, -5)} #${c.nn}`;
+        if (pairs.has(k)) fail(who, `repeats ${k} from ${pairs.get(k)}`); else pairs.set(k, who);
+      }
     }
   }
   let files = 0;
@@ -159,6 +162,7 @@ export function verify(weekDir) {
       // pill never over the orbiter while it is shown
       const plan = JSON.parse(fs.readFileSync(path.join(dir, "_work", `${L}.plan.json`)));
       const pb = boxes[`${L}_pill`].box, pad = { x: pb.x - DOT_PAD, y: pb.y - DOT_PAD, w: pb.w + 2 * DOT_PAD, h: pb.h + 2 * DOT_PAD };
+      // calm nearmiss ends on the game-over panel under the payoff hold: the panel is the game's own, the pill stays
       const hit = tl.find(f => f.k / FPS * 1000 >= LEN.pillFrom && f.k / FPS * 1000 < plan.endCardAt && f.st !== "over" && !(c.moment === "newlook" && f.scr !== null) && f.dot[0] > pad.x && f.dot[0] < pad.x + pad.w && f.dot[1] > pad.y && f.dot[1] < pad.y + pad.h);
       if (hit) fail(tag, `pill covers the orbiter at ${(hit.k / FPS).toFixed(2)} s`);
       // the text is really in the picture
@@ -189,6 +193,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const planFile = path.join(here, `clips-${week}.json`);
   if (fs.existsSync(planFile) && JSON.parse(fs.readFileSync(planFile)).profile === "calm-hd" && !(process.env.CLIP_PROFILE === "calm-hd" && FPS === 60)) {
     console.error(`clips-${week}.json is a calm-hd plan: run CLIP_PROFILE=calm-hd CLIP_FPS=60 node tools/clips/verify.mjs --week ${week}`); process.exit(2);
+  }
+  if (fs.existsSync(planFile) && JSON.parse(fs.readFileSync(planFile)).len === 12 && process.env.CLIP_LEN !== "12") {
+    console.error(`clips-${week}.json is a 12 s plan: add CLIP_LEN=12`); process.exit(2);
   }
   const { fails, files } = verify(path.join(repo, "output", "clips", week));
   for (const f of fails) console.error("FAIL " + f);

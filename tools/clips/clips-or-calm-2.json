@@ -1,0 +1,137 @@
+{
+ "_note": "OR calm week 2 (job 261215-1225): 6 calm-hd clips on the 12 s standard of 15 Dec (10-14 s, payoff held 1.5 s, the game's own effects and sound at 1x), 5 languages. Every skin + trail + world is new against W51, W52, or-looks-1 and the samples. levelup: the save is 40 XP under the next shop tier and under 210 XP below the next level, so the tier banner comes on the second landing and the level-up a few landings later (save.expect tierlevel; clip 02's level is 167 XP past its tier, too far for 12 s, so its save is 105 XP under the tier and the banner alone is the payoff: save.expect tier). newlook: the save has just opened the tier of the skin it buys. Run: bash tools/clips/run-batch.sh or-calm-2",
+ "week": "or-calm-2",
+ "profile": "calm-hd",
+ "len": 12,
+ "clips": [
+  {
+   "nn": "01",
+   "moment": "levelup",
+   "hook": "levelup.1",
+   "best": 40,
+   "look": {
+    "skin": 2,
+    "trail": 2,
+    "bg": 1,
+    "sound": 2,
+    "fx": 3
+   },
+   "save": {
+    "expect": "tierlevel",
+    "level": 7,
+    "xpInLevel": 1497,
+    "lifetimeXP": 5359,
+    "seen": 5
+   }
+  },
+  {
+   "nn": "02",
+   "moment": "levelup",
+   "hook": "levelup.2",
+   "best": 40,
+   "look": {
+    "skin": 3,
+    "trail": 1,
+    "bg": 2,
+    "sound": 3,
+    "fx": 1
+   },
+   "save": {
+    "expect": "tier",
+    "level": 6,
+    "xpInLevel": 1051,
+    "lifetimeXP": 3590,
+    "seen": 4
+   }
+  },
+  {
+   "nn": "03",
+   "moment": "newlook",
+   "hook": "newlook.1",
+   "best": 40,
+   "look": {
+    "skin": 1,
+    "trail": 4,
+    "bg": 0,
+    "sound": 1,
+    "fx": 4
+   },
+   "buy": {
+    "cat": "skin",
+    "i": 7
+   },
+   "save": {
+    "expect": "newtier",
+    "level": 9,
+    "xpInLevel": 2014,
+    "lifetimeXP": 9579,
+    "seen": 7,
+    "coins": 1300
+   }
+  },
+  {
+   "nn": "04",
+   "moment": "newlook",
+   "hook": "newlook.2",
+   "best": 40,
+   "look": {
+    "skin": 2,
+    "trail": 3,
+    "bg": 4,
+    "sound": 0,
+    "fx": 2
+   },
+   "buy": {
+    "cat": "skin",
+    "i": 4
+   },
+   "save": {
+    "expect": "newtier",
+    "room": 160,
+    "level": 6,
+    "xpInLevel": 1156,
+    "lifetimeXP": 3695,
+    "seen": 4,
+    "coins": 600
+   }
+  },
+  {
+   "nn": "05",
+   "moment": "nearmiss",
+   "hook": "nearmiss.1",
+   "best": 40,
+   "look": {
+    "skin": 6,
+    "trail": 5,
+    "bg": 3,
+    "sound": 1,
+    "fx": 0
+   },
+   "save": {
+    "level": 9,
+    "xpInLevel": 15,
+    "lifetimeXP": 7580,
+    "seen": 7
+   }
+  },
+  {
+   "nn": "06",
+   "moment": "record",
+   "hook": "record.3",
+   "best": 14,
+   "look": {
+    "skin": 5,
+    "trail": 7,
+    "bg": 7,
+    "sound": 2,
+    "fx": 2
+   },
+   "save": {
+    "level": 10,
+    "xpInLevel": 15,
+    "lifetimeXP": 10010,
+    "seen": 8
+   }
+  }
+ ]
+}

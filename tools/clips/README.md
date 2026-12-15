@@ -129,3 +129,16 @@ Two calm-hd moments that show the game's own progression. EN samples only so far
 - A take with any other toast (a mission, a milestone) is thrown away. A step that doesn't return in 30 s ends the take (seen once: the page stalled at frame 911).
 - `verify.mjs` for these: the language count comes from the plan's `langs`; the pill-over-orbiter check skips `newlook` frames with a menu up (the orbiter isn't drawn there). Everything else is unchanged.
 - A hook of three short sentences ("UNLOCK IT. EQUIP IT. PLAY.") puts the last one on the second line.
+
+## 12 s standard (`"len": 12` in a plan, job 261215-1225, `clips-or-calm-2.json`)
+Eugene's content standard of 15 Dec: 10–14 s (aim 12), calm, the payoff held 1.5 s before the end card, the game's own effects and sound at 1x, plain cuts only. `run-batch.sh` sets `CLIP_LEN=12` from the plan; `make.mjs` and `verify.mjs` refuse a 12 s plan without it.
+| moment | what changes at 12 s |
+|---|---|
+| `record` | end card 1.5 s after NEW BEST. Pick `best` so the run passes it on the 6th landing (best 14 → 17 points): clips come out 10.3–12.8 s. |
+| `levelup` | `save.expect: "tierlevel"`: 40 XP under the next tier and at most 260 XP under the next level, so the tier banner comes on the second landing (after the hook) and the level-up a few landings later, held 1.5 s. Only tier 5 → level 8 is close enough (130 XP apart). `save.expect: "tier"`: 60–110 XP under the tier, no level-up in reach: the banner alone is the payoff, shown its whole 3.2 s. (Level-up first, as in the sample, only exists at level 2 → 3, where no shop item is open yet.) |
+| `newlook` | the cut starts 0.7 s after the opening landing; shop taps 0.1 s closer; ends after two landings with the new skin (the first held 1.5 s). `save.room` lowers the XP room the save check asks for (default 350) when the tier sits close under a level. |
+| `nearmiss` (calm) | wide miss (spends the free save, cut out), hold, six landings under FEVER, then a miss 2–12 px outside the ring. Ends 1.5 s after the miss: 0.9 s of the game's slow-mo with "SO CLOSE!" and the px float, then 0.6 s of its game-over panel. |
+- Landing pace varies a lot between takes (the 6th landing comes anywhere from 6.7 to 10.6 s), so some takes are refused as too early or too late and filmed again.
+- Two `make.mjs` runs on different clips of one week can film at the same time (the manifest is read again before each write). Finish with `run-batch.sh <week>`, which then only checks and copies.
+- Smoothness: menu and shop seconds of `newlook` and the game-over hold of `nearmiss` read under 58 in `smooth.mjs` (little moves there); a low-contrast look (pink Comet on Jungle) needs `--diff 12`. The takes' `repeats` must still be 0.
+- The skin + world check in `verify.mjs` also counts the skin a `newlook` clip buys.

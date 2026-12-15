@@ -14,7 +14,11 @@ const CRF = CALM ? "15" : "17", MASTER_CRF = CALM ? "12" : "17";
 export const W = 1080, H = 1920;
 export const PX = W / 480;                  // game virtual unit → output pixel (390/480 CSS × 1080/390)
 const BEAT = 60000 / 128;                   // Music.SONGS.game.bpm
-export const LEN = CALM ? { min: 15000, max: 20000, target: 17500, endCard: 1500, hook: 2500, pillFrom: 2000 }
+// CLIP_LEN=12 (content standard of 15 Dec, set by run-batch.sh from the plan's "len"): calm-hd at
+// 10–14 s, aimed at 12 s, the payoff held 1.5 s before the end card.
+export const SHORT = CALM && process.env.CLIP_LEN === "12";
+export const HOLD = 1500;
+export const LEN = SHORT ? { min: 10000, max: 14000, target: 12000, endCard: 1500, hook: 2500, pillFrom: 2000 } : CALM ? { min: 15000, max: 20000, target: 17500, endCard: 1500, hook: 2500, pillFrom: 2000 }
   : { min: 10000, max: 15000, target: 13000, endCard: 1500, hook: 2500, pillFrom: 2000 };
 
 /* Edit decision for one take: source time ranges (epoch ms) and where the payoff
@@ -114,10 +118,57 @@ function planCalm(log, ev, startOK, of, all, lastFrameT) {
   const moment = log.clip.moment, caps = all("capture");
   if (caps.some(e => e.combo >= 5)) return { ok: false, reason: "combo reached FEVER" };
   let anchor = null, s = null;
-  for (const c of caps.slice(0, 3)) { const t0 = startOK(c); if (t0 !== null) { anchor = c; s = t0; break; } }
+  // nearmiss: the filmed part starts after the wide miss that spends the run's free save
+  const saveEv = moment === "nearmiss" ? of("save") : null;
+  if (moment === "nearmiss" && !saveEv) return { ok: false, reason: "the free save was not spent" };
+  for (const c of (saveEv ? all("capture", saveEv.t) : caps).slice(0, 3)) { const t0 = startOK(c); if (t0 !== null) { anchor = c; s = t0; break; } }
   if (s === null) return { ok: false, reason: "no clean opening at the start of the run" };
   let payoff, end, note;
-  if (moment === "levelup") {
+  if (moment === "nearmiss") {
+    // payoff: a real miss 1–12 px outside the ring, the game's own "SO CLOSE!" and "Npx!" float,
+    // held 1.5 s (0.9 s of the game's slow-mo, then its game-over panel) before the end card
+    const death = of("death", saveEv.t);
+    if (!death) return { ok: false, reason: "no miss after the save" };
+    if (!(death.margin >= 1 && death.margin <= 12)) return { ok: false, reason: `miss margin ${death.margin}` };
+    if (anchor.t > death.t) return { ok: false, reason: "no landing before the miss" };
+    end = death.t + HOLD + LEN.endCard;
+    if (end - s < LEN.min + 300) return { ok: false, reason: `miss too early (${((death.t - s) / 1000).toFixed(1)} s in)` };
+    if (end - s > LEN.max - 100) return { ok: false, reason: `miss too late (${((death.t - s) / 1000).toFixed(1)} s in)` };
+    const other = [...all("toast", s, end), ...all("banner", s, end), ...all("levelup", s, end)];
+    if (other.length) return { ok: false, reason: "a toast or level-up in the clip" };
+    if (!log.frames.some(f => f.t >= death.t && f.t <= death.t + 600 && f.texts.some(t => /px!$/.test(t[4] || "")))) return { ok: false, reason: 'no "Npx!" float on screen' };
+    payoff = death;
+    note = `${all("capture", s, death.t).length} landings, then a near miss: ${Math.max(1, Math.round(death.margin))} px outside the ring (the game's own "SO CLOSE!" and px float), held ${HOLD / 1000} s, no FEVER`;
+  } else if (moment === "levelup" && SHORT) {
+    // 12 s standard: the game's "NEW IN SHOP" banner (its whole 3.2 s, after the hook has gone) and
+    // its level-up flash, in whichever order the save gives; the later one is held 1.5 s
+    // save.expect "tier": the banner alone is the payoff (the level-up is out of reach of a 12 s clip)
+    const tierOnly = log.clip.save && log.clip.save.expect === "tier";
+    const lv = tierOnly ? null : of("levelup", s), bn = of("banner", s);
+    if ((!lv && !tierOnly) || !bn) return { ok: false, reason: "no level-up or no NEW IN SHOP banner" };
+    if (bn.t < s + LEN.hook + 100) return { ok: false, reason: "banner under the hook" };
+    if (lv && lv.t < s + LEN.hook + 100) return { ok: false, reason: "level-up under the hook" };
+    end = Math.max(bn.t + 3300, lv ? lv.t + HOLD : 0, s + LEN.min + 300 - LEN.endCard) + LEN.endCard;
+    if (tierOnly) {
+      if (all("levelup", s, end).length) return { ok: false, reason: "a level-up in a tier-only clip" };
+      if (end - s > LEN.max - 100) return { ok: false, reason: `banner too late (${((bn.t - s) / 1000).toFixed(1)} s in)` };
+      const shownT = log.frames.filter(f => f.t >= bn.t + 40 && f.t <= bn.t + 2500);
+      if (!shownT.length || shownT.some(f => f.toast !== bn.txt)) return { ok: false, reason: "banner not on screen for 2.5 s" };
+      const otherT = all("toast", s, end);
+      if (otherT.length) return { ok: false, reason: "another toast in the clip: " + otherT[0].txt };
+      const segsT = [[s, end]], outT = t => (t >= s && t <= end ? t - s : null);
+      return { ok: true, segs: segsT, len: end - s, payoffOut: outT(bn.t), endCardAt: end - s - LEN.endCard, cuts: 0,
+        note: `the game's banner "${bn.txt}" from ${((bn.t - s) / 1000).toFixed(1)} s for its whole 3.2 s, no FEVER`,
+        events: ev.map(e => ({ ...e, out: outT(e.t) })).filter(e => e.out !== null) };
+    }
+    if (end - s > LEN.max - 100) return { ok: false, reason: `payoff too late (banner ${((bn.t - s) / 1000).toFixed(1)} s, level-up ${((lv.t - s) / 1000).toFixed(1)} s in)` };
+    const other = all("toast", s, end);
+    if (other.length) return { ok: false, reason: "another toast in the clip: " + other[0].txt };
+    const shown = log.frames.filter(f => f.t >= bn.t + 40 && f.t <= bn.t + 2500);
+    if (!shown.length || shown.some(f => f.toast !== bn.txt)) return { ok: false, reason: "banner not on screen for 2.5 s" };
+    payoff = lv.t > bn.t ? lv : bn;
+    note = `the game's banner "${bn.txt}" from ${((bn.t - s) / 1000).toFixed(1)} s for 3.2 s, level ${lv.level - 1} → ${lv.level} at ${((lv.t - s) / 1000).toFixed(1)} s, no FEVER`;
+  } else if (moment === "levelup") {
     // payoff: the game's own level-up flash, then its "NEW IN SHOP" banner. The banner is the
     // point: it shows after the hook has gone (they share the strip under the score) and stays
     // its whole 3.2 s before the end card.
@@ -137,7 +188,7 @@ function planCalm(log, ev, startOK, of, all, lastFrameT) {
   } else if (moment === "record") {
     payoff = of("newbest");
     if (!payoff) return { ok: false, reason: "no NEW BEST" };
-    end = Math.max(payoff.t + 2500 + LEN.endCard, s + LEN.min + 300);
+    end = Math.max(payoff.t + (SHORT ? HOLD : 2500) + LEN.endCard, s + LEN.min + 300);
     if (end - s > LEN.max - 100) return { ok: false, reason: `NEW BEST too late (${((payoff.t - s) / 1000).toFixed(1)} s in)` };
     note = `run from ring 1, beats the save's best (${log.clip.best}) at ${payoff.score}, no FEVER`;
   } else {
@@ -165,7 +216,13 @@ function planNewlook(log, ev, of, all, lastFrameT, s, anchor) {
   if (!pause || !home || !shop || !back || !play || cells.length !== 2) return { ok: false, reason: "a shop tap is missing" };
   if (anchor.t > pause.t) return { ok: false, reason: "opening landing is after the pause" };
   // the cut: from just before the pause tap to the home screen 700 ms before the Shop tap
-  const c1 = shop.t - 700, k = Math.ceil((c1 - (pause.t - 50)) / BEAT), c0 = c1 - k * BEAT;
+  let c1 = shop.t - 700, k = Math.ceil((c1 - (pause.t - 50)) / BEAT), c0 = c1 - k * BEAT;
+  if (SHORT) {
+    // 12 s standard: the cut starts 0.7 s after the opening landing and ends on the home screen,
+    // 0.5 to 0.97 s before the Shop tap (still a whole number of beats)
+    c0 = anchor.t + 700; k = Math.floor((shop.t - 500 - c0) / BEAT); c1 = c0 + k * BEAT;
+    if (c0 > pause.t - 30) return { ok: false, reason: "pause tap before the cut" };
+  }
   if (c1 < home.t + 100) return { ok: false, reason: "home screen not up at the cut" };
   if (c0 < anchor.t + 700) return { ok: false, reason: "cut too close to the opening landing" };
   const bought = all("toast", cells[1].t - 1, cells[1].t + 200)[0], armed = all("toast", cells[0].t - 1, cells[0].t + 200)[0];
@@ -173,10 +230,11 @@ function planNewlook(log, ev, of, all, lastFrameT, s, anchor) {
   const stray = all("toast", s).filter(e => e !== armed && e !== bought);
   if (stray.length) return { ok: false, reason: "another toast in the take: " + stray[0].txt };
   const caps2 = all("capture", play.t);
-  if (caps2.length < 3) return { ok: false, reason: "fewer than 3 landings with the new skin" };
+  if (caps2.length < (SHORT ? 2 : 3)) return { ok: false, reason: "too few landings with the new skin" };
   const lenTo = t => c0 - s + t - c1;
   // end card after the third landing with the new skin (or later, to reach the shortest length)
-  let end = caps2[2].t + 900 + LEN.endCard;
+  // 12 s standard: two landings with the new skin, the first held 1.5 s
+  let end = (SHORT ? Math.max(caps2[0].t + HOLD, caps2[1].t + 900) : caps2[2].t + 900) + LEN.endCard;
   if (lenTo(end) < LEN.min + 300) end += LEN.min + 300 - lenTo(end);
   if (lenTo(end) > LEN.max - 100) return { ok: false, reason: `too long (${(lenTo(end) / 1000).toFixed(1)} s)` };
   if (end > lastFrameT) return { ok: false, reason: "take ends too early" };

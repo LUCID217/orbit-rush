@@ -18,6 +18,8 @@ mkdir -p "$OUT/_check" "$SRC"
 say() { echo "== $(date +%H:%M:%S) $*"; }
 cd "$WT" || exit 1
 export CLIP_PROFILE=calm-hd CLIP_GPU="${CLIP_GPU:-headless}" CLIP_FPS=60
+# a plan with "len": 12 is on the 12 s standard (10–14 s, payoff held 1.5 s)
+[ "$(node -e "console.log(JSON.parse(require('fs').readFileSync('tools/clips/clips-$WEEK.json')).len||'')")" = "12" ] && export CLIP_LEN=12
 [ -n "${CLIP_DEADLINE:-}" ] && export CLIP_DEADLINE_MS="$(($(date -d "today $CLIP_DEADLINE" +%s) * 1000))"
 
 # clips of the plan that don't have every language yet
@@ -43,7 +45,7 @@ for f in sheet.jpg handoff.md manifest.json; do [ -f "$SRC/$f" ] && cp -f "$SRC/
 
 say "numbers"
 {
-  echo "make exit: $MAKE · week $WEEK · profile calm-hd · stepped clock, 60 fps"
+  echo "make exit: $MAKE · week $WEEK · profile calm-hd${CLIP_LEN:+ · ${CLIP_LEN} s standard} · stepped clock, 60 fps"
   echo "takes (from manifest; repeats = repeated pictures among the lossless source frames):"
   node -e "const m=require(process.argv[1]);console.log(' filmed',m.filmed);for(const c of m.clips)for(const L of c.langs){const t=c.takes[L],f=t.captureFps||{};console.log(' ',c.id,L,t.len+'s','try '+t.tries,'repeats '+f.repeats,'sound '+f.soundJitterMs+' ms',f.msPerFrame+' ms/frame',t.note)}" "$SRC/manifest.json" 2>/dev/null
   echo "smoothness (every decoded frame compared with the one before):"

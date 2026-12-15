@@ -32,6 +32,7 @@ export function launchOpts(extra = []) {
 }
 // calm taps: perfects, with a plain landing ("h") after each run of perfects so the combo
 // never reaches FEVER (combo 5; a perfect adds 1, a plain landing takes 2)
+const SHORT = CALM && process.env.CLIP_LEN === "12";   // 12 s standard (see edit.mjs)
 const CALM_TAPS = ["hold", "p", "p", "p", ...Array(12).fill(["h", "p", "p"]).flat()];
 
 /* What each moment asks the scripted player to do (see bot.js for intents),
@@ -54,15 +55,28 @@ if (CALM) {
   MOMENTS.levelup = { intents: CALM_TAPS, banners: true,
     done: s => s.has("levelup") && s.has("banner") && s.since("banner") > 6000 && s.sinceStart(1) > 18500,
     fail: s => s.maxCombo >= 5 || s.deaths.length > 0 || s.has("toast") };
+  if (SHORT) {
+    // 12 s standard: takes end sooner (less to film), and nearmiss gets a calm version:
+    // wide miss (spends the free save, cut out), hold, six landings under FEVER, then a miss
+    // 2–12 px outside the ring. The take runs on 2.5 s past game over.
+    MOMENTS.record.done = s => s.has("newbest") && s.since("newbest") > 3600;
+    MOMENTS.levelup.done = (s, clip) => clip.save.expect === "tier" ? s.has("banner") && s.since("banner") > 5400 && s.sinceStart(1) > 14500
+      : s.has("levelup") && s.has("banner") && s.since("banner") > 5400 && s.since("levelup") > 3600;
+    MOMENTS.nearmiss = { intents: ["m", "hold", "p", "p", "h", "p", "p", "h", "n"], banners: true,
+      done: s => s.has("over") && s.since("over") > 2500,
+      fail: s => s.maxCombo >= 5 || s.deaths.some(d => d.margin > 12) || s.has("toast") || s.has("banner") || s.has("levelup") };
+  }
   // newlook: one landing with the old skin, pause → Home, Shop → Skins → the new skin twice (the
   // game's two-tap buy, which also equips) → Back → PLAY, then calm perfects with the new skin.
+  // 12 s standard: the shop taps a little closer together (the buy toast still reads for 1.3 s)
+  const SHORT_AFTER = { 900: 800, 1000: 900, 1400: 1300, 800: 700 };
   const cell = c => `#u-grid .cell:nth-child(${c.buy.i + 1})`;
   MOMENTS.newlook = { banners: true,
     intents: c => ["hold", "p", { ui: "#btn-pause", after: 1300 }, { ui: "#btn-p-home", after: 500 },
       { ui: "#btn-unlocks", after: 1400 }, { ui: `#unlocks .tabs button[data-tab="${c.buy.cat}"]`, after: 900 },
       { ui: cell(c), after: 1000 }, { ui: cell(c), after: 1100 }, { ui: "#btn-u-back", after: 1400 }, { ui: "#btn-play", after: 800 },
-      "p", "p", "p", ...Array(8).fill(["h", "p", "p"]).flat()],
-    done: s => s.runCaptures(2) >= 4 && s.since("lastCapture") > 600 && s.sinceStart(2) > 10000,
+      "p", "p", "p", ...Array(8).fill(["h", "p", "p"]).flat()].map(x => SHORT && x.ui && SHORT_AFTER[x.after] ? { ...x, after: SHORT_AFTER[x.after] } : x),
+    done: s => SHORT ? s.runCaptures(2) >= 2 && s.sinceRunCapture(2, 2) > 3300 : s.runCaptures(2) >= 4 && s.since("lastCapture") > 600 && s.sinceStart(2) > 10000,
     fail: s => s.maxCombo >= 5 || s.deaths.length > 0 || s.has("levelup") || s.has("banner") || s.has("uifail") };
 }
 
@@ -161,7 +175,7 @@ export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = (
     // level-up and no new shop tier within reach of one clip (asked of the game's own functions)
     if (clip.save && clip.save.expect) {
       // upgrades moments: the save must be the one the moment needs, by the game's own curves
-      const why = await page.evaluate(([look, expect, buy]) => {
+      const why = await page.evaluate(([look, expect, buy, clipRoom]) => {
         let cum = 0; for (let l = 1; l < S.level; l++) cum += xpForLevel(l);
         const n = unlockedCount(), bad = [];
         if (cum + S.xpInLevel !== S.lifetimeXP || S.xpInLevel >= xpForLevel(S.level)) bad.push(`level ${S.level} + ${S.xpInLevel} XP is not ${S.lifetimeXP} lifetime XP`);
@@ -170,7 +184,18 @@ export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = (
           if (S.equip[k] !== look[k] || !S.owned[k].includes(look[k])) bad.push(`${k} ${look[k]} not owned and equipped`);
         }
         const toLevel = xpForLevel(S.level) - S.xpInLevel, toTier = unlockCost(n) - S.lifetimeXP;
-        if (expect === "levelup") {
+        if (expect === "tier") {
+          // 12 s standard: the next shop tier opens on the third or fourth landing; the banner is the payoff, no level-up in reach
+          if (toTier < 60 || toTier > 110) bad.push(`next tier ${toTier} XP away: the banner would not come mid-clip`);
+          if (toLevel < toTier + 150) bad.push("a level-up is within reach of the clip");
+          if (UI.shopHasNew()) bad.push("the shop already shows a NEW badge");
+        } else if (expect === "tierlevel") {
+          // 12 s standard: the next shop tier opens first (on the second or third landing), the level-up follows in the same calm run
+          if (toTier < 25 || toTier > 100) bad.push(`next tier ${toTier} XP away: the banner would not come just after the hook`);
+          if (toLevel <= toTier + 40 || toLevel > 260) bad.push(`level-up ${toLevel} XP away: not after the tier within one short run`);
+          if (UI.shopHasNew()) bad.push("the shop already shows a NEW badge");
+          if ((S.level + 1) % 10 === 0) bad.push("the level-up would show a milestone toast");
+        } else if (expect === "levelup") {
           // a little under both: one calm run (about 150 to 550 XP) really crosses the level, then the tier
           if (toLevel > 200 || toTier > 250) bad.push(`level-up ${toLevel} XP away, next tier ${toTier} XP away: not within one calm run`);
           if (toTier < toLevel) bad.push("the tier would open before the level-up");
@@ -183,10 +208,11 @@ export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = (
           if (S.coins >= coinPrice(buy.i) * 2) bad.push("coins for more than one item of the tier");
           if (S.shopSeen[buy.cat] !== n - 1 || !UI.shopHasNew()) bad.push("the tier is not new in the shop");
           if (S.lifetimeXP - unlockCost(n - 1) > 100) bad.push("the tier was not opened just now");
-          if (toLevel < 350 || toTier < 350) bad.push("a level-up or another tier is within reach of the clip");
+          const room = clipRoom || 350;
+          if (toLevel < room || toTier < room) bad.push("a level-up or another tier is within reach of the clip");
         } else bad.push("unknown save.expect " + expect);
         return bad;
-      }, [clip.look, clip.save.expect, clip.buy || null]);
+      }, [clip.look, clip.save.expect, clip.buy || null, clip.save.room || 0]);
       if (why.length) throw new Error("test save refused: " + why.join("; "));
     } else if (clip.save) {
       const why = await page.evaluate(([look, room]) => {
@@ -261,7 +287,7 @@ export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = (
       // calm: nothing may cover the play (toasts live 3.2 s, so a look every 0.25 s sees each one)
       if (CALM && !moment.banners && (state.toasts.length || state.lvlfx)) { reason = "banner on screen: " + (state.toasts[0] || "level-up flash"); break; }
       if (moment.fail && moment.fail(s)) { reason = "moment failed: " + JSON.stringify({ deaths: s.deaths, maxCombo: s.maxCombo, other: state.events.filter(e => ["toast", "uifail", "levelup", "banner"].includes(e.type)).map(e => e.type + " " + (e.txt || e.sel || e.level)) }); break; }
-      if (moment.done(s)) { ok = true; reason = "ok"; break; }
+      if (moment.done(s, clip)) { ok = true; reason = "ok"; break; }
     }
     const msPerFrame = Math.round((Date.now() - realT0) / Math.max(1, frames.length));
     for (let i = 0; i < 20; i++) await step();      // flush the last sound blocks out of the tap
@@ -356,6 +382,8 @@ function summarize(events, now) {
     movingCaptures: caps.filter(e => e.moving && e.perfect).length,
     captures: caps.length,
     runCaptures: k => starts.length >= k ? events.slice(starts[k - 1]).filter(e => e.type === "capture").length : 0,
+    // time since the i-th landing of run k
+    sinceRunCapture: (k, i) => { const c = starts.length >= k ? events.slice(starts[k - 1]).filter(e => e.type === "capture")[i - 1] : null; return c ? now - c.t : -1; },
     sinceStart: k => starts.length >= k ? now - events[starts[k - 1]].t : -1,
     since: what => {
       const e = what === "combo8" ? c8 : what === "lastCapture" ? caps[caps.length - 1] : what === "firstMoving" ? caps.find(c => c.moving) : last(what);

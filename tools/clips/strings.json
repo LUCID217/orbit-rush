@@ -1,5 +1,5 @@
 {
-  "_note": "Brief 014. Pill, bio and sub lines from the ETS table; hook lines one per clip, rotated within a moment. In-game text comes from the game itself (?lang=). nearmiss.2 only where the game's own Npx! float is on screen (verify checks). ID and FIL added for or-looks-1 (job 261214-1340): not yet checked by a native speaker.",
+  "_note": "Brief 014. Pill, bio and sub lines from the ETS table; hook lines one per clip, rotated within a moment. In-game text comes from the game itself (?lang=). nearmiss.2 only where the game's own Npx! float is on screen (verify checks). ID and FIL added for or-looks-1 (job 261214-1340): not yet checked by a native speaker. ES, PT-BR, ID and FIL for levelup, newlook and nearmiss.1 added for or-calm-2 (job 261215-1225): not yet checked by a native speaker.",
   "langs": {
     "EN": "en",
     "ES": "es",
@@ -49,7 +49,9 @@
     "nearmiss.1": {
       "EN": "THAT WAS SO CLOSE",
       "ES": "¡ESTUVO CERCA!",
-      "PT-BR": "FOI POR POUCO!"
+      "PT-BR": "FOI POR POUCO!",
+      "ID": "HAMPIR SAJA!",
+      "FIL": "MUNTIK NA!"
     },
     "nearmiss.2": {
       "EN": "MISSED BY A FEW PIXELS",
@@ -123,10 +125,32 @@
       "FIL": "ALING SKIN ANG PIPILIIN MO?"
     },
     "levelup.1": {
-      "EN": "LEVEL UP. NEW LOOKS UNLOCK."
+      "EN": "LEVEL UP. NEW LOOKS UNLOCK.",
+      "ES": "SUBE DE NIVEL. NUEVOS LOOKS.",
+      "PT-BR": "SUBA DE NÍVEL. NOVOS VISUAIS.",
+      "ID": "NAIK LEVEL. TAMPILAN BARU TERBUKA.",
+      "FIL": "LEVEL UP. MAY BAGONG ITSURA."
     },
     "newlook.1": {
-      "EN": "UNLOCK IT. EQUIP IT. PLAY."
+      "EN": "UNLOCK IT. EQUIP IT. PLAY.",
+      "ES": "DESBLOQUÉALO. EQUÍPALO. JUEGA.",
+      "PT-BR": "DESBLOQUEIE. EQUIPE. JOGUE.",
+      "ID": "BUKA. PAKAI. MAIN.",
+      "FIL": "I-UNLOCK. ISUOT. LARUIN."
+    },
+    "levelup.2": {
+      "EN": "EVERY RUN UNLOCKS MORE",
+      "ES": "CADA PARTIDA DESBLOQUEA MÁS",
+      "PT-BR": "CADA PARTIDA LIBERA MAIS",
+      "ID": "SETIAP MAIN, MAKIN BANYAK TERBUKA",
+      "FIL": "BAWAT LARO, MAY BAGONG BUKAS"
+    },
+    "newlook.2": {
+      "EN": "NEW SKIN. SAME ONE TAP.",
+      "ES": "SKIN NUEVA. UN SOLO TOQUE.",
+      "PT-BR": "SKIN NOVA. UM SÓ TOQUE.",
+      "ID": "SKIN BARU. SATU KETUKAN.",
+      "FIL": "BAGONG SKIN. ISANG TAP LANG."
     }
   }
 }

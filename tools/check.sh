@@ -26,3 +26,5 @@ node tools/test-resume.mjs
 node tools/test-layout.mjs
 # Brief 021: web ads (H5 Games Ads): consent first, same cap/grace/cadence, reward only on adViewed, no ads in the app.
 node tools/test-web-ads.mjs
+# Portal package (itch.io / CrazyGames Basic Launch): the upload zip builds, ads off, relative paths, no outside calls.
+node tools/test-portal.mjs

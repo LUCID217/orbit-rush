@@ -7,6 +7,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#2f6bff">
 <title>Orbit Rush</title>
+<!-- Add to Home Screen / browser Install (light: manifest + icons, no service worker). -->
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Orbit Rush">
+<meta name="application-name" content="Orbit Rush">
 <style>
 /* ═══════════════════════════════════════════════════════════════════════
    ORBIT RUSH — styles. Dark, high-contrast, thumb-sized touch targets.
@@ -512,7 +522,7 @@ const CONFIG = {
         if the player wants a heads-up when the game hits Google Play.
         Never during play, never required, gone for good after a signup
         or after it has been closed twice. ──────────────────────────── */
-  CREW_ENABLED: true,           // master switch
+  CREW_ENABLED: false,          // master switch (off: Google Play is shelved)
   CREW_SITE: "https://ets-games.netlify.app", // Netlify form "newsletter" + /api/hit counter live here
   CREW_MIN_RUNS: 3,             // not before the player has played a few runs
   CREW_EVERY_N_SESSIONS: 3,     // at most once every N visits

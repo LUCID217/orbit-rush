@@ -60,6 +60,8 @@ The living state of the project. Each run updates it.
 - 2026-12-14, review 022 of brief 021, report `_reports/2026-12-14-022-review-021.md`: merge no. F1 (interstitial over an unused ad continue when `beforeReward` comes a moment late), F2 (Google's script on the live site before consent), F3 (interstitial cost the 2× XP offer), F4 (privacy toast fallback on web, left for when the consent message is live).
 - 2026-12-14, brief 023 (web ads fixes, ship off), report `_reports/2026-12-14-023-web-ads-fixes.md`, branch `feat/021-web-ads`: F1 fixed (a reward request still waiting counts as "revive may be on offer"; the interstitial waits for `beforeReward` then Retry/Home, or plays as soon as the request ends with no offer); F3 fixed (an offer marked "ignored" at game over is asked for again, `WEB_ADS_IGNORED_REASKS` = once per screen); F2 answered by shipping web ads **off** (`WEB_ADS_ENABLED: false`: no Google script, no `adConfig`/`adBreak`, tested). `test-web-ads.mjs` fake now answers on a later tick (plus a 250 ms case) and marks open offers "ignored". Merging puts no web ads on the live site.
 
+- 2026-12-16, Add to Home Screen (light), report `_reports/2026-12-16-025-add-to-home-screen.md`, branch `release/2026-12-18-install`: `www/manifest.webmanifest`, icons in `www/icons/` (from the Play Store icon), install head tags; no service worker, no game code change. Merge Friday 18 Dec.
+
 ## Switching web ads on (brief 023)
 Web ads ship switched off. In this order, then set `CONFIG.WEB_ADS_ENABLED: true` on a branch:
 1. AdSense has approved the site (the Netlify domain).

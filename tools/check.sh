@@ -29,3 +29,6 @@ node tools/test-web-ads.mjs
 # Premium look (2026-12-18): pooled effects (no new objects after warm-up), frame work under budget
 # at 390x844 DPR 3 and an idle-capped menu in real Chromium (that part skipped without Playwright).
 node tools/test-look.mjs
+# LOOKS picker (2026-12-18): painted orbs and worlds switch, decode before swapping, and the save remembers them
+# (catalog files always; the browser part is skipped without Playwright).
+node tools/test-looks.mjs

@@ -148,3 +148,10 @@ Web ads ship switched off. In this order, then set `CONFIG.WEB_ADS_ENABLED: true
 - "Rogue asteroid": after a couple of bad runs, randomly turn a miss into a hit. Not decided; must pass ADR 0006 (fair, never hidden rigging) before it's built.
 
 - 2026-12-13 (Eugene, in chat): review 019 E3 accepted: pause → Home may leave a doomed shot without a death (same coins, no interstitial count). Revisit only if interstitials per session come in well under plan after launch.
+
+## 2026-12-18 5x5 pass (report 031)
+- Camera: `Look.camera` close-up zoom from `VIEW_RING_FRAC`, `Game.camX` pans to the current ring, `Look.swoopT` dolly on landing. Draw only; hit logic untouched.
+- Looks: 24 orbs (+Classic) and 24 code worlds (+Classic). Unlocks by best level (`S.looks.peak`) or coins (level x `LOOK_COIN_PER_LEVEL`) or the daily gift. Old saves: starter peak `LOOK_STARTER_PEAK`, chosen looks kept.
+- Daily gift: `S.gift {day,n}`, calendar advances per claim, never resets.
+- Ideas: painted world art could return as extras later (files still in www/assets/worlds, unused); tune `LOOK_LVL_*` after seeing real level pacing.
+- Headless Chromium p95 frame work 4.2 ms at 390x844 (software renderer); measure on a device.

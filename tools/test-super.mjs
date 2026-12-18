@@ -68,7 +68,9 @@ ok(Game.superLeft === 0 && Game.superEndT === Game.time, "SUPER ends after its l
 // 4. cooldown
 Game.combo = 2; forcedPerfect();
 ok(Game.combo === 3 && Game.superLeft === 0, `no new SUPER within ${CONFIG.SUPER_COOLDOWN_S}s of the last one`);
-Game.time += CONFIG.SUPER_COOLDOWN_S; Game.combo = 2; forcedPerfect();
+// one frame past the cooldown: Game.time is a sum of 1/60 steps, so "+ exactly SUPER_COOLDOWN_S" can land a
+// rounding error short of it ((t+25)-t < 25) and the check then depends on the random step count above
+Game.time += CONFIG.SUPER_COOLDOWN_S + 1 / 60; Game.combo = 2; forcedPerfect();
 ok(Game.superLeft > 0, "after the cooldown it can start again");
 
 // 5. outside SUPER, flights don't home (normal play unchanged)

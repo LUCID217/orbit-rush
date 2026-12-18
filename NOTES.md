@@ -8,7 +8,10 @@ The living state of the project. Each run updates it.
 - Release blockers (from README): real AdMob IDs, real in-app product IDs, launcher icon, privacy policy, Play Console forms.
 - Agent kit added: `GLOSSARY.md`, `CODING_STANDARDS.md`, `REVIEW.md`, `docs/adr/`, `_briefs/`, `_reports/`, `tools/check.sh`, `.claude/settings.json`.
 
-## Last run (2026-12-18, brighter + luxe worlds + SUPER, report 029)
+## Last run (2026-12-18, luxe worlds removed + concept-board pass, report 030)
+Eugene 22:54: the 22 luxe material worlds are gone (files deleted; `SHIP_LUXE` in `tools/build-looks-art.py` can rebuild them from the catalog); the default is the classic sky again, and any removed world id falls back to it. Concept-board pass (`_art/concepts/grok-premium-2026-12-18/board.jpg`, commit 3f48a34): hero rings (`Look.heroRing`: dark glass floor, electric inner track = the catch radius, gold bulb band, hot-pink outer tube with gem and star studs; `RING_*`), classic orb = baked crystal sphere (`Look.bakeCrystal`), comet streak behind the flying orb (`LOOK_COMET_*`) with sparkle dust, gold sparks + purple crystal shards burst (`LOOK_BURST_*`, smaller flare `LOOK_FLARE_*`), deep navy-purple classic sky with violet nebulae, default trail Electric blue (`HAND_TRAILS[0]`). Side-by-side: `node tools/shots-concept.mjs` → `_reports/shots/concept-vs-game.jpg`. Hit sizes and VIEW_ZOOM unchanged (1.2 pushed target rings off-screen).
+
+## Earlier run (2026-12-18, brighter + luxe worlds + SUPER, report 029)
 Eugene 22:25 ("way too dark", wants a SUPER streak). 22 luxe worlds + 8 new orbs (23 orbs, 28 worlds; dropped the 3 darkest space worlds). New players start on black marble; saves from before LOOKS keep classic. Worlds are gamma-lifted at build time (`tools/build-looks-art.py`, ≤ ~200 KB each); warm soft spot over painted worlds, lighter ring lenses, brighter classic backdrop (`LOOK_LENS_ALPHA`, `LOOK_FOG_ALPHA`, `LOOK_VIGNETTE_ALPHA`, `LUX_WORLD_SPOT`). Painted orb 1.5× bigger (`ART_SKIN_SCALE` 3, drawing only). SUPER (ADR 0008, `SUPER_*`, `tools/test-super.mjs`): at combo 3 (50%) or 5 (80%), cooldown 25 s, 3–8 landings that home onto the ring (can't fail), score ×2, HUD counter, gold aura/ring glow, rising pitch, settle. www/assets is now ~5 MB (also goes into the Android app).
 
 ## Earlier run (2026-12-18, LOOKS picker + luxe juice, report 028)

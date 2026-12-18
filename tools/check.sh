@@ -32,3 +32,5 @@ node tools/test-look.mjs
 # LOOKS picker (2026-12-18): painted orbs and worlds switch, decode before swapping, and the save remembers them
 # (catalog files always; the browser part is skipped without Playwright).
 node tools/test-looks.mjs
+# SUPER (ADR 0008): starts only at the trigger combos, lasts MIN..MAX, can't fail, ×score, cooldown, save untouched.
+node tools/test-super.mjs

@@ -23,7 +23,7 @@ const ids = re => [...(html.match(re)?.[1] || "").matchAll(/id:"([a-z_]+)"/g)].m
 const skins = ids(/const LOOK_SKINS=\[([\s\S]*?)\];/), worlds = ids(/const LOOK_WORLDS=\[([\s\S]*?)\];/);
 const missing = [...skins.map(s => `assets/skins/${s}.webp`), ...worlds.flatMap(w => [`assets/worlds/${w}.webp`, `assets/worlds/${w}_thumb.webp`])]
   .filter(f => !fs.existsSync(path.join(root, "www", f)));
-ok(skins.length === 15 && worlds.length === 9 && missing.length === 0, `catalog: ${skins.length} orbs, ${worlds.length} worlds, all files present${missing.length ? " (missing " + missing.join(", ") + ")" : ""}`);
+ok(skins.length === 23 && worlds.length === 28 && missing.length === 0, `catalog: ${skins.length} orbs, ${worlds.length} worlds, all files present${missing.length ? " (missing " + missing.join(", ") + ")" : ""}`);
 
 let chromium;
 try { ({ chromium } = createRequire(import.meta.url)("playwright")); }
@@ -40,9 +40,11 @@ await page.waitForFunction(() => typeof UI === "object");
 const ids2 = () => page.evaluate(() => ({ skin: Look.skinArtId, world: Look.worldArtId }));
 const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("orbitRush.save.v1") || "{}").looks);
 
+await page.waitForFunction(() => Look.worldArtId === "black_marble_gold", null, { timeout: 5000 }).catch(() => {});
+ok(await page.evaluate(() => S.looks.world === "black_marble_gold" && Look.worldArtId === "black_marble_gold"), "a new player starts on black marble");
 await page.click("#btn-looks");
 ok(await page.isVisible("#looks"), "Home → Looks opens the picker");
-ok(await page.locator("#lk-skins button").count() === 16 && await page.locator("#lk-worlds button").count() === 10, "picker: Classic + 15 orbs, Classic + 9 worlds");
+ok(await page.locator("#lk-skins button").count() === 24 && await page.locator("#lk-worlds button").count() === 29, "picker: Classic + 23 orbs, Classic + 28 worlds");
 
 await page.click('#lk-skins button[data-look="obsidian_gold"]');
 await page.click('#lk-worlds button[data-look="golden_core"]');

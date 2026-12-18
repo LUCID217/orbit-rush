@@ -17,6 +17,7 @@ The shared language for Orbit Rush. Use these exact terms in code, docs, commit 
 | **Moving ring** | A target that drifts side to side | `MOVE_*` |
 | **Combo** | Score multiplier built by perfects | `Game.combo`, `COMBO_*` |
 | **Fever** | Visual mode at high combo | `JUICE_FEVER_COMBO` |
+| **SUPER** | Visible streak reward: a few releases home onto the ring, score ×2 (ADR 0008) | `Game.superLeft`, `maybeSuper()`, `SUPER_*` |
 | **Near miss** | A miss within `NEAR_MISS_SHOW_PX`: the "so close" headline, a longer slow-mo and the "N px!" float. (Every game over shows "missed by N px", near or not.) | `NEAR_MISS_*` |
 | **Free save** | The first miss each run bounces back ("SAVED!") | `FREE_SAVES_PER_RUN` |
 | **Revive** | Continue after a miss: once per run by watching a rewarded ad, or paid in coins (price grows per use in a run) | `Game.revive()`, `Game.revived`, `REVIVE_*` |

@@ -161,3 +161,8 @@ Web ads ship switched off. In this order, then set `CONFIG.WEB_ADS_ENABLED: true
 - New-player default world `violet_magenta_gold`, always open (`LOOK_LVL_WORLD[0]=0`); `Looks.lvl` returns -1 for ids not in the catalog.
 - Thumbs: rerun `python3 -I tools/build-catalog-thumbs.py` after the catalog changes.
 - Old `www/assets/skins` and `www/assets/worlds` are unused now (see report 032 Ideas).
+
+## 2026-12-19 auto zoom (Eugene, S24: "way too zoomed in")
+- `Look.fitZoom(vw,vh)`: closest zoom (≤ ceiling `VIEW_RING_FRAC_MAX` × short side, landscape short side = `VIEW_FIT_ASPECT` × height) that keeps the current ring, the target ring, both move ranges and `VIEW_FIT_PAD` round them inside the screen (side margin, under the HUD `VIEW_FIT_HUD_TOP`, above the level badge). Floor `VIEW_ZOOM_MIN`. Eased at `VIEW_SWOOP_RATE`, so resize/orientation and landings glide. Camera pans to the middle of both rings (`Look.fitMid`). Draw only; `?view=top` unchanged.
+- Target ring fully in view at release (headless, auto-perfect run): S24 412x915 14% → 100%; 360x740 33% → 93%; 768x1024 0% → 95%; 1920x1080 0% → 100%. Current ring width on S24 68% → 41% of the screen. Remaining misses: release before the camera finished easing.
+- `tools/test-look.mjs` idle-cap rule is flaky in a loaded cloud box (rAF at ~15 fps there, so a 30 fps cap has nothing to skip); fails on the commit before this change too.

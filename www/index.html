@@ -741,8 +741,13 @@ const CONFIG = {
   VIEW_DIST: 1.6,               // camera distance from the pivot, × view height (smaller = stronger perspective)
   VIEW_PIVOT_Y: 0.62,           // pivot = the orbited ring (Game.camTarget puts it at this fraction)
   VIEW_SCREEN_Y: 0.66,          // …drawn at this fraction of the screen height
-  VIEW_ZOOM: 1.08,              // overall scale at the pivot (floor: the close-up below is used when larger)
-  VIEW_RING_FRAC: 0.74,         // close-up camera: the current ring fills this fraction of the view width (board.jpg)
+  VIEW_ZOOM_MIN: 0.6,           // auto zoom floor (a far sideways jump on a narrow screen)
+  VIEW_RING_FRAC_MAX: 0.46,     // auto zoom ceiling: the biggest ring (outer tube) spans at most this fraction of the screen's short side…
+  VIEW_FIT_ASPECT: 0.62,        // …where a landscape screen's "short side" counts as this × its height
+  VIEW_FIT_MARGIN: 14,          // auto zoom: keep the field this far in from the screen sides (virtual units)
+  VIEW_FIT_PAD: 16,             // …and this much room round each ring's outer tube (orb, landing burst)
+  VIEW_FIT_HUD_TOP: 100,        // …nothing under the score HUD: this far below the safe area top
+  VIEW_FIT_HUD_BOTTOM: 70,      // …nor under the level badge at the bottom
   VIEW_SWOOP_RATE: 5,           // camera ease toward the new ring after a jump (1/s)
   VIEW_SWOOP_PULL: 0.07,        // the camera dollies back this much (fraction of zoom) mid-swoop, then settles in
   VIEW_SWOOP_TIME: 0.55,        // seconds the dolly takes
@@ -2061,9 +2066,10 @@ const Game={
     Missions.progress({run:true});
     save();
     this.cur=this.makeRing(this.playW/2, 0, CONFIG.TARGET_R_BASE, 0);
-    this.camY=this.camTarget(); this.camX=this.cur.x-this.playW/2; Look.swoopT=9;
+    this.camY=this.camTarget(); Look.swoopT=9;
     this.prevRing=null;
     this.spawnNext();
+    Look.zoom=Look.fitZoom(this.vw,this.vh); this.camX=Look.view3?Look.fitMid-this.playW/2:0;   // a new run starts framed, no swoop
     const d=this.dot;
     d.mode="orbit"; d.dir=1; d.angle=Math.PI/2; d.omega=this.orbitSpeed(0);
     d.orbR=d.orbRT=this.cur.r+CONFIG.ORBIT_GAP; d.trail.length=0; d.minDist=1e9;
@@ -2334,6 +2340,9 @@ const Game={
     Juice.update(dt);
     for(const f of this.floats){ if(f.on){ f.life-=dt; f.y-=26*dt; if(f.life<=0) f.on=false; } }
     if(this.prevRing&&this.prevRingFade>0) this.prevRingFade=Math.max(0,this.prevRingFade-dt*1.4);
+    // auto zoom eases toward this screen's fit for the current and target ring (resize, orientation, each landing)
+    const kz=1-Math.exp(-dt*CONFIG.VIEW_SWOOP_RATE);
+    Look.zoom=Look.view3?lerp(Look.zoom||1,Look.fitZoom(this.vw,this.vh),kz):1;
     if(!playing){
       // menu: idle world drift so the background feels alive
       this.camY-=dt*6;
@@ -2384,7 +2393,7 @@ const Game={
     const targetCam=this.camTarget();
     const ke=1-Math.exp(-dt*CONFIG.VIEW_SWOOP_RATE);
     this.camY=lerp(this.camY,targetCam,ke);
-    this.camX=lerp(this.camX,Look.view3?this.cur.x-this.playW/2:0,ke);
+    this.camX=lerp(this.camX,Look.view3?Look.fitMid-this.playW/2:0,ke);   // centred between the current and target ring
     Look.swoopT+=dt;
   },
 };
@@ -2873,17 +2882,46 @@ const Look={
      smaller (perspective) and squashed (ellipse rings). Top view = identity.
      pj() writes px/py/ps (no allocation). */
   view3:true, cosT:1, sinT:0, camD:1, camPY:0, camSY:0, camZ:1, camCX:0, panX:0, baseZ:1, swoopT:9, px:0, py:0, ps:1,
+  zoom:0, zoomCap:1, fitMid:0,
   camera(vw,vh,bake){
     if(!this.view3){ this.cosT=1; this.sinT=0; this.camD=1; this.camPY=0; this.camSY=0; this.camZ=1; this.camCX=vw/2; this.panX=0; return; }
     const a=CONFIG.VIEW_TILT_DEG*Math.PI/180;
     this.cosT=Math.cos(a); this.sinT=Math.sin(a); this.camD=CONFIG.VIEW_DIST*vh;
     this.camPY=CONFIG.VIEW_PIVOT_Y*vh; this.camSY=CONFIG.VIEW_SCREEN_Y*vh; this.camCX=vw/2;
-    // close-up: the current ring fills VIEW_RING_FRAC of the width; a landing dollies back a touch and settles (eased, draw scale only)
-    this.baseZ=Math.max(CONFIG.VIEW_ZOOM,CONFIG.VIEW_RING_FRAC*vw/(2*(CONFIG.TARGET_R_BASE+CONFIG.ORBIT_GAP+CONFIG.RING_PINK_GAP)));
+    // auto zoom (fitZoom, eased in Game.update); the baked floor uses the screen's ceiling. A landing dollies back a touch and settles (draw scale only)
+    if(!(this.zoom>0)) this.zoom=this.fitZoom(vw,vh);
+    this.baseZ=bake?this.zoomCap:this.zoom;
     const t=this.swoopT/CONFIG.VIEW_SWOOP_TIME, env=t>=1||bake?0:Math.sin(Math.PI*t);
     this.camZ=this.baseZ*(1-CONFIG.VIEW_SWOOP_PULL*env);
     this.panX=bake?0:Game.camX;
   },
+  /* AUTO ZOOM: the closest camera (≤ the screen's ceiling) that keeps the current ring, the target ring, both
+     move ranges and their bursts inside the play rect (clear of the HUD and the screen sides), worked out from
+     this screen's virtual size (CSS size, aspect, safe areas) through the same projection as pj(). Also sets
+     fitMid, the board x the camera centres on. Draw only: hit logic never sees it. No allocation. */
+  fitZoom(vw,vh){
+    const ext=CONFIG.ORBIT_GAP+CONFIG.RING_PINK_GAP+CONFIG.VIEW_FIT_PAD;
+    const cap=CONFIG.VIEW_RING_FRAC_MAX*Math.min(vw,vh*CONFIG.VIEW_FIT_ASPECT)/(2*(CONFIG.TARGET_R_BASE+CONFIG.ORBIT_GAP+CONFIG.RING_PINK_GAP));
+    this.zoomCap=cap;
+    const c=Game.cur; if(!c){ this.fitMid=vw/2; return cap; }
+    const n=Game.next||c, a=CONFIG.VIEW_TILT_DEG*Math.PI/180, cs=Math.cos(a), sn=Math.sin(a), D=CONFIG.VIEW_DIST*vh, sy=CONFIG.VIEW_SCREEN_Y*vh;
+    const cR=c.r+ext, nR=n.r+ext, cA=c.moveAmp||0, nA=n.moveAmp||0;
+    const l=Math.min(c.baseX-cA-cR,n.baseX-nA-nR), r=Math.max(c.baseX+cA+cR,n.baseX+nA+nR), mid=(l+r)/2;
+    this.fitMid=mid;
+    const half=vw/2-CONFIG.VIEW_FIT_MARGIN, Un=n.y-c.y;
+    let z=cap;
+    // sides: each ring's widest row, at its own depth (further up = smaller)
+    z=Math.min(z,half/(Math.max(Math.abs(c.baseX-cA-cR-mid),Math.abs(c.baseX+cA+cR-mid))*this.depthK(D,sn,0)));
+    z=Math.min(z,half/(Math.max(Math.abs(n.baseX-nA-nR-mid),Math.abs(n.baseX+nA+nR-mid))*this.depthK(D,sn,Un)));
+    // top: the far edge of the higher ring stays under the HUD
+    const Ut=Math.min(Un-nR,-cR), top=Game.safeTop+CONFIG.VIEW_FIT_HUD_TOP;
+    z=Math.min(z,(sy-top)/(-Ut*cs*this.depthK(D,sn,Ut)));
+    // bottom: the near edge of the current ring stays above the level badge
+    const Ub=Math.max(cR,Un+nR), bot=vh-Game.safeBottom-CONFIG.VIEW_FIT_HUD_BOTTOM;
+    if(Ub>0) z=Math.min(z,(bot-sy)/(Ub*cs*this.depthK(D,sn,Ub)));
+    return Math.max(CONFIG.VIEW_ZOOM_MIN,Math.min(cap,z));
+  },
+  depthK(D,sn,U){ return D/Math.max(D*CONFIG.VIEW_NEAR_MIN,D-U*sn); },
   pj(x,yv){
     const U=yv-this.camPY, s=this.camD/Math.max(this.camD*CONFIG.VIEW_NEAR_MIN,this.camD-U*this.sinT)*this.camZ;
     this.ps=s; this.px=this.camCX+(x-this.camCX-this.panX)*s; this.py=this.camSY+U*this.cosT*s;

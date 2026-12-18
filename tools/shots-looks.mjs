@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // LOOKS picker screenshots (2026-12-18), phone size 390x844 at DPR 3:
-// the picker (orbs, then the worlds row), runs on black and white marble, and a SUPER
+// the picker (orbs, then the worlds row), runs on golden core and emerald aurora, and a SUPER
 // moment (autopilot releases on PERFECT; SUPER forced on for the shot).
 // Usage: node tools/shots-looks.mjs [DIR] [BASE_URL]   (default _reports/shots/, the local www/index.html)
 import path from "node:path";
@@ -24,7 +24,7 @@ await page.waitForTimeout(3400);
 const shot = f => page.screenshot({ path: path.join(dir, f), type: "jpeg", quality: 86 });
 
 await page.click("#btn-looks");
-await page.evaluate(() => Promise.all([UI.pickLook("skin", "pearl_moonlight"), UI.pickLook("world", "black_marble_gold")]));
+await page.evaluate(() => Promise.all([UI.pickLook("skin", "pearl_moonlight"), UI.pickLook("world", "")]));
 await page.waitForTimeout(900);
 await shot("looks-picker.jpg");
 // scrolled to the worlds row (luxe first)
@@ -61,9 +61,9 @@ const run = async (skin, world, file, superMode) => {
   await page.evaluate(() => { document.getElementById("toasts").style.visibility = ""; window.__hold = false; Game.leaveRun(); UI.home(); });
   await page.waitForTimeout(300);
 };
-await run("pearl_moonlight", "black_marble_gold", "looks-run-black_marble_gold.jpg", false);
-await run("obsidian_gold", "white_marble_gold", "looks-run-white_marble_gold.jpg", false);
-await run("prism_rainbow", "champagne_sparkle", "looks-super.jpg", true);
+await run("pearl_moonlight", "golden_core", "looks-run-golden_core.jpg", false);
+await run("obsidian_gold", "emerald_aurora", "looks-run-emerald_aurora.jpg", false);
+await run("prism_rainbow", "", "looks-super.jpg", true);
 await browser.close();
 if (errors.length) { console.log("page errors:\n" + errors.join("\n")); process.exit(1); }
 console.log("shots saved to " + dir);

@@ -22,7 +22,8 @@ def lift(im):
     lut = [round(255*((i/255)**g)) for i in range(256)]
     return im.point(lut*3)
 worlds = [(os.path.basename(f)[:-4], f) for f in sorted(glob.glob(src+'/worlds/*.jpg'))]
-worlds += [(re.sub(r'_s\d+\.jpg$','',os.path.basename(f)), f) for f in sorted(glob.glob(src+'/luxe/*.jpg'))]
+SHIP_LUXE = False   # Eugene 22:54: luxe material worlds don't ship; set True only to rebuild them from catalog/luxe
+if SHIP_LUXE: worlds += [(re.sub(r'_s\d+\.jpg$','',os.path.basename(f)), f) for f in sorted(glob.glob(src+'/luxe/*.jpg'))]
 for wid, f in worlds:
     if wid in DROP: continue
     im = lift(Image.open(f).convert('RGB'))

@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // LOOKS picker (2026-12-18), in real Chromium (Playwright, optional like test-layout):
-//   · 5x5: Home → Looks opens 25 orbs and 25 worlds; locked looks show their level; unlocks by level, coins and the daily gift
+//   · catalog (2026-12-19): Home → Looks opens Classic + 21 catalog orbs and Classic + 17 painted catalog worlds
+//     (www/assets/catalog, in the JSON's order and colours); locked looks show their level; unlocks by level, coins
+//     and the daily gift; a new player starts on the catalog's first world; thumbnails load only when the picker opens
 //   · picking an orb and a world swaps them in once decoded (Look ids), the
 //     save remembers both, and a reload brings them back
 //   · the world's ring and trail colours are in use; Classic goes back to the shop look
@@ -21,12 +23,22 @@ const ok = (cond, msg) => { console.log((cond ? "ok:   " : "FAIL: ") + msg); if 
 const html = fs.readFileSync(path.join(root, "www/index.html"), "utf8");
 const ids = re => [...(html.match(re)?.[1] || "").matchAll(/id:"([a-z_]+)"/g)].map(m => m[1]);
 const skins = ids(/const LOOK_SKINS=\[([\s\S]*?)\];/), worlds = ids(/const LOOK_WORLDS=\[([\s\S]*?)\];/);
-const missing = skins.map(s => `assets/skins/${s}.webp`).filter(f => !fs.existsSync(path.join(root, "www", f)));
-ok(skins.length === 24 && worlds.length === 24 && missing.length === 0, `catalog: Classic + ${skins.length} orbs = 25, Classic + ${worlds.length} code worlds = 25, orb files present${missing.length ? " (missing " + missing.join(", ") + ")" : ""}`);
+const cat = k => JSON.parse(fs.readFileSync(path.join(root, `www/assets/catalog/${k}.json`), "utf8"))[k];
+const cSkins = cat("skins"), cWorlds = cat("worlds");
+ok(JSON.stringify(skins) === JSON.stringify(cSkins.map(e => e.id)) && JSON.stringify(worlds) === JSON.stringify(cWorlds.map(e => e.id)),
+  `code lists match the catalog order (${skins.length} orbs, ${worlds.length} worlds)`);
+const colOk = cWorlds.every(w => html.includes(`{id:"${w.id}",outer:"${w.rings.outer}",middle:"${w.rings.middle}",inner:"${w.rings.inner}",trail:"${w.trail}"}`));
+ok(colOk, "every world carries its catalog ring and trail colours");
+const files = [...cSkins.map(e => e.file), ...cWorlds.map(e => e.file), ...skins.map(s => `thumbs/skins/${s}.webp`), ...worlds.map(w => `thumbs/worlds/${w}.webp`)];
+const missing = files.filter(f => !fs.existsSync(path.join(root, "www/assets/catalog", f)));
+ok(missing.length === 0, `catalog pictures and thumbnails on disk${missing.length ? " (missing " + missing.join(", ") + ")" : ""}`);
+const big = cWorlds.map(e => e.file).concat(cSkins.map(e => e.file)).filter(f => fs.statSync(path.join(root, "www/assets/catalog", f)).size > 210_000);
+ok(big.length === 0, `compressed: every picture under ~200 KB${big.length ? " (" + big.join(", ") + ")" : ""}`);
+ok(/looks:\{skin:"",world:"violet_magenta_gold"/.test(html) && worlds[0] === "violet_magenta_gold", "new-player default world = the catalog's first");
 const lvls = k => (html.match(new RegExp(k + ":\\s*\\[([\\d,]+)\\]"))?.[1] || "").split(",").map(Number);
 const ls = lvls("LOOK_LVL_SKIN"), lw = lvls("LOOK_LVL_WORLD");
-ok(ls.length === 24 && lw.length === 24 && [ls, lw].every(a => a.every((v, i) => i === 0 || v >= a[i - 1])), "unlock schedule: 24 + 24 levels, never going down");
-ok(Math.max(...[...ls, ...lw].filter(v => v <= 12).map(v => 1)) && [...ls, ...lw].filter(v => v <= 12).length >= 12, "something new every level or two early on");
+ok(ls.length === skins.length && lw.length === worlds.length && lw[0] === 0 && [ls, lw].every(a => a.every((v, i) => i === 0 || v >= a[i - 1])), "unlock schedule: one level per look, never going down, default world always open");
+ok([...ls, ...lw].filter(v => v > 0 && v <= 12).length >= 12, "something new every level or two early on");
 
 let chromium;
 try { ({ chromium } = createRequire(import.meta.url)("playwright")); }
@@ -36,7 +48,8 @@ const url = pathToFileURL(path.join(root, "www/index.html")).href;
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const page = await ctx.newPage();
-const errors = [];
+const errors = [], fetched = [];
+page.on("request", r => { const m = r.url().match(/assets\/(catalog\/.*|skins\/.*|worlds\/.*)$/); if (m) fetched.push(m[1]); });
 page.on("pageerror", e => errors.push(e.message));
 await page.goto(url);
 await page.waitForFunction(() => typeof UI === "object");
@@ -44,53 +57,60 @@ const ids2 = () => page.evaluate(() => ({ skin: Look.skinArtId, world: Look.worl
 const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("orbitRush.save.v1") || "{}"));
 
 await page.waitForTimeout(300);
-ok(await page.evaluate(() => S.looks.world === "" && !Look.worldCol && !Look.worldArt && S.looks.peak === 1), "a new player starts on Classic, level 1");
+await page.waitForFunction(() => Look.worldArtId === "violet_magenta_gold", null, { timeout: 5000 }).catch(() => {});
+ok(await page.evaluate(() => S.looks.world === "violet_magenta_gold" && Look.worldArtId === "violet_magenta_gold" && Look.worldArt.complete && S.looks.skin === "" && S.looks.peak === 1),
+  "a new player starts on the default catalog world (decoded) with the Classic orb, level 1");
+ok(JSON.stringify(fetched) === JSON.stringify(["catalog/worlds/violet_magenta_gold.webp"]), `first load fetches only the chosen world (${fetched.join(", ")})`);
+ok(await page.evaluate(() => UI.trailColor() === "#FFE58A" && Look.ringCol("outer", "x") === "#FF4FD8" && Look.ringCol("middle", "x") === "#FFD34D" && Look.ringCol("inner", "x") === "#3FA9FF"), "default world's ring and trail colours in use");
 await page.evaluate(() => Look.setArt("world", "black_marble_gold"));
 ok(await page.evaluate(() => !Look.worldCol && !Look.worldArt), "a removed world id falls back to the classic sky");
 await page.click("#btn-looks");
 ok(await page.isVisible("#looks"), "Home → Looks opens the picker");
-ok(await page.locator("#lk-skins button").count() === 25 && await page.locator("#lk-worlds button").count() === 25, "picker: 25 orbs and 25 worlds (5x5)");
-ok(await page.locator("#lk-skins button.lock").count() === 24 && await page.locator("#lk-worlds button.lock").count() === 24, "a new player has everything but Classic locked, each with its level and a bar");
+ok(await page.locator("#lk-skins button").count() === 22 && await page.locator("#lk-worlds button").count() === 18, "picker: Classic + 21 orbs, Classic + 17 worlds");
+ok(await page.locator("#lk-skins button.lock").count() === 21 && await page.locator("#lk-worlds button.lock").count() === 16, "a new player has everything but Classic and the default world locked, each with its level and a bar");
+await page.waitForTimeout(400);
+const thumbs = fetched.filter(f => f.startsWith("catalog/thumbs/"));
+ok(thumbs.length > 0 && fetched.filter(f => !f.startsWith("catalog/thumbs/")).length === 1, `opening the picker loads thumbnails only (${thumbs.length}), no full pictures`);
 
 // a locked tile does not equip: it says how to get it
-await page.click('#lk-skins button[data-look="ruby_fire"]');
+await page.click('#lk-skins button[data-look="obsidian_gold"]');
 ok(await page.evaluate(() => S.looks.skin === "") && /2/.test(await page.textContent("#lk-info-t")), "tapping a locked orb says what it needs and equips nothing");
 ok(await page.isVisible("#lk-buy") && await page.isDisabled("#lk-buy"), "buy is offered, disabled while the coins are short");
 
 // unlock by level: the right look opens at the right level, with a toast
 const r = await page.evaluate(() => {
   const out = {};
-  S.level = 2; Looks.onLevel(); out.l2 = Looks.has("skin", "ruby_fire") && !Looks.has("skin", "amethyst_crystal") && !Looks.has("world", "electric_violet");
-  S.level = 3; Looks.onLevel(); out.l3 = Looks.has("skin", "amethyst_crystal") && Looks.has("world", "electric_violet");
-  S.level = 1; Looks.onLevel(); out.keeps = Looks.has("skin", "amethyst_crystal");   // rebirth/level reset never takes a look away
+  S.level = 2; Looks.onLevel(); out.l2 = Looks.has("skin", "obsidian_gold") && !Looks.has("skin", "lava_magma") && !Looks.has("world", "purple_orange_sunset");
+  S.level = 3; Looks.onLevel(); out.l3 = Looks.has("skin", "lava_magma") && Looks.has("world", "purple_orange_sunset");
+  S.level = 1; Looks.onLevel(); out.keeps = Looks.has("skin", "lava_magma");   // rebirth/level reset never takes a look away
   out.toast = document.querySelectorAll("#toasts .toast").length > 0;
   return out;
 });
-ok(r.l2 && r.l3 && r.keeps && r.toast, "looks open at their level (2: Ruby Fire, 3: Amethyst + first world), stay after a level reset, and announce themselves");
+ok(r.l2 && r.l3 && r.keeps && r.toast, "looks open at their level (2: Obsidian Gold, 3: Lava Magma + second world), stay after a level reset, and announce themselves");
 // coins buy a look outright
-const bought = await page.evaluate(() => { S.coins = 5000; UI.renderLooks(); UI.pickLook("skin", "obsidian_gold"); document.getElementById("lk-buy").click(); return Looks.has("skin", "obsidian_gold") && S.looks.skin === "obsidian_gold" && S.coins === 5000 - Looks.price("skin", "obsidian_gold"); });
+const bought = await page.evaluate(() => { S.coins = 5000; UI.renderLooks(); UI.pickLook("skin", "tiger_eye"); document.getElementById("lk-buy").click(); return Looks.has("skin", "tiger_eye") && S.looks.skin === "tiger_eye" && S.coins === 5000 - Looks.price("skin", "tiger_eye"); });
 ok(bought, "buying with coins unlocks and equips it, charging the price once");
 
 // everything open for the rest: pick a code world and an orb
 await page.evaluate(() => { S.looks.peak = 100; UI.renderLooks(); });
-await page.click('#lk-skins button[data-look="rose_pearl"]');
-await page.click('#lk-worlds button[data-look="sunset_gold"]');
-await page.waitForFunction(() => Look.skinArtId === "rose_pearl" && Look.worldCol && Look.worldCol.id === "sunset_gold", null, { timeout: 5000 }).catch(() => {});
+await page.click('#lk-skins button[data-look="aurora"]');
+await page.click('#lk-worlds button[data-look="indigo_cyan"]');
+await page.waitForFunction(() => Look.skinArtId === "aurora" && Look.worldCol && Look.worldCol.id === "indigo_cyan", null, { timeout: 5000 }).catch(() => {});
 let now = await ids2();
-ok(now.skin === "rose_pearl" && now.world === "sunset_gold", `orb and code world swap in (${now.skin}, ${now.world})`);
-ok(await page.evaluate(() => UI.trailColor() === "#FFB0F0" && Look.ringCol("outer", "x") === "#FF3FD0"), "world's trail and ring colours in use");
-ok(await page.locator('#lk-skins button.on[data-look="rose_pearl"]').count() === 1, "picked tile is marked");
+ok(now.skin === "aurora" && now.world === "indigo_cyan", `orb and painted world swap in (${now.skin}, ${now.world})`);
+ok(await page.evaluate(() => UI.trailColor() === "#FFE58A" && Look.ringCol("outer", "x") === "#FFD34D" && Look.ringCol("inner", "x") === "#FFFFFF"), "world's trail and ring colours in use");
+ok(await page.locator('#lk-skins button.on[data-look="aurora"]').count() === 1, "picked tile is marked");
 await page.waitForTimeout(50);
 let sv = (await saved()).looks;
-ok(sv && sv.skin === "rose_pearl" && sv.world === "sunset_gold", "save remembers both");
+ok(sv && sv.skin === "aurora" && sv.world === "indigo_cyan", "save remembers both");
 await page.reload();
-await page.waitForFunction(() => Look.skinArtId === "rose_pearl" && Look.worldCol, null, { timeout: 5000 }).catch(() => {});
+await page.waitForFunction(() => Look.skinArtId === "aurora" && Look.worldCol, null, { timeout: 5000 }).catch(() => {});
 now = await ids2();
-ok(now.skin === "rose_pearl" && now.world === "sunset_gold", "after a reload the saved orb and world come back");
+ok(now.skin === "aurora" && now.world === "indigo_cyan", "after a reload the saved orb and world come back");
 
 // a broken picture keeps the current look
 await page.click("#btn-looks");
-await page.evaluate(async () => { const real = Look.artURL; Look.artURL = () => "assets/skins/missing.webp"; await UI.pickLook("skin", "ruby_fire"); Look.artURL = real; });
+await page.evaluate(async () => { const real = Look.artURL; Look.artURL = () => "assets/catalog/skins/missing.webp"; await UI.pickLook("skin", "ruby_fire"); Look.artURL = real; });
 now = await ids2();
 ok(now.skin === "" && await page.evaluate(() => Look.skinArt === null), `a picture that fails to load falls back to the procedural orb, never a blank one (${now.skin || "procedural"})`);
 
@@ -128,11 +148,11 @@ const pg2 = await ctx.newPage();
 pg2.on("pageerror", e => errors.push(e.message));
 await pg2.addInitScript(raw => { if (!sessionStorage.seeded) { sessionStorage.seeded = "1"; localStorage.setItem("orbitRush.save.v1", raw); } }, JSON.stringify(oldSave));
 await pg2.goto(url); await pg2.waitForFunction(() => typeof UI === "object");
-const old = await pg2.evaluate(() => ({ skin: S.looks.skin, peak: S.looks.peak, has: Looks.has("skin", "tiger_eye"), starter: Looks.has("skin", "ruby_fire"), gift: S.gift.n }));
+const old = await pg2.evaluate(() => ({ skin: S.looks.skin, peak: S.looks.peak, has: Looks.has("skin", "tiger_eye"), starter: Looks.has("skin", "obsidian_gold") && Looks.has("skin", "lava_magma"), gift: S.gift.n }));
 ok(old.skin === "tiger_eye" && old.has && old.starter && old.peak >= 4 && old.gift === 0, "an old save keeps its chosen orb, gets starter looks and a fresh gift calendar");
 
-// a run with a painted orb and a code world renders without errors
-await pg2.evaluate(() => { S.looks.peak = 100; return Promise.all([UI.pickLook("skin", "comet_ice"), UI.pickLook("world", "ice_fire")]); });
+// a run with a catalog orb and a catalog world renders without errors
+await pg2.evaluate(() => { S.looks.peak = 100; return Promise.all([UI.pickLook("skin", "lava_magma"), UI.pickLook("world", "magenta_gold")]); });
 await pg2.evaluate(() => { UI.showScreen(null); Game.startRun(); });
 await pg2.waitForTimeout(400);
 ok(errors.length === 0, `no page errors${errors.length ? ": " + errors.join(" | ") : ""}`);

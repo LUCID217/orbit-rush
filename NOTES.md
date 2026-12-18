@@ -155,3 +155,9 @@ Web ads ship switched off. In this order, then set `CONFIG.WEB_ADS_ENABLED: true
 - Daily gift: `S.gift {day,n}`, calendar advances per claim, never resets.
 - Ideas: painted world art could return as extras later (files still in www/assets/worlds, unused); tune `LOOK_LVL_*` after seeing real level pacing.
 - Headless Chromium p95 frame work 4.2 ms at 390x844 (software renderer); measure on a device.
+
+## 2026-12-19 catalog looks (report 032)
+- LOOKS = `www/assets/catalog`: 21 orbs, 17 painted worlds (ring + trail colours from `worlds.json`), mirrored in `LOOK_SKINS`/`LOOK_WORLDS`; `tools/test-looks.mjs` checks they match. Code worlds retired.
+- New-player default world `violet_magenta_gold`, always open (`LOOK_LVL_WORLD[0]=0`); `Looks.lvl` returns -1 for ids not in the catalog.
+- Thumbs: rerun `python3 -I tools/build-catalog-thumbs.py` after the catalog changes.
+- Old `www/assets/skins` and `www/assets/worlds` are unused now (see report 032 Ideas).

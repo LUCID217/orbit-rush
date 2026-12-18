@@ -86,8 +86,9 @@ ok(KEY === "orbitRush.save.v1", `SAVE_KEY is unchanged (${KEY})`);
   ok(loaded.saveCount === 0, "…and its save counter counts as 0");
   const keys = Object.keys(loaded).filter(k => !(k in old));
   // 2026-12-18: LOOKS added `looks` (painted orb/world); an old save gets the default (classic look)
-  ok(keys.length === 2 && keys.includes("saveCount") && keys.includes("looks"), `…and the only new fields are saveCount and looks (${keys.join(", ")})`);
-  ok(JSON.stringify(loaded.looks) === JSON.stringify({ skin: "", world: "" }), "…and its looks are the classic default");
+  // 2026-12-18 (5x5): `gift` (daily gift calendar) too
+  ok(keys.length === 3 && keys.includes("saveCount") && keys.includes("looks") && keys.includes("gift"), `…and the only new fields are saveCount, looks and gift (${keys.join(", ")})`);
+  ok(loaded.looks.skin === "" && loaded.looks.world === "" && loaded.looks.have.length === 0 && loaded.looks.peak >= 4 && loaded.gift.n === 0, "…and its looks are the classic default with starter unlocks and a fresh gift calendar");
   // and once booted on it, the first write keeps the progress and starts counting
   const r2 = boot(local);
   const stored = JSON.parse(local.get(KEY));

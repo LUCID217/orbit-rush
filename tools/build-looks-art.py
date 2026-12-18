@@ -32,3 +32,14 @@ for wid, f in worlds:
         im.save(f'{out}/worlds/{wid}.webp','WEBP',quality=q,method=6)
         if os.path.getsize(f'{out}/worlds/{wid}.webp') <= 205_000: break
     im.resize((144,256),Image.LANCZOS).save(f'{out}/worlds/{wid}_thumb.webp','WEBP',quality=78,method=6)
+
+# 5x5: the 24th painted orb is a rose-pink recolour of pearl_moonlight (hue shift + a little saturation, alpha kept)
+def recolour(src_id, dst_id, hue_deg, sat=1.5, val=1.0):
+    im = Image.open(f'{out}/skins/{src_id}.webp').convert('RGBA'); a = im.split()[-1]
+    h, s_, v = im.convert('RGB').convert('HSV').split()
+    h = h.point([(i + round(hue_deg / 360 * 255)) % 256 for i in range(256)])
+    s_ = s_.point([min(255, round(i * sat + (28 if i < 60 else 0))) for i in range(256)])
+    v = v.point([min(255, round(i * val)) for i in range(256)])
+    rgb = Image.merge('HSV', (h, s_, v)).convert('RGB'); rgb.putalpha(a)
+    rgb.save(f'{out}/skins/{dst_id}.webp', 'WEBP', quality=84, method=6)
+recolour('pearl_moonlight', 'rose_pearl', 300)

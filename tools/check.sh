@@ -15,7 +15,7 @@ node tools/test-save.mjs
 node tools/test-shot.mjs
 # Brief 008: ads wait for consent, interstitials capped per session, back = Home on game over.
 node tools/test-ads.mjs
-# Brief 009: no per-frame gradient allocation.
+# Brief 009 (+ premium look 2026-12-18): no per-frame gradient or canvas allocation.
 node tools/test-render.mjs
 # Brief 016: coin packs granted before consumed; unacknowledged Remove Ads acknowledged at boot.
 node tools/test-billing.mjs
@@ -26,3 +26,6 @@ node tools/test-resume.mjs
 node tools/test-layout.mjs
 # Brief 021: web ads (H5 Games Ads): consent first, same cap/grace/cadence, reward only on adViewed, no ads in the app.
 node tools/test-web-ads.mjs
+# Premium look (2026-12-18): pooled effects (no new objects after warm-up), frame work under budget
+# at 390x844 DPR 3 and an idle-capped menu in real Chromium (that part skipped without Playwright).
+node tools/test-look.mjs

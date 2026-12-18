@@ -5,7 +5,7 @@
 <!-- viewport-fit=cover → we can read safe-area insets on notched phones.
      user-scalable=no + touch-action:none kills double-tap zoom & 300ms delay. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#2f6bff">
+<meta name="theme-color" content="#050818">
 <title>Orbit Rush</title>
 <!-- Add to Home Screen / browser Install (light: manifest + icons, no service worker). -->
 <link rel="manifest" href="/manifest.webmanifest">
@@ -19,7 +19,9 @@
 <meta name="application-name" content="Orbit Rush">
 <style>
 /* ═══════════════════════════════════════════════════════════════════════
-   ORBIT RUSH — styles. Dark, high-contrast, thumb-sized touch targets.
+   ORBIT RUSH — styles. Premium look (2026-12-18): deep navy space, electric
+   cyan + hot magenta neon, luxury gold; glass panels with thin gold borders.
+   Thumb-sized touch targets. Blur only on small panels, never full-screen.
    ═══════════════════════════════════════════════════════════════════════ */
 :root{
   /* Safe-area insets (0 on non-notched devices / desktop browsers). */
@@ -28,15 +30,21 @@
   /* Height reserved for the AdMob banner; set from JS when a banner shows
      so no UI or gameplay-critical info ever sits behind the ad. */
   --banner-h: 0px;
-  --ink:#ffffff; --dim:#e4e8ffd9; --accent:#ffd23f; --accent2:#ff3ea5;
-  --panel:#3a1f9ef0; --btn:#ffffff2e; --deep:#24107a;   /* deep = outlines/shadows */
+  --ink:#ffffff; --dim:#c9d6ffcc; --accent:#ffd23f; --accent2:#ff2bd6;
+  --cyan:#22e6ff; --magenta:#ff2bd6; --gold:#ffcf4a; --gold2:#e0a12a;
+  --navy:#050818; --navy2:#0b1033;
+  --panel:#0b1033e6; --btn:#ffffff14; --deep:#02030c;   /* deep = outlines/shadows */
+  --glass:linear-gradient(180deg,#ffffff17,#ffffff06);
+  --goldline:#f2c75c99;
+  --goldtext:linear-gradient(180deg,#fff8dc 0%,#ffe08a 34%,#f0b232 56%,#c9861a 74%,#ffe9a8 100%);
+  --font:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
   position:fixed; inset:0; overflow:hidden;
-  background:#2f6bff; color:var(--ink);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--navy); color:var(--ink);
+  font-family:var(--font);
   touch-action:none;                 /* no browser gestures, no tap delay */
   user-select:none;-webkit-user-select:none;
   overscroll-behavior:none;
@@ -53,14 +61,16 @@ canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block}
    It is centred by the two auto margins below when there's room; when the
    content is taller, the info blocks (.fit: home missions, game-over card)
    give up height first and scroll inside, then the screen itself scrolls.
-   Never justify-content:center: it clips the top out of reach. */
+   Never justify-content:center: it clips the top out of reach.
+   The screen is a dark tint, not opaque: the canvas starfield shows through. */
 .screen{
   --gap:14px;
   position:absolute; inset:0; z-index:10;
   display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
   gap:var(--gap); padding:calc(var(--sat) + 16px) 22px calc(var(--sab) + var(--banner-h) + 16px);
-  background:linear-gradient(165deg,#3d74ffeb 0%,#7b3cffeb 55%,#ff4fa0eb 100%);
-  backdrop-filter:blur(2px);
+  background:radial-gradient(120% 60% at 50% 0%,#2a145a80 0%,#0000 60%),
+             radial-gradient(90% 50% at 50% 100%,#0e3a5a66 0%,#0000 70%),
+             linear-gradient(180deg,#050818b3 0%,#070b24cc 100%);
   text-align:center;
   overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y;
 }
@@ -69,103 +79,159 @@ canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block}
 .screen>*{flex-shrink:0}
 .screen>.fit{flex-shrink:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 .screen.hidden{display:none}
+
+/* Title: bold modern sans in a metallic gold gradient with a soft glow */
 h1.logo{
-  font-size:clamp(38px,11vw,64px); font-weight:900; letter-spacing:.04em;
-  color:#fff;                         /* chunky candy title: white + deep drop */
-  text-shadow:0 5px 0 var(--deep),0 0 28px #ffffff99;
+  font-size:clamp(38px,11vw,64px); font-weight:900; letter-spacing:.05em; line-height:1.02;
+  background:var(--goldtext); -webkit-background-clip:text; background-clip:text;
+  color:transparent; -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px 0 #4a2c00) drop-shadow(0 0 16px #ffc94a59);
   animation:logoFloat 3.2s ease-in-out infinite;   /* subtle live menu motion */
 }
-@keyframes logoFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
-.tag{color:var(--dim);font-size:15px;margin-top:-8px}
+@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.tag{color:#9feeff;font-size:13px;margin-top:-8px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  text-shadow:0 0 10px #22e6ff66}
 
+/* Buttons: springy press (fast squash down, bouncy release) */
 button{
   font:inherit; color:var(--ink); border:0; cursor:pointer;
   background:var(--btn); border-radius:14px;
   padding:14px 22px; min-height:52px; min-width:64px;  /* thumb-sized */
-  font-size:17px; font-weight:700;
-  transition:transform .08s;
+  font-size:17px; font-weight:800;
+  transition:transform .32s cubic-bezier(.3,1.9,.45,1), filter .2s;
 }
-button:active{transform:scale(.95)}
+button:active{transform:scale(.92);transition-duration:.06s;filter:brightness(1.25)}
+
+/* Glossy neon primary (PLAY / RESUME / PLAY AGAIN): neon gradient border,
+   gold outer rim, glow that breathes (opacity only) and a shine that sweeps. */
 button.primary{
-  background:linear-gradient(180deg,#ffe86b,#ffb01f); color:#5a2a00;
-  font-size:22px; padding:18px 54px; border-radius:18px;
-  box-shadow:0 6px 0 #c96a00,0 10px 28px #00000040;   /* chunky 3D press */
-  animation:pulseBtn 1.6s ease-in-out infinite;
+  position:relative; overflow:hidden; isolation:isolate;
+  background:linear-gradient(180deg,#2c1b78 0%,#140c44 55%,#0b0730 100%) padding-box,
+             linear-gradient(90deg,#22e6ff,#8a5cff 50%,#ff2bd6) border-box;
+  border:3px solid transparent; color:#fff;
+  font-size:26px; font-weight:900; letter-spacing:.12em; padding:16px 58px; border-radius:22px;
+  text-shadow:0 0 14px #22e6ffcc,0 2px 0 #000;
+  outline:2px solid #e8b54acc; outline-offset:3px;
+  box-shadow:0 0 22px #22e6ff59,0 0 38px #ff2bd640,inset 0 1px 0 #ffffff55,inset 0 -8px 18px #ff2bd633;
 }
+button.primary::before{   /* glossy top highlight */
+  content:""; position:absolute; left:6%; right:6%; top:3px; height:42%; border-radius:16px 16px 40% 40%;
+  background:linear-gradient(180deg,#ffffff40,#ffffff00); z-index:-1; pointer-events:none;
+}
+button.primary::after{    /* shine sweep */
+  content:""; position:absolute; top:-20%; bottom:-20%; width:34%; left:-50%;
+  background:linear-gradient(100deg,#fff0 0%,#ffffff55 50%,#fff0 100%);
+  transform:skewX(-18deg); animation:shine 3.4s ease-in-out infinite; pointer-events:none;
+}
+#btn-retry{font-size:20px;letter-spacing:.06em;padding:14px 30px;max-width:92vw}
+@keyframes shine{0%,62%{left:-50%}100%{left:130%}}
 @keyframes pulseBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-button.ad{background:linear-gradient(180deg,#ff7ac0,#ff3ea5);color:#fff;box-shadow:0 5px 0 #b3166d}
-button.ghostbtn{background:#ffffff2e;box-shadow:0 4px 0 #00000026}
+button.ad{background:linear-gradient(180deg,#ff4fd8,#b0129a);color:#fff;
+  box-shadow:0 0 18px #ff2bd666,inset 0 1px 0 #ffffff66;border:1px solid #ffb3f0aa}
+button.ghostbtn{background:var(--glass);border:1px solid #9feeff40;
+  box-shadow:inset 0 1px 0 #ffffff1f,0 4px 14px #0006}
 button:disabled{opacity:.35; animation:none}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 
+/* Glass panel: semi-transparent, small blur, thin gold border */
+.glass{background:var(--glass);border:1px solid var(--goldline);border-radius:16px;
+  box-shadow:inset 0 1px 0 #ffffff26,0 10px 26px #0009;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body.lofx .glass,body.lofx #crew,body.lofx .toast{-webkit-backdrop-filter:none;backdrop-filter:none;background:#0b1033f0}
+body.lofx h1.logo,body.lofx button.primary::after{animation:none}
+
+/* Home stat cards */
+.statcards{display:flex;gap:8px;width:min(360px,90vw)}
+.stat{flex:1 1 0;min-width:0;padding:8px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.stat small{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#9feeff}
+.stat b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.stat.streak{border-color:#ff9a3caa;box-shadow:inset 0 0 18px #ff5a1f33,0 0 18px #ff7a1f33,0 10px 26px #0009}
+.stat.streak b{background:var(--goldtext);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.flame{display:inline-block;font-style:normal;-webkit-text-fill-color:initial;margin-left:2px;
+  animation:flick .5s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes flick{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.15) rotate(4deg)}}
+.xpcard{width:min(360px,90vw);padding:9px 12px 10px}
+.xpcard .xplabel{margin:0 0 5px;font-size:12px}
+.xpcard .xplabel b{color:#fff}
+#s-rebirth{color:#d6b8ff;font-weight:800}
 .statline{color:var(--dim);font-size:14px;font-weight:600}
 .statline b{color:var(--ink)}
-.bigscore{font-size:clamp(52px,18vw,96px);font-weight:900;line-height:1;text-shadow:0 5px 0 var(--deep)}
-.newbest{color:#ffe86b;text-shadow:0 3px 0 var(--deep);font-weight:900;letter-spacing:.12em;animation:pulseBtn 1s infinite}
+.bigscore{font-size:clamp(52px,18vw,96px);font-weight:900;line-height:1;
+  background:var(--goldtext);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 4px 0 #3a2200) drop-shadow(0 0 20px #ffc94a55)}
+.newbest{color:#ffe86b;text-shadow:0 0 14px #ffc94a,0 2px 0 var(--deep);font-weight:900;letter-spacing:.12em;animation:pulseBtn 1s infinite}
 
 /* game-over: headline + carried-over progress card */
-.headline{font-size:clamp(22px,7vw,30px);font-weight:900;color:#ffe86b;text-shadow:0 3px 0 var(--deep);
+.headline{font-size:clamp(22px,7vw,30px);font-weight:900;color:#fff;letter-spacing:.03em;
+  text-shadow:0 0 16px #ff2bd6,0 0 4px #ff2bd6,0 2px 0 var(--deep);
   animation:pulseBtn 1.2s ease-in-out infinite;max-width:92vw}
-.headline.calm{color:#fff;animation:none}
+.headline.calm{color:#dff9ff;text-shadow:0 0 14px #22e6ff88,0 2px 0 var(--deep);animation:none}
 #over{--gap:11px}
-.carry{width:min(340px,88vw);background:#00000024;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.carry{width:min(340px,88vw);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .carryrow{display:flex;justify-content:space-between;font-size:14px;font-weight:800}
 .mission .up{color:#3dffb4;font-weight:900;margin-left:4px}
 
-/* XP bar (start + game-over screens) */
+/* XP bar (start + game-over screens): gold fill in a dark glass track */
 .xpwrap{width:min(320px,80vw)}
-.xpbar{height:10px;background:#00000030;border-radius:6px;overflow:hidden}
+.xpbar{height:10px;background:#00000066;border-radius:6px;overflow:hidden;box-shadow:inset 0 0 0 1px #f2c75c40}
 .xpbar>i{display:block;height:100%;width:0%;border-radius:6px;
-  background:linear-gradient(90deg,#ffe86b,#ff9f1c);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  background:linear-gradient(90deg,#c9861a,#ffd76a 70%,#fff3c4);box-shadow:0 0 10px #ffc94a99;
+  transition:width .5s cubic-bezier(.2,.8,.2,1)}
 .xplabel{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:4px}
 
 /* Ghost bar: last run vs best */
-.ghost{position:relative;width:min(320px,80vw);height:14px;background:#00000030;border-radius:7px}
-.ghost>i.you{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:#ffd23f}
-.ghost>i.mark{position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff;border-radius:2px}
+.ghost{position:relative;width:min(320px,80vw);height:14px;background:#00000066;border-radius:7px;box-shadow:inset 0 0 0 1px #f2c75c40}
+.ghost>i.you{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,#c9861a,#ffd76a);box-shadow:0 0 10px #ffc94a88}
+.ghost>i.mark{position:absolute;top:-3px;bottom:-3px;width:3px;background:#22e6ff;border-radius:2px;box-shadow:0 0 8px #22e6ff}
 .ghost>span{position:absolute;right:6px;top:-18px;font-size:11px;color:var(--dim)}
 
-/* Missions */
+/* Missions: framed as challenges (glass rows, gold accent, glow when done) */
 .missions{display:flex;flex-direction:column;gap:6px;width:min(340px,86vw)}
-.mission{display:flex;align-items:center;gap:10px;background:#ffffff26;border-radius:12px;
-  padding:9px 12px;font-size:13px;text-align:left}
+.mission{display:flex;align-items:center;gap:10px;background:var(--glass);border:1px solid #9feeff26;
+  border-left:3px solid var(--gold);border-radius:12px;padding:9px 12px;font-size:13px;text-align:left;
+  box-shadow:inset 0 1px 0 #ffffff14}
 .mission .mprog{margin-left:auto;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
-.mission.done{background:#ffd23f55}
-.mission.done .mprog{color:var(--accent)}
+.mission.done{background:linear-gradient(90deg,#ffcf4a40,#ffcf4a12);border-color:#ffcf4a99;box-shadow:0 0 14px #ffcf4a40}
+.mission.done .mprog{color:var(--gold)}
 
-/* Unlocks browser */
+/* Shop: gold-framed tiles that glow like display cases */
 #unlocks .tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:94vw}
-#unlocks .tabs button{padding:10px 14px;min-height:44px;min-width:0;font-size:14px}
-#unlocks .tabs button.on{background:#ffd23f;color:#5a2a00}
+#unlocks .tabs button{padding:10px 14px;min-height:44px;min-width:0;font-size:14px;background:var(--glass);
+  border:1px solid #9feeff33}
+#unlocks .tabs button.on{background:linear-gradient(180deg,#ffe48a,#e0a12a);color:#3a2200;border-color:#fff3c4;
+  box-shadow:0 0 16px #ffc94a77}
+.shopstats{padding:8px 16px}
 .grid{display:grid;grid-template-columns:repeat(4,64px);gap:10px;max-height:44vh;
-  overflow-y:auto;padding:6px;touch-action:pan-y}
-.cell{width:64px;height:64px;border-radius:14px;border:2px solid #ffffff55;position:relative;
-  display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
-.cell.eq{border-color:#fff;box-shadow:0 0 0 3px #ffd23f,0 0 16px #ffd23faa}
+  overflow-y:auto;padding:8px;touch-action:pan-y}
+.cell{width:64px;height:64px;border-radius:14px;border:1.5px solid #e8b54a88;position:relative;
+  display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;
+  box-shadow:inset 0 0 0 2px #00000059,inset 0 8px 14px #ffffff26,0 6px 14px #0008}
+.cell.eq{border-color:#fff3c4;box-shadow:0 0 0 2px #ffcf4a,0 0 18px #ffcf4acc,inset 0 8px 14px #ffffff33}
 .cell.lock{opacity:.42}
 .cell .cost{position:absolute;bottom:3px;left:0;right:0;font-size:9px;color:#fff;text-shadow:0 1px 2px #000}
-.cell .badge{position:absolute;top:-6px;right:-6px;background:var(--accent2);color:#fff;
-  font-size:8px;font-weight:900;padding:2px 5px;border-radius:8px;letter-spacing:.05em;
+.cell .badge{position:absolute;top:-6px;right:-6px;background:var(--magenta);color:#fff;
+  font-size:8px;font-weight:900;padding:2px 5px;border-radius:8px;letter-spacing:.05em;box-shadow:0 0 10px #ff2bd6;
   animation:pulseBtn 1.2s infinite}
-.cell.arm{border-color:#ffc94d;box-shadow:0 0 14px #ffc94daa;animation:pulseBtn .7s infinite}
+.cell.arm{border-color:#ffcf4a;box-shadow:0 0 16px #ffcf4acc;animation:pulseBtn .7s infinite}
 .packrow{display:flex;align-items:center;justify-content:space-between;gap:10px;
   width:100%;min-height:54px;padding:10px 16px;font-size:14px;text-align:left;
-  background:#ffffff26;border-radius:12px}
-.packrow b{text-align:right;color:#ffe86b;font-size:13px;line-height:1.25}
+  background:var(--glass);border:1px solid var(--goldline);border-radius:12px}
+.packrow b{text-align:right;color:var(--gold);font-size:13px;line-height:1.25}
 .packrow small{color:var(--dim);font-weight:400}
-#shop-dot{color:var(--accent2);font-size:22px;line-height:0;vertical-align:middle;margin-left:4px}
+#shop-dot{color:var(--magenta);font-size:22px;line-height:0;vertical-align:middle;margin-left:4px;text-shadow:0 0 8px #ff2bd6}
 
 /* Toast banners (level-up, unlock, streak, milestone) */
 #toasts{position:absolute;top:calc(var(--sat) + 112px);   /* below the in-game score + combo */
   left:0;right:0;z-index:30;
   display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 .toast{
-  background:var(--panel);border:1px solid #ffffff2a;border-radius:14px;
+  background:linear-gradient(180deg,#141a4aee,#0a0e30ee);border:1px solid var(--goldline);border-radius:14px;
   padding:10px 20px;font-weight:800;font-size:16px;
   animation:toastIn .35s cubic-bezier(.2,1.4,.4,1), toastOut .4s ease-in 2.6s forwards;
-  box-shadow:0 8px 30px #00000088;
+  box-shadow:0 0 18px #ffc94a33,0 8px 30px #000a;
 }
-.toast.big{font-size:20px;padding:14px 26px}
+.toast.big{font-size:20px;padding:14px 26px;color:#fff3c4;text-shadow:0 0 12px #ffc94a}
 @keyframes toastIn{from{transform:translateY(-30px) scale(.8);opacity:0}}
 @keyframes toastOut{to{transform:translateY(-16px);opacity:0}}
 
@@ -173,37 +239,39 @@ button:disabled{opacity:.35; animation:none}
 #lvlfx{position:absolute;inset:0;z-index:25;pointer-events:none;display:none;
   align-items:center;justify-content:center}
 #lvlfx.on{display:flex;animation:lvlFlash .9s ease-out}
-#lvlfx .num{font-size:clamp(70px,26vw,150px);font-weight:900;color:#fff;
-  text-shadow:0 6px 0 var(--deep),0 0 40px #ffd23f;
+#lvlfx .num{font-size:clamp(70px,26vw,150px);font-weight:900;
+  background:var(--goldtext);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 5px 0 #3a2200) drop-shadow(0 0 30px #ffc94a);
   animation:lvlRise 1.1s cubic-bezier(.2,.9,.3,1) forwards}
-@keyframes lvlFlash{0%{background:#ffd23f66}100%{background:transparent}}
+@keyframes lvlFlash{0%{background:radial-gradient(circle,#ffcf4a55,#ff2bd61a 60%,#0000)}100%{background:transparent}}
 @keyframes lvlRise{0%{transform:translateY(50px) scale(.5);opacity:0}
   30%{opacity:1}100%{transform:translateY(-40px) scale(1.15);opacity:0}}
 
-/* In-game pause button */
+/* In-game pause button: small glass disc */
 #btn-pause{position:absolute;top:calc(var(--sat) + 10px);right:12px;z-index:5;
   width:46px;height:46px;min-width:46px;min-height:46px;padding:0;border-radius:50%;
-  background:#ffffff33;font-size:18px;display:none;box-shadow:0 4px 0 #00000026}
+  background:#0b103399;border:1px solid var(--goldline);font-size:16px;display:none;
+  box-shadow:inset 0 1px 0 #ffffff26,0 0 12px #22e6ff33}
 
 /* Optional email invite (web build only). A small sheet over the bottom of
    the game-over screen, shown after a new best or a LEGENDARY run. It never
    blocks the retry button and closes by itself when a new run starts. */
 #crew{position:absolute;left:50%;bottom:calc(var(--sab) + var(--banner-h) + 12px);z-index:12;
   width:min(380px,calc(100vw - 24px));transform:translateX(-50%);
-  background:#1d0f5e;border:1px solid #ffffff33;border-radius:18px;padding:14px 14px 12px;
-  box-shadow:0 14px 40px #00000080;text-align:left;
+  background:linear-gradient(180deg,#141a4af2,#0a0e30f2);border:1px solid var(--goldline);border-radius:18px;padding:14px 14px 12px;
+  box-shadow:0 14px 40px #000a;text-align:left;
   touch-action:manipulation;user-select:text;-webkit-user-select:text;
   animation:crewIn .38s cubic-bezier(.2,1.2,.4,1)}
 @keyframes crewIn{from{transform:translate(-50%,40px);opacity:0}}
-#crew h3{font-size:16px;font-weight:900;line-height:1.25;color:#ffe86b;padding-right:30px}
+#crew h3{font-size:16px;font-weight:900;line-height:1.25;color:var(--gold);padding-right:30px}
 #crew p{font-size:13px;color:var(--dim);margin:4px 0 10px;line-height:1.35}
 #crew form{display:flex;gap:8px}
 #crew input[type=email]{flex:1;min-width:0;height:46px;border-radius:12px;border:2px solid #ffffff40;
   background:#ffffff1a;color:#fff;font:inherit;font-size:16px;padding:0 12px;outline:none}
-#crew input[type=email]:focus{border-color:#ffe86b}
+#crew input[type=email]:focus{border-color:var(--gold)}
 #crew input::placeholder{color:#ffffff80}
 #crew button.go{min-height:46px;padding:0 16px;font-size:15px;border-radius:12px;
-  background:linear-gradient(180deg,#ffe86b,#ffb01f);color:#5a2a00;box-shadow:0 4px 0 #c96a00;white-space:nowrap}
+  background:linear-gradient(180deg,#ffe48a,#e0a12a);color:#3a2200;box-shadow:0 0 12px #ffc94a66;white-space:nowrap}
 #crew .x{position:absolute;top:6px;right:6px;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;
   background:transparent;font-size:20px;color:#ffffffb0;border-radius:50%}
 #crew .fine{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;font-size:11px;color:#ffffffa0}
@@ -220,10 +288,13 @@ button:disabled{opacity:.35; animation:none}
   .screen{--gap:7px;padding-top:calc(var(--sat) + 10px);padding-bottom:calc(var(--sab) + var(--banner-h) + 10px)}
   #over{--gap:6px}
   h1.logo{font-size:clamp(28px,6vh,48px)}
-  .tag{margin-top:-3px;font-size:13px}
+  .tag{margin-top:-3px;font-size:11px}
   .statline{font-size:13px}
+  .stat{padding:5px 4px 6px}
+  .stat b{font-size:17px}
+  .xpcard{padding:6px 10px 7px}
   button{min-height:48px;padding:10px 16px;font-size:15px}
-  button.primary{font-size:19px;padding:12px 40px}
+  button.primary{font-size:21px;padding:10px 42px}
   .row{gap:8px}
   #over .row button{flex:1 1 0;min-width:0;max-width:150px;padding:8px 6px;font-size:14px}
   .bigscore{font-size:clamp(36px,9vh,64px)}
@@ -231,6 +302,9 @@ button:disabled{opacity:.35; animation:none}
   .mission{padding:6px 10px;font-size:12px}
   .missions{gap:5px}
   .carry{padding:8px 10px;gap:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  h1.logo,button.primary::after,.flame,.headline,.newbest,.cell .badge{animation:none}
 }
 
 /* small util */
@@ -249,10 +323,13 @@ button:disabled{opacity:.35; animation:none}
 <div class="screen" id="start">
   <h1 class="logo">ORBIT RUSH</h1>
   <div class="tag" data-i18n="tagline">tap to release · land in the next ring</div>
-  <div class="statline"><span data-i18n="best">BEST</span> <b id="s-best">0</b> · <span data-i18n="streak">STREAK</span> <b id="s-streak">0</b>🔥 · <b id="s-rebirth"></b></div>
-  <div class="statline">🪙 <b id="s-coins">0</b> <span data-i18n="coins">coins</span></div>
-  <div class="xpwrap">
-    <div class="xplabel"><span><span data-i18n="lvl">LVL</span> <b id="s-level">1</b></span><span id="s-xptext">0 / 100 XP</span></div>
+  <div class="statcards">
+    <div class="glass stat"><small data-i18n="best">BEST</small><b id="s-best">0</b></div>
+    <div class="glass stat streak"><small data-i18n="streak">STREAK</small><b><span id="s-streak">0</span><i class="flame">🔥</i></b></div>
+    <div class="glass stat"><small data-i18n="coins">coins</small><b>🪙 <span id="s-coins">0</span></b></div>
+  </div>
+  <div class="glass xpcard">
+    <div class="xplabel"><span><span data-i18n="lvl">LVL</span> <b id="s-level">1</b> · <span id="s-rebirth"></span></span><span id="s-xptext">0 / 100 XP</span></div>
     <div class="xpbar"><i id="s-xpfill"></i></div>
   </div>
   <button class="primary" id="btn-play" data-i18n="play">PLAY</button>
@@ -281,7 +358,7 @@ button:disabled{opacity:.35; animation:none}
   </div>
   <button class="primary" id="btn-retry" data-i18n="play_again">TAP TO PLAY AGAIN</button>
   <!-- progress that carries over: a loss still moves you forward -->
-  <div class="carry fit">
+  <div class="carry glass fit">
     <div class="carryrow"><span id="o-xp"></span><span id="o-coins"></span></div>
     <div class="xpwrap" style="width:100%">
       <div class="xplabel"><span><span data-i18n="lvl">LVL</span> <b id="o-level">1</b></span><span id="o-xptext"></span></div>
@@ -319,7 +396,7 @@ button:disabled{opacity:.35; animation:none}
 <!-- ── SHOP SCREEN ──────────────────────────────────────────────────── -->
 <div class="screen hidden" id="unlocks">
   <h1 class="logo" style="font-size:30px" data-i18n="shop_title">SHOP</h1>
-  <div class="statline">🪙 <b id="u-coins">0</b> · <span data-i18n="lifetime_xp">lifetime XP</span> <b id="u-xp">0</b></div>
+  <div class="statline glass shopstats">🪙 <b id="u-coins">0</b> · <span data-i18n="lifetime_xp">lifetime XP</span> <b id="u-xp">0</b></div>
   <div class="tabs">
     <button data-tab="trail" class="on" data-i18n="tab_colors">Colors</button>
     <button data-tab="skin" data-i18n="tab_skins">Skins</button>
@@ -507,8 +584,27 @@ const CONFIG = {
   IAP_GRANTED_MAX: 200,         // purchase tokens remembered in the save (S.iapGranted) so a coin pack is never paid twice
 
   /* ── PERFORMANCE / FX ─────────────────────────────────────────────── */
-  DPR_CAP: 2,                   // cap devicePixelRatio for cheap GPUs
-  PARTICLE_POOL: 160,           // fixed pool, zero per-frame allocation
+  DPR_CAP: 3,                   // cap devicePixelRatio (the LOOK_TIERS step it down on weak phones)
+  PARTICLE_POOL: 320,           // fixed pool, zero per-frame allocation
+
+  /* ── LOOK (premium presentation, 2026-12-18). Pure presentation: none
+        of these touch hits, scoring, odds or difficulty. ────────────── */
+  LOOK_TIERS: [                 // ETSAO-style steps: effect density + canvas pixel ratio
+    { density:1,    dpr:3   },  // full
+    { density:0.6,  dpr:2   },  // a phone that misses its frame budget steps down…
+    { density:0.35, dpr:1.5 },  // …to here at most (also drops ring inner glow, trail motes, text glow)
+  ],
+  LOOK_WINDOW: 30,              // frames per frame-time window (sampled during a run only)
+  LOOK_STEP_DOWN_AT: 1.3,       // window p90 over budget×this…
+  LOOK_STEP_DOWN_WINDOWS: 2,    // …this many windows in a row → one tier down
+  LOOK_STEP_UP_AT: 1.08,        // p90 under budget×this…
+  LOOK_STEP_UP_WINDOWS: 10,     // …this many windows in a row → one tier up
+  LOOK_IDLE_FPS: 30,            // menus with nothing moving: frame cap (saves battery and heat)
+  LOOK_IDLE_AFTER_MS: 1500,     // …once nothing has been touched for this long
+  LOOK_SPRITE_CACHE: 48,        // baked sprites kept per kind (glow, haze, ring glow, orb)
+  LOOK_BG_RES: 0.75,            // backdrop bake size vs the view (it's all soft light)
+  LOOK_FLARES: 8,               // pooled landing flares
+  LOOK_INTENSITY_RINGS: 40,     // rings in a run to reach full background heat
   SHAKE_MAX: 9,                 // px screen shake at full strength
   VIRTUAL_W: 480,               // design width; world scales to real width
   VIRTUAL_MIN_H: 720,           // min visible height (landscape/tablet fit)
@@ -1288,7 +1384,7 @@ const Missions={
    ring-shatter effect on PERFECT hits).
    ═══════════════════════════════════════════════════════════════════════ */
 const Particles={
-  pool:[], n:0,
+  pool:[], n:0, live:0,
   init(){
     for(let i=0;i<CONFIG.PARTICLE_POOL;i++)
       this.pool.push({on:false,kind:0,x:0,y:0,vx:0,vy:0,life:0,maxLife:1,size:2,rot:0,vr:0,arc:0,r:0,color:"#fff"});
@@ -1304,8 +1400,20 @@ const Particles={
       }
     }
   },
+  /* presentation-only spawn (Look effects): Look's own PRNG, never Math.random */
+  emit(kind,x,y,vx,vy,life,size,color){
+    for(let i=0;i<this.pool.length;i++){
+      const p=this.pool[i];
+      if(!p.on){
+        p.on=true;p.kind=kind;p.x=x;p.y=y;p.vx=vx;p.vy=vy;
+        p.life=life;p.maxLife=life;p.size=size;p.color=color;
+        p.r=0;p.arc=0;p.rot=Look.rr(0,TAU);p.vr=Look.rr(-6,6);
+        return;
+      }
+    }
+  },
   burst(x,y,color,n,speed){
-    const count=Game.lowFX()?Math.ceil(n/2):n;
+    const count=Look.dense(Game.lowFX()?Math.ceil(n/2):n);
     for(let i=0;i<count;i++){
       const a=rand(0,TAU), s=rand(speed*0.3,speed);
       this.spawn(0,x,y,Math.cos(a)*s,Math.sin(a)*s,rand(0.3,0.7),rand(1.5,3.5),color);
@@ -1343,7 +1451,7 @@ const Particles={
       case "confetti":   // multicolor scatter
         for(let i=0;i<(Game.lowFX()?9:16);i++){
           const a=rand(0,TAU), s=rand(70,240);
-          this.spawn(0,x,y,Math.cos(a)*s,Math.sin(a)*s,rand(0.4,0.8),rand(2,4),`hsl(${rand(0,360)} 90% 65%)`);
+          this.spawn(i%2?2:0,x,y,Math.cos(a)*s,Math.sin(a)*s,rand(0.4,0.8),rand(2,4),CONFETTI[Math.floor(rand(0,CONFETTI.length))%CONFETTI.length]);
         }
         break;
       case "quake":      // shatter + heavy shake + white flash sparks
@@ -1356,30 +1464,42 @@ const Particles={
     }
   },
   update(dt){
+    let live=0;
     for(let i=0;i<this.pool.length;i++){
       const p=this.pool[i];
       if(!p.on) continue;
       p.life-=dt;
       if(p.life<=0){p.on=false;continue;}
+      live++;
       p.x+=p.vx*dt; p.y+=p.vy*dt;
       p.vx*=0.985; p.vy*=0.985;
       p.rot+=p.vr*dt;
     }
+    this.live=live;
   },
+  /* additive light: sparks and motes are baked glow sprites (no per-frame
+     gradients or blur), shards are small crystal diamonds, kind 1 arcs */
   draw(ctx,camY){
+    ctx.globalCompositeOperation="lighter";
     for(let i=0;i<this.pool.length;i++){
       const p=this.pool[i];
       if(!p.on) continue;
-      const a=p.life/p.maxLife;
+      const a=p.life/p.maxLife, y=p.y-camY;
       ctx.globalAlpha=a;
-      if(p.kind===0){
-        ctx.fillStyle=p.color;
-        ctx.beginPath(); ctx.arc(p.x,p.y-camY,p.size*a+0.5,0,TAU); ctx.fill();
+      if(p.kind===0||p.kind===3){
+        const sz=p.kind===0?p.size*a*3.4+2.5:p.size*a*2.6+1.5;
+        ctx.drawImage(Look.glow(p.color),p.x-sz,y-sz,sz*2,sz*2);
+      }else if(p.kind===2){
+        const L=p.size*2.3*(0.4+a*0.6)+1, W=L*0.42, c=Math.cos(p.rot), s=Math.sin(p.rot);
+        ctx.fillStyle=p.color; ctx.beginPath();
+        ctx.moveTo(p.x+c*L,y+s*L); ctx.lineTo(p.x-s*W,y+c*W); ctx.lineTo(p.x-c*L,y-s*L); ctx.lineTo(p.x+s*W,y-c*W);
+        ctx.closePath(); ctx.fill();
       }else{
         ctx.strokeStyle=p.color; ctx.lineWidth=3*a+1;
-        ctx.beginPath(); ctx.arc(p.x,p.y-camY,p.r,p.rot,p.rot+p.arc); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.x,y,p.r,p.rot,p.rot+p.arc); ctx.stroke();
       }
     }
+    ctx.globalCompositeOperation="source-over";
     ctx.globalAlpha=1;
   },
 };
@@ -1485,7 +1605,7 @@ const Game={
   dyingT:0,
 
   fx:{shake:0,chroma:0,hitstop:0,punch:0,scorePop:0,flash:0},
-  word:{txt:"",age:9,color:"#fff",size:44},   // big centre praise word
+  word:{txt:"",age:9,color:"#fff",size:44,gold:false},   // big centre praise word
   waves:[],                                   // pooled shockwave rings
   beatBestThisRun:false,
   peakCombo:1,                          // highest combo this run (COMBO_MAX = LEGENDARY)
@@ -1528,7 +1648,7 @@ const Game={
     if(!(cssW>0&&cssH>0)) return;
     this.cssW=cssW; this.cssH=cssH;
     // Cap DPR: cheap-GPU phones burn fill-rate fast; lowFX drops to 1.
-    this.dpr=S.lowFX?1:Math.min(window.devicePixelRatio||1,CONFIG.DPR_CAP);
+    this.dpr=Look.dpr();
     this.canvas.width=Math.round(cssW*this.dpr);
     this.canvas.height=Math.round(cssH*this.dpr);
     // Fit by width on phones (portrait), but never let the view get
@@ -1559,7 +1679,7 @@ const Game={
     this.stars=[];
     const n=this.lowFX()?36:80;
     for(let i=0;i<n;i++)
-      this.stars.push({x:rand(0,this.vw),y:rand(0,this.vh*1.5),s:rand(0.5,1.8),a:rand(0.15,0.7),p:rand(0.15,0.45)});
+      this.stars.push({x:rand(0,this.vw),y:rand(0,this.vh*1.5),s:rand(0.5,1.8),a:rand(0.15,0.7),p:rand(0.15,0.45),tw:1+hash01(i)*3});
   },
 
   /* ── difficulty: smooth continuous functions, clamped for playability.
@@ -1841,6 +1961,8 @@ const Game={
   /* ── main loop ──────────────────────────────────────────────────── */
   frame(t){
     requestAnimationFrame(tt=>this.frame(tt));
+    if(Look.capped(t)) return;             // idle menus: LOOK_IDLE_FPS (dt carries over)
+    Look.sample(t-this.lastT);             // frame-time tiers (during a run)
     let dt=(t-this.lastT)/1000; this.lastT=t;
     if(dt>0.1) dt=0.1;                     // tab-switch spike guard
     if(this.state==="paused") return;      // loop halted while paused
@@ -1854,6 +1976,7 @@ const Game={
   update(dt){
     const playing=this.state==="playing"||this.state==="dying";
     Particles.update(dt);
+    Look.update(dt);
     if(this.fx.shake>0) this.fx.shake=Math.max(0,this.fx.shake-dt*2.4);
     if(this.fx.chroma>0) this.fx.chroma=Math.max(0,this.fx.chroma-dt*1.6);
     Juice.update(dt);
@@ -1900,6 +2023,7 @@ const Game={
         }
       }
       // trail: short ring buffer of previous positions
+      if(d.mode==="fly") Look.trailMotes(d,UI.trailColor());
       d.trail.push(d.x,d.y);
       if(d.trail.length>26) d.trail.splice(0,2);
     }
@@ -1969,6 +2093,309 @@ function segPointDist(ax,ay,bx,by,cx,cy){
 <script>
 "use strict";
 /* ═══════════════════════════════════════════════════════════════════════
+   LOOK — premium presentation layer (2026-12-18). Pure presentation: it
+   never touches hits, scores, odds, saves or difficulty, and never calls
+   Math.random (it has its own PRNG, so seeded tests see the same game).
+   · Baked art: glows, ring inner-glow, crystal orbs and the deep-space
+     backdrop are painted ONCE into small offscreen canvases (no shadowBlur,
+     no per-frame gradients) and stamped with drawImage. Pre-warmed at boot
+     and when the player equips something, so first use never hitches.
+   · ETSAO-style tiers: frame times are sampled during a run; a phone that
+     can't hold its frame budget steps down effect density and canvas
+     resolution (LOOK_TIERS); it steps back up when there's headroom.
+   · Idle cap: menus run at LOOK_IDLE_FPS once nothing has been touched for
+     LOOK_IDLE_AFTER_MS, and jump to full rate on the next touch.
+   ═══════════════════════════════════════════════════════════════════════ */
+const PAL={navy:"#050818",cyan:"#22e6ff",magenta:"#ff2bd6",gold:"#ffcf4a",white:"#ffffff",violet:"#9b5cff",ember:"#ff7a1f",ice:"#d8ecff"};
+const CONFETTI=[PAL.gold,PAL.magenta,PAL.cyan,PAL.white,PAL.violet];
+const LIGHT={perfect:"#3dfc8a",hit:"#ffd54d",miss:"#ff5e4d"};   // traffic-light colours (fixed meaning)
+const LOOK_FONT='"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif';
+const Look={
+  tier:0, hz:60,
+  glowCache:new Map(), hazeCache:new Map(), innerCache:new Map(), orbCache:new Map(),
+  bg:null, bgFor:-1, bgW:0, bgH:0,
+  goldGrad:null, intensity:0,
+  lastInput:-1e9, lastDraw:0, alive:0,
+  win:null, wn:0, slow:0, calm:0,
+  seed:0x9e3779b9, flares:[],
+  DASH:[3,7], NODASH:[],
+  F40:"900 40px "+LOOK_FONT, F13:"900 13px "+LOOK_FONT, F11:"800 11px "+LOOK_FONT, F10:"800 10px "+LOOK_FONT, F15:"900 15px "+LOOK_FONT,
+
+  /* presentation PRNG (xorshift32): never disturbs Math.random */
+  rnd(){ let x=this.seed; x^=x<<13; x^=x>>>17; x^=x<<5; this.seed=x>>>0; return this.seed/4294967296; },
+  rr(a,b){ return a+(b-a)*this.rnd(); },
+  T(){ return CONFIG.LOOK_TIERS[Math.min(this.tier,CONFIG.LOOK_TIERS.length-1)]; },
+  /* particle count scaled by the tier's effect density (≥1 when n>0) */
+  dense(n){ return n>0?Math.max(1,Math.round(n*this.T().density)):0; },
+  /* canvas pixel ratio: device ratio capped by CONFIG and by the tier */
+  dpr(){ return S.lowFX?1:Math.min(window.devicePixelRatio||1,CONFIG.DPR_CAP,this.T().dpr); },
+  rich(){ return this.tier<CONFIG.LOOK_TIERS.length-1&&!S.lowFX; },
+
+  init(){
+    this.win=new Float32Array(CONFIG.LOOK_WINDOW);
+    for(let i=0;i<CONFIG.LOOK_FLARES;i++) this.flares.push({on:false,x:0,y:0,size:0,life:0,maxLife:1,color:"#fff"});
+    const touch=()=>{ this.lastInput=performance.now(); };
+    for(const ev of ["pointerdown","keydown","wheel","touchstart"]) window.addEventListener(ev,touch,{passive:true,capture:true});
+  },
+  /* bake every sprite the next minutes can need (boot + after an equip) */
+  warm(){
+    const g=this.gold();
+    for(const c of Object.values(PAL)) { this.glow(c); this.haze(c); }
+    for(const c of Object.values(LIGHT)) this.haze(c);
+    for(const t of HAND_TRAILS){ this.glow(t.c); this.inner(t.c); }
+    for(const k of HAND_SKINS) this.glow(k.c);
+    const tc=trailItem(S.equip.trail).c, sk=skinItem(S.equip.skin).c, fx=fxItem(S.equip.fx);
+    this.glow(tc); this.inner(tc); this.haze(tc); this.orb(tc); this.glow(sk); this.orb(sk); this.inner(PAL.cyan);
+    if(fx.hue!==undefined) this.glow(`hsl(${fx.hue} 90% 65%)`);
+    if(Game.vw>0) this.background(Game.vw,Game.vh);
+    this.prime(Game.ctx);
+    return g;
+  },
+  /* first-use warm-up on the game canvas: stamp every baked sprite and draw
+     the HUD fonts once, nearly invisible, so the GPU uploads and the font
+     setup happen at boot/equip, not on the first frame of a run */
+  prime(ctx){
+    if(!ctx||!ctx.drawImage) return;
+    ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=0.004;
+    for(const cache of [this.glowCache,this.hazeCache,this.innerCache,this.orbCache])
+      for(const c of cache.values()) ctx.drawImage(c,0,0,2,2);
+    if(this.bg) ctx.drawImage(this.bg,0,0,2,2);
+    for(const f of [this.F40,this.F13,this.F11,this.F10,this.F15]){ ctx.font=f; ctx.fillText("0🛡×🌀⟳⟲",0,8); }  // emoji glyphs load a fallback font: do it now
+    this.goldText(ctx,"0",4,4,4,0.004,PAL.cyan);
+    ctx.restore();
+  },
+  canvas(w,h){ const c=document.createElement("canvas"); c.width=w; c.height=h; return c; },
+  full(cache){ return cache.size>=CONFIG.LOOK_SPRITE_CACHE; },
+  /* soft light with a white-hot core (sparks, flares, halos) */
+  glow(color){
+    let s=this.glowCache.get(color); if(s) return s;
+    if(this.full(this.glowCache)) return this.glowCache.get(PAL.white)||this.bakeGlow(PAL.white);
+    return this.bakeGlow(color);
+  },
+  bakeGlow(color){
+    const n=64, c=this.canvas(n,n), x=c.getContext("2d");
+    let g=x.createRadialGradient(32,32,0,32,32,32);
+    g.addColorStop(0,color); g.addColorStop(1,"rgba(0,0,0,0)");
+    x.globalAlpha=0.55; x.fillStyle=g; x.fillRect(0,0,n,n);
+    g=x.createRadialGradient(32,32,0,32,32,13);
+    g.addColorStop(0,"#ffffff"); g.addColorStop(0.35,color); g.addColorStop(1,"rgba(0,0,0,0)");
+    x.globalAlpha=1; x.fillStyle=g; x.fillRect(0,0,n,n);
+    this.glowCache.set(color,c); return c;
+  },
+  /* colour-only haze (nebula heat, flames, stars) */
+  haze(color){
+    let s=this.hazeCache.get(color); if(s) return s;
+    if(this.full(this.hazeCache)) return this.glow(color);
+    const n=64, c=this.canvas(n,n), x=c.getContext("2d");
+    const g=x.createRadialGradient(32,32,0,32,32,32);
+    g.addColorStop(0,color); g.addColorStop(0.4,color); g.addColorStop(1,"rgba(0,0,0,0)");
+    x.globalAlpha=0.6; x.fillStyle=g; x.fillRect(0,0,n,n);
+    this.hazeCache.set(color,c); return c;
+  },
+  /* a ring's inner glow: light hugging the inside of its edge */
+  inner(color){
+    let s=this.innerCache.get(color); if(s) return s;
+    if(this.full(this.innerCache)) return this.inner(PAL.cyan);
+    const n=128, c=this.canvas(n,n), x=c.getContext("2d");
+    const g=x.createRadialGradient(64,64,0,64,64,64);
+    g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(0.55,"rgba(0,0,0,0)");
+    g.addColorStop(0.93,color); g.addColorStop(1,"rgba(0,0,0,0)");
+    x.fillStyle=g; x.fillRect(0,0,n,n);
+    this.innerCache.set(color,c); return c;
+  },
+  /* crystal orb: lit body, coloured core, dark rim, specular highlight */
+  orb(color){
+    let s=this.orbCache.get(color); if(s) return s;
+    if(this.full(this.orbCache)) return this.orb(PAL.white);
+    const n=64, h=32, c=this.canvas(n,n), x=c.getContext("2d");
+    let g=x.createRadialGradient(h*0.72,h*0.62,1,h,h,h);
+    g.addColorStop(0,"#ffffff"); g.addColorStop(0.22,color); g.addColorStop(0.72,color); g.addColorStop(1,"#0b1033");
+    x.fillStyle=g; x.beginPath(); x.arc(h,h,h-1,0,TAU); x.fill();
+    g=x.createRadialGradient(h*1.25,h*1.3,0,h*1.25,h*1.3,h*0.7);      // inner nebula light
+    g.addColorStop(0,"rgba(255,43,214,0.55)"); g.addColorStop(1,"rgba(0,0,0,0)");
+    x.globalCompositeOperation="lighter"; x.fillStyle=g; x.beginPath(); x.arc(h,h,h-1,0,TAU); x.fill();
+    x.globalCompositeOperation="source-over";
+    x.strokeStyle="rgba(255,255,255,0.75)"; x.lineWidth=2.2; x.beginPath(); x.arc(h,h,h-2.2,0,TAU); x.stroke();
+    x.fillStyle="rgba(255,255,255,0.9)"; x.beginPath(); x.ellipse(h*0.68,h*0.56,h*0.26,h*0.15,-0.6,0,TAU); x.fill();
+    x.fillStyle="rgba(255,255,255,0.35)"; x.beginPath(); x.ellipse(h*1.3,h*1.45,h*0.2,h*0.08,-0.6,0,TAU); x.fill();
+    this.orbCache.set(color,c); return c;
+  },
+  /* gold text gradient for a 40px font drawn around textBaseline middle */
+  gold(){
+    if(this.goldGrad) return this.goldGrad;
+    const x=this.canvas(1,1).getContext("2d");
+    const g=x.createLinearGradient(0,-20,0,20);
+    g.addColorStop(0,"#fff8dc"); g.addColorStop(0.36,"#ffe08a"); g.addColorStop(0.56,"#f0b232");
+    g.addColorStop(0.78,"#c9861a"); g.addColorStop(1,"#ffe9a8");
+    return (this.goldGrad=g);
+  },
+  /* deep-space backdrop: navy base, the equipped world's colours as soft
+     nebulae, faint dust and a vignette. Baked at reduced size (it is all
+     soft light) and rebuilt only when the world or the view size changes. */
+  background(vw,vh){
+    if(this.bg&&this.bgFor===S.equip.bg&&this.bgW===vw&&this.bgH===vh) return this.bg;
+    const w=Math.max(8,Math.ceil(vw*CONFIG.LOOK_BG_RES)), h=Math.max(8,Math.ceil(vh*CONFIG.LOOK_BG_RES));
+    const c=this.bg&&this.bg.width===w&&this.bg.height===h?this.bg:this.canvas(w,h);
+    const x=c.getContext("2d"), world=bgItem(S.equip.bg);
+    x.globalAlpha=1; x.globalCompositeOperation="source-over";
+    let g=x.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,"#03040f"); g.addColorStop(0.55,"#080c26"); g.addColorStop(1,"#0d0a2a");
+    x.fillStyle=g; x.fillRect(0,0,w,h);
+    const blob=(cx,cy,r,col,a)=>{
+      const gg=x.createRadialGradient(cx,cy,0,cx,cy,r);
+      gg.addColorStop(0,col); gg.addColorStop(1,"rgba(0,0,0,0)");
+      x.globalAlpha=a; x.fillStyle=gg; x.fillRect(0,0,w,h);
+    };
+    x.globalCompositeOperation="lighter";
+    blob(w*0.18,h*0.22,w*0.85,world.top,0.32);
+    blob(w*0.88,h*0.68,w*0.9,world.bot,0.30);
+    blob(w*0.72,h*0.12,w*0.55,PAL.magenta,0.10);
+    blob(w*0.12,h*0.9,w*0.6,PAL.cyan,0.08);
+    x.globalAlpha=1; x.fillStyle="#cfe3ff";
+    for(let i=0;i<Math.round(w*h/900);i++){ x.globalAlpha=this.rr(0.08,0.45); x.fillRect(this.rr(0,w),this.rr(0,h),1,1); }
+    x.globalCompositeOperation="source-over";
+    g=x.createRadialGradient(w/2,h*0.55,Math.min(w,h)*0.25,w/2,h*0.55,Math.max(w,h)*0.8);
+    g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,6,0.6)");
+    x.globalAlpha=1; x.fillStyle=g; x.fillRect(0,0,w,h);
+    this.bg=c; this.bgFor=S.equip.bg; this.bgW=vw; this.bgH=vh;
+    return c;
+  },
+
+  /* ── frame pacing ─────────────────────────────────────────────────── */
+  /* true = skip this frame (idle menu, capped). Never during a run. */
+  capped(t){
+    const st=Game.state;
+    if(st==="playing"||st==="dying"||this.alive>0||Game.fx.flash>0||performance.now()-this.lastInput<CONFIG.LOOK_IDLE_AFTER_MS){
+      this.lastDraw=t; return false;
+    }
+    if(t-this.lastDraw<1000/CONFIG.LOOK_IDLE_FPS-2) return true;
+    this.lastDraw=t; return false;
+  },
+  /* frame-time sampling during a run → tier steps (one hitch never steps) */
+  sample(ms){
+    if(Game.state!=="playing"||!(ms>0&&ms<250)) return;
+    this.win[this.wn++]=ms;
+    if(this.wn<this.win.length) return;
+    this.wn=0; this.win.sort();
+    const n=this.win.length, median=this.win[n>>1], p90=this.win[Math.floor(n*0.9)];
+    if(median>0&&median<10.5) this.hz=120;
+    const budget=1000/60;
+    if(p90>budget*CONFIG.LOOK_STEP_DOWN_AT){ this.calm=0; if(++this.slow>=CONFIG.LOOK_STEP_DOWN_WINDOWS){ this.slow=0; this.setTier(this.tier+1); } }
+    else if(p90<budget*CONFIG.LOOK_STEP_UP_AT){ this.slow=0; if(++this.calm>=CONFIG.LOOK_STEP_UP_WINDOWS){ this.calm=0; this.setTier(this.tier-1); } }
+    else { this.slow=0; this.calm=0; }
+  },
+  setTier(i){
+    const t=clamp(i,0,CONFIG.LOOK_TIERS.length-1);
+    if(t===this.tier) return;
+    this.tier=t; Game.resize(); this.bodyClass();
+  },
+  bodyClass(){ document.body.classList.toggle("lofx",S.lowFX||!this.rich()); },
+
+  /* ── effects ───────────────────────────────────────────────────────── */
+  flare(x,y,size,color,life){
+    for(const f of this.flares) if(!f.on){ f.on=true; f.x=x; f.y=y; f.size=size; f.color=color; f.life=f.maxLife=life; return; }
+  },
+  /* landing burst: bright flare + sparks (+ crystal shards on a PERFECT) */
+  landing(ring,combo,perfect){
+    if(perfect){
+      this.flare(ring.x,ring.y,ring.r*(2.8+combo*0.25),PAL.gold,0.4);
+      const n=this.dense(8+combo*2);
+      for(let i=0;i<n;i++){
+        const a=this.rr(0,TAU), s=this.rr(90,260+combo*18);
+        Particles.emit(0,ring.x+Math.cos(a)*ring.r,ring.y+Math.sin(a)*ring.r,Math.cos(a)*s,Math.sin(a)*s,this.rr(0.35,0.75),this.rr(1.6,3.2),i%3?PAL.gold:PAL.white);
+      }
+      const m=this.dense(3+combo);
+      for(let i=0;i<m;i++){
+        const a=this.rr(0,TAU), s=this.rr(70,200);
+        Particles.emit(2,ring.x,ring.y,Math.cos(a)*s,Math.sin(a)*s,this.rr(0.45,0.9),this.rr(2.2,3.6),CONFETTI[(i+1)%CONFETTI.length]);
+      }
+    }else{
+      this.flare(ring.x,ring.y,ring.r*2.6,PAL.cyan,0.3);
+      const n=this.dense(6);
+      for(let i=0;i<n;i++){
+        const a=this.rr(0,TAU), s=this.rr(60,160);
+        Particles.emit(0,ring.x+Math.cos(a)*ring.r,ring.y+Math.sin(a)*ring.r,Math.cos(a)*s,Math.sin(a)*s,this.rr(0.25,0.5),this.rr(1.2,2.4),PAL.cyan);
+      }
+    }
+  },
+  /* motes shed by the flying orb (the light trail's sparkle) */
+  trailMotes(d,color){
+    if(!this.rich()) return;
+    const n=this.dense(1);
+    for(let i=0;i<n;i++) Particles.emit(3,d.x+this.rr(-3,3),d.y+this.rr(-3,3),this.rr(-25,25),this.rr(-25,25),this.rr(0.25,0.45),this.rr(1,2),color);
+  },
+  update(dt){
+    const run=Game.state==="playing"||Game.state==="dying";
+    const target=run?Math.min(1,Game.rings/CONFIG.LOOK_INTENSITY_RINGS)*0.6+(Juice.fever()?0.4:0):0;
+    this.intensity+=(target-this.intensity)*Math.min(1,dt*2);
+    let alive=0;
+    for(const f of this.flares){ if(!f.on) continue; f.life-=dt; if(f.life<=0) f.on=false; else alive++; }
+    this.alive=alive+Particles.live;
+  },
+
+  /* ── drawing helpers (no allocation) ──────────────────────────────── */
+  rrect(ctx,x,y,w,h,r){
+    ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+  },
+  /* glass pill: dark translucent fill, thin gold line */
+  pill(ctx,x,y,w,h){
+    this.rrect(ctx,x,y,w,h,h/2);
+    ctx.fillStyle="rgba(11,16,51,0.62)"; ctx.fill();
+    ctx.strokeStyle="rgba(242,199,92,0.6)"; ctx.lineWidth=1; ctx.stroke();
+  },
+  /* neon ring with thickness: inner glow, outer halo, body, white-hot core */
+  ring(ctx,x,y,r,color,glow,w){
+    const gl=Math.min(1.6,glow);
+    ctx.globalCompositeOperation="lighter";
+    if(this.rich()){ ctx.globalAlpha=Math.min(1,0.55*gl); ctx.drawImage(this.inner(color),x-r*1.04,y-r*1.04,r*2.08,r*2.08); }
+    ctx.beginPath(); ctx.arc(x,y,r,0,TAU);
+    ctx.strokeStyle=color;
+    ctx.globalAlpha=Math.min(1,0.12*gl); ctx.lineWidth=w+14; ctx.stroke();
+    ctx.globalAlpha=Math.min(1,0.26*gl); ctx.lineWidth=w+6; ctx.stroke();
+    ctx.globalCompositeOperation="source-over";
+    ctx.globalAlpha=1; ctx.lineWidth=w; ctx.stroke();
+    ctx.strokeStyle="#ffffff"; ctx.globalAlpha=0.85; ctx.lineWidth=Math.max(1.2,w*0.3); ctx.stroke();
+    ctx.globalAlpha=1;
+  },
+  /* styled text: optional colour glow, dark outline, gold gradient fill */
+  goldText(ctx,txt,x,y,size,alpha,glowCol,fill){
+    ctx.save(); ctx.translate(x,y); const s=size/40; ctx.scale(s,s);
+    ctx.font=this.F40; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.lineJoin="round";
+    if(glowCol&&this.rich()){
+      ctx.globalAlpha=0.45*alpha; ctx.strokeStyle=glowCol; ctx.lineWidth=15; ctx.strokeText(txt,0,0);
+    }
+    ctx.globalAlpha=alpha; ctx.lineWidth=8; ctx.strokeStyle="rgba(5,8,24,0.92)"; ctx.strokeText(txt,0,0);
+    ctx.fillStyle=fill||this.gold(); ctx.fillText(txt,0,0);
+    ctx.restore();
+  },
+  /* streak fire under the combo counter: more and taller flames as it climbs */
+  flames(ctx,cx,baseY,combo,time){
+    const n=this.dense(Math.min(14,(combo-1)*2)), fev=combo>=CONFIG.JUICE_FEVER_COMBO;
+    ctx.globalCompositeOperation="lighter";
+    for(let i=0;i<n;i++){
+      const fl=0.6+0.4*Math.sin(time*(11+i*1.3)+i*2.1);
+      const h=(16+combo*4.6+(fev?10:0))*fl, w=h*0.55, fx=cx+(i-(n-1)/2)*10;
+      ctx.globalAlpha=0.75*fl;
+      ctx.drawImage(this.haze(i%3===0?PAL.gold:fev&&i%3===1?PAL.magenta:PAL.ember),fx-w/2,baseY-h,w,h*1.25);
+    }
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+  },
+  drawFlares(ctx,cam){
+    ctx.globalCompositeOperation="lighter";
+    for(const f of this.flares){
+      if(!f.on) continue;
+      const a=f.life/f.maxLife, sz=f.size*(1.15-a*0.4);
+      ctx.globalAlpha=a*0.75; ctx.drawImage(this.glow(f.color),f.x-sz/2,f.y-cam-sz/2,sz,sz);
+    }
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+  },
+};
+</script>
+
+<script>
+"use strict";
+/* ═══════════════════════════════════════════════════════════════════════
    RENDER — one canvas pass per frame. All drawing in virtual units via a
    single setTransform; minimal state changes, zero per-frame allocation.
    ═══════════════════════════════════════════════════════════════════════ */
@@ -1986,24 +2413,29 @@ Game.render=function(){
   const z=1+this.fx.punch*CONFIG.JUICE_PUNCH_ZOOM, zx=vw/2, zy=vh*0.62;
   ctx.setTransform(k*z,0,0,k*z,(shx+zx*(1-z))*k,(shy+zy*(1-z))*k);
 
-  // background gradient from the equipped "world"
-  // cached: rebuilt only when the world or the screen height changes
-  if(this.bgGrad===null||this.bgGradFor!==S.equip.bg||this.bgGradH!==vh){
-    const bg=bgItem(S.equip.bg);
-    this.bgGrad=ctx.createLinearGradient(0,0,0,vh);
-    this.bgGrad.addColorStop(0,bg.top); this.bgGrad.addColorStop(1,bg.bot);
-    this.bgGradFor=S.equip.bg; this.bgGradH=vh;
+  // deep-space backdrop with the equipped world as nebulae (baked, Look.background)
+  ctx.globalAlpha=1;
+  ctx.drawImage(Look.background(vw,vh),-20,-20,vw+40,vh+40);
+  // long runs build heat: a magenta/gold glow rising from below (escalating intensity)
+  const heat=Look.intensity;
+  if(heat>0.02&&!this.lowFX()){
+    ctx.globalCompositeOperation="lighter";
+    ctx.globalAlpha=heat*0.5; ctx.drawImage(Look.haze(PAL.magenta),-vw*0.35,vh*0.5,vw*1.7,vh*0.95);
+    ctx.globalAlpha=heat*0.35; ctx.drawImage(Look.haze(PAL.gold),vw*0.1,vh*0.72,vw*0.8,vh*0.6);
+    ctx.globalCompositeOperation="source-over";
   }
-  ctx.fillStyle=this.bgGrad; ctx.fillRect(-20,-20,vw+40,vh+40);
 
-  // parallax starfield
-  ctx.fillStyle="#ffffff";
+  // parallax starfield: soft twinkling points (one baked sprite)
+  const star=Look.haze(PAL.ice);
+  ctx.globalCompositeOperation="lighter";
   for(let i=0;i<this.stars.length;i++){
     const st=this.stars[i];
     let sy=(st.y-this.camY*st.p)%(vh*1.5); if(sy<0)sy+=vh*1.5;
-    ctx.globalAlpha=st.a*0.75;
-    ctx.beginPath(); ctx.arc(st.x,sy-vh*0.25,st.s*1.3,0,TAU); ctx.fill();
+    ctx.globalAlpha=st.a*(0.7+0.3*Math.sin(this.time*st.tw+i));
+    const sz=st.s*4.2;
+    ctx.drawImage(star,st.x-sz/2,sy-vh*0.25-sz/2,sz,sz);
   }
+  ctx.globalCompositeOperation="source-over";
   ctx.globalAlpha=1;
 
   const cam=this.camY;
@@ -2012,66 +2444,74 @@ Game.render=function(){
   // fading previous ring
   if(this.prevRing&&this.prevRingFade>0){
     ctx.globalAlpha=this.prevRingFade*0.35;
-    ctx.strokeStyle="#ffffff"; ctx.lineWidth=3;
+    ctx.strokeStyle=trailC; ctx.lineWidth=3;
     ctx.beginPath(); ctx.arc(this.prevRing.x,this.prevRing.y-cam,this.prevRing.r,0,TAU); ctx.stroke();
     ctx.globalAlpha=1;
   }
 
   const inRun=this.state==="playing"||this.state==="dying";
   if(inRun){
-    // current ring (the one we orbit)
-    const c=this.cur;
-    ctx.strokeStyle="rgba(36,16,122,.38)"; ctx.lineWidth=7+c.pulse*5;   // candy drop shadow
-    ctx.beginPath(); ctx.arc(c.x,c.y-cam+5,c.r+c.pulse*8,0,TAU); ctx.stroke();
-    ctx.strokeStyle=trailC; ctx.lineWidth=7+c.pulse*5;
-    ctx.beginPath(); ctx.arc(c.x,c.y-cam,c.r+c.pulse*8,0,TAU); ctx.stroke();
-    // faint orbit path
-    ctx.globalAlpha=0.35; ctx.lineWidth=2; ctx.strokeStyle="#ffffff";
-    ctx.beginPath(); ctx.arc(c.x,c.y-cam,this.dot.orbRT,0,TAU); ctx.stroke();
-    ctx.globalAlpha=1;
+    const d=this.dot;
+    // current ring (the one we orbit): neon in the equipped colour, flashes on landing
+    const c=this.cur, cr=c.r+c.pulse*8;
+    Look.ring(ctx,c.x,c.y-cam,cr,trailC,0.9+c.pulse,6+c.pulse*4);
+    if(c.pulse>0&&!this.lowFX()){
+      ctx.globalCompositeOperation="lighter";
+      ctx.globalAlpha=c.pulse*0.35; ctx.drawImage(Look.glow(trailC),c.x-cr*1.6,c.y-cam-cr*1.6,cr*3.2,cr*3.2);
+      ctx.globalAlpha=c.pulse*0.9; ctx.strokeStyle="#ffffff"; ctx.lineWidth=2+c.pulse*6;
+      ctx.beginPath(); ctx.arc(c.x,c.y-cam,cr,0,TAU); ctx.stroke();
+      ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+    }
+    // faint dotted orbit path
+    ctx.globalAlpha=0.3; ctx.lineWidth=1.5; ctx.strokeStyle=PAL.cyan; ctx.setLineDash(Look.DASH);
+    ctx.beginPath(); ctx.arc(c.x,c.y-cam,d.orbRT,0,TAU); ctx.stroke();
+    ctx.setLineDash(Look.NODASH); ctx.globalAlpha=1;
 
-    // target ring: outer + dashed inner "perfect zone" that breathes
+    // target ring: thick neon cyan with inner glow; perfect zone = glowing bullseye.
+    // It pulses softly, and brighter as the orb flies in.
     const n=this.next;
     const breathe=1+Math.sin(this.time*3)*0.04;
+    let prox=0.15+0.1*Math.sin(this.time*3);
+    if(d.mode==="fly") prox=clamp(1-(Math.hypot(d.x-n.x,d.y-n.y)-n.r)/220,prox,1);
     // traffic-light assist: edge glow on the NEXT ring only, colored by
     // predictRelease() — the same steps and classifyShot() the score uses — so green
     // means "release now = guaranteed PERFECT". Fixed semantic colors
-    // (not the equipped scheme), drawn as a glow outside the neutral
-    // white ring so it reads on every backdrop without repainting it.
-    if(CONFIG.TRAFFIC_LIGHT_ASSIST&&this.state==="playing"&&this.dot.mode==="orbit"){
+    // (not the equipped scheme), drawn as a band outside the ring so it
+    // reads on every backdrop without repainting it.
+    if(CONFIG.TRAFFIC_LIGHT_ASSIST&&this.state==="playing"&&d.mode==="orbit"){
       const res=this.predictRelease();
-      const tint=res==="perfect"?"#3dfc8a":res==="hit"?"#ffd54d":"#ff5e4d";
-      // dark underlay + solid colour band: reads on every bright world
-      ctx.strokeStyle="rgba(36,16,122,.45)"; ctx.lineWidth=13;
-      ctx.beginPath(); ctx.arc(n.x,n.y-cam,n.r+9,0,TAU); ctx.stroke();
-      ctx.strokeStyle=tint; ctx.lineWidth=7;
-      ctx.beginPath(); ctx.arc(n.x,n.y-cam,n.r+9,0,TAU); ctx.stroke();
+      const tint=LIGHT[res]||LIGHT.miss;
+      ctx.beginPath(); ctx.arc(n.x,n.y-cam,n.r+9,0,TAU);
+      ctx.strokeStyle="rgba(5,8,24,.7)"; ctx.lineWidth=13; ctx.stroke();
+      if(Look.rich()){ ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.35; ctx.strokeStyle=tint; ctx.lineWidth=16; ctx.stroke(); ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1; }
+      ctx.strokeStyle=tint; ctx.lineWidth=6; ctx.stroke();
     }
-    ctx.fillStyle="rgba(36,16,122,.38)";                            // drop shadow
-    ctx.beginPath(); ctx.arc(n.x,n.y-cam+6,n.r+3,0,TAU); ctx.fill();
-    ctx.globalAlpha=0.28; ctx.fillStyle="#ffffff";
+    ctx.globalAlpha=0.55; ctx.fillStyle="#070b24";                    // dark glass lens
     ctx.beginPath(); ctx.arc(n.x,n.y-cam,n.r,0,TAU); ctx.fill();
     ctx.globalAlpha=1;
-    ctx.strokeStyle="#ffffff"; ctx.lineWidth=5;
-    ctx.beginPath(); ctx.arc(n.x,n.y-cam,n.r,0,TAU); ctx.stroke();
-    // perfect zone: solid bullseye in the trail colour
-    ctx.fillStyle=trailC; ctx.globalAlpha=0.95;
-    ctx.beginPath(); ctx.arc(n.x,n.y-cam,n.r*n.pf*breathe,0,TAU); ctx.fill();
-    ctx.globalAlpha=1;
+    Look.ring(ctx,n.x,n.y-cam,n.r+prox*2,PAL.cyan,0.7+prox*0.9,5);
+    // perfect zone: solid bullseye in the trail colour with a soft bloom
+    const pr=n.r*n.pf*breathe;
+    if(!this.lowFX()){
+      ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.45+prox*0.3;
+      ctx.drawImage(Look.haze(trailC),n.x-pr*1.7,n.y-cam-pr*1.7,pr*3.4,pr*3.4);
+      ctx.globalCompositeOperation="source-over";
+    }
+    // a glossy gem in the trail colour (baked crystal sprite)
+    ctx.globalAlpha=1; ctx.drawImage(Look.orb(trailC),n.x-pr,n.y-cam-pr,pr*2,pr*2);
 
-    // dot trail (while flying) — cheap fading polyline
-    const d=this.dot;
+    // light trail (while flying): additive glow pass + bright core
     if(d.mode==="fly"&&d.trail.length>=4&&!this.lowFX()){
-      ctx.strokeStyle=trailC; ctx.lineCap="round";
+      ctx.lineCap="round"; ctx.strokeStyle=trailC; ctx.globalCompositeOperation="lighter";
       for(let i=0;i<d.trail.length-2;i+=2){
         const a=i/d.trail.length;
-        ctx.globalAlpha=a*0.6; ctx.lineWidth=1+a*5;
         ctx.beginPath();
         ctx.moveTo(d.trail[i],d.trail[i+1]-cam);
         ctx.lineTo(d.trail[i+2],d.trail[i+3]-cam);
-        ctx.stroke();
+        ctx.globalAlpha=a*0.22; ctx.lineWidth=3+a*13; ctx.stroke();
+        ctx.globalAlpha=a*0.85; ctx.lineWidth=1+a*4.5; ctx.stroke();
       }
-      ctx.globalAlpha=1;
+      ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
     }
 
     // aim hint while orbiting: tangent line showing launch direction.
@@ -2085,16 +2525,16 @@ Game.render=function(){
       // with a round tip so the launch direction reads at a glance
       const x0=d.x+tx*14, y0=d.y-cam+ty*14, x1=d.x+tx*(14+len), y1=d.y-cam+ty*(14+len);
       ctx.lineCap="round";
-      ctx.strokeStyle="rgba(36,16,122,.5)"; ctx.lineWidth=7;
-      ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
-      ctx.strokeStyle="#ffffff"; ctx.lineWidth=3.5;
-      ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1);
+      ctx.strokeStyle="rgba(5,8,24,.6)"; ctx.lineWidth=7; ctx.stroke();
+      ctx.strokeStyle="#ffffff"; ctx.lineWidth=3.5; ctx.stroke();
       ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.arc(x1,y1,4,0,TAU); ctx.fill();
     }
 
     this.drawDot(ctx,d.x,d.y-cam,cam);
   }
 
+  Look.drawFlares(ctx,cam);
   Particles.draw(ctx,cam);
 
   // floating texts (world-anchored)
@@ -2102,22 +2542,22 @@ Game.render=function(){
   for(const f of this.floats){
     if(!f.on) continue;
     ctx.globalAlpha=Math.min(1,f.life/f.maxLife*1.6);
-    ctx.font=`900 ${f.size}px system-ui,sans-serif`;
-    ctx.lineWidth=5; ctx.lineJoin="round"; ctx.strokeStyle="rgba(36,16,122,.8)";
+    ctx.font=`900 ${f.size}px ${LOOK_FONT}`;
+    ctx.lineWidth=5; ctx.lineJoin="round"; ctx.strokeStyle="rgba(5,8,24,.85)";
     ctx.strokeText(f.txt,f.x,f.y-cam);
     ctx.fillStyle=f.color;
     ctx.fillText(f.txt,f.x,f.y-cam);
   }
   ctx.globalAlpha=1;
 
-  // chromatic pulse on level-up: expanding RGB-split rings from center
+  // chromatic pulse on level-up: expanding neon rings from center
   if(this.fx.chroma>0&&!this.lowFX()){
     const p=1-this.fx.chroma;
     const r=p*vh*0.8+40;
     ctx.globalAlpha=this.fx.chroma*0.7; ctx.lineWidth=10*this.fx.chroma+2;
-    ctx.strokeStyle="#ff004c"; ctx.beginPath(); ctx.arc(vw/2-4,vh/2,r,0,TAU); ctx.stroke();
-    ctx.strokeStyle="#00e5ff"; ctx.beginPath(); ctx.arc(vw/2+4,vh/2,r*1.02,0,TAU); ctx.stroke();
-    ctx.strokeStyle="#ffffff"; ctx.beginPath(); ctx.arc(vw/2,vh/2,r*1.01,0,TAU); ctx.stroke();
+    ctx.strokeStyle=PAL.magenta; ctx.beginPath(); ctx.arc(vw/2-4,vh/2,r,0,TAU); ctx.stroke();
+    ctx.strokeStyle=PAL.cyan; ctx.beginPath(); ctx.arc(vw/2+4,vh/2,r*1.02,0,TAU); ctx.stroke();
+    ctx.strokeStyle=PAL.gold; ctx.beginPath(); ctx.arc(vw/2,vh/2,r*1.01,0,TAU); ctx.stroke();
     ctx.globalAlpha=1;
   }
 
@@ -2129,80 +2569,100 @@ Game.render=function(){
   if(inRun) this.drawHUD(ctx);
 };
 
-/* equipped skin renderer — shapes are procedural, no image assets */
+/* equipped skin renderer — shapes are procedural, no image assets.
+   Every skin gets a halo of light; round skins are a baked crystal orb
+   with a rotating glint. */
 Game.drawDot=function(ctx,x,y,cam){
   const skin=skinItem(S.equip.skin);
   const r=CONFIG.DOT_R;
-  ctx.fillStyle="rgba(36,16,122,.38)"; ctx.beginPath(); ctx.arc(x,y+4,r+2,0,TAU); ctx.fill();
+  if(!this.lowFX()){
+    ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.6;
+    ctx.drawImage(Look.glow(skin.c),x-r*3.4,y-r*3.4,r*6.8,r*6.8);
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+  }
   ctx.fillStyle=skin.c; ctx.strokeStyle=skin.c;
+  let round=false;
   switch(skin.shape){
     case "ring": ctx.lineWidth=3.5; ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.stroke(); break;
     case "square": ctx.save(); ctx.translate(x,y); ctx.rotate(this.time*2); ctx.fillRect(-r,-r,r*2,r*2); ctx.restore(); break;
     case "diamond": ctx.save(); ctx.translate(x,y); ctx.rotate(Math.PI/4+this.time); ctx.fillRect(-r*0.9,-r*0.9,r*1.8,r*1.8); ctx.restore(); break;
-    case "comet": ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill();
-      ctx.globalAlpha=0.4; ctx.beginPath(); ctx.arc(x,y,r*1.9,0,TAU); ctx.fill(); ctx.globalAlpha=1; break;
+    case "comet": ctx.globalAlpha=0.4; ctx.beginPath(); ctx.arc(x,y,r*1.9,0,TAU); ctx.fill(); ctx.globalAlpha=1;
+      ctx.drawImage(Look.orb(skin.c),x-r-1,y-r-1,r*2+2,r*2+2); round=true; break;
     case "star":{ ctx.save(); ctx.translate(x,y); ctx.rotate(this.time*1.5); ctx.beginPath();
       for(let i=0;i<10;i++){const rr=i%2?r*0.5:r*1.3, a=i/10*TAU; ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}
       ctx.closePath(); ctx.fill(); ctx.restore(); break; }
-    case "eye": ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill();
+    case "eye": ctx.drawImage(Look.orb(skin.c),x-r-1,y-r-1,r*2+2,r*2+2);
       ctx.fillStyle="#0b0d1a"; ctx.beginPath(); ctx.arc(x,y,r*0.45,0,TAU); ctx.fill(); break;
     case "tri": ctx.save(); ctx.translate(x,y);
       ctx.rotate(this.dot.mode==="fly"?Math.atan2(this.dot.vy,this.dot.vx)+Math.PI/2:this.dot.angle);
       ctx.beginPath(); ctx.moveTo(0,-r*1.3); ctx.lineTo(r,r); ctx.lineTo(-r,r); ctx.closePath(); ctx.fill(); ctx.restore(); break;
-    default: ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill();
+    default: ctx.drawImage(Look.orb(skin.c),x-r-1,y-r-1,r*2+2,r*2+2); round=true;
+  }
+  // crystal glint: a small four-point sparkle that turns slowly
+  if(round&&!this.lowFX()){
+    const a=this.time*2.2, gx=x-r*0.38, gy=y-r*0.42, L=r*0.62, c=Math.cos(a)*L, s=Math.sin(a)*L;
+    ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.8; ctx.strokeStyle="#ffffff"; ctx.lineWidth=1.1;
+    ctx.beginPath(); ctx.moveTo(gx-c,gy-s); ctx.lineTo(gx+c,gy+s); ctx.moveTo(gx+s*0.6,gy-c*0.6); ctx.lineTo(gx-s*0.6,gy+c*0.6); ctx.stroke();
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
   }
 };
 
-/* in-run HUD: ghost progress bar, big score, combo, next milestone,
-   level chip. All offset by safe-area + banner so nothing is obscured. */
+/* in-run HUD: ghost progress bar, big score, combo with streak fire, next
+   milestone, level chip — glass pills with thin gold lines, kept small so
+   the board stays clean. All offset by safe-area + banner. */
 Game.drawHUD=function(ctx){
   const vw=this.vw, top=this.safeTop, bot=this.vh-this.safeBottom;
 
   // ghost bar: this run vs best (plus last-run marker) — always visible
   const best=Math.max(S.best,1);
   const bw=vw*0.6, bx=(vw-bw)/2, by=top+14;
-  ctx.fillStyle="#00000030"; ctx.fillRect(bx,by,bw,6);
-  ctx.fillStyle="#ffd23f"; ctx.fillRect(bx,by,bw*clamp(this.score/best,0,1),6);
+  Look.pill(ctx,bx-3,by-3,bw+6,12);
+  const fillW=bw*clamp(this.score/best,0,1);
+  if(fillW>1){ Look.rrect(ctx,bx,by,fillW,6,3); ctx.fillStyle=PAL.gold; ctx.fill(); }
   if(S.lastRun>0){
-    ctx.fillStyle="#ffffff";
-    ctx.fillRect(bx+bw*clamp(S.lastRun/best,0,1)-1.5,by-3,3,11);
+    ctx.fillStyle=PAL.cyan;
+    ctx.fillRect(bx+bw*clamp(S.lastRun/best,0,1)-1.5,by-4,3,14);
   }
-  ctx.fillStyle="#ffffffcc"; ctx.font="800 10px system-ui,sans-serif";
-  ctx.textAlign="left"; ctx.fillText("0",bx-12,by+6);
-  ctx.textAlign="right"; ctx.fillText(`${S.best}`,bx+bw+26,by+6);
+  ctx.fillStyle="#ffffffcc"; ctx.font=Look.F10;
+  ctx.textAlign="left"; ctx.fillText("0",bx-14,by+6);
+  ctx.textAlign="right"; ctx.fillText(`${S.best}`,bx+bw+28,by+6);
 
-  // score + combo
-  ctx.textAlign="center";
-  ctx.font=`900 ${Math.round(46*(1+this.fx.scorePop*0.35))}px system-ui,sans-serif`;
-  ctx.fillStyle="rgba(36,16,122,.45)"; ctx.fillText(`${this.score}`,vw/2,top+68);   // drop shadow
-  ctx.fillStyle="#ffffff"; ctx.fillText(`${this.score}`,vw/2,top+64);
+  // score: big and punchy, a soft cyan bloom behind it
+  const pop=1+this.fx.scorePop*0.35;
+  if(!this.lowFX()){
+    ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.3+this.fx.scorePop*0.4;
+    ctx.drawImage(Look.haze(PAL.cyan),vw/2-80*pop,top+30,160*pop,52);
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+  }
+  Look.goldText(ctx,`${this.score}`,vw/2,top+56,46*pop,1,null,"#ffffff");
   if(this.combo>1){
+    // streak fire: more, taller flames as the combo climbs (FEVER adds magenta)
+    Look.flames(ctx,vw/2,top+104,this.combo,this.time);
     const pulse=1+Math.sin(this.time*8)*0.08;
-    ctx.font=`900 ${Math.round(20*pulse)}px system-ui,sans-serif`;
-    ctx.lineWidth=5; ctx.lineJoin="round"; ctx.strokeStyle="rgba(36,16,122,.8)";
     const comboTxt=tr("combo",{n:this.combo});   // outline and fill must be the same (translated) text
-    ctx.strokeText(comboTxt,vw/2,top+90);
-    ctx.fillStyle=UI.trailColor(); ctx.fillText(comboTxt,vw/2,top+90);
+    Look.goldText(ctx,comboTxt,vw/2,top+88,22*pulse,1,Juice.fever()?PAL.magenta:UI.trailColor());
   }else{
-    ctx.fillStyle="#ffffffd9"; ctx.font="800 12px system-ui,sans-serif";
-    ctx.fillText(tr("next",{n:this.nextMilestone(this.score)}),vw/2,top+86);
+    ctx.fillStyle="#9feeffd9"; ctx.font=Look.F11; ctx.textAlign="center";
+    ctx.fillText(tr("next",{n:this.nextMilestone(this.score)}),vw/2,top+90);
   }
 
   // free-save shield chip (top-left) while it's still available
   if(this.savesLeft>0){
-    ctx.textAlign="left"; ctx.font="900 15px system-ui,sans-serif";
-    ctx.fillStyle="#ffffff"; ctx.fillText(`🛡×${this.savesLeft}`,14,top+30);
+    Look.pill(ctx,8,top+12,58,26);
+    ctx.textAlign="left"; ctx.font=Look.F15;
+    ctx.fillStyle="#ffffff"; ctx.fillText(`🛡×${this.savesLeft}`,16,top+31);
   }
 
   // level chip bottom-left with mini XP bar (clears banner via safeBottom)
   const need=xpForLevel(S.level);
-  ctx.textAlign="left"; ctx.fillStyle="#ffffff"; ctx.font="900 13px system-ui,sans-serif";
-  ctx.fillText(`${tr("lvl")} ${S.level}`,14,bot-22);
-  ctx.fillStyle="#00000030"; ctx.fillRect(14,bot-16,90,5);
-  ctx.fillStyle="#ffd23f";  ctx.fillRect(14,bot-16,90*clamp(S.xpInLevel/need,0,1),4);
+  Look.pill(ctx,8,bot-40,106,32);
+  ctx.textAlign="left"; ctx.fillStyle="#ffffff"; ctx.font=Look.F13;
+  ctx.fillText(`${tr("lvl")} ${S.level}`,20,bot-24);
+  ctx.fillStyle="#00000080"; ctx.fillRect(20,bot-19,82,4);
+  ctx.fillStyle=PAL.gold;  ctx.fillRect(20,bot-19,82*clamp(S.xpInLevel/need,0,1),4);
   if(S.rebirths>0){
-    ctx.fillStyle="#a78bfa"; ctx.font="700 11px system-ui,sans-serif";
-    ctx.fillText(`🌀×${(1+S.rebirths*CONFIG.REBIRTH_MULT_GAIN).toFixed(1)}`,112,bot-18);
+    ctx.fillStyle="#d6b8ff"; ctx.font=Look.F11;
+    ctx.fillText(`🌀×${(1+S.rebirths*CONFIG.REBIRTH_MULT_GAIN).toFixed(1)}`,120,bot-18);
   }
 };
 </script>
@@ -2225,8 +2685,8 @@ const Juice={
       if(!v.on){ v.on=true;v.x=x;v.y=y;v.r=r0;v.r0=r0;v.maxR=r1;v.life=v.maxLife=life;v.color=color;v.w=w; return; }
     }
   },
-  say(txt,color,size=44){
-    const w=Game.word; w.txt=txt; w.color=color; w.size=size; w.age=0;
+  say(txt,color,size=44,gold=false){
+    const w=Game.word; w.txt=txt; w.color=color; w.size=size; w.age=0; w.gold=gold;
   },
   fever(){ return Game.combo>=CONFIG.JUICE_FEVER_COMBO; },
 
@@ -2240,7 +2700,8 @@ const Juice={
     if(combo>=3) this.wave(ring.x,ring.y,ring.r*0.5,ring.r*2.8,0.5,"#ffffff",3);
     Audio2.boom(combo);
     const W=tr("words"), word=W[Math.min(combo-1,W.length-1)];
-    if(word){ this.say(word,fev?"#ffffff":c,38+combo*3); Audio2.stinger(combo); }
+    if(word){ this.say(word,fev?PAL.magenta:c,38+combo*3,true); Audio2.stinger(combo); }
+    Look.landing(ring,combo,true);
     if(combo===CONFIG.JUICE_FEVER_COMBO){
       Game.float(ring.x,ring.y+ring.r+34,tr("fever"),"#ffc94d",22);
       Particles.burst(ring.x,ring.y,"#ffc94d",24,300);
@@ -2255,9 +2716,10 @@ const Juice={
   hit(ring){
     this.wave(ring.x,ring.y,ring.r,ring.r*1.8,0.3,"#ffffff",3);
     Game.fx.punch=Math.max(Game.fx.punch,0.35);
+    Look.landing(ring,1,false);
   },
   newBest(ring){
-    this.say(tr("say_new_best"),"#ffc94d",50);
+    this.say(tr("say_new_best"),PAL.magenta,50,true);
     Audio2.fanfare(); Haptics.perfect();
     for(let i=0;i<3;i++) Particles.perfectFX(ring.x,ring.y,ring.r,UI.trailColor(),{style:"confetti"});
     Game.fx.flash=1;
@@ -2296,9 +2758,12 @@ const Juice={
     for(const v of Game.waves){
       if(!v.on) continue;
       const a=v.life/v.maxLife;
-      ctx.globalAlpha=a*0.8; ctx.strokeStyle=v.color; ctx.lineWidth=v.w*a+1;
-      ctx.beginPath(); ctx.arc(v.x,v.y-cam,v.r,0,TAU); ctx.stroke();
+      ctx.globalCompositeOperation="lighter";
+      ctx.beginPath(); ctx.arc(v.x,v.y-cam,v.r,0,TAU); ctx.strokeStyle=v.color;
+      ctx.globalAlpha=a*0.25; ctx.lineWidth=v.w*a*3+4; ctx.stroke();
+      ctx.globalAlpha=a*0.85; ctx.lineWidth=v.w*a+1; ctx.stroke();
     }
+    ctx.globalCompositeOperation="source-over";
     ctx.globalAlpha=1;
   },
   drawScreen(ctx,vw,vh,inRun){
@@ -2318,7 +2783,7 @@ const Juice={
     }
     // full-screen flash on PERFECT / NEW BEST
     if(Game.fx.flash>0&&!low){
-      ctx.globalAlpha=Game.fx.flash*0.10; ctx.fillStyle="#ffffff";
+      ctx.globalAlpha=Game.fx.flash*0.12; ctx.fillStyle="#fff3c4";
       ctx.fillRect(-20,-20,vw+40,vh+40); ctx.globalAlpha=1;
     }
     // praise word: overshoot pop-in, hold, float up and fade
@@ -2326,18 +2791,10 @@ const Juice={
     if(w.age<1.1&&w.txt){
       const pop=w.age<0.12?w.age/0.12*1.35:w.age<0.22?1.35-(w.age-0.12)/0.1*0.35:1;
       const a=w.age>0.8?1-(w.age-0.8)/0.3:1;
-      ctx.save();
       // below the orbit ring: never covers the ring you're aiming at
-      ctx.translate(vw/2,vh*0.82-w.age*18);
-      ctx.font=`900 ${w.size}px system-ui,sans-serif`;
-      const fit=Math.min(1,vw*0.86/ctx.measureText(w.txt).width);
-      ctx.scale(pop*fit,pop*fit);
-      ctx.globalAlpha=clamp(a,0,1);
-      ctx.textAlign="center"; ctx.textBaseline="middle";
-      ctx.font=`900 ${w.size}px system-ui,sans-serif`;
-      ctx.lineWidth=8; ctx.lineJoin="round"; ctx.strokeStyle="rgba(36,16,122,.9)"; ctx.strokeText(w.txt,0,0);
-      ctx.fillStyle=w.color; ctx.fillText(w.txt,0,0);
-      ctx.restore();
+      ctx.font=Look.F40;
+      const fit=Math.min(1,vw*0.86/(ctx.measureText(w.txt).width*w.size/40));
+      Look.goldText(ctx,w.txt,vw/2,vh*0.82-w.age*18,w.size*pop*fit,clamp(a,0,1),w.color,w.gold?null:w.color);
       ctx.textBaseline="alphabetic";
     }
   },
@@ -2471,6 +2928,7 @@ const UI={
     $("btn-music").textContent=tr(S.musicOn?"music_on":"music_off");
     $("btn-music").style.opacity=S.muted?".45":"";
     $("btn-fx").textContent=tr(S.lowFX?"fx_lo":"fx_hi");
+    Look.bodyClass();
     $("btn-lang").textContent="🌐 "+Lang.NAMES[Lang.cur];
     $("btn-rebirth").classList.toggle("hidden",!Progress.rebirthAvailable());
     if(!this.rebirthArmed) $("btn-rebirth").textContent=tr("rebirth_btn");
@@ -2641,11 +3099,13 @@ const UI={
       cell.className="cell";
       const item=CAT_ITEM[cat](i);
       // cell IS the preview: swatch / gradient / glyph in the item's style
-      if(cat==="trail")      cell.style.background=item.c;
-      else if(cat==="skin"){ cell.style.background="#3a1f9e"; cell.style.color=item.c; cell.style.fontSize="22px"; cell.textContent=SKIN_GLYPH[item.shape]; }
-      else if(cat==="bg")    cell.style.background=`linear-gradient(${item.top},${item.bot})`;
-      else if(cat==="sound"){cell.style.background="#3a1f9e"; cell.style.fontSize="22px"; cell.textContent="♪"; }
-      else{                  cell.style.background="#3a1f9e"; cell.style.fontSize="20px"; cell.textContent="✹"; }
+      // premium look: gems and glowing glyphs on a dark display-case tile
+      const CASE="radial-gradient(circle at 50% 35%,#1d2466 0%,#0b1033 70%,#050818 100%)";
+      if(cat==="trail")      cell.style.background=`radial-gradient(circle at 35% 30%,#ffffff 0 7%,${item.c} 38%,#0b1033 100%)`;
+      else if(cat==="skin"){ cell.style.background=CASE; cell.style.color=item.c; cell.style.fontSize="22px"; cell.style.textShadow=`0 0 10px ${item.c}`; cell.textContent=SKIN_GLYPH[item.shape]; }
+      else if(cat==="bg")    cell.style.background=`radial-gradient(circle at 30% 30%,${item.top} 0,#0000 62%),radial-gradient(circle at 75% 78%,${item.bot} 0,#0000 62%),#050818`;
+      else if(cat==="sound"){cell.style.background=CASE; cell.style.fontSize="22px"; cell.style.textShadow="0 0 10px #22e6ff"; cell.textContent="♪"; }
+      else{                  cell.style.background=CASE; cell.style.fontSize="20px"; cell.style.textShadow="0 0 10px #ff2bd6"; cell.textContent="✹"; }
       cell.title=item.name;
       const owned=S.owned[cat].includes(i);
       if(i>=avail){                     // XP-locked: needs more lifetime XP
@@ -2665,7 +3125,7 @@ const UI={
       }else{                            // owned: tap to equip (+preview)
         if(S.equip[cat]===i) cell.classList.add("eq");
         cell.addEventListener("click",()=>{
-          S.equip[cat]=i; save(); Haptics.tap();
+          S.equip[cat]=i; save(); Haptics.tap(); Look.warm();
           if(cat==="sound") Audio2.preview(i); else Audio2.ui();
           if(cat==="trail") this.applyScheme();
           if(cat==="fx")    // live demo burst behind the translucent panel
@@ -2699,7 +3159,7 @@ const UI={
     }
     clearTimeout(this.pendingBuyT); this.pendingBuy=null;
     S.coins-=price; S.owned[cat].push(i); S.equip[cat]=i;
-    save(); Audio2.unlock(); Haptics.perfect();
+    save(); Look.warm(); Audio2.unlock(); Haptics.perfect();
     this.toast(tr("equipped",{name:item.name}),true);
     if(cat==="trail") this.applyScheme();
     this.renderUnlocks();
@@ -2738,6 +3198,7 @@ const UI={
   /* equipped colour scheme drives the trail AND the UI accent palette */
   applyScheme(){
     document.documentElement.style.setProperty("--accent",this.trailColor());
+    Look.warm();                           // bake the new colour's sprites now, not on first use
   },
 };
 
@@ -3569,7 +4030,9 @@ function wireLifecycle(){
    BOOT
    ═══════════════════════════════════════════════════════════════════════ */
 Particles.init();
+Look.init();
 Game.init();
+Look.warm();
 Juice.init();
 Lang.init();
 UI.init();

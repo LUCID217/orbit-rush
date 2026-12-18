@@ -8,7 +8,11 @@ The living state of the project. Each run updates it.
 - Release blockers (from README): real AdMob IDs, real in-app product IDs, launcher icon, privacy policy, Play Console forms.
 - Agent kit added: `GLOSSARY.md`, `CODING_STANDARDS.md`, `REVIEW.md`, `docs/adr/`, `_briefs/`, `_reports/`, `tools/check.sh`, `.claude/settings.json`.
 
-## Last run (2026-12-18, premium look)
+## Last run (2026-12-18, premium look pass 2 + 3/4 camera)
+- Same branch, report `_reports/2026-12-18-027-premium-pass2.md`. Gold bezel rings with gem studs (traffic light = the bezel groove), baked dark marble (CSS panels + board floor baked into the backdrop), title crest, gold-framed PLAY, filigree marble panels, gold SVG icon sprite (no emoji icons; `icHTML()` swaps emoji markers in `STR`), gem shop previews, gold shimmer sweep. 3/4 camera is the default (render-only projection `Look.pj/onFloor/upright`, `CONFIG.VIEW_*`); `?view=top` = flat. Shots `pass2-*` (`node tools/shots-look.mjs _reports/shots pass2-`).
+- Outstanding: S24 feel check of the 3/4 camera (framing numbers in `CONFIG.VIEW_*`). Ideas: real CC0/OFL display font for the title; marble veins could use a proper ridged-noise pass.
+
+## Earlier run (2026-12-18, premium look)
 - Branch `look/premium-2026-12`, report `_reports/2026-12-18-026-premium-look.md`. Look only (navy space, neon rings, crystal orb, glass/gold UI, landing bursts, streak fire); new `Look` layer in `www/index.html` (baked sprites, ETSAO-style tiers `CONFIG.LOOK_*`, idle cap). Tests: `tools/test-look.mjs`, updated `tools/test-render.mjs`; screenshots `tools/shots-look.mjs` → `_reports/shots/`.
 - Outstanding: Eugene plays the preview on the S24. Ideas: decorative orbit rings on the home screen behind the title; tie the combo flames to the music beat.
 

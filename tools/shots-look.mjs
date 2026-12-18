@@ -2,7 +2,8 @@
 // Premium-look screenshots (2026-12-18): menu, in-game mid-streak, landing
 // burst, game over and shop, at phone size (390x844, DPR 3) and desktop
 // (1280x800). An autopilot releases when the traffic light says PERFECT.
-// Usage: node tools/shots-look.mjs [DIR]   (default _reports/shots/)
+// Usage: node tools/shots-look.mjs [DIR] [PREFIX]   (default _reports/shots/, no prefix)
+// In-game is shot in the default 3/4 camera and again with ?view=top.
 import path from "node:path";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -14,6 +15,7 @@ fs.mkdirSync(dir, { recursive: true });
 const { chromium } = createRequire(import.meta.url)("playwright");
 const url = pathToFileURL(path.join(root, "www/index.html")).href;
 const browser = await chromium.launch();
+const PREFIX = process.argv[3] || "";
 const SIZES = [["phone", 390, 844, 3], ["desktop", 1280, 800, 1]];
 const errors = [];
 
@@ -30,7 +32,7 @@ for (const [name, w, h, dpr] of SIZES) {
   await page.addInitScript(s => { try { localStorage.setItem("orbitRush.save.v1", JSON.stringify(s)); } catch {} }, SAVE);
   await page.goto(url);
   await page.waitForTimeout(3400);   // let the daily-streak toast finish
-  const shot = async f => page.screenshot({ path: path.join(dir, `${name}-${f}.jpg`), type: "jpeg", quality: 82 });
+  const shot = async f => page.screenshot({ path: path.join(dir, `${PREFIX}${name}-${f}.jpg`), type: "jpeg", quality: 82 });
   await shot("menu");
 
   // autopilot: release on green; stop the world just after a landing to catch the burst
@@ -69,6 +71,17 @@ for (const [name, w, h, dpr] of SIZES) {
   await page.evaluate(() => { document.querySelector('#unlocks .tabs button[data-tab="skin"]').click(); });
   await page.waitForTimeout(300);
   await shot("shop-skins");
+  // the flat top-down camera, for comparison
+  await page.goto(url + "?view=top"); await page.waitForTimeout(600);
+  await page.evaluate(() => {
+    CONFIG.LOOK_STEP_DOWN_WINDOWS = 1e9; Look.setTier(0);
+    const upd = Game.update.bind(Game);
+    Game.update = dt => { upd(dt); if (Game.state === "playing" && Game.dot.mode === "orbit" && Game.combo < 6 && Game.predictRelease() === "perfect") Game.onTap(); };
+    UI.showScreen(null); Game.startRun();
+  });
+  await page.waitForFunction(() => Game.combo >= 6, null, { timeout: 30000 });
+  await page.waitForTimeout(250);
+  await shot("ingame-streak-topview");
   await ctx.close();
 }
 await browser.close();

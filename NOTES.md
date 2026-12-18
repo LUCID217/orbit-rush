@@ -8,6 +8,10 @@ The living state of the project. Each run updates it.
 - Release blockers (from README): real AdMob IDs, real in-app product IDs, launcher icon, privacy policy, Play Console forms.
 - Agent kit added: `GLOSSARY.md`, `CODING_STANDARDS.md`, `REVIEW.md`, `docs/adr/`, `_briefs/`, `_reports/`, `tools/check.sh`, `.claude/settings.json`.
 
+## Last run (2026-12-18, premium look)
+- Branch `look/premium-2026-12`, report `_reports/2026-12-18-026-premium-look.md`. Look only (navy space, neon rings, crystal orb, glass/gold UI, landing bursts, streak fire); new `Look` layer in `www/index.html` (baked sprites, ETSAO-style tiers `CONFIG.LOOK_*`, idle cap). Tests: `tools/test-look.mjs`, updated `tools/test-render.mjs`; screenshots `tools/shots-look.mjs` → `_reports/shots/`.
+- Outstanding: Eugene plays the preview on the S24. Ideas: decorative orbit rings on the home screen behind the title; tie the combo flames to the music beat.
+
 ## Plan (Eugene)
 - Prime candidate for active users and ad revenue before end of 2026.
 - User acquisition: LATAM and Southeast Asia first, baseline paid-install spend US$100/day.

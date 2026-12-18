@@ -8,6 +8,7 @@ The shared language for Orbit Rush. Use these exact terms in code, docs, commit 
 | **Dot** | The player: orbits a ring, flies off on tap | `Game.dot` |
 | **Ring** | A target the dot orbits and lands on | `ring`; current `Game.cur`, next `Game.next` |
 | **Release** | The tap that sends the dot off its orbit | |
+| **Look** | The presentation layer: baked glow sprites, backdrop, effect tiers and idle frame cap; never changes play | `Look`, `LOOK_*` |
 | **Release indicator** | The tangent aim line; shrinks with level | `INDICATOR_*` |
 | **Landing / Perfect** | Reaching the next ring / reaching it near its centre | `classifyShot()`, `PERFECT_FRACTION` |
 | **Rings passed** | Rings landed this run; drives difficulty (not score) | `Game.rings` (n) |

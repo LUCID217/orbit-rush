@@ -5,6 +5,7 @@
 // "Privacy & ad options" shown, in all five languages:
 //   · home: the logo and every visible button sit fully inside the screen
 //     and above the banner line
+//   · settings sheet (home lobby, 2026-12-20): its title and every button the same
 //   · game over with all three reward buttons (CONTINUE ad, CONTINUE coins,
 //     2× XP) and the longest headline: the same for the headline and every
 //     visible button
@@ -48,9 +49,10 @@ function setUp({ lang, screen, bannerH }) {
   st.textContent = "*,*::before,*::after{animation:none!important;transition:none!important}";
   document.head.appendChild(st);
   Lang.set(lang);
-  if (screen === "home") {
+  if (screen === "home" || screen === "settings") {
     UI.home();
     $("btn-privacy").classList.remove("hidden");
+    if (screen === "settings") UI.openSheet("sh-settings");
   } else {
     Game.startRun();
     Game.score = 0; Game.missMargin = 99; Game.missEarly = true;   // the longer, wide-miss line
@@ -64,19 +66,19 @@ function setUp({ lang, screen, bannerH }) {
     Game.payouts = 2; Game.paidXP = 99999; Game.payoutXP = 9999; Game.payoutCoins = 999;
     UI.showPayout(true);
   }
-  const el = $(screen === "home" ? "start" : "over");
+  const el = $(screen === "home" ? "start" : screen === "settings" ? "sh-settings" : "over");
   const vis = e => e.offsetParent !== null && getComputedStyle(e).visibility !== "hidden";
   const box = (e, name) => { const r = e.getBoundingClientRect(); return { name, top: r.top, bottom: r.bottom, left: r.left, right: r.right }; };
   const items = [];
-  const head = screen === "home" ? el.querySelector("h1.logo") : $("o-head");
-  items.push(box(head, screen === "home" ? "logo" : "headline"));
+  const head = screen === "home" ? el.querySelector("h1.logo") : screen === "settings" ? $("sh-settings-h") : $("o-head");
+  items.push(box(head, screen === "home" ? "logo" : screen === "settings" ? "sheet title" : "headline"));
   for (const b of el.querySelectorAll("button")) if (vis(b)) items.push(box(b, "#" + (b.id || b.textContent.trim().slice(0, 12))));
   return { items, w: innerWidth, h: innerHeight };
 }
 
 for (const [w, h] of SIZES) {
   for (const lang of LANGS) {
-    for (const screen of ["home", "over"]) {
+    for (const screen of ["home", "settings", "over"]) {
       const page = await browser.newPage({ viewport: { width: w, height: h } });
       const errors = [];
       page.on("pageerror", e => errors.push(e.message));
@@ -85,7 +87,7 @@ for (const [w, h] of SIZES) {
       const line = h - BANNER_H;
       const tag = `${w}×${h} ${lang} ${screen}`;
       ok(errors.length === 0, `${tag}: page error ${errors[0]}`);
-      ok(items.length >= (screen === "home" ? 8 : 6), `${tag}: expected buttons not found (${items.length})`);
+      ok(items.length >= (screen === "home" ? 8 : screen === "settings" ? 7 : 6), `${tag}: expected buttons not found (${items.length})`);
       let bad = 0;
       for (const it of items) {
         const inside = it.top >= 0 && it.left >= 0 && it.right <= w && it.bottom <= line;
@@ -107,6 +109,37 @@ for (const [w, h] of SIZES) {
       await page.close();
     }
   }
+}
+// Home lobby (2026-12-20): keyboard reaches every control, Space/Enter press
+// the focused button (not the game), Escape closes a sheet and focus returns.
+{
+  const page = await browser.newPage({ viewport: { width: 412, height: 915 } });
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  await page.goto(url);
+  await page.evaluate(() => { /* global UI */ UI.home(); });
+  const order = [];
+  for (let i = 0; i < 12; i++) { await page.keyboard.press("Tab"); order.push(await page.evaluate(() => document.activeElement.id)); }
+  for (const id of ["btn-gift", "btn-mchip", "btn-play", "btn-looks", "btn-unlocks", "btn-missions", "btn-settings"])
+    ok(order.includes(id), `keyboard: Tab reaches #${id} (${order.join(",")})`);
+  ok(order.indexOf("btn-play") < order.indexOf("btn-looks"), "keyboard: PLAY comes before the nav row");
+  await page.focus("#btn-settings"); await page.keyboard.press("Space");
+  let st = await page.evaluate(() => ({ open: !document.getElementById("sh-settings").classList.contains("hidden"), state: Game.state, f: document.activeElement.id }));
+  ok(st.open && st.state === "menu", "keyboard: Space on Settings opens the sheet and doesn't start a run");
+  ok(st.f === "btn-sound", `keyboard: focus moves into the sheet (${st.f})`);
+  for (let i = 0; i < 8; i++) await page.keyboard.press("Tab");
+  ok(await page.evaluate(() => !!document.activeElement.closest("#sh-settings")), "keyboard: Tab stays inside the open sheet");
+  await page.keyboard.press("Escape");
+  st = await page.evaluate(() => ({ open: !document.getElementById("sh-settings").classList.contains("hidden"), f: document.activeElement.id }));
+  ok(!st.open && st.f === "btn-settings", `keyboard: Escape closes the sheet, focus back on Settings (${st.f})`);
+  await page.focus("#btn-missions"); await page.keyboard.press("Enter");
+  ok(await page.evaluate(() => document.querySelectorAll("#s-missions .mission").length > 0 && !document.getElementById("sh-missions").classList.contains("hidden")), "keyboard: Enter on Missions opens the missions sheet");
+  await page.keyboard.press("Escape");
+  await page.focus("#btn-play"); await page.keyboard.press("Enter");
+  ok(await page.evaluate(() => Game.state === "playing"), "keyboard: Enter on PLAY starts a run");
+  ok(errors.length === 0, `keyboard: page error ${errors[0]}`);
+  console.log("ok:   home lobby keyboard checks ran");
+  await page.close();
 }
 await browser.close();
 console.log(fails ? "LAYOUT TEST: FAIL" : "LAYOUT TEST: OK");

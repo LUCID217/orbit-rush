@@ -8,6 +8,9 @@ The living state of the project. Each run updates it.
 - Release blockers (from README): real AdMob IDs, real in-app product IDs, launcher icon, privacy policy, Play Console forms.
 - Agent kit added: `GLOSSARY.md`, `CODING_STANDARDS.md`, `REVIEW.md`, `docs/adr/`, `_briefs/`, `_reports/`, `tools/check.sh`, `.claude/settings.json`.
 
+## Follow-up run (2026-12-20, release review F1/F2/F4/F5 + tabs + gestures, branch or/followup, report _reports/2026-12-20-followup-fixes.md)
+Daily gift and streak XP use a clock guard (save `gift.dn/t`, `lastDn/lastT`, additive); one tab plays at a time (`Session`, key `orbitRush.tab`, PLAY HERE) and a racing write keeps progress that only goes up (`keepProgress`); Escape leaves Looks/gift/shop/game over; boot counts the streak before the home strip; hero falls back for dropped look ids; pinch-zoom allowed on menus, off in runs (`body.inrun`); old `www/assets/skins` + `www/assets/worlds` deleted (36 files, 0.97 MB). Tests: `tools/test-guards.mjs`, `tools/test-tabs.mjs` (in `check.sh`).
+
 ## Last run (2026-12-20, audit fixes on or/fixes)
 Six audit defects fixed, see `_reports/2026-12-20-audit-fixes.md` and `tools/test-audit.mjs`. Not changed (Eugene's calls): ring spawn distance, level affecting difficulty, odds, ads, billing. Integrator: run the full `tools/check.sh` after merging lanes.
 ## Also last run (2026-12-20, home lobby, report _reports/2026-12-20-home-lobby.md, branch or/menu)

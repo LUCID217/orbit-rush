@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <!-- viewport-fit=cover → we can read safe-area insets on notched phones.
-     user-scalable=no + touch-action:none kills double-tap zoom & 300ms delay. -->
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+     Pinch-zoom stays allowed on the menus (accessibility, review 2026-12-20); a run
+     turns browser gestures off with touch-action:none (body.inrun, canvas#game). -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050818">
 <title>Orbit Rush</title>
 <!-- Add to Home Screen / browser Install (light: manifest + icons, no service worker). -->
@@ -49,10 +50,12 @@ body{
   position:fixed; inset:0; overflow:hidden;
   background:var(--navy); color:var(--ink);
   font-family:var(--font);
-  touch-action:none;                 /* no browser gestures, no tap delay */
+  touch-action:manipulation;         /* menus: pinch-zoom allowed, no double-tap zoom or tap delay */
   user-select:none;-webkit-user-select:none;
   overscroll-behavior:none;
 }
+body.inrun{touch-action:none}       /* a run: no browser gestures (scroll, zoom) at all */
+canvas#game{touch-action:none}      /* taps on the playfield never pan or zoom */
 canvas#board{pointer-events:none}
 canvas#board,canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block}
 #perf{position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;
@@ -80,12 +83,12 @@ canvas#board,canvas#game{position:absolute; inset:0; width:100%; height:100%; di
              radial-gradient(90% 50% at 50% 100%,#0e3a5a66 0%,#0000 70%),
              linear-gradient(180deg,#050818b3 0%,#070b24cc 100%);
   text-align:center;
-  overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y;
+  overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y pinch-zoom;
 }
 .screen::before{content:"";flex:none;margin:auto 0 calc(-1 * var(--gap))}  /* centring spacers: */
 .screen::after{content:"";flex:none;margin:calc(-1 * var(--gap)) 0 auto}   /* no extra gap */
 .screen>*{flex-shrink:0}
-.screen>.fit{flex-shrink:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+.screen>.fit{flex-shrink:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
 .screen.hidden{display:none}
 
 /* Title: bold modern sans in a metallic gold gradient with a soft glow */
@@ -218,7 +221,7 @@ body.lofx h1.logo,body.lofx button.primary::after{animation:none}
   box-shadow:0 0 16px #ffc94a77}
 .shopstats{padding:8px 16px}
 .grid{display:grid;grid-template-columns:repeat(4,64px);gap:10px;max-height:44vh;
-  overflow-y:auto;padding:8px;touch-action:pan-y}
+  overflow-y:auto;padding:8px;touch-action:pan-y pinch-zoom}
 .cell{width:64px;height:64px;border-radius:12px;border:2px solid transparent;position:relative;padding:0;min-width:0;min-height:0;
   background:radial-gradient(circle at 50% 38%,#2a1f5a99,#0000 70%) padding-box,linear-gradient(#050716a0,#050716c8) padding-box,var(--marble) center/160px padding-box,var(--goldframe) border-box;
   display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;
@@ -243,7 +246,7 @@ body.lofx h1.logo,body.lofx button.primary::after{animation:none}
 /* LOOKS picker: painted orbs in a gold-framed grid, worlds as a swipe row of portrait cards */
 .lkhead{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:-6px}
 .lkgrid{display:grid;grid-template-columns:repeat(4,72px);gap:8px;padding:4px}
-.lkrow{display:flex;gap:8px;overflow-x:auto;max-width:94vw;padding:4px 4px 8px;touch-action:pan-x;overscroll-behavior:contain;scroll-snap-type:x proximity}
+.lkrow{display:flex;gap:8px;overflow-x:auto;max-width:94vw;padding:4px 4px 8px;touch-action:pan-x pinch-zoom;overscroll-behavior:contain;scroll-snap-type:x proximity}
 .lk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
   min-width:0;min-height:0;padding:4px 2px;border-radius:12px;border:2px solid transparent;color:#fff;font-size:9.5px;font-weight:700;line-height:1.1;
   background:radial-gradient(circle at 50% 38%,#2a1f5a99,#0000 70%) padding-box,linear-gradient(#050716a0,#050716c8) padding-box,var(--goldframe) border-box;
@@ -434,7 +437,7 @@ button.navbtn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-s
 button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
 /* sheets: Settings and Missions slide up over the lobby */
 .sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;
-  padding:calc(var(--sat) + 16px) 12px calc(var(--sab) + var(--banner-h) + 12px);background:#02030ccc;touch-action:pan-y}
+  padding:calc(var(--sat) + 16px) 12px calc(var(--sab) + var(--banner-h) + 12px);background:#02030ccc;touch-action:pan-y pinch-zoom}
 .sheet.hidden{display:none}
 .sheetpanel{width:min(400px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;border-radius:20px;padding:16px 16px 14px;
   display:flex;flex-direction:column;gap:10px;align-items:stretch;background:var(--filigree),linear-gradient(180deg,#161c52f5,#0a0e30f5);
@@ -487,6 +490,9 @@ button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
 
 /* small util */
 .hidden{display:none !important}
+#tabs{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;
+  padding:24px;background:#02030cf0;text-align:center;touch-action:manipulation}
+#tabs p{font-size:18px;font-weight:700;max-width:320px;line-height:1.35}
 .dimtxt{color:var(--dim);font-size:12px;max-width:300px}
 </style>
 </head>
@@ -577,6 +583,11 @@ button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
 </div>
 
 <!-- ── OPTIONAL EMAIL INVITE (web only, see Crew below) ────────────── -->
+<!-- one tab plays at a time: shown in a tab that isn't the playing one -->
+<div id="tabs" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="tabs-t">
+  <p id="tabs-t" data-i18n="tab_busy">Orbit Rush is open in another tab.</p>
+  <button class="primary" id="btn-tabs-here" data-i18n="tab_here">PLAY HERE</button>
+</div>
 <div id="crew" class="hidden" role="dialog" aria-labelledby="crew-h">
   <button class="x" id="crew-x" type="button" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
   <h3 id="crew-h"></h3>
@@ -977,6 +988,9 @@ const CONFIG = {
   CREW_DELAY_MS: 1100,          // let the score and headline land first
 
   SAVE_KEY: "orbitRush.save.v1",
+  TAB_LOCK_KEY: "orbitRush.tab",  // one tab plays at a time: {id, t} of the tab that has the game (review 2026-12-20)
+  TAB_LOCK_BEAT_MS: 1000,         // the playing tab refreshes its claim this often while visible
+  TAB_LOCK_STALE_MS: 3500,        // a claim older than this belongs to a closed or hidden tab: a new tab takes over
   SAVE_BACKUP_KEY: "orbitRush.save.v1.bak", // raw copy of an unreadable save, kept before resetting (never overwritten)
   /* 5x5 LOOKS: unlocks and the daily gift (fair and visible, ADR 0006). Level = the player's best level
      (rebirth never takes a look away). Orbs [i] and worlds [i] follow the catalog order; Classic is free. */
@@ -1008,7 +1022,7 @@ en:{
   /* LOOKS picker (2026-12-18) */
   looks:"Looks", looks_title:"LOOKS", looks_orbs:"Orbs", looks_worlds:"Worlds", looks_default:"Classic", looks_help:"Tap an orb or a world to use it.", look_skin_ruby_fire:"Ruby Fire", look_skin_amethyst_crystal:"Amethyst Crystal", look_skin_rose_gold_filigree:"Rose Gold Filigree", look_skin_jade_gold_veins:"Jade Gold Veins", look_skin_tiger_eye:"Tiger Eye", look_skin_obsidian_gold:"Obsidian Gold", look_skin_aurora:"Aurora", look_skin_comet_ice:"Comet Ice", look_skin_lava_magma:"Lava Magma", look_skin_sunstone:"Sunstone", look_skin_frozen_snowflake:"Frozen Snowflake", look_skin_deep_sea:"Deep Sea", look_skin_starfield:"Starfield", look_skin_copper_clockwork:"Copper Clockwork", look_skin_platinum_diamond:"Platinum Diamond", look_skin_pearl_moonlight:"Pearl Moonlight", look_skin_opal_shimmer:"Opal Shimmer", look_skin_black_hole:"Black Hole", look_skin_galaxy_spiral:"Galaxy Spiral", look_skin_electric_storm:"Electric Storm", look_skin_cherry_blossom:"Cherry Blossom", look_skin_toxic_neon:"Toxic Neon", look_skin_prism_rainbow:"Prism Rainbow", look_world_emerald_aurora:"Emerald Aurora", look_world_golden_core:"Golden Core", look_world_teal_stars:"Teal Stars", look_world_twin_moons:"Twin Moons", look_world_crystal_cave:"Crystal Cave", look_world_desert_dunes:"Desert Dunes", look_world_violet_magenta_gold:"Violet Gold", look_world_purple_orange_sunset:"Purple Sunset", look_world_royal_purple_pink:"Royal Pink", look_world_violet_rose_gold:"Violet Rose Gold", look_world_electric_blue_violet:"Electric Blue", look_world_purple_teal:"Purple Teal", look_world_galaxy_violet_gold:"Golden Galaxy", look_world_violet_emerald:"Violet Emerald", look_world_magenta_gold:"Magenta Gold", look_world_deep_blue_amber:"Deep Amber", look_world_plum_gold_dust:"Plum Gold Dust", look_world_ultraviolet_pink:"Ultraviolet Pink", look_world_blue_lilac_starburst:"Lilac Starburst", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · {n} left", super_end:"BRILLIANT!",
   /* home lobby (2026-12-20) */
-  settings:"Settings", missions:"Missions", close:"Close", set_sound:"Sound", set_music:"Music", set_fx:"Effects", set_lang:"Language", home_first:"Land your first ring to set a best", home_mdone:"{d}/{n} done", gift_chip_ready:"Gift ready!",
+  tab_busy:"Orbit Rush is open in another tab.", tab_here:"PLAY HERE", settings:"Settings", missions:"Missions", close:"Close", set_sound:"Sound", set_music:"Music", set_fx:"Effects", set_lang:"Language", home_first:"Land your first ring to set a best", home_mdone:"{d}/{n} done", gift_chip_ready:"Gift ready!",
   tagline:"tap to release · land in the next ring", best:"BEST", best_lower:"best", streak:"STREAK", coins:"coins", lvl:"LVL",
   title:"ORBIT RUSH", play:"PLAY", shop:"Shop", fx_hi:"✨ FX: HI", fx_lo:"✨ FX: LO", music_on:"🎵 ON", music_off:"🎵 OFF",
   rebirth_btn:"🌀 REBIRTH — permanent XP boost", rebirth_mult:"REBIRTH ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Reset to Lv1, keep unlocks, gain ×{m} XP forever — tap again!",
@@ -1046,7 +1060,7 @@ es:{
   /* LOOKS picker (2026-12-18) */
   looks:"Estilo", looks_title:"ESTILO", looks_orbs:"Orbes", looks_worlds:"Mundos", looks_default:"Clásico", looks_help:"Toca un orbe o un mundo para usarlo.", look_skin_ruby_fire:"Fuego Rubí", look_skin_amethyst_crystal:"Cristal de Amatista", look_skin_rose_gold_filigree:"Filigrana Oro Rosa", look_skin_jade_gold_veins:"Jade con Vetas de Oro", look_skin_tiger_eye:"Ojo de Tigre", look_skin_obsidian_gold:"Obsidiana y Oro", look_skin_aurora:"Aurora", look_skin_comet_ice:"Cometa de Hielo", look_skin_lava_magma:"Magma", look_skin_sunstone:"Piedra Solar", look_skin_frozen_snowflake:"Copo de Nieve", look_skin_deep_sea:"Mar Profundo", look_skin_starfield:"Campo Estelar", look_skin_copper_clockwork:"Engranaje de Cobre", look_skin_platinum_diamond:"Diamante Platino", look_skin_pearl_moonlight:"Perla Lunar", look_skin_opal_shimmer:"Brillo de Ópalo", look_skin_black_hole:"Agujero Negro", look_skin_galaxy_spiral:"Espiral Galáctica", look_skin_electric_storm:"Tormenta Eléctrica", look_skin_cherry_blossom:"Flor de Cerezo", look_skin_toxic_neon:"Neón Tóxico", look_skin_prism_rainbow:"Prisma Arcoíris", look_world_emerald_aurora:"Aurora Esmeralda", look_world_golden_core:"Núcleo Dorado", look_world_teal_stars:"Estrellas Turquesa", look_world_twin_moons:"Lunas Gemelas", look_world_crystal_cave:"Cueva de Cristal", look_world_desert_dunes:"Dunas del Desierto", look_world_violet_magenta_gold:"Violeta Dorado", look_world_purple_orange_sunset:"Atardecer Púrpura", look_world_royal_purple_pink:"Rosa Real", look_world_violet_rose_gold:"Violeta Oro Rosa", look_world_electric_blue_violet:"Azul Eléctrico", look_world_purple_teal:"Púrpura Turquesa", look_world_galaxy_violet_gold:"Galaxia Dorada", look_world_violet_emerald:"Violeta Esmeralda", look_world_magenta_gold:"Magenta Dorado", look_world_deep_blue_amber:"Ámbar Profundo", look_world_plum_gold_dust:"Polvo de Oro Ciruela", look_world_ultraviolet_pink:"Rosa Ultravioleta", look_world_blue_lilac_starburst:"Estallido Lila", super:"¡SÚPER!", super_hit:"SÚPER ×{n}", super_left:"SÚPER · quedan {n}", super_end:"¡BRILLANTE!",
   /* home lobby (2026-12-20) */
-  settings:"Ajustes", missions:"Misiones", close:"Cerrar", set_sound:"Sonido", set_music:"Música", set_fx:"Efectos", set_lang:"Idioma", home_first:"Aterriza en tu primer anillo para marcar un récord", home_mdone:"{d}/{n} listas", gift_chip_ready:"¡Regalo listo!",
+  tab_busy:"Orbit Rush está abierto en otra pestaña.", tab_here:"JUGAR AQUÍ", settings:"Ajustes", missions:"Misiones", close:"Cerrar", set_sound:"Sonido", set_music:"Música", set_fx:"Efectos", set_lang:"Idioma", home_first:"Aterriza en tu primer anillo para marcar un récord", home_mdone:"{d}/{n} listas", gift_chip_ready:"¡Regalo listo!",
   tagline:"toca para soltar · aterriza en el siguiente anillo", best:"RÉCORD", best_lower:"récord", streak:"RACHA", coins:"monedas", lvl:"NIV",
   title:"ORBIT RUSH", play:"JUGAR", shop:"Tienda", fx_hi:"✨ FX: ALTO", fx_lo:"✨ FX: BAJO", music_on:"🎵 SÍ", music_off:"🎵 NO",
   rebirth_btn:"🌀 RENACER — bonus de XP permanente", rebirth_mult:"RENACER ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Vuelve al Nv1, conserva lo desbloqueado y gana ×{m} XP para siempre — ¡toca otra vez!",
@@ -1084,7 +1098,7 @@ es:{
   /* LOOKS picker (2026-12-18) */
   looks:"Visual", looks_title:"VISUAL", looks_orbs:"Orbes", looks_worlds:"Mundos", looks_default:"Clássico", looks_help:"Toque num orbe ou num mundo para usar.", look_skin_ruby_fire:"Fogo Rubi", look_skin_amethyst_crystal:"Cristal de Ametista", look_skin_rose_gold_filigree:"Filigrana Ouro Rosé", look_skin_jade_gold_veins:"Jade com Veios de Ouro", look_skin_tiger_eye:"Olho de Tigre", look_skin_obsidian_gold:"Obsidiana e Ouro", look_skin_aurora:"Aurora", look_skin_comet_ice:"Cometa de Gelo", look_skin_lava_magma:"Magma", look_skin_sunstone:"Pedra do Sol", look_skin_frozen_snowflake:"Floco de Neve", look_skin_deep_sea:"Mar Profundo", look_skin_starfield:"Campo Estelar", look_skin_copper_clockwork:"Engrenagem de Cobre", look_skin_platinum_diamond:"Diamante Platina", look_skin_pearl_moonlight:"Pérola Lunar", look_skin_opal_shimmer:"Brilho de Opala", look_skin_black_hole:"Buraco Negro", look_skin_galaxy_spiral:"Espiral Galáctica", look_skin_electric_storm:"Tempestade Elétrica", look_skin_cherry_blossom:"Flor de Cerejeira", look_skin_toxic_neon:"Neon Tóxico", look_skin_prism_rainbow:"Prisma Arco-Íris", look_world_emerald_aurora:"Aurora Esmeralda", look_world_golden_core:"Núcleo Dourado", look_world_teal_stars:"Estrelas Turquesa", look_world_twin_moons:"Luas Gêmeas", look_world_crystal_cave:"Caverna de Cristal", look_world_desert_dunes:"Dunas do Deserto", look_world_violet_magenta_gold:"Violeta Dourado", look_world_purple_orange_sunset:"Pôr do Sol Roxo", look_world_royal_purple_pink:"Rosa Real", look_world_violet_rose_gold:"Violeta Ouro Rosé", look_world_electric_blue_violet:"Azul Elétrico", look_world_purple_teal:"Roxo Turquesa", look_world_galaxy_violet_gold:"Galáxia Dourada", look_world_violet_emerald:"Violeta Esmeralda", look_world_magenta_gold:"Magenta Dourado", look_world_deep_blue_amber:"Âmbar Profundo", look_world_plum_gold_dust:"Pó de Ouro Ameixa", look_world_ultraviolet_pink:"Rosa Ultravioleta", look_world_blue_lilac_starburst:"Explosão Lilás", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · faltam {n}", super_end:"BRILHANTE!",
   /* home lobby (2026-12-20) */
-  settings:"Ajustes", missions:"Missões", close:"Fechar", set_sound:"Som", set_music:"Música", set_fx:"Efeitos", set_lang:"Idioma", home_first:"Caia no seu primeiro anel para marcar um recorde", home_mdone:"{d}/{n} feitas", gift_chip_ready:"Presente pronto!",
+  tab_busy:"Orbit Rush está aberto em outra aba.", tab_here:"JOGAR AQUI", settings:"Ajustes", missions:"Missões", close:"Fechar", set_sound:"Som", set_music:"Música", set_fx:"Efeitos", set_lang:"Idioma", home_first:"Caia no seu primeiro anel para marcar um recorde", home_mdone:"{d}/{n} feitas", gift_chip_ready:"Presente pronto!",
   tagline:"toque para soltar · caia no próximo anel", best:"RECORDE", best_lower:"recorde", streak:"SEQUÊNCIA", coins:"moedas", lvl:"NV",
   title:"ORBIT RUSH", play:"JOGAR", shop:"Loja", fx_hi:"✨ FX: ALTO", fx_lo:"✨ FX: BAIXO", music_on:"🎵 LIGA", music_off:"🎵 DESL",
   rebirth_btn:"🌀 RENASCER — bônus de XP permanente", rebirth_mult:"RENASCER ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Volte ao Nv1, mantenha o que desbloqueou e ganhe ×{m} XP para sempre — toque de novo!",
@@ -1122,7 +1136,7 @@ id:{
   /* LOOKS picker (2026-12-18) */
   looks:"Tampilan", looks_title:"TAMPILAN", looks_orbs:"Orb", looks_worlds:"Dunia", looks_default:"Klasik", looks_help:"Ketuk orb atau dunia untuk memakainya.", look_skin_ruby_fire:"Api Rubi", look_skin_amethyst_crystal:"Kristal Ametis", look_skin_rose_gold_filigree:"Filigri Emas Mawar", look_skin_jade_gold_veins:"Giok Urat Emas", look_skin_tiger_eye:"Mata Harimau", look_skin_obsidian_gold:"Obsidian Emas", look_skin_aurora:"Aurora", look_skin_comet_ice:"Komet Es", look_skin_lava_magma:"Magma Lava", look_skin_sunstone:"Batu Matahari", look_skin_frozen_snowflake:"Kepingan Salju", look_skin_deep_sea:"Laut Dalam", look_skin_starfield:"Medan Bintang", look_skin_copper_clockwork:"Jam Tembaga", look_skin_platinum_diamond:"Berlian Platina", look_skin_pearl_moonlight:"Mutiara Bulan", look_skin_opal_shimmer:"Kilau Opal", look_skin_black_hole:"Lubang Hitam", look_skin_galaxy_spiral:"Spiral Galaksi", look_skin_electric_storm:"Badai Listrik", look_skin_cherry_blossom:"Bunga Sakura", look_skin_toxic_neon:"Neon Beracun", look_skin_prism_rainbow:"Prisma Pelangi", look_world_emerald_aurora:"Aurora Zamrud", look_world_golden_core:"Inti Emas", look_world_teal_stars:"Bintang Toska", look_world_twin_moons:"Bulan Kembar", look_world_crystal_cave:"Gua Kristal", look_world_desert_dunes:"Gurun Pasir", look_world_violet_magenta_gold:"Violet Emas", look_world_purple_orange_sunset:"Senja Ungu", look_world_royal_purple_pink:"Merah Muda Agung", look_world_violet_rose_gold:"Violet Emas Mawar", look_world_electric_blue_violet:"Biru Listrik", look_world_purple_teal:"Ungu Toska", look_world_galaxy_violet_gold:"Galaksi Emas", look_world_violet_emerald:"Violet Zamrud", look_world_magenta_gold:"Magenta Emas", look_world_deep_blue_amber:"Amber Dalam", look_world_plum_gold_dust:"Debu Emas Plum", look_world_ultraviolet_pink:"Merah Muda Ultraviolet", look_world_blue_lilac_starburst:"Ledakan Bintang Lila", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · sisa {n}", super_end:"LUAR BIASA!",
   /* home lobby (2026-12-20) */
-  settings:"Pengaturan", missions:"Misi", close:"Tutup", set_sound:"Suara", set_music:"Musik", set_fx:"Efek", set_lang:"Bahasa", home_first:"Mendarat di cincin pertamamu untuk mencetak rekor", home_mdone:"{d}/{n} selesai", gift_chip_ready:"Hadiah siap!",
+  tab_busy:"Orbit Rush terbuka di tab lain.", tab_here:"MAIN DI SINI", settings:"Pengaturan", missions:"Misi", close:"Tutup", set_sound:"Suara", set_music:"Musik", set_fx:"Efek", set_lang:"Bahasa", home_first:"Mendarat di cincin pertamamu untuk mencetak rekor", home_mdone:"{d}/{n} selesai", gift_chip_ready:"Hadiah siap!",
   tagline:"ketuk untuk melepas · mendarat di cincin berikutnya", best:"TERBAIK", best_lower:"terbaik", streak:"BERUNTUN", coins:"koin", lvl:"LV",
   title:"ORBIT RUSH", play:"MAIN", shop:"Toko", fx_hi:"✨ FX: TINGGI", fx_lo:"✨ FX: RENDAH", music_on:"🎵 NYALA", music_off:"🎵 MATI",
   rebirth_btn:"🌀 LAHIR ULANG — bonus XP permanen", rebirth_mult:"LAHIR ULANG ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Kembali ke Lv1, item tetap tersimpan, dapat ×{m} XP selamanya — ketuk lagi!",
@@ -1160,7 +1174,7 @@ fil:{
   /* LOOKS picker (2026-12-18) */
   looks:"Itsura", looks_title:"ITSURA", looks_orbs:"Orb", looks_worlds:"Mundo", looks_default:"Klasiko", looks_help:"I-tap ang orb o mundo para gamitin.", look_skin_ruby_fire:"Apoy na Rubi", look_skin_amethyst_crystal:"Kristal na Amatista", look_skin_rose_gold_filigree:"Rose Gold Filigree", look_skin_jade_gold_veins:"Jade na may Gintong Ugat", look_skin_tiger_eye:"Mata ng Tigre", look_skin_obsidian_gold:"Obsidian at Ginto", look_skin_aurora:"Aurora", look_skin_comet_ice:"Kometang Yelo", look_skin_lava_magma:"Lava Magma", look_skin_sunstone:"Sunstone", look_skin_frozen_snowflake:"Nagyeyelong Snowflake", look_skin_deep_sea:"Malalim na Dagat", look_skin_starfield:"Larangan ng Bituin", look_skin_copper_clockwork:"Tansong Orasan", look_skin_platinum_diamond:"Platinum na Diamante", look_skin_pearl_moonlight:"Perlas ng Buwan", look_skin_opal_shimmer:"Kislap ng Opal", look_skin_black_hole:"Black Hole", look_skin_galaxy_spiral:"Galaxy Spiral", look_skin_electric_storm:"Kidlat na Bagyo", look_skin_cherry_blossom:"Bulaklak ng Seresa", look_skin_toxic_neon:"Toxic Neon", look_skin_prism_rainbow:"Prismang Bahaghari", look_world_emerald_aurora:"Esmeraldang Aurora", look_world_golden_core:"Gintong Ubod", look_world_teal_stars:"Bituing Teal", look_world_twin_moons:"Kambal na Buwan", look_world_crystal_cave:"Kristal na Kuweba", look_world_desert_dunes:"Disyertong Buhangin", look_world_violet_magenta_gold:"Lilang Ginto", look_world_purple_orange_sunset:"Lilang Takipsilim", look_world_royal_purple_pink:"Maharlikang Rosas", look_world_violet_rose_gold:"Lilang Rose Gold", look_world_electric_blue_violet:"Elektrik Asul", look_world_purple_teal:"Lilang Teal", look_world_galaxy_violet_gold:"Gintong Galaxy", look_world_violet_emerald:"Lilang Esmeralda", look_world_magenta_gold:"Magentang Ginto", look_world_deep_blue_amber:"Malalim na Amber", look_world_plum_gold_dust:"Plum na Gintong Alikabok", look_world_ultraviolet_pink:"Ultraviolet na Rosas", look_world_blue_lilac_starburst:"Lilang Starburst", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · {n} pa", super_end:"ASTIG!",
   /* home lobby (2026-12-20) */
-  settings:"Settings", missions:"Mga misyon", close:"Isara", set_sound:"Tunog", set_music:"Musika", set_fx:"Mga epekto", set_lang:"Wika", home_first:"Lumapag sa unang singsing para magka-record", home_mdone:"{d}/{n} tapos", gift_chip_ready:"Handa na ang regalo!",
+  tab_busy:"Bukas ang Orbit Rush sa ibang tab.", tab_here:"DITO MAGLARO", settings:"Settings", missions:"Mga misyon", close:"Isara", set_sound:"Tunog", set_music:"Musika", set_fx:"Mga epekto", set_lang:"Wika", home_first:"Lumapag sa unang singsing para magka-record", home_mdone:"{d}/{n} tapos", gift_chip_ready:"Handa na ang regalo!",
   tagline:"i-tap para bitawan · lumapag sa susunod na singsing", best:"RECORD", best_lower:"record", streak:"SUNOD-SUNOD", coins:"barya", lvl:"LVL",
   title:"ORBIT RUSH", play:"LARO", shop:"Tindahan", fx_hi:"✨ FX: MATAAS", fx_lo:"✨ FX: MABABA", music_on:"🎵 BUKAS", music_off:"🎵 SARADO",
   rebirth_btn:"🌀 ISILANG MULI — permanenteng dagdag XP", rebirth_mult:"ISILANG MULI ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Balik sa Lv1, maiiwan ang mga na-unlock, ×{m} XP habambuhay — i-tap ulit!",
@@ -1290,6 +1304,7 @@ const DEFAULT_SAVE={
   runsPlayed:0, ringsTotal:0, perfectsTotal:0,
   deaths:0,                    // interstitial cadence counter
   streak:0, lastDay:"",        // daily streak
+  lastDn:-1, lastT:0,          // daily streak clock guard: local day number and time (ms) of the last streak day; a clock moved back never re-opens a day
   missions:[],                 // active missions (see Missions)
   missionSeed:1,               // monotonically increasing mission generator seed
   coins:0,                     // spendable currency (earned per run)
@@ -1300,7 +1315,7 @@ const DEFAULT_SAVE={
   equip:{trail:0,skin:0,bg:0,sound:0,fx:0},
   shopSeen:{trail:1,skin:1,bg:1,sound:1,fx:1}, // per-category count seen → NEW badges
   looks:{skin:"",world:"violet_magenta_gold",have:[],peak:1},    // LOOKS picker (have = bought/gifted ids "s:id"/"w:id", peak = best level reached): painted orb skin / world id ("" = the shop's procedural look, the bright classic sky; also what an id no longer in the catalog draws)
-  gift:{day:"",n:0},           // daily gift: last local day claimed, gifts claimed so far (the calendar position)
+  gift:{day:"",n:0,dn:-1,t:0}, // daily gift: last local day claimed, gifts claimed so far (the calendar position); dn/t = local day number and time (ms) of the last claim (clock guard)
   muted:false, lowFX:false, musicOn:true,
   lang:"",                     // "" = follow ?lang= link / ETS site / device
   crew:{sess:0,last:-99,closes:0,done:false}, // email invite: visits, visit last shown, times closed, joined
@@ -1308,6 +1323,17 @@ const DEFAULT_SAVE={
 };
 const SHOP_CATS=["trail","skin","bg","sound","fx"];
 let S=loadSave();
+/* Local calendar day as a number (days since 1970 in the device's time zone):
+   daily rewards compare these, so a day only ever moves forward. */
+function dayNum(ms){ return Math.floor((ms-new Date(ms).getTimezoneOffset()*6e4)/864e5); }
+/* day number of an old "Y-M-D" day key ("" or unreadable = never) */
+function dayNumOfKey(k){
+  const m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(k||""); if(!m) return -1;
+  return dayNum(new Date(+m[1],m[2]-1,+m[3],12).getTime());
+}
+/* A daily reward is open only on a later local day than the last one, and
+   never while the clock reads earlier than the last claim (clock moved back). */
+function dayOpen(lastDn,lastT,now){ return now>=lastT&&dayNum(now)>lastDn; }
 /* A fresh deep copy of a default (JSON, not structuredClone: that needs WebView 98+). */
 function cloneDefault(v){ return JSON.parse(JSON.stringify(v)); } // a function, not a const: loadSave() runs above it at boot
 function loadSave(){
@@ -1332,6 +1358,12 @@ function loadSave(){
     s.looks.peak=Math.max(oldPeak?s.looks.peak:CONFIG.LOOK_STARTER_PEAK, 1, s.level|0, s.rebirths>0?CONFIG.REBIRTH_LEVEL:0);
     if(!s.gift||typeof s.gift!=="object"||typeof s.gift.day!=="string") s.gift={day:"",n:0};
     s.gift.n=Math.max(0,s.gift.n|0);
+    // clock guard (2026-12-20): a save from before it takes its last day from the day key
+    if(typeof s.gift.dn!=="number"||!isFinite(s.gift.dn)) s.gift.dn=dayNumOfKey(s.gift.day);
+    if(typeof s.gift.t!=="number"||!isFinite(s.gift.t)) s.gift.t=0;
+    const pDn=parsed&&typeof parsed==="object"?parsed.lastDn:undefined;
+    if(typeof pDn!=="number"||!isFinite(pDn)) s.lastDn=dayNumOfKey(s.lastDay);
+    if(typeof s.lastT!=="number"||!isFinite(s.lastT)) s.lastT=0;
     if(!Array.isArray(s.iapGranted)) s.iapGranted=[];
     // never leave an un-owned item equipped
     for(const c of SHOP_CATS) if(!s.owned[c].includes(s.equip[c])) s.equip[c]=0;
@@ -1388,10 +1420,70 @@ function syncSave(){
    carries on; its best and coins are banked onto this save, never by writing
    the old copy back (Game.bankRun pays only what's new). */
 function adoptStoredSave(){
+  const mine=S;
   S=loadSave();
+  const raised=keepProgress(S,mine);
   Look.applyLooks();
   UI.redrawSave();
+  if(raised) save();          // progress only this tab had goes back into the shared save
 }
+/* Merge, never overwrite (review 2026-12-20): progress that only ever goes up
+   is kept from this tab's copy when another tab's newer save is loaded: best,
+   bought/unlocked items, Remove Ads, paid purchase tokens, looks, and the
+   daily gift/streak clocks (so a claim can't be had twice across tabs).
+   Coins and XP are not merged: a run banks onto the loaded save (Game.bankRun). */
+function keepProgress(into,from){
+  if(!from||typeof from!=="object") return false;
+  const before=JSON.stringify(into);
+  if((from.best|0)>(into.best|0)) into.best=from.best|0;
+  if(from.removeAds===true) into.removeAds=true;
+  for(const c of SHOP_CATS) if(from.owned&&Array.isArray(from.owned[c])) for(const i of from.owned[c]) if(!into.owned[c].includes(i)) into.owned[c].push(i);
+  if(Array.isArray(from.iapGranted)) for(const tk of from.iapGranted) if(!into.iapGranted.includes(tk)) into.iapGranted.push(tk);
+  if(from.looks){
+    if(Array.isArray(from.looks.have)) for(const k of from.looks.have) if(!into.looks.have.includes(k)) into.looks.have.push(k);
+    if((from.looks.peak|0)>(into.looks.peak|0)) into.looks.peak=from.looks.peak|0;
+  }
+  if(from.gift&&(from.gift.n|0)>(into.gift.n|0)) into.gift=Object.assign({},from.gift);
+  if(typeof from.lastDn==="number"&&from.lastDn>into.lastDn){ into.lastDn=from.lastDn; into.lastT=from.lastT; into.lastDay=from.lastDay; into.streak=from.streak; }
+  return JSON.stringify(into)!==before;
+}
+/* One tab plays at a time (review 2026-12-20). The playing tab keeps a claim
+   {id, t} fresh in localStorage; a tab opened while the claim is fresh, or one
+   whose claim another tab takes, shows "open in another tab" with PLAY HERE.
+   The app (one WebView) and a browser without storage skip all of this. */
+const Session={
+  id:"",owner:true,
+  on(){ return !window.Capacitor?.isNativePlatform?.()&&typeof localStorage!=="undefined"; },
+  read(){ try{ const l=JSON.parse(localStorage.getItem(CONFIG.TAB_LOCK_KEY)||"null"); return l&&typeof l.id==="string"&&typeof l.t==="number"?l:null; }catch(e){ return null; } },
+  stamp(){ try{ localStorage.setItem(CONFIG.TAB_LOCK_KEY,JSON.stringify({id:this.id,t:Date.now()})); }catch(e){} },
+  othersFresh(){ const l=this.read(); return !!(l&&l.id!==this.id&&Math.abs(Date.now()-l.t)<CONFIG.TAB_LOCK_STALE_MS); },
+  init(){
+    if(!this.on()) return;
+    this.id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+    if(this.othersFresh()) this.block(); else this.claim();
+    setInterval(()=>{ if(this.owner&&!document.hidden) this.stamp(); },CONFIG.TAB_LOCK_BEAT_MS);
+    window.addEventListener("storage",e=>{
+      if(e.key!==CONFIG.TAB_LOCK_KEY||!this.owner) return;
+      const l=this.read(); if(l&&l.id!==this.id) this.block();   // another tab pressed PLAY HERE (or opened while we were away)
+    });
+    $("btn-tabs-here").addEventListener("click",()=>this.takeOver());
+  },
+  claim(){ this.owner=true; this.stamp(); $("tabs").classList.add("hidden"); },
+  block(){
+    this.owner=false;
+    if(Game.state==="playing") UI.pause();
+    UI.closeSheet(true);
+    $("tabs").classList.remove("hidden"); $("btn-tabs-here").focus({preventScroll:true});
+  },
+  takeOver(){
+    syncSave();               // the other tab's latest save first
+    this.claim(); Audio2.ui();
+    if(Game.state==="menu") UI.refreshHome();
+  },
+  /* coming back to a hidden tab: take the game back if no other tab is playing */
+  back(){ if(this.on()&&this.owner&&!this.othersFresh()) this.stamp(); else if(this.on()&&this.owner) this.block(); },
+  release(){ if(this.on()&&this.owner){ const l=this.read(); if(l&&l.id===this.id) try{ localStorage.removeItem(CONFIG.TAB_LOCK_KEY); }catch(e){} } },
+};
 
 /* XP cost of a given level — endless curve, never plateaus. */
 const xpForLevel=l=>Math.round(CONFIG.BASE_XP*Math.pow(l,CONFIG.XP_LEVEL_EXPONENT));
@@ -1766,10 +1858,11 @@ const Looks={
   /* a chosen look is never locked behind a save from before unlocks */
   adopt(){ for(const kind of ["skin","world"]){ const id=S.looks[kind]; if(id&&this.lvl(kind,id)>0&&!this.has(kind,id)) this.grant(kind,id); } },
   dayKey(){ const d=new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; },
-  giftReady(){ return S.gift.day!==this.dayKey(); },
+  giftReady(){ const g=S.gift; return dayOpen(typeof g.dn==="number"?g.dn:dayNumOfKey(g.day),+g.t||0,Date.now()); },
   giftToday(){ return CONFIG.GIFT_CAL[S.gift.n%CONFIG.GIFT_CAL.length]; },
   /* open today's gift once per local day: coins, and on a look day a look that is still locked (picked by the date, not luck of the draw) */
   claimGift(){
+    syncSave();               // claim on the newest save: another tab may have opened it already
     if(!this.giftReady()) return null;
     const r=this.giftToday(), out={coins:r.coins||0,look:null};
     if(r.look){
@@ -1777,7 +1870,8 @@ const Looks={
       if(lk.length){ const k=lk[Math.floor(hash01(S.gift.n*17+S.level)*lk.length)]; this.grant(k.kind,k.id); out.look=k; }
       else out.coins+=CONFIG.GIFT_LOOK_FALLBACK_COINS;
     }
-    S.coins+=out.coins; S.gift.day=this.dayKey(); S.gift.n++; save();
+    const now=Date.now();
+    S.coins+=out.coins; S.gift.day=this.dayKey(); S.gift.dn=dayNum(now); S.gift.t=now; S.gift.n++; saveNow();
     return out;
   },
 };
@@ -2083,13 +2177,10 @@ const Progress={
   },
   /* Daily streak — called once at boot. */
   checkDaily(){
-    const d=new Date();
-    const today=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
-    if(S.lastDay===today) return;
-    const y=new Date(d.getTime()-864e5);
-    const yesterday=`${y.getFullYear()}-${y.getMonth()+1}-${y.getDate()}`;
-    S.streak=(S.lastDay===yesterday)?S.streak+1:1;
-    S.lastDay=today;
+    const now=Date.now(), d=new Date(now), dn=dayNum(now);
+    if(!dayOpen(S.lastDn,S.lastT,now)) return;     // same day, or the clock was moved back: nothing to give
+    S.streak=(dn===S.lastDn+1)?S.streak+1:1;
+    S.lastDay=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; S.lastDn=dn; S.lastT=now;
     const bonus=CONFIG.STREAK_DAILY_XP*Math.min(S.streak,CONFIG.STREAK_DAILY_CAP);
     UI.toast(tr("streak_toast",{n:S.streak,xp:bonus}), S.streak>1);
     this.gainXP(bonus, true);
@@ -2213,8 +2304,10 @@ const Game={
     });
     // Input: pointerdown covers touch + mouse with zero delay
     // (touch-action:none in CSS suppresses browser gestures).
-    this.canvas.addEventListener("pointerdown",e=>{e.preventDefault();this.onTap(e.timeStamp);},{passive:false});
+    this.canvas.addEventListener("pointerdown",e=>{e.preventDefault();if(Session.owner)this.onTap(e.timeStamp);},{passive:false});
     window.addEventListener("keydown",e=>{
+      if(!Session.owner) return;                                          // another tab has the game
+
       if(e.target&&e.target.closest&&e.target.closest("#crew")) return; // typing an email, not playing
       // a focused button / field gets its own Space (activate, type); a held key never repeats a release
       if(e.code==="Space"&&(e.repeat||keyOwnsSpace(e.target))){ if(e.repeat&&!keyOwnsSpace(e.target)) e.preventDefault(); return; }
@@ -2222,6 +2315,8 @@ const Game={
         if(this.state==="over"&&performance.now()-(UI.overShownAt||0)>450){ Ads.reviveDeclined(); this.startRun(); }
         else this.onTap(e.timeStamp);}
       if(e.code==="Escape"&&this.state==="playing") UI.pause();
+      // desktop Escape = the Android back button off the menus (a home sheet closes itself first)
+      else if(e.code==="Escape"&&!e.defaultPrevented&&UI.backHome()) e.preventDefault();
     });
     this.lastT=performance.now();
     this.nextFrame=this.frame.bind(this);
@@ -4443,9 +4538,15 @@ const UI={
     if(!quiet){ Audio2.ui(); if(this.sheetFrom&&this.sheetFrom.offsetParent!==null) this.sheetFrom.focus({preventScroll:true}); }
     this.sheetFrom=null; return true;
   },
+  /* back to home from game over (same as its Home button), the shop, Looks or the gift; false if none is open */
+  backHome(){
+    if(Game.state==="over"){ Ads.reviveDeclined(); this.home(); return true; }
+    if(Game.state!=="playing"&&Game.state!=="dying"&&["unlocks","looks","gift"].some(id=>!$(id).classList.contains("hidden"))){ this.home(); return true; }
+    return false;
+  },
   /* hero showcase: the equipped orb (painted look, the classic crystal, or the shop skin's gem) */
   heroOrbURL(){
-    if(S.looks.skin) return Look.artURL("skin",S.looks.skin);
+    if(S.looks.skin&&lookSkin(S.looks.skin)) return Look.artURL("skin",S.looks.skin);   // an id a later build dropped draws the default, like the game (review F2)
     if(S.equip.skin===0) return "assets/hero/orb.webp";
     const k=skinItem(S.equip.skin); return Look.previewURL(k.shape,k.c)||"assets/hero/orb.webp";
   },
@@ -4463,6 +4564,7 @@ const UI={
     if(name!=="start") this.closeSheet(true); else this.wakeHero();
     if(name==="start"||name==="over") Ads.onSafeScreen(); // a consent form that had to wait
     if(name!==null) $("btn-pause").style.display="none";
+    document.body.classList.toggle("inrun",name===null);   // gestures off only while a run is on screen
   },
   home(){
     Game.leaveRun();          // pause → Home (button or hardware back) banks the run
@@ -5568,6 +5670,7 @@ function wireLifecycle(){
   let purchaseCheck=null;
   const back=()=>{
     syncSave();               // a tab coming back may have missed another tab's write
+    Session.back();
     Progress.checkDaily();
     if(Game.state==="menu") UI.refreshHome();
     if(!purchaseCheck) purchaseCheck=Promise.resolve().then(()=>Billing.reconcile(true))
@@ -5577,7 +5680,7 @@ function wireLifecycle(){
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden) away(); else back();
   });
-  window.addEventListener("pagehide",()=>{ Game.leaveRun(); saveNow(); });
+  window.addEventListener("pagehide",()=>{ Game.leaveRun(); saveNow(); Session.release(); });
   // another tab wrote the save (E4): load it rather than ever writing ours over it
   window.addEventListener("storage",e=>{ if(e.key===CONFIG.SAVE_KEY) syncSave(); });
   const App=window.Capacitor?.Plugins?.App;
@@ -5592,9 +5695,8 @@ function wireLifecycle(){
       if(UI.closeSheet()) return;              // a home sheet (Settings, Missions) closes first
       if(Game.state==="playing") UI.pause();
       else if(Game.state==="dying") return;
-      else if(Game.state==="over"){ Ads.reviveDeclined(); UI.home(); }   // same as the Home button
-      else if(Game.state==="paused"||!$("unlocks").classList.contains("hidden")||!$("looks").classList.contains("hidden")||!$("gift").classList.contains("hidden")) UI.home();
-      else App.exitApp();
+      else if(Game.state==="paused") UI.home();
+      else if(!UI.backHome()) App.exitApp();
     });
   }
 }
@@ -5610,10 +5712,11 @@ Looks.adopt(); Look.applyLooks();            // the saved painted orb/world, if 
 Juice.init();
 Lang.init();
 UI.init();
+Session.init();
 Crew.init();
 Missions.ensure();
+Progress.checkDaily();                       // before the home strip draws: Day 1 shows Streak 1, not 0 (review F4)
 UI.refreshHome();                            // home lobby: missions list + mission chip
-Progress.checkDaily();
 wireLifecycle();
 Ads.init();
 Billing.init();

@@ -738,6 +738,7 @@ const CONFIG = {
      are untouched; only where things are drawn changes. */
   VIEW_3D: true,                // default camera is the 3/4 view
   VIEW_TILT_DEG: 40,            // board tilted back from straight down
+  VIEW_TILT_URL_MAX: 60,        // ?tilt=NN playtest override: never steeper than this
   VIEW_DIST: 1.6,               // camera distance from the pivot, × view height (smaller = stronger perspective)
   VIEW_PIVOT_Y: 0.62,           // pivot = the orbited ring (Game.camTarget puts it at this fraction)
   VIEW_SCREEN_Y: 0.66,          // …drawn at this fraction of the screen height
@@ -2502,6 +2503,8 @@ const Look={
   init(){
     this.win=new Float32Array(CONFIG.LOOK_WINDOW);
     this.view3=CONFIG.VIEW_3D&&!/[?&]view=top\b/.test(location.search||"");
+    // test override for playtests: ?tilt=32 sets VIEW_TILT_DEG for this page load only (draw only, clamped)
+    const tiltQ=/[?&]tilt=(\d+)/.exec(location.search||""); if(tiltQ) CONFIG.VIEW_TILT_DEG=Math.min(CONFIG.VIEW_TILT_URL_MAX,+tiltQ[1]);
     try{ this.still=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){ this.still=false; }
     for(let i=0;i<CONFIG.LUX_WORLD_MOTES;i++) this.motes.push({x:this.rnd(),y:this.rnd(),s:this.rr(1.2,3.2),ph:this.rr(0,TAU),sp:this.rr(0.8,2.2),gold:i%3!==0});
     for(let i=0;i<CONFIG.LOOK_FLARES;i++) this.flares.push({on:false,x:0,y:0,size:0,life:0,maxLife:1,color:"#fff"});
@@ -3196,7 +3199,10 @@ Game.render=function(){
   // deep-space backdrop with the equipped world as nebulae (baked, Look.background)
   ctx.globalAlpha=1;
   if(Look.worldArt) Look.drawWorld(ctx,-20,-20,vw+40,vh+40);   // painted world (LOOKS), sharp
-  ctx.drawImage(Look.background(vw,vh),-20,-20,vw+40,vh+40);
+  // the baked floor + vignette has the view's own shape: overscan it by one uniform factor (a fixed 20 px on both
+  // axes stretched it ~4% sideways on tall phones)
+  const bgS=1+40/Math.min(vw,vh), bgW=vw*bgS, bgH=vh*bgS;
+  ctx.drawImage(Look.background(vw,vh),(vw-bgW)/2,(vh-bgH)/2,bgW,bgH);
   Look.drawMotes(ctx,vw,vh,this.time);
   // long runs build heat: a magenta/gold glow rising from below (escalating intensity)
   const heat=Look.intensity;

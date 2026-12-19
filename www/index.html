@@ -377,6 +377,108 @@ body.lofx h1.logo,body.lofx button.primary::after{animation:none}
   .crest,h1.logo,button.primary::after,.flame,.headline,.newbest,.cell .badge{animation:none}
 }
 
+/* ── Home lobby (2026-12-20): brand · performance strip · hero showcase ·
+   rewards · one PLAY · compact nav. Portrait: one column, the hero takes the
+   height that is left. Wide landscape: hero on the left, the rest beside it. */
+#start{--gap:11px;padding-left:calc(env(safe-area-inset-left,0px) + 16px);padding-right:calc(env(safe-area-inset-right,0px) + 16px)}
+#start .brand{display:flex;flex-direction:column;align-items:center;gap:8px}
+#start .crest{width:min(270px,64vw,calc(19vh * 1.744))}
+#start .crest h1.logo{font-size:clamp(26px,min(9.6vw,5.4vh),46px)}
+#start .tag{margin-top:0;font-size:clamp(10px,3vw,12px);letter-spacing:.1em}
+.pcell b .ico{width:.95em;height:.95em;vertical-align:-.12em}
+.perf{width:min(380px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,.8fr);row-gap:7px;padding:8px 8px 9px}
+.pcell{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:0 2px}
+.pcell+.pcell{border-left:1px solid #f2c75c33}
+.pcell small{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9feeff;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pcell small .ico{width:1.2em;height:1.2em;margin-right:2px}
+.pcell b{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pcell.streak b{background:var(--goldtext);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.pxp{grid-column:1/-1;padding:0 4px}
+.pxp .xpbar{height:8px}
+.pxp .xplabel{margin-top:3px;font-size:11px}
+/* hero: the equipped orb resting in the rendered ring (frame + rail from Blender) */
+.hero{flex:1 1 0;min-height:76px;max-height:min(330px,40vh);width:100%;display:flex;justify-content:center;pointer-events:none}
+.hero .stage{position:relative;width:100%;height:100%;max-width:min(330px,100%);container-type:size}
+.hero .stage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hero .h-frame{filter:drop-shadow(0 10px 22px #000c)}
+.hero .h-rail{filter:drop-shadow(0 0 12px #2a86ffaa)}
+.hero .h-float{position:absolute;left:50%;top:50%;width:40cqmin;height:40cqmin;margin:-27cqmin 0 0 -20cqmin;
+  animation:heroBob 3.6s ease-in-out infinite}
+.hero .h-float::after{content:"";position:absolute;left:14%;right:14%;bottom:-12%;height:14%;border-radius:50%;
+  background:radial-gradient(closest-side,#000a,#0000);animation:heroShadow 3.6s ease-in-out infinite}
+.hero .h-orb{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 14px #8a5cffaa) drop-shadow(0 0 30px #22e6ff55)}
+@keyframes heroBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5%)}}
+@keyframes heroShadow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.82);opacity:.7}}
+#start.still .hero *,#start.still .hero *::after{animation-play-state:paused}
+body.lofx .hero *,body.lofx .hero *::after{animation:none}
+.first{color:#fff3c4;font-size:13px;font-weight:700;letter-spacing:.02em;text-shadow:0 0 10px #ffc94a66;max-width:92vw}
+.rewards{display:flex;gap:8px;justify-content:center;width:min(380px,100%)}
+button.chip{flex:1 1 0;min-width:0;min-height:44px;padding:6px 12px;font-size:13px;font-weight:700;border-radius:999px;
+  display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+button.chip>span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+button.chip.ready{border-color:#ffcf4a;color:#fff3c4;box-shadow:0 0 0 1px #ffcf4a88,0 0 16px #ffcf4a77,inset 0 1px 0 #ffffff33}
+#btn-gift{flex:0 1 auto}
+#btn-mchip.done{border-color:#ffcf4a99}
+#btn-rebirth{min-height:44px;padding:8px 16px;font-size:14px}
+#start #btn-play{width:min(300px,84vw);padding-left:20px;padding-right:20px}
+.homenav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(380px,100%)}
+button.navbtn{position:relative;min-width:0;min-height:56px;padding:6px 2px 5px;border-radius:14px;font-size:11.5px;font-weight:800;letter-spacing:.02em;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  background:var(--marblebg);border:1px solid var(--goldline);box-shadow:inset 0 1px 0 #ffffff1f,inset 0 0 0 1px #000a,0 4px 14px #0008}
+button.navbtn .ico{width:22px;height:22px}
+button.navbtn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#btn-looks{border-color:#ffcf4acc;box-shadow:0 0 14px #ffcf4a40,inset 0 1px 0 #ffffff2a,inset 0 0 0 1px #000a}
+#btn-looks span{color:#fff3c4}
+#btn-unlocks #shop-dot{position:absolute;top:2px;right:8px;margin:0;font-style:normal}
+#gift-dot{margin-left:0}
+button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
+/* sheets: Settings and Missions slide up over the lobby */
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;
+  padding:calc(var(--sat) + 16px) 12px calc(var(--sab) + var(--banner-h) + 12px);background:#02030ccc;touch-action:pan-y}
+.sheet.hidden{display:none}
+.sheetpanel{width:min(400px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;border-radius:20px;padding:16px 16px 14px;
+  display:flex;flex-direction:column;gap:10px;align-items:stretch;background:var(--filigree),linear-gradient(180deg,#161c52f5,#0a0e30f5);
+  animation:sheetIn .3s cubic-bezier(.2,1.2,.4,1)}
+@keyframes sheetIn{from{transform:translateY(40px);opacity:0}}
+.sheetpanel h2{font-size:20px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;text-align:center;
+  background:var(--goldtext);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.sheetpanel .missions{width:100%}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px;font-weight:700;text-align:left;
+  padding:2px 2px 2px 6px;border-bottom:1px solid #f2c75c22}
+.setrow button{min-height:48px;min-width:120px;padding:8px 14px;font-size:15px}
+#btn-privacy{min-height:44px;font-size:13px;font-weight:600}
+.sheetclose{min-height:48px;font-size:15px}
+@media (prefers-reduced-motion:reduce){.hero *,.hero *::after,.sheetpanel{animation:none}}
+/* short phones (16:9 once bars and banner are taken) */
+@media (max-height:700px){
+  #start{--gap:7px}
+  #start .crest{width:auto}
+  #start .crest h1.logo{font-size:clamp(26px,5.6vh,40px)}
+  .pcell b{font-size:16px}
+  .perf{padding:6px 6px 7px;row-gap:5px}
+  button.navbtn{min-height:48px;font-size:10.5px;gap:1px}
+  button.navbtn .ico{width:19px;height:19px}
+  button.chip{min-height:44px;padding:4px 10px;font-size:12px}
+  #start #btn-play{padding-top:8px;padding-bottom:8px}
+}
+/* wide landscape (desktop, tablets on their side): hero left, lobby right */
+@media (min-width:900px) and (min-aspect-ratio:4/3){
+  #start{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,420px);column-gap:clamp(24px,5vw,80px);
+    grid-template-areas:"hero brand" "hero perf" "hero first" "hero rewards" "hero rebirth" "hero play" "hero nav";
+    grid-template-rows:repeat(7,auto);align-content:center;justify-items:center;row-gap:0;padding-left:clamp(24px,6vw,96px);padding-right:clamp(24px,6vw,96px)}
+  #start::before,#start::after{display:none}
+  #start>.brand{grid-area:brand}
+  #start>.perf{grid-area:perf;margin-top:14px;width:100%}
+  #start>.first{grid-area:first;margin-top:12px}
+  #start>.rewards{grid-area:rewards;margin-top:14px;width:100%}
+  #start>#btn-rebirth{grid-area:rebirth;margin-top:10px}
+  #start>#btn-play{grid-area:play;margin-top:18px}
+  #start>.homenav{grid-area:nav;margin-top:16px;width:100%}
+  #start>.hero{grid-area:hero;align-self:center;justify-self:end;width:min(100%,72vh,560px);height:min(72vh,560px);max-height:none}
+  #start>.hero .stage{max-width:none}
+  #start .crest{width:min(300px,30vw,calc(26vh * 1.744))}
+}
+
 /* gold inline-SVG icons (sprite #icons) */
 .ico{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;flex:none;filter:drop-shadow(0 0 3px #ffc94a59)}
 #btn-sound .ico{width:1.5em;height:1.5em}
@@ -389,7 +491,7 @@ body.lofx h1.logo,body.lofx button.primary::after{animation:none}
 </style>
 </head>
 <body>
-<svg id="icons" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d0"/><stop offset=".38" stop-color="#ffd76a"/><stop offset=".62" stop-color="#e0a12a"/><stop offset="1" stop-color="#9a6214"/></linearGradient></defs><symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="#7a4a10" stroke-width="1.1"/><path d="M12 7.6l1.3 2.9 3.1.3-2.4 2 .8 3.1L12 14.2l-2.8 1.7.8-3.1-2.4-2 3.1-.3z" fill="#fff3c4" stroke="#7a4a10" stroke-width=".5"/></symbol><symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="17" rx="7" ry="3" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="9" cy="14" rx="7" ry="3" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="9" cy="11" rx="7" ry="3" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="17" cy="9" r="5.5" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="17" cy="9" r="3.4" fill="none" stroke="#7a4a10" stroke-width=".9"/></symbol><symbol id="i-cart" viewBox="0 0 24 24"><path d="M2.5 4h3l2.2 10.5h10.6L21 7H7" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.8" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="17" cy="19" r="1.8" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="5" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.9" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 2l1.8 5.7L17.5 9.5l-5.7 1.8L10 17l-1.8-5.7L2.5 9.5l5.7-1.8z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 010 7M18.3 6a8.5 8.5 0 010 12" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M15.5 9l5 6M20.5 9l-5 6" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/><ellipse cx="6.5" cy="17.5" rx="3" ry="2.4" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="17.5" cy="15.5" rx="3" ry="2.4" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M12 6l4.5 1.7v3.8c0 3-2 5.3-4.5 6.3" fill="none" stroke="#fff3c4" stroke-width="1.1" opacity=".8"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-25 12 12)" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><circle cx="12" cy="12" r="4.6" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="19.2" cy="7.6" r="1.6" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5c1 3.6 5.5 5.6 5.5 11a5.5 5.5 0 01-11 0c0-2.4 1.2-4 2.4-5.2.2 1.7.9 2.8 2 3.3-.6-3.3.2-6.4 1.1-9.1z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M12 13.2c1.3 1.1 2.3 2.2 2.3 3.6a2.3 2.3 0 01-4.6 0c0-1.3.9-2.4 2.3-3.6z" fill="#fff3c4"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="1.2" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><rect x="2.5" y="6.5" width="19" height="4" rx="1" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M12 6.5v14M12 6.5C10 2.5 6 3 7 5.6 7.6 6.6 12 6.5 12 6.5zm0 0c2-4 6-3.5 5-.9-.6 1-5 .9-5 .9z" fill="none" stroke="#7a4a10" stroke-width="1.3"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></symbol><symbol id="i-noads" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 5.8l12.4 12.4" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 102.2-5.3" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.7 2.8v4.1h4.1" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5l13 7.5-13 7.5z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3.5h10v5a5 5 0 01-10 0z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M7 5H3.5c0 3 1.5 5 4 5.2M17 5h3.5c0 3-1.5 5-4 5.2" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.5 13h3v3.5h-3zM7.5 20.5c0-2 2-3.5 4.5-3.5s4.5 1.5 4.5 3.5z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol></svg>
+<svg id="icons" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d0"/><stop offset=".38" stop-color="#ffd76a"/><stop offset=".62" stop-color="#e0a12a"/><stop offset="1" stop-color="#9a6214"/></linearGradient></defs><symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="#7a4a10" stroke-width="1.1"/><path d="M12 7.6l1.3 2.9 3.1.3-2.4 2 .8 3.1L12 14.2l-2.8 1.7.8-3.1-2.4-2 3.1-.3z" fill="#fff3c4" stroke="#7a4a10" stroke-width=".5"/></symbol><symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="17" rx="7" ry="3" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="9" cy="14" rx="7" ry="3" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="9" cy="11" rx="7" ry="3" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="17" cy="9" r="5.5" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="17" cy="9" r="3.4" fill="none" stroke="#7a4a10" stroke-width=".9"/></symbol><symbol id="i-cart" viewBox="0 0 24 24"><path d="M2.5 4h3l2.2 10.5h10.6L21 7H7" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.8" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="17" cy="19" r="1.8" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="5" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.9" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 2l1.8 5.7L17.5 9.5l-5.7 1.8L10 17l-1.8-5.7L2.5 9.5l5.7-1.8z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 010 7M18.3 6a8.5 8.5 0 010 12" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M15.5 9l5 6M20.5 9l-5 6" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/><ellipse cx="6.5" cy="17.5" rx="3" ry="2.4" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="17.5" cy="15.5" rx="3" ry="2.4" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M12 6l4.5 1.7v3.8c0 3-2 5.3-4.5 6.3" fill="none" stroke="#fff3c4" stroke-width="1.1" opacity=".8"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-25 12 12)" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><circle cx="12" cy="12" r="4.6" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="19.2" cy="7.6" r="1.6" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5c1 3.6 5.5 5.6 5.5 11a5.5 5.5 0 01-11 0c0-2.4 1.2-4 2.4-5.2.2 1.7.9 2.8 2 3.3-.6-3.3.2-6.4 1.1-9.1z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M12 13.2c1.3 1.1 2.3 2.2 2.3 3.6a2.3 2.3 0 01-4.6 0c0-1.3.9-2.4 2.3-3.6z" fill="#fff3c4"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="1.2" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><rect x="2.5" y="6.5" width="19" height="4" rx="1" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M12 6.5v14M12 6.5C10 2.5 6 3 7 5.6 7.6 6.6 12 6.5 12 6.5zm0 0c2-4 6-3.5 5-.9-.6 1-5 .9-5 .9z" fill="none" stroke="#7a4a10" stroke-width="1.3"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></symbol><symbol id="i-noads" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 5.8l12.4 12.4" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 102.2-5.3" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.7 2.8v4.1h4.1" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5l13 7.5-13 7.5z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3.5h10v5a5 5 0 01-10 0z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M7 5H3.5c0 3 1.5 5 4 5.2M17 5h3.5c0 3-1.5 5-4 5.2" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.5 13h3v3.5h-3zM7.5 20.5c0-2 2-3.5 4.5-3.5s4.5 1.5 4.5 3.5z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.3 2.5h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9-2.6-.5v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.4" fill="#2a1a05" stroke="#7a4a10" stroke-width="1"/></symbol></svg>
 <canvas id="board" aria-hidden="true"></canvas>
 <canvas id="game"></canvas>
 <div id="perf" hidden aria-hidden="true"></div>
@@ -400,32 +502,53 @@ body.lofx h1.logo,body.lofx button.primary::after{animation:none}
 
 <!-- ── START SCREEN ─────────────────────────────────────────────────── -->
 <div class="screen" id="start">
+  <!-- Home lobby (2026-12-20): brand · performance strip · hero showcase · rewards · PLAY · nav.
+       Sound, music, effects, language and privacy live in the Settings sheet; missions in their own sheet. -->
+  <div class="brand">
   <div class="crest"><svg class="crest-bg" viewBox="0 0 300 172" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d0"/><stop offset=".3" stop-color="#e0a12a"/><stop offset=".55" stop-color="#7a4a10"/><stop offset=".8" stop-color="#ffd76a"/><stop offset="1" stop-color="#8a5a14"/></linearGradient><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1238"/><stop offset="1" stop-color="#05060f"/></linearGradient></defs><path d="M14 8H286L272 42Q266 92 232 114L150 166 68 114Q34 92 28 42Z" fill="url(#cf)" stroke="url(#cg)" stroke-width="6"/><path d="M30 18H270L260 44Q255 86 226 105L150 153 74 105Q45 86 40 44Z" fill="none" stroke="#f2c75c" stroke-opacity=".55" stroke-width="1.4"/><path d="M118 146q32 -26 64 0" fill="none" stroke="url(#cg)" stroke-width="3"/><path d="M178 132l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z" fill="url(#cg)"/></svg><h1 class="logo" data-i18n="title">ORBIT RUSH</h1></div>
-  <div class="tag" data-i18n="tagline">tap to release · land in the next ring</div>
-  <div class="statcards">
-    <div class="glass stat"><small><svg class="ico" aria-hidden="true"><use href="#i-trophy"/></svg><span data-i18n="best">BEST</span></small><b id="s-best">0</b></div>
-    <div class="glass stat streak"><small data-i18n="streak">STREAK</small><b><span id="s-streak">0</span><i class="flame"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg></i></b></div>
-    <div class="glass stat"><small data-i18n="coins">coins</small><b><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg> <span id="s-coins">0</span></b></div>
+    <div class="tag" data-i18n="tagline">tap to release · land in the next ring</div>
   </div>
-  <div class="glass xpcard">
-    <div class="xplabel"><span><span data-i18n="lvl">LVL</span> <b id="s-level">1</b> · <span id="s-rebirth"></span></span><span id="s-xptext">0 / 100 XP</span></div>
-    <div class="xpbar"><i id="s-xpfill"></i></div>
+  <div class="glass perf" id="s-perf">
+    <div class="pcell"><small><svg class="ico" aria-hidden="true"><use href="#i-trophy"/></svg><span data-i18n="best">BEST</span></small><b id="s-best">0</b></div>
+    <div class="pcell streak"><small data-i18n="streak">STREAK</small><b><span id="s-streak">0</span><i class="flame"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg></i></b></div>
+    <div class="pcell"><small data-i18n="coins">coins</small><b><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg> <span id="s-coins">0</span></b></div>
+    <div class="pcell"><small data-i18n="lvl">LVL</small><b id="s-level">1</b></div>
+    <div class="pxp"><div class="xpbar"><i id="s-xpfill"></i></div><div class="xplabel"><span id="s-rebirth"></span><span id="s-xptext">0 / 100 XP</span></div></div>
   </div>
-  <button class="primary" id="btn-play" data-i18n="play">PLAY</button>
-  <div class="row">
-    <button class="ghostbtn" id="btn-unlocks"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg> <span data-i18n="shop">Shop</span><span id="shop-dot" class="hidden">•</span></button>
-    <button class="ghostbtn" id="btn-sound" aria-label="Sound"><svg class="ico" aria-hidden="true"><use href="#i-sound"/></svg></button>
-    <button class="ghostbtn" id="btn-music"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg> ON</button>
-    <button class="ghostbtn" id="btn-fx"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg> FX: HI</button>
+  <div class="hero" id="s-hero" aria-hidden="true">
+    <div class="stage"><img class="h-frame" src="assets/hero/frame.webp" alt="" decoding="async"><img class="h-rail" src="assets/hero/rail.webp" alt="" decoding="async"><div class="h-float"><img class="h-orb" id="s-hero-orb" src="assets/hero/orb.webp" alt="" decoding="async"></div></div>
   </div>
-  <div class="row">
-    <button class="ghostbtn" id="btn-looks" style="min-height:44px;padding:8px 8px;font-size:12px"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg> <span data-i18n="looks">Looks</span></button>
-    <button class="ghostbtn giftbtn" id="btn-gift" style="min-height:44px;padding:8px 10px;font-size:13px" aria-label="Daily gift"><svg class="ico" aria-hidden="true"><use href="#i-gift"/></svg><span id="gift-dot" class="hidden">•</span></button>
-    <button class="ghostbtn" id="btn-lang" style="min-height:44px;padding:8px 8px;font-size:12px"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg> English</button>
+  <div class="first hidden" id="s-first" data-i18n="home_first">Land your first ring to set a best</div>
+  <div class="rewards">
+    <button class="ghostbtn chip giftbtn" id="btn-gift"><svg class="ico" aria-hidden="true"><use href="#i-gift"/></svg> <span id="s-gift-t"></span><span id="gift-dot" class="hidden">•</span></button>
+    <button class="ghostbtn chip" id="btn-mchip" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg> <span id="s-mchip"></span></button>
   </div>
   <button class="ghostbtn hidden" id="btn-rebirth"><svg class="ico" aria-hidden="true"><use href="#i-orbit"/></svg> REBIRTH — permanent XP boost</button>
-  <div class="missions fit" id="s-missions"></div>
-  <button class="ghostbtn hidden" id="btn-privacy" style="min-height:40px;padding:8px 14px;font-size:12px;font-weight:400" data-i18n="privacy">Privacy &amp; ad options</button>
+  <button class="primary" id="btn-play" data-i18n="play">PLAY</button>
+  <div class="homenav" role="group">
+    <button class="navbtn" id="btn-looks"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg><span data-i18n="looks">Looks</span></button>
+    <button class="navbtn" id="btn-unlocks"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg><span data-i18n="shop">Shop</span><i id="shop-dot" class="hidden">•</i></button>
+    <button class="navbtn" id="btn-missions" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg><span data-i18n="missions">Missions</span></button>
+    <button class="navbtn" id="btn-settings" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg><span data-i18n="settings">Settings</span></button>
+  </div>
+  <div class="sheet hidden" id="sh-missions" role="dialog" aria-modal="true" aria-labelledby="sh-missions-h">
+    <div class="sheetpanel glass">
+      <h2 id="sh-missions-h" data-i18n="missions">Missions</h2>
+      <div class="missions" id="s-missions"></div>
+      <button class="ghostbtn sheetclose" data-i18n="close">Close</button>
+    </div>
+  </div>
+  <div class="sheet hidden" id="sh-settings" role="dialog" aria-modal="true" aria-labelledby="sh-settings-h">
+    <div class="sheetpanel glass">
+      <h2 id="sh-settings-h" data-i18n="settings">Settings</h2>
+      <div class="setrow"><span data-i18n="set_sound">Sound</span><button class="ghostbtn" id="btn-sound" aria-label="Sound"><svg class="ico" aria-hidden="true"><use href="#i-sound"/></svg></button></div>
+      <div class="setrow"><span data-i18n="set_music">Music</span><button class="ghostbtn" id="btn-music"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg> ON</button></div>
+      <div class="setrow"><span data-i18n="set_fx">Effects</span><button class="ghostbtn" id="btn-fx"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg> FX: HI</button></div>
+      <div class="setrow"><span data-i18n="set_lang">Language</span><button class="ghostbtn" id="btn-lang"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg> English</button></div>
+      <button class="ghostbtn hidden" id="btn-privacy" data-i18n="privacy">Privacy &amp; ad options</button>
+      <button class="ghostbtn sheetclose" data-i18n="close">Close</button>
+    </div>
+  </div>
 </div>
 
 <!-- ── GAME OVER SCREEN ─────────────────────────────────────────────── -->
@@ -709,6 +832,7 @@ const CONFIG = {
   LOOK_STEP_UP_WINDOWS: 10,     // …this many windows in a row → one tier up
   LOOK_IDLE_FPS: 30,            // menus with nothing moving: frame cap (saves battery and heat)
   LOOK_IDLE_AFTER_MS: 1500,     // …once nothing has been touched for this long
+  HOME_HERO_IDLE_MS: 12000,     // home hero showcase stops its float after this long untouched
   LOOK_SPRITE_CACHE: 64,        // baked sprites kept per kind (glow, haze, ring glow, orb)
   LOOK_BG_RES: 0.75,            // backdrop bake size vs the view (it's all soft light)
   LOOK_FLARES: 8,               // pooled landing flares
@@ -856,6 +980,8 @@ en:{
   look_new:"New look unlocked: {name}",look_how:"{name}: reach level {lvl} ({n} to go), or buy it for {c} coins.",look_buy:"Buy · {c}",gift_title:"Daily gift",gift_open:"OPEN GIFT",gift_ready:"Your gift is ready!",gift_wait:"Come back tomorrow for the next gift.",gift_day:"Day {n}",gift_look_short:"Look",gift_got_coins:"+{n} coins!",over_next:"{n} more levels to {name}",over_next_1:"1 more level to {name}",look_world_electric_violet:"Electric Violet",look_world_sunset_gold:"Magenta Gold",look_world_royal_blush:"Royal Blush",look_world_sapphire_gold:"Sapphire Gold",look_world_indigo_cyan:"Indigo Cyan",look_world_rose_gold_violet:"Rose Gold Violet",look_world_amber_deep:"Deep Amber",look_world_teal_purple:"Teal Purple",look_world_plum_gold:"Plum Gold",look_world_ultra_pink:"Ultra Pink",look_world_midnight_glitter:"Midnight Glitter",look_world_amethyst_silver:"Amethyst Silver",look_world_cobalt_magenta:"Cobalt Magenta",look_world_aurora_emerald:"Aurora Emerald",look_world_purple_sunset:"Purple Sunset",look_world_navy_pink:"Navy Pink",look_world_lavender_gold:"Lavender Gold",look_world_blue_lilac:"Blue Lilac",look_world_galaxy_gold:"Galaxy Gold",look_world_neon_sunrise:"Neon Sunrise",look_world_electric_lime:"Electric Lime",look_world_candy_violet:"Candy Violet",look_world_solar_flare:"Solar Flare",look_world_ice_fire:"Ice Fire",look_skin_rose_pearl:"Rose Pearl",
   /* LOOKS picker (2026-12-18) */
   looks:"Looks", looks_title:"LOOKS", looks_orbs:"Orbs", looks_worlds:"Worlds", looks_default:"Classic", looks_help:"Tap an orb or a world to use it.", look_skin_ruby_fire:"Ruby Fire", look_skin_amethyst_crystal:"Amethyst Crystal", look_skin_rose_gold_filigree:"Rose Gold Filigree", look_skin_jade_gold_veins:"Jade Gold Veins", look_skin_tiger_eye:"Tiger Eye", look_skin_obsidian_gold:"Obsidian Gold", look_skin_aurora:"Aurora", look_skin_comet_ice:"Comet Ice", look_skin_lava_magma:"Lava Magma", look_skin_sunstone:"Sunstone", look_skin_frozen_snowflake:"Frozen Snowflake", look_skin_deep_sea:"Deep Sea", look_skin_starfield:"Starfield", look_skin_copper_clockwork:"Copper Clockwork", look_skin_platinum_diamond:"Platinum Diamond", look_skin_pearl_moonlight:"Pearl Moonlight", look_skin_opal_shimmer:"Opal Shimmer", look_skin_black_hole:"Black Hole", look_skin_galaxy_spiral:"Galaxy Spiral", look_skin_electric_storm:"Electric Storm", look_skin_cherry_blossom:"Cherry Blossom", look_skin_toxic_neon:"Toxic Neon", look_skin_prism_rainbow:"Prism Rainbow", look_world_emerald_aurora:"Emerald Aurora", look_world_golden_core:"Golden Core", look_world_teal_stars:"Teal Stars", look_world_twin_moons:"Twin Moons", look_world_crystal_cave:"Crystal Cave", look_world_desert_dunes:"Desert Dunes", look_world_violet_magenta_gold:"Violet Gold", look_world_purple_orange_sunset:"Purple Sunset", look_world_royal_purple_pink:"Royal Pink", look_world_violet_rose_gold:"Violet Rose Gold", look_world_electric_blue_violet:"Electric Blue", look_world_purple_teal:"Purple Teal", look_world_galaxy_violet_gold:"Golden Galaxy", look_world_violet_emerald:"Violet Emerald", look_world_magenta_gold:"Magenta Gold", look_world_deep_blue_amber:"Deep Amber", look_world_plum_gold_dust:"Plum Gold Dust", look_world_ultraviolet_pink:"Ultraviolet Pink", look_world_blue_lilac_starburst:"Lilac Starburst", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · {n} left", super_end:"BRILLIANT!",
+  /* home lobby (2026-12-20) */
+  settings:"Settings", missions:"Missions", close:"Close", set_sound:"Sound", set_music:"Music", set_fx:"Effects", set_lang:"Language", home_first:"Land your first ring to set a best", home_mdone:"{d}/{n} done", gift_chip_ready:"Gift ready!",
   tagline:"tap to release · land in the next ring", best:"BEST", best_lower:"best", streak:"STREAK", coins:"coins", lvl:"LVL",
   title:"ORBIT RUSH", play:"PLAY", shop:"Shop", fx_hi:"✨ FX: HI", fx_lo:"✨ FX: LO", music_on:"🎵 ON", music_off:"🎵 OFF",
   rebirth_btn:"🌀 REBIRTH — permanent XP boost", rebirth_mult:"REBIRTH ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Reset to Lv1, keep unlocks, gain ×{m} XP forever — tap again!",
@@ -892,6 +1018,8 @@ es:{
   look_new:"Nuevo estilo desbloqueado: {name}",look_how:"{name}: llega al nivel {lvl} (faltan {n}) o cómpralo por {c} monedas.",look_buy:"Comprar · {c}",gift_title:"Regalo diario",gift_open:"ABRIR REGALO",gift_ready:"¡Tu regalo está listo!",gift_wait:"Vuelve mañana por el próximo regalo.",gift_day:"Día {n}",gift_look_short:"Estilo",gift_got_coins:"¡+{n} monedas!",over_next:"{n} niveles más para {name}",over_next_1:"1 nivel más para {name}",look_world_electric_violet:"Violeta Eléctrico",look_world_sunset_gold:"Magenta Dorado",look_world_royal_blush:"Rubor Real",look_world_sapphire_gold:"Zafiro Dorado",look_world_indigo_cyan:"Índigo Cian",look_world_rose_gold_violet:"Violeta Oro Rosa",look_world_amber_deep:"Ámbar Profundo",look_world_teal_purple:"Turquesa Púrpura",look_world_plum_gold:"Ciruela Dorado",look_world_ultra_pink:"Ultra Rosa",look_world_midnight_glitter:"Brillo de Medianoche",look_world_amethyst_silver:"Amatista Plata",look_world_cobalt_magenta:"Cobalto Magenta",look_world_aurora_emerald:"Aurora Esmeralda",look_world_purple_sunset:"Atardecer Púrpura",look_world_navy_pink:"Marino Rosa",look_world_lavender_gold:"Lavanda Dorado",look_world_blue_lilac:"Azul Lila",look_world_galaxy_gold:"Galaxia Dorada",look_world_neon_sunrise:"Amanecer Neón",look_world_electric_lime:"Lima Eléctrica",look_world_candy_violet:"Violeta Dulce",look_world_solar_flare:"Llamarada Solar",look_world_ice_fire:"Hielo y Fuego",look_skin_rose_pearl:"Perla Rosa",
   /* LOOKS picker (2026-12-18) */
   looks:"Estilo", looks_title:"ESTILO", looks_orbs:"Orbes", looks_worlds:"Mundos", looks_default:"Clásico", looks_help:"Toca un orbe o un mundo para usarlo.", look_skin_ruby_fire:"Fuego Rubí", look_skin_amethyst_crystal:"Cristal de Amatista", look_skin_rose_gold_filigree:"Filigrana Oro Rosa", look_skin_jade_gold_veins:"Jade con Vetas de Oro", look_skin_tiger_eye:"Ojo de Tigre", look_skin_obsidian_gold:"Obsidiana y Oro", look_skin_aurora:"Aurora", look_skin_comet_ice:"Cometa de Hielo", look_skin_lava_magma:"Magma", look_skin_sunstone:"Piedra Solar", look_skin_frozen_snowflake:"Copo de Nieve", look_skin_deep_sea:"Mar Profundo", look_skin_starfield:"Campo Estelar", look_skin_copper_clockwork:"Engranaje de Cobre", look_skin_platinum_diamond:"Diamante Platino", look_skin_pearl_moonlight:"Perla Lunar", look_skin_opal_shimmer:"Brillo de Ópalo", look_skin_black_hole:"Agujero Negro", look_skin_galaxy_spiral:"Espiral Galáctica", look_skin_electric_storm:"Tormenta Eléctrica", look_skin_cherry_blossom:"Flor de Cerezo", look_skin_toxic_neon:"Neón Tóxico", look_skin_prism_rainbow:"Prisma Arcoíris", look_world_emerald_aurora:"Aurora Esmeralda", look_world_golden_core:"Núcleo Dorado", look_world_teal_stars:"Estrellas Turquesa", look_world_twin_moons:"Lunas Gemelas", look_world_crystal_cave:"Cueva de Cristal", look_world_desert_dunes:"Dunas del Desierto", look_world_violet_magenta_gold:"Violeta Dorado", look_world_purple_orange_sunset:"Atardecer Púrpura", look_world_royal_purple_pink:"Rosa Real", look_world_violet_rose_gold:"Violeta Oro Rosa", look_world_electric_blue_violet:"Azul Eléctrico", look_world_purple_teal:"Púrpura Turquesa", look_world_galaxy_violet_gold:"Galaxia Dorada", look_world_violet_emerald:"Violeta Esmeralda", look_world_magenta_gold:"Magenta Dorado", look_world_deep_blue_amber:"Ámbar Profundo", look_world_plum_gold_dust:"Polvo de Oro Ciruela", look_world_ultraviolet_pink:"Rosa Ultravioleta", look_world_blue_lilac_starburst:"Estallido Lila", super:"¡SÚPER!", super_hit:"SÚPER ×{n}", super_left:"SÚPER · quedan {n}", super_end:"¡BRILLANTE!",
+  /* home lobby (2026-12-20) */
+  settings:"Ajustes", missions:"Misiones", close:"Cerrar", set_sound:"Sonido", set_music:"Música", set_fx:"Efectos", set_lang:"Idioma", home_first:"Aterriza en tu primer anillo para marcar un récord", home_mdone:"{d}/{n} listas", gift_chip_ready:"¡Regalo listo!",
   tagline:"toca para soltar · aterriza en el siguiente anillo", best:"RÉCORD", best_lower:"récord", streak:"RACHA", coins:"monedas", lvl:"NIV",
   title:"ORBIT RUSH", play:"JUGAR", shop:"Tienda", fx_hi:"✨ FX: ALTO", fx_lo:"✨ FX: BAJO", music_on:"🎵 SÍ", music_off:"🎵 NO",
   rebirth_btn:"🌀 RENACER — bonus de XP permanente", rebirth_mult:"RENACER ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Vuelve al Nv1, conserva lo desbloqueado y gana ×{m} XP para siempre — ¡toca otra vez!",
@@ -928,6 +1056,8 @@ es:{
   look_new:"Novo visual desbloqueado: {name}",look_how:"{name}: chegue ao nível {lvl} (faltam {n}) ou compre por {c} moedas.",look_buy:"Comprar · {c}",gift_title:"Presente diário",gift_open:"ABRIR PRESENTE",gift_ready:"Seu presente está pronto!",gift_wait:"Volte amanhã para o próximo presente.",gift_day:"Dia {n}",gift_look_short:"Visual",gift_got_coins:"+{n} moedas!",over_next:"Mais {n} níveis para {name}",over_next_1:"Mais 1 nível para {name}",look_world_electric_violet:"Violeta Elétrico",look_world_sunset_gold:"Magenta Dourado",look_world_royal_blush:"Rubor Real",look_world_sapphire_gold:"Safira Dourada",look_world_indigo_cyan:"Índigo Ciano",look_world_rose_gold_violet:"Violeta Ouro Rosé",look_world_amber_deep:"Âmbar Profundo",look_world_teal_purple:"Turquesa Roxo",look_world_plum_gold:"Ameixa Dourado",look_world_ultra_pink:"Ultra Rosa",look_world_midnight_glitter:"Brilho da Meia-Noite",look_world_amethyst_silver:"Ametista Prata",look_world_cobalt_magenta:"Cobalto Magenta",look_world_aurora_emerald:"Aurora Esmeralda",look_world_purple_sunset:"Pôr do Sol Roxo",look_world_navy_pink:"Marinho Rosa",look_world_lavender_gold:"Lavanda Dourado",look_world_blue_lilac:"Azul Lilás",look_world_galaxy_gold:"Galáxia Dourada",look_world_neon_sunrise:"Amanhecer Neon",look_world_electric_lime:"Limão Elétrico",look_world_candy_violet:"Violeta Doce",look_world_solar_flare:"Erupção Solar",look_world_ice_fire:"Gelo e Fogo",look_skin_rose_pearl:"Pérola Rosa",
   /* LOOKS picker (2026-12-18) */
   looks:"Visual", looks_title:"VISUAL", looks_orbs:"Orbes", looks_worlds:"Mundos", looks_default:"Clássico", looks_help:"Toque num orbe ou num mundo para usar.", look_skin_ruby_fire:"Fogo Rubi", look_skin_amethyst_crystal:"Cristal de Ametista", look_skin_rose_gold_filigree:"Filigrana Ouro Rosé", look_skin_jade_gold_veins:"Jade com Veios de Ouro", look_skin_tiger_eye:"Olho de Tigre", look_skin_obsidian_gold:"Obsidiana e Ouro", look_skin_aurora:"Aurora", look_skin_comet_ice:"Cometa de Gelo", look_skin_lava_magma:"Magma", look_skin_sunstone:"Pedra do Sol", look_skin_frozen_snowflake:"Floco de Neve", look_skin_deep_sea:"Mar Profundo", look_skin_starfield:"Campo Estelar", look_skin_copper_clockwork:"Engrenagem de Cobre", look_skin_platinum_diamond:"Diamante Platina", look_skin_pearl_moonlight:"Pérola Lunar", look_skin_opal_shimmer:"Brilho de Opala", look_skin_black_hole:"Buraco Negro", look_skin_galaxy_spiral:"Espiral Galáctica", look_skin_electric_storm:"Tempestade Elétrica", look_skin_cherry_blossom:"Flor de Cerejeira", look_skin_toxic_neon:"Neon Tóxico", look_skin_prism_rainbow:"Prisma Arco-Íris", look_world_emerald_aurora:"Aurora Esmeralda", look_world_golden_core:"Núcleo Dourado", look_world_teal_stars:"Estrelas Turquesa", look_world_twin_moons:"Luas Gêmeas", look_world_crystal_cave:"Caverna de Cristal", look_world_desert_dunes:"Dunas do Deserto", look_world_violet_magenta_gold:"Violeta Dourado", look_world_purple_orange_sunset:"Pôr do Sol Roxo", look_world_royal_purple_pink:"Rosa Real", look_world_violet_rose_gold:"Violeta Ouro Rosé", look_world_electric_blue_violet:"Azul Elétrico", look_world_purple_teal:"Roxo Turquesa", look_world_galaxy_violet_gold:"Galáxia Dourada", look_world_violet_emerald:"Violeta Esmeralda", look_world_magenta_gold:"Magenta Dourado", look_world_deep_blue_amber:"Âmbar Profundo", look_world_plum_gold_dust:"Pó de Ouro Ameixa", look_world_ultraviolet_pink:"Rosa Ultravioleta", look_world_blue_lilac_starburst:"Explosão Lilás", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · faltam {n}", super_end:"BRILHANTE!",
+  /* home lobby (2026-12-20) */
+  settings:"Ajustes", missions:"Missões", close:"Fechar", set_sound:"Som", set_music:"Música", set_fx:"Efeitos", set_lang:"Idioma", home_first:"Caia no seu primeiro anel para marcar um recorde", home_mdone:"{d}/{n} feitas", gift_chip_ready:"Presente pronto!",
   tagline:"toque para soltar · caia no próximo anel", best:"RECORDE", best_lower:"recorde", streak:"SEQUÊNCIA", coins:"moedas", lvl:"NV",
   title:"ORBIT RUSH", play:"JOGAR", shop:"Loja", fx_hi:"✨ FX: ALTO", fx_lo:"✨ FX: BAIXO", music_on:"🎵 LIGA", music_off:"🎵 DESL",
   rebirth_btn:"🌀 RENASCER — bônus de XP permanente", rebirth_mult:"RENASCER ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Volte ao Nv1, mantenha o que desbloqueou e ganhe ×{m} XP para sempre — toque de novo!",
@@ -964,6 +1094,8 @@ id:{
   look_new:"Tampilan baru terbuka: {name}",look_how:"{name}: capai level {lvl} (kurang {n}), atau beli seharga {c} koin.",look_buy:"Beli · {c}",gift_title:"Hadiah harian",gift_open:"BUKA HADIAH",gift_ready:"Hadiahmu sudah siap!",gift_wait:"Kembali besok untuk hadiah berikutnya.",gift_day:"Hari {n}",gift_look_short:"Tampilan",gift_got_coins:"+{n} koin!",over_next:"{n} level lagi ke {name}",over_next_1:"1 level lagi ke {name}",look_world_electric_violet:"Violet Listrik",look_world_sunset_gold:"Magenta Emas",look_world_royal_blush:"Merah Muda Agung",look_world_sapphire_gold:"Safir Emas",look_world_indigo_cyan:"Nila Sian",look_world_rose_gold_violet:"Violet Emas Mawar",look_world_amber_deep:"Amber Pekat",look_world_teal_purple:"Toska Ungu",look_world_plum_gold:"Prem Emas",look_world_ultra_pink:"Ultra Merah Muda",look_world_midnight_glitter:"Gemerlap Tengah Malam",look_world_amethyst_silver:"Ametis Perak",look_world_cobalt_magenta:"Kobalt Magenta",look_world_aurora_emerald:"Aurora Zamrud",look_world_purple_sunset:"Senja Ungu",look_world_navy_pink:"Biru Tua Merah Muda",look_world_lavender_gold:"Lavender Emas",look_world_blue_lilac:"Biru Lilac",look_world_galaxy_gold:"Galaksi Emas",look_world_neon_sunrise:"Fajar Neon",look_world_electric_lime:"Jeruk Nipis Listrik",look_world_candy_violet:"Violet Permen",look_world_solar_flare:"Letupan Surya",look_world_ice_fire:"Es dan Api",look_skin_rose_pearl:"Mutiara Mawar",
   /* LOOKS picker (2026-12-18) */
   looks:"Tampilan", looks_title:"TAMPILAN", looks_orbs:"Orb", looks_worlds:"Dunia", looks_default:"Klasik", looks_help:"Ketuk orb atau dunia untuk memakainya.", look_skin_ruby_fire:"Api Rubi", look_skin_amethyst_crystal:"Kristal Ametis", look_skin_rose_gold_filigree:"Filigri Emas Mawar", look_skin_jade_gold_veins:"Giok Urat Emas", look_skin_tiger_eye:"Mata Harimau", look_skin_obsidian_gold:"Obsidian Emas", look_skin_aurora:"Aurora", look_skin_comet_ice:"Komet Es", look_skin_lava_magma:"Magma Lava", look_skin_sunstone:"Batu Matahari", look_skin_frozen_snowflake:"Kepingan Salju", look_skin_deep_sea:"Laut Dalam", look_skin_starfield:"Medan Bintang", look_skin_copper_clockwork:"Jam Tembaga", look_skin_platinum_diamond:"Berlian Platina", look_skin_pearl_moonlight:"Mutiara Bulan", look_skin_opal_shimmer:"Kilau Opal", look_skin_black_hole:"Lubang Hitam", look_skin_galaxy_spiral:"Spiral Galaksi", look_skin_electric_storm:"Badai Listrik", look_skin_cherry_blossom:"Bunga Sakura", look_skin_toxic_neon:"Neon Beracun", look_skin_prism_rainbow:"Prisma Pelangi", look_world_emerald_aurora:"Aurora Zamrud", look_world_golden_core:"Inti Emas", look_world_teal_stars:"Bintang Toska", look_world_twin_moons:"Bulan Kembar", look_world_crystal_cave:"Gua Kristal", look_world_desert_dunes:"Gurun Pasir", look_world_violet_magenta_gold:"Violet Emas", look_world_purple_orange_sunset:"Senja Ungu", look_world_royal_purple_pink:"Merah Muda Agung", look_world_violet_rose_gold:"Violet Emas Mawar", look_world_electric_blue_violet:"Biru Listrik", look_world_purple_teal:"Ungu Toska", look_world_galaxy_violet_gold:"Galaksi Emas", look_world_violet_emerald:"Violet Zamrud", look_world_magenta_gold:"Magenta Emas", look_world_deep_blue_amber:"Amber Dalam", look_world_plum_gold_dust:"Debu Emas Plum", look_world_ultraviolet_pink:"Merah Muda Ultraviolet", look_world_blue_lilac_starburst:"Ledakan Bintang Lila", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · sisa {n}", super_end:"LUAR BIASA!",
+  /* home lobby (2026-12-20) */
+  settings:"Pengaturan", missions:"Misi", close:"Tutup", set_sound:"Suara", set_music:"Musik", set_fx:"Efek", set_lang:"Bahasa", home_first:"Mendarat di cincin pertamamu untuk mencetak rekor", home_mdone:"{d}/{n} selesai", gift_chip_ready:"Hadiah siap!",
   tagline:"ketuk untuk melepas · mendarat di cincin berikutnya", best:"TERBAIK", best_lower:"terbaik", streak:"BERUNTUN", coins:"koin", lvl:"LV",
   title:"ORBIT RUSH", play:"MAIN", shop:"Toko", fx_hi:"✨ FX: TINGGI", fx_lo:"✨ FX: RENDAH", music_on:"🎵 NYALA", music_off:"🎵 MATI",
   rebirth_btn:"🌀 LAHIR ULANG — bonus XP permanen", rebirth_mult:"LAHIR ULANG ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Kembali ke Lv1, item tetap tersimpan, dapat ×{m} XP selamanya — ketuk lagi!",
@@ -1000,6 +1132,8 @@ fil:{
   look_new:"Bagong itsura: {name}",look_how:"{name}: abutin ang level {lvl} ({n} pa), o bilhin sa {c} barya.",look_buy:"Bilhin · {c}",gift_title:"Pang-araw-araw na regalo",gift_open:"BUKSAN ANG REGALO",gift_ready:"Handa na ang regalo mo!",gift_wait:"Bumalik bukas para sa susunod na regalo.",gift_day:"Araw {n}",gift_look_short:"Itsura",gift_got_coins:"+{n} barya!",over_next:"{n} level pa para sa {name}",over_next_1:"1 level pa para sa {name}",look_world_electric_violet:"Elektrik Violet",look_world_sunset_gold:"Magenta Ginto",look_world_royal_blush:"Royal Blush",look_world_sapphire_gold:"Safiro at Ginto",look_world_indigo_cyan:"Indigo Cyan",look_world_rose_gold_violet:"Violet Rose Gold",look_world_amber_deep:"Malalim na Amber",look_world_teal_purple:"Teal Lila",look_world_plum_gold:"Plum Ginto",look_world_ultra_pink:"Ultra Pink",look_world_midnight_glitter:"Kislap ng Hatinggabi",look_world_amethyst_silver:"Amatista Pilak",look_world_cobalt_magenta:"Cobalt Magenta",look_world_aurora_emerald:"Esmeraldang Aurora",look_world_purple_sunset:"Lilang Paglubog",look_world_navy_pink:"Navy Pink",look_world_lavender_gold:"Lavender Ginto",look_world_blue_lilac:"Asul na Lilac",look_world_galaxy_gold:"Galaxy Ginto",look_world_neon_sunrise:"Neon na Bukang-liwayway",look_world_electric_lime:"Electric Lime",look_world_candy_violet:"Candy Violet",look_world_solar_flare:"Solar Flare",look_world_ice_fire:"Yelo at Apoy",look_skin_rose_pearl:"Rosas na Perlas",
   /* LOOKS picker (2026-12-18) */
   looks:"Itsura", looks_title:"ITSURA", looks_orbs:"Orb", looks_worlds:"Mundo", looks_default:"Klasiko", looks_help:"I-tap ang orb o mundo para gamitin.", look_skin_ruby_fire:"Apoy na Rubi", look_skin_amethyst_crystal:"Kristal na Amatista", look_skin_rose_gold_filigree:"Rose Gold Filigree", look_skin_jade_gold_veins:"Jade na may Gintong Ugat", look_skin_tiger_eye:"Mata ng Tigre", look_skin_obsidian_gold:"Obsidian at Ginto", look_skin_aurora:"Aurora", look_skin_comet_ice:"Kometang Yelo", look_skin_lava_magma:"Lava Magma", look_skin_sunstone:"Sunstone", look_skin_frozen_snowflake:"Nagyeyelong Snowflake", look_skin_deep_sea:"Malalim na Dagat", look_skin_starfield:"Larangan ng Bituin", look_skin_copper_clockwork:"Tansong Orasan", look_skin_platinum_diamond:"Platinum na Diamante", look_skin_pearl_moonlight:"Perlas ng Buwan", look_skin_opal_shimmer:"Kislap ng Opal", look_skin_black_hole:"Black Hole", look_skin_galaxy_spiral:"Galaxy Spiral", look_skin_electric_storm:"Kidlat na Bagyo", look_skin_cherry_blossom:"Bulaklak ng Seresa", look_skin_toxic_neon:"Toxic Neon", look_skin_prism_rainbow:"Prismang Bahaghari", look_world_emerald_aurora:"Esmeraldang Aurora", look_world_golden_core:"Gintong Ubod", look_world_teal_stars:"Bituing Teal", look_world_twin_moons:"Kambal na Buwan", look_world_crystal_cave:"Kristal na Kuweba", look_world_desert_dunes:"Disyertong Buhangin", look_world_violet_magenta_gold:"Lilang Ginto", look_world_purple_orange_sunset:"Lilang Takipsilim", look_world_royal_purple_pink:"Maharlikang Rosas", look_world_violet_rose_gold:"Lilang Rose Gold", look_world_electric_blue_violet:"Elektrik Asul", look_world_purple_teal:"Lilang Teal", look_world_galaxy_violet_gold:"Gintong Galaxy", look_world_violet_emerald:"Lilang Esmeralda", look_world_magenta_gold:"Magentang Ginto", look_world_deep_blue_amber:"Malalim na Amber", look_world_plum_gold_dust:"Plum na Gintong Alikabok", look_world_ultraviolet_pink:"Ultraviolet na Rosas", look_world_blue_lilac_starburst:"Lilang Starburst", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · {n} pa", super_end:"ASTIG!",
+  /* home lobby (2026-12-20) */
+  settings:"Settings", missions:"Mga misyon", close:"Isara", set_sound:"Tunog", set_music:"Musika", set_fx:"Mga epekto", set_lang:"Wika", home_first:"Lumapag sa unang singsing para magka-record", home_mdone:"{d}/{n} tapos", gift_chip_ready:"Handa na ang regalo!",
   tagline:"i-tap para bitawan · lumapag sa susunod na singsing", best:"RECORD", best_lower:"record", streak:"SUNOD-SUNOD", coins:"barya", lvl:"LVL",
   title:"ORBIT RUSH", play:"LARO", shop:"Tindahan", fx_hi:"✨ FX: MATAAS", fx_lo:"✨ FX: MABABA", music_on:"🎵 BUKAS", music_off:"🎵 SARADO",
   rebirth_btn:"🌀 ISILANG MULI — permanenteng dagdag XP", rebirth_mult:"ISILANG MULI ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Balik sa Lv1, maiiwan ang mga na-unlock, ×{m} XP habambuhay — i-tap ulit!",
@@ -2033,6 +2167,7 @@ const Game={
     this.canvas.addEventListener("pointerdown",e=>{e.preventDefault();this.onTap(e.timeStamp);},{passive:false});
     window.addEventListener("keydown",e=>{
       if(e.target&&e.target.closest&&e.target.closest("#crew")) return; // typing an email, not playing
+      if(e.code==="Space"&&this.state==="menu"&&e.target&&e.target.closest&&e.target.closest("button")) return; // the focused button takes it
       if(e.code==="Space"){e.preventDefault();
         if(this.state==="over"&&performance.now()-(UI.overShownAt||0)>450){ Ads.reviveDeclined(); this.startRun(); }
         else this.onTap(e.timeStamp);}
@@ -3943,6 +4078,26 @@ const UI={
     $("btn-coinrevive").addEventListener("click",()=>Game.coinRevive());
     $("btn-privacy").addEventListener("click",()=>Ads.showPrivacyOptions());
     $("btn-lang").addEventListener("click",()=>{ Audio2.ui(); Lang.next(); });
+    // home lobby sheets: Settings (sound, music, effects, language, privacy) and Missions
+    $("btn-settings").addEventListener("click",e=>this.openSheet("sh-settings",e.currentTarget));
+    $("btn-missions").addEventListener("click",e=>this.openSheet("sh-missions",e.currentTarget));
+    $("btn-mchip").addEventListener("click",e=>this.openSheet("sh-missions",e.currentTarget));
+    for(const sh of document.querySelectorAll("#start .sheet")){
+      sh.addEventListener("click",e=>{ if(e.target===sh||e.target.closest(".sheetclose")) this.closeSheet(); });
+    }
+    document.addEventListener("keydown",e=>{
+      const sh=this.openSheetEl(); if(!sh) return;
+      if(e.key==="Escape"){ e.preventDefault(); this.closeSheet(); return; }
+      if(e.key==="Tab"){            // keep focus inside the open sheet
+        const f=[...sh.querySelectorAll("button")].filter(b=>b.offsetParent!==null);
+        if(!f.length) return;
+        const i=f.indexOf(document.activeElement);
+        if(e.shiftKey&&i<=0){ e.preventDefault(); f[f.length-1].focus(); }
+        else if(!e.shiftKey&&i===f.length-1){ e.preventDefault(); f[0].focus(); }
+      }
+    });
+    // the hero stops moving once the lobby has been left alone (idle cap)
+    for(const ev of ["pointerdown","keydown","wheel"]) window.addEventListener(ev,()=>this.wakeHero(),{passive:true,capture:true});
     // Web build (Netlify / desktop browser): ads and Play Billing can't
     // run, so hide their entry points instead of showing dead buttons.
     // Coin revive stays — it works everywhere.
@@ -4030,10 +4185,39 @@ const UI={
     $("o-next-bar").style.width=`${clamp(S.looks.peak/nx.lvl*100,0,100)}%`;
   },
 
+  /* ── home lobby sheets ── */
+  sheet:null, sheetFrom:null,         // the open home sheet's id, and the button that opened it
+  openSheetEl(){ return this.sheet?$(this.sheet):null; },
+  openSheet(id,from){
+    Audio2.ui(); this.closeSheet(true);
+    if(id==="sh-missions") this.renderMissions();
+    const sh=$(id); sh.classList.remove("hidden"); this.sheet=id; this.sheetFrom=from||null;
+    const first=sh.querySelector("button:not(.hidden)"); if(first) first.focus({preventScroll:true});
+  },
+  closeSheet(quiet){
+    const sh=this.openSheetEl(); if(!sh) return false;
+    sh.classList.add("hidden"); this.sheet=null;
+    if(!quiet){ Audio2.ui(); if(this.sheetFrom&&this.sheetFrom.offsetParent!==null) this.sheetFrom.focus({preventScroll:true}); }
+    this.sheetFrom=null; return true;
+  },
+  /* hero showcase: the equipped orb (painted look, the classic crystal, or the shop skin's gem) */
+  heroOrbURL(){
+    if(S.looks.skin) return Look.artURL("skin",S.looks.skin);
+    if(S.equip.skin===0) return "assets/hero/orb.webp";
+    const k=skinItem(S.equip.skin); return Look.previewURL(k.shape,k.c)||"assets/hero/orb.webp";
+  },
+  heroT:0,
+  wakeHero(){
+    const st=$("start"); if(!st) return;
+    st.classList.remove("still"); clearTimeout(this.heroT);
+    this.heroT=setTimeout(()=>st.classList.add("still"),CONFIG.HOME_HERO_IDLE_MS);
+  },
+
   showScreen(name){ // null = none (in game)
     for(const id of ["start","over","pause","unlocks","looks","gift"])
       $(id).classList.toggle("hidden",id!==name);
     if(name!=="over") Crew.close(false);   // a new run / home quietly closes the email card
+    if(name!=="start") this.closeSheet(true); else this.wakeHero();
     if(name==="start"||name==="over") Ads.onSafeScreen(); // a consent form that had to wait
     if(name!==null) $("btn-pause").style.display="none";
   },
@@ -4045,8 +4229,18 @@ const UI={
     Ads.onMenu();
   },
   refreshHome(){
-    $("s-best").textContent=S.best;
+    const first=!(S.best>0);
+    $("s-best").textContent=first?"—":S.best;
     $("s-coins").textContent=S.coins;
+    $("start").classList.toggle("firstrun",first); $("s-first").classList.toggle("hidden",!first);
+    const giftOn=Looks.giftReady();
+    $("btn-gift").classList.toggle("ready",giftOn);
+    $("s-gift-t").textContent=giftOn?tr("gift_chip_ready"):tr("gift_title");
+    const ms=S.missions, nd=ms.filter(m=>m.p>=m.n).length, nx=ms.filter(m=>m.p<m.n).sort((a,b)=>b.p/b.n-a.p/a.n)[0];
+    $("s-mchip").textContent=nx?`${Missions.text(nx)} · ${Math.min(nx.p,nx.n)}/${nx.n}`:tr("home_mdone",{d:nd,n:ms.length});
+    $("btn-mchip").classList.toggle("done",!nx);
+    $("btn-mchip").setAttribute("aria-label",tr("missions")+": "+$("s-mchip").textContent);
+    const orb=this.heroOrbURL(), hi=$("s-hero-orb"); if(hi.getAttribute("src")!==orb) hi.setAttribute("src",orb);
     $("gift-dot").classList.toggle("hidden",!Looks.giftReady()); $("btn-gift").setAttribute("aria-label",tr("gift_title"));
     $("shop-dot").classList.toggle("hidden",!this.shopHasNew());
     $("s-streak").textContent=S.streak;
@@ -5151,6 +5345,7 @@ function wireLifecycle(){
     // "dying" (the short slow-mo before game over) ignores back, and back
     // in the shop returns home: neither may exit the app.
     App.addListener("backButton",()=>{
+      if(UI.closeSheet()) return;              // a home sheet (Settings, Missions) closes first
       if(Game.state==="playing") UI.pause();
       else if(Game.state==="dying") return;
       else if(Game.state==="over"){ Ads.reviveDeclined(); UI.home(); }   // same as the Home button
@@ -5173,7 +5368,7 @@ Lang.init();
 UI.init();
 Crew.init();
 Missions.ensure();
-UI.renderMissions();
+UI.refreshHome();                            // home lobby: missions list + mission chip
 Progress.checkDaily();
 wireLifecycle();
 Ads.init();

@@ -10,6 +10,8 @@ The living state of the project. Each run updates it.
 
 ## Looks is the one picker (2026-12-20, or/looks-one, report _reports/2026-12-20-looks-one.md)
 Orbs and worlds (painted catalog + the older shop skins/backgrounds) are seen, bought and worn only in Looks, grouped Owned / Buy with coins / Locked; the Shop keeps Colours, Sound, FX and Coins. One orb and one world worn: `Looks.worn(kind)` / `Looks.wear(kind,key)` ("p:<id>" painted, "s:<i>" shop). No schema change: one additive flag `looks.ownTrail` (a shop colour beats a painted world's trail once picked; a painted world picked later brings its trail back). Rollback to main tested in `tools/test-save.mjs` (10).
+## Follow-up run (2026-12-20, release review F1/F2/F4/F5 + tabs + gestures, branch or/followup, report _reports/2026-12-20-followup-fixes.md)
+Daily gift and streak XP use a clock guard (save `gift.dn/t`, `lastDn/lastT`, additive); one tab plays at a time (`Session`, key `orbitRush.tab`, PLAY HERE) and a racing write keeps progress that only goes up (`keepProgress`); Escape leaves Looks/gift/shop/game over; boot counts the streak before the home strip; hero falls back for dropped look ids; pinch-zoom allowed on menus, off in runs (`body.inrun`); old `www/assets/skins` + `www/assets/worlds` deleted (36 files, 0.97 MB). Tests: `tools/test-guards.mjs`, `tools/test-tabs.mjs` (in `check.sh`).
 
 ## Last run (2026-12-20, audit fixes on or/fixes)
 Six audit defects fixed, see `_reports/2026-12-20-audit-fixes.md` and `tools/test-audit.mjs`. Not changed (Eugene's calls): ring spawn distance, level affecting difficulty, odds, ads, billing. Integrator: run the full `tools/check.sh` after merging lanes.

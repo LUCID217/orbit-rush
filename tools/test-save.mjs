@@ -87,7 +87,10 @@ ok(KEY === "orbitRush.save.v1", `SAVE_KEY is unchanged (${KEY})`);
   const keys = Object.keys(loaded).filter(k => !(k in old));
   // 2026-12-18: LOOKS added `looks` (painted orb/world); an old save gets the default (classic look)
   // 2026-12-18 (5x5): `gift` (daily gift calendar) too
-  ok(keys.length === 3 && keys.includes("saveCount") && keys.includes("looks") && keys.includes("gift"), `…and the only new fields are saveCount, looks and gift (${keys.join(", ")})`);
+  // 2026-12-20 (clock guard): `lastDn`/`lastT`, the daily streak's day number and time, taken from `lastDay`
+  ok(keys.length === 5 && ["saveCount", "looks", "gift", "lastDn", "lastT"].every(k => keys.includes(k)), `…and the only new fields are saveCount, looks, gift, lastDn and lastT (${keys.join(", ")})`);
+  const dec2 = r.run("dayNum(new Date(2026,11,2,9).getTime())");
+  ok(loaded.lastDn === dec2 - 1 && loaded.lastT === 0, `…an old lastDay becomes its day number (${loaded.lastDn}), so the next day still continues the streak`);
   ok(loaded.looks.skin === "" && loaded.looks.world === "" && loaded.looks.have.length === 0 && loaded.looks.peak >= 4 && loaded.gift.n === 0, "…and its looks are the classic default with starter unlocks and a fresh gift calendar");
   // and once booted on it, the first write keeps the progress and starts counting
   const r2 = boot(local);

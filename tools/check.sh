@@ -36,4 +36,8 @@ node tools/test-looks.mjs
 node tools/test-super.mjs
 node tools/test-audit.mjs   # audit fixes 2026-12-20: milestones, camera keeps the target on screen, gameplay PRNG, game-over words, Space, Classic tile
 node tools/test-hero.mjs
+# Release review 2026-12-20 follow-up: daily gift/streak clock guard, two tabs (one plays, merge not overwrite),
+# boot order, hero fallback (node); two real tabs, Escape, pinch-zoom on menus only (Chromium, skipped without Playwright).
+node tools/test-guards.mjs
+node tools/test-tabs.mjs
 node tools/test-performance.mjs

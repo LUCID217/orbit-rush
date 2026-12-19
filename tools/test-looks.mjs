@@ -138,7 +138,7 @@ await page.click("#btn-gift-open");
 let g = await page.evaluate(() => ({ coins: S.coins, n: S.gift.n, day: S.gift.day, open: !document.getElementById("btn-gift-open").classList.contains("hidden") }));
 ok(g.coins === 120 && g.n === 1 && g.day && !g.open, "day 1 gives its coins once and the button goes away");
 ok(await page.evaluate(() => Looks.claimGift() === null && S.coins === 120), "a second claim the same day gives nothing");
-await page.evaluate(() => { S.gift.day = "2000-1-1"; S.gift.n = 2; });   // a missed stretch: the calendar just carries on
+await page.evaluate(() => { S.gift.day = "2000-1-1"; S.gift.dn = -1; S.gift.t = 0; S.gift.n = 2; });   // a missed stretch: the calendar just carries on
 const look = await page.evaluate(() => { S.looks.peak = 1; S.looks.have = []; const before = Looks.locked().length; const o = Looks.claimGift(); return { got: !!o.look, locked: before - Looks.locked().length, n: S.gift.n }; });
 ok(look.got && look.locked === 1 && look.n === 3, "a look day opens exactly one locked look; the calendar moves on, no reset");
 

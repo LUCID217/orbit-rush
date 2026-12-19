@@ -171,3 +171,8 @@ Web ads ship switched off. In this order, then set `CONFIG.WEB_ADS_ENABLED: true
 ## 2026-12-20 "stretched" + "planets too close" (Eugene, S24)
 - Stretch: canvas backing = CSS × DPR on both axes and the frame transform is uniform; the only non-uniform draw was the baked floor/vignette overlay (fixed 20 px overscan on both axes stretched it ~4% sideways on tall phones, since the premium look). Fixed: uniform overscan. The rest is the 3/4 tilt by design: rings draw as ellipses 0.77 tall (cos 40°). New playtest override `?tilt=NN` (draw only, ≤ `VIEW_TILT_URL_MAX`); 32° gives 0.85. Tilt value unchanged pending Eugene.
 - Ring closeness is placement, not drawing: rings spawn `TARGET_DIST_MIN` 170 apart, and two base rings' outer tubes reach 2 × (56 + 26 + 5) = 174, so they can touch. Headless 412x915: 16% of pairs within 3% of the screen width; 360x740: 2% overlap. Recommendation to Eugene: `TARGET_DIST_MIN` 170 → 195 (gameplay change, not made).
+
+## Rendered ring and Classic orb, 2026-12-20
+- Branch art/rendered-orbit-slice starts at 91cb751 (PR #8). The default tilt on this branch is 32°. Violet Gold uses the rendered frame and catch rail, other worlds keep their palettes. Classic uses the rendered orb. Top view retains procedural rings.
+- Rebuild from the repo root with bash _art/hero/build.sh (Blender 4.3, ImageMagick 6). ORBIT_SAVE_BLEND=1 also saves editable scenes under renders/. Only the WebPs belong under www/.
+- Node suite and local Canvas checks passed. Browser / device checks outstanding. Keep the closest-spawn cases in the visual QA set. See _reports/rendered-orbit-slice.md.

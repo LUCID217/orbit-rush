@@ -737,7 +737,7 @@ const CONFIG = {
      World coordinates, flight, landing windows, traffic light and scoring
      are untouched; only where things are drawn changes. */
   VIEW_3D: true,                // default camera is the 3/4 view
-  VIEW_TILT_DEG: 40,            // board tilted back from straight down
+  VIEW_TILT_DEG: 32,            // board tilted back from straight down
   VIEW_TILT_URL_MAX: 60,        // ?tilt=NN playtest override: never steeper than this
   VIEW_DIST: 1.6,               // camera distance from the pivot, × view height (smaller = stronger perspective)
   VIEW_PIVOT_Y: 0.62,           // pivot = the orbited ring (Game.camTarget puts it at this fraction)
@@ -772,6 +772,11 @@ const CONFIG = {
 
   /* LOOKS picker (2026-12-18): painted orb skins and world backdrops
      (www/assets/). Presentation only: the orb's hit size never changes. */
+  HERO_WORLD: "violet_magenta_gold", // one art-directed world. Other palettes keep their own rings
+  HERO_TILT: 32,                // camera tilt baked into the transparent Cycles sprites
+  HERO_HALF: 1.11,              // Blender ortho width / 2, with the rail centred on unit radius
+  HERO_SHADE: 0.76,             // darken only the playfield under the hero assets
+  HERO_ORB_SCALE: 2.45,         // visible orb radius in multiples of DOT_R
   ART_SKIN_SCALE: 3.0,          // painted orb drawn at DOT_R × this (radius); the glow grows with it
   ART_SKIN_BAKE_PX: 128,        // painted orb baked once to a sprite this many px wide (crisp, no per-frame downscale)
   ART_WORLD_FLOOR_ALPHA: 0.1,   // board marble over a painted world (lighter than LOOK_FLOOR_ALPHA)
@@ -2047,6 +2052,7 @@ const Game={
   },
 
   startRun(){
+    Look.loadHero();
     this.state="playing";
     // a new run takes the play area's width from the screen as it is now
     this.playW=0; this.refit();
@@ -2684,7 +2690,7 @@ const Look={
   artGen:{skin:0,world:0},
   artURL(kind,id){ return `assets/catalog/${kind}s/${id}.webp`; },
   thumbURL(kind,id){ return `assets/catalog/thumbs/${kind}s/${id}.webp`; },   // picker only (tools/build-catalog-thumbs.py)
-  applyLooks(){ return Promise.all([this.setArt("skin",S.looks.skin),this.setArt("world",S.looks.world)]); },
+  applyLooks(){ this.loadHero(); return Promise.all([this.setArt("skin",S.looks.skin),this.setArt("world",S.looks.world)]); },
   /* load + decode, then swap; resolves true once the picture is in use */
   setArt(kind,id){
     const entry=kind==="skin"?lookSkin(id):lookWorld(id), gen=++this.artGen[kind];
@@ -2747,6 +2753,85 @@ const Look={
   },
   /* a ring colour from the painted world, else the shop's own */
   ringCol(which,fallback){ return this.worldCol?this.worldCol[which]:fallback; },
+
+  // Load once, outside render. Never block boot or replace a partly loaded ring.
+  hero:null, heroPending:null, heroOrb:null, orbPending:null,
+  loadHero(){
+    if(typeof Image!=="function") return;
+    const read=name=>new Promise((ok,no)=>{
+      const img=new Image();
+      img.decoding="async"; img.onerror=no;
+      img.onload=()=>{ if(img.decode) img.decode().then(()=>ok(img),no); else ok(img); };
+      img.src="assets/hero/"+name+".webp";
+    });
+    if(!this.orbPending&&!S.looks.skin&&S.equip.skin===0){
+      this.orbPending=read("orb").then(img=>{ this.heroOrb=img; },()=>{ this.orbPending=null; });
+    }
+    if(!this.heroPending&&S.looks.world===CONFIG.HERO_WORLD&&this.view3){
+      this.heroPending=Promise.all([read("frame"),read("rail")]).then(([frame,rail])=>{
+        this.hero={frame,rail,halo:this.halo("#ff23a6"),blue:this.halo("#127aff"),amber:this.halo("#ff961e")};
+      },()=>{ this.heroPending=null; });
+    }
+  },
+  hasHero(){ return !!this.hero&&this.view3&&this.worldArtId===CONFIG.HERO_WORLD; },
+  // Bake the falloff once. Its brightest point lies at 80% of the texture radius.
+  halo(color){
+    const c=this.canvas(256,256), x=c.getContext("2d");
+    const g=x.createRadialGradient(128,128,0,128,128,128);
+    for(const [t,alpha] of [[0,"00"],[.55,"00"],[.72,"22"],[.8,"99"],[.88,"22"],[1,"00"]])
+      g.addColorStop(t,color+alpha);
+    x.fillStyle=g; x.fillRect(0,0,256,256);
+    return c;
+  },
+  // onFloor already applies cos(tilt). Cancel the tilt baked into the image once.
+  plate(ctx,img,r){
+    const w=r*CONFIG.HERO_HALF, h=w/Math.cos(CONFIG.HERO_TILT*Math.PI/180);
+    ctx.drawImage(img,-w,-h,w*2,h*2);
+  },
+  renderedRing(ctx,r,tint,glow,time){
+    const edge=r+CONFIG.ORBIT_GAP+CONFIG.RING_PINK_GAP;
+    ctx.save();
+    ctx.fillStyle="rgba(3,4,20,.78)";
+    ctx.beginPath(); ctx.arc(0,0,edge,0,TAU); ctx.fill();
+    this.plate(ctx,this.hero.frame,edge);
+    this.plate(ctx,this.hero.rail,r);
+    // Keep the real collision boundary fixed. Proximity affects light only.
+    if(this.rich()){
+      ctx.globalCompositeOperation="lighter";
+      ctx.globalAlpha=Math.min(1,glow*.86);
+      const outer=edge*1.25, inner=r*1.25, band=outer*.81;
+      ctx.drawImage(this.hero.halo,-outer,-outer,2*outer,2*outer);
+      ctx.drawImage(this.hero.blue,-inner,-inner,2*inner,2*inner);
+      ctx.drawImage(this.hero.amber,-band,-band,2*band,2*band);
+      const bulb=this.glow(PAL.bulb), sz=edge*.31;
+      for(let i=0;i<24;i++){
+        const a=i*TAU/24, d=edge*.81;
+        ctx.globalAlpha=Math.min(1,glow*(.85+.54*Math.cos(a*3-(this.still?0:time)*3)));
+        ctx.drawImage(bulb,d*Math.cos(a)-sz/2,d*Math.sin(a)-sz/2,sz,sz);
+      }
+      ctx.globalCompositeOperation="source-over";
+    }
+    if(tint){
+      ctx.globalAlpha=1;
+      ctx.beginPath(); ctx.arc(0,0,edge*.71,0,TAU);
+      ctx.strokeStyle="#05051b"; ctx.lineWidth=edge*.078; ctx.stroke();
+      ctx.strokeStyle=tint; ctx.lineWidth=edge*.045; ctx.stroke();
+    }
+    ctx.restore();
+  },
+  aperture(ctx,pr,prox){
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0,0,pr,0,TAU);
+    ctx.fillStyle="rgba(42,134,255,.13)"; ctx.fill();
+    ctx.strokeStyle="#81eaff"; ctx.globalAlpha=.68+.3*prox; ctx.lineWidth=1.4; ctx.stroke();
+    ctx.globalAlpha=1; ctx.strokeStyle="#e1ffff"; ctx.lineWidth=2.4;
+    for(let i=0;i<4;i++){
+      const a=i*TAU/4;
+      ctx.beginPath(); ctx.arc(0,0,pr,a-.18,a+.18); ctx.stroke();
+    }
+    ctx.fillStyle="#bffaff"; ctx.beginPath(); ctx.arc(0,0,2,0,TAU); ctx.fill();
+    ctx.restore();
+  },
 
   /* ── frame pacing ─────────────────────────────────────────────────── */
   /* true = skip this frame (idle menu, capped). Never during a run. */
@@ -2989,6 +3074,7 @@ const Look={
      catch radius r), gold bulb band, hot-pink outer neon tube with gem and
      star studs. In onFloor space at the origin. R0 = the ring's own radius. */
   heroRing(ctx,r,R0,time,tint,glow){
+    if(this.hasHero()) return this.renderedRing(ctx,R0,tint,glow,time);
     const gap=CONFIG.ORBIT_GAP, rg=R0+gap*CONFIG.RING_GOLD_AT, rp=R0+gap+CONFIG.RING_PINK_GAP;
     const blue=this.ringCol("middle",PAL.electric), pink=this.ringCol("outer",PAL.magenta);
     ctx.globalAlpha=CONFIG.LOOK_LENS_ALPHA; ctx.fillStyle="#0b0a33";
@@ -3203,6 +3289,10 @@ Game.render=function(){
   // axes stretched it ~4% sideways on tall phones)
   const bgS=1+40/Math.min(vw,vh), bgW=vw*bgS, bgH=vh*bgS;
   ctx.drawImage(Look.background(vw,vh),(vw-bgW)/2,(vh-bgH)/2,bgW,bgH);
+  if(Look.hasHero()&&(this.state==="playing"||this.state==="dying")){
+    ctx.globalAlpha=CONFIG.HERO_SHADE; ctx.fillStyle="#030419";
+    ctx.fillRect(-20,-20,vw+40,vh+40); ctx.globalAlpha=1;
+  }
   Look.drawMotes(ctx,vw,vh,this.time);
   // long runs build heat: a magenta/gold glow rising from below (escalating intensity)
   const heat=Look.intensity;
@@ -3261,8 +3351,7 @@ Game.render=function(){
     ctx.setLineDash(L.NODASH); ctx.globalAlpha=1;
     ctx.restore();
 
-    // target ring: thick neon cyan in a gold bezel; perfect zone = glowing
-    // gem. It pulses softly, and brighter as the orb flies in.
+    // Target pulses on approach. Rendered rail and precision aperture stay fixed.
     const n=this.next;
     const breathe=1+Math.sin(this.time*3)*0.04;
     let prox=0.15+0.1*Math.sin(this.time*3);
@@ -3286,15 +3375,18 @@ Game.render=function(){
       ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
       L.ring(ctx,0,0,n.r+3,PAL.gold,1.4,3);
     }
-    // perfect zone: solid bullseye in the trail colour with a soft bloom
-    const pr=n.r*n.pf*breathe;
-    if(!this.lowFX()){
-      ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.45+prox*0.3;
-      ctx.drawImage(L.haze(trailC),-pr*1.7,-pr*1.7,pr*3.4,pr*3.4);
-      ctx.globalCompositeOperation="source-over";
+    if(L.hasHero()) L.aperture(ctx,n.r*n.pf,prox);
+    else{
+      // Other worlds retain their own perfect-zone colour and gem.
+      const pr=n.r*n.pf*breathe;
+      if(!this.lowFX()){
+        ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.45+prox*0.3;
+        ctx.drawImage(L.haze(trailC),-pr*1.7,-pr*1.7,pr*3.4,pr*3.4);
+        ctx.globalCompositeOperation="source-over";
+      }
+      // a glossy gem in the trail colour (baked crystal sprite)
+      ctx.globalAlpha=1; ctx.drawImage(L.orb(L.ringCol("inner",trailC)),-pr,-pr,pr*2,pr*2);
     }
-    // a glossy gem in the trail colour (baked crystal sprite)
-    ctx.globalAlpha=1; ctx.drawImage(L.orb(L.ringCol("inner",trailC)),-pr,-pr,pr*2,pr*2);
     ctx.restore();
 
     // comet trail (while flying): a tapering streak behind the orb along its
@@ -3307,7 +3399,7 @@ Game.render=function(){
         L.pj(d.x-ux*Lc*t0,d.y-uy*Lc*t0-cam); const x0=L.px, y0=L.py-lift*L.ps*L.sinT, k=L.ps;
         L.pj(d.x-ux*Lc*t1,d.y-uy*Lc*t1-cam);
         ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(L.px,L.py-lift*L.ps*L.sinT);
-        ctx.strokeStyle=trailC;
+        ctx.strokeStyle=L.hasHero()&&this.superLeft===0?PAL.electric:trailC;
         ctx.globalAlpha=a*0.28; ctx.lineWidth=(6+a*30)*k; ctx.stroke();   // wide glow…
         ctx.globalAlpha=a*0.75; ctx.lineWidth=(2+a*12)*k; ctx.stroke();   // …bright body…
         ctx.strokeStyle="#ffffff"; ctx.globalAlpha=a*0.9; ctx.lineWidth=(0.8+a*4)*k; ctx.stroke(); // …white-hot core
@@ -3429,7 +3521,10 @@ Game.drawDot=function(ctx,x,y,cam){
     default:{                             // the classic orb: the concept's big crystal sphere
       const R=r*CONFIG.ART_SKIN_SCALE;
       if(!this.lowFX()){ ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.5; ctx.drawImage(Look.glow(PAL.violet),x-R*2.2,y-R*2.2,R*4.4,R*4.4); ctx.globalAlpha=0.45; ctx.drawImage(Look.glow(PAL.electric),x-R*1.4,y-R*1.4,R*2.8,R*2.8); ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1; }
-      ctx.drawImage(Look.bakeCrystal(),x-R,y-R,R*2,R*2);
+      if(Look.heroOrb&&S.equip.skin===0){
+        const h=r*CONFIG.HERO_ORB_SCALE*CONFIG.HERO_HALF;
+        ctx.drawImage(Look.heroOrb,x-h,y-h,h*2,h*2);
+      }else ctx.drawImage(Look.bakeCrystal(),x-R,y-R,R*2,R*2);
       Look.drawGlint(ctx,x,y,R,this.time);
       return; }
   }
@@ -3778,7 +3873,7 @@ const UI={
   renderLooks(){
     const tile=(kind,id)=>{
       const on=S.looks[kind]===id, has=Looks.has(kind,id), label=id?Looks.name(kind,id):tr("looks_default");
-      const pic=id?`<img${kind==="world"?' class="wsw"':""} src="${Look.thumbURL(kind,id)}" alt="" loading="lazy" decoding="async">`
+      const pic=!id&&kind==="skin"&&Look.heroOrb&&S.equip.skin===0?'<img src="assets/hero/orb.webp" alt="">':id?`<img${kind==="world"?' class="wsw"':""} src="${Look.thumbURL(kind,id)}" alt="" loading="lazy" decoding="async">`
         :kind==="skin"?"<i></i>":`<i class="wsw" style="background:radial-gradient(circle at 25% 20%,#8a3cffcc,#0000 60%),radial-gradient(circle at 80% 85%,#ff2bd6aa,#0000 60%),#160f48"></i>`;
       const lv=id?Looks.lvl(kind,id):0, pct=lv>0?clamp(S.looks.peak/lv*100,0,100):100;
       const lock=has?"":`<em class="lkl">${tr("lvl")} ${lv}</em><span class="lkbar"><u style="width:${pct}%"></u></span>`;
@@ -3809,7 +3904,7 @@ const UI={
     if(!Looks.has(kind,id)){ Audio2.ui(); this.lookInfo(kind,id); return; }
     $("lk-buy").classList.add("hidden"); $("lk-info-t").textContent=tr("looks_help");
     Audio2.ui(); Haptics.tap();
-    S.looks[kind]=id; save();
+    S.looks[kind]=id; save(); Look.loadHero();
     this.renderLooks();
     return Look.setArt(kind,id);      // the current look stays until the new picture is decoded and baked
   },

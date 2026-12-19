@@ -771,6 +771,15 @@ const CONFIG = {
   JUICE_HITSTOP_S: 0.045,       // sim freeze on a PERFECT (×1.6 at combo 5+)
   JUICE_PUNCH_ZOOM: 0.045,      // camera zoom-in on a PERFECT
   JUICE_FEVER_COMBO: 5,         // combo at which FEVER visuals kick in
+  /* Signature PERFECT (2026-12-20): contact flash at 0 ms, hit-stop + pulse,
+     gold shockwave + a few crystal fragments (~100 ms), praise word + stinger
+     (~220 ms), burst clear by ~450 ms. A plain landing is a local ripple. */
+  JUICE_CONTACT_PX: 38,         // white-hot contact flash at the orb (size, virtual px)…
+  JUICE_CONTACT_S: 0.12,        // …and its life
+  JUICE_WORD_DELAY_S: 0.175,    // praise word and stinger wait this long (+ the hit-stop ≈ 220 ms)
+  JUICE_FX_LIFE: 0.42,          // PERFECT sparks and shards live at most this long
+  JUICE_MISS_FREEZE_S: 0.09,    // miss: the orb fractures and the scene freezes this long
+  JUICE_MISS_SHARDS: 12,        // crystal fragments when the orb fractures
   // praise words (GREAT! … LEGENDARY!) are per-language: see STR.*.words
 
   /* ── COINS / SHOP ─────────────────────────────────────────────────── */
@@ -860,8 +869,8 @@ const CONFIG = {
   LOOK_TRAIL_DUST: 3,           // sparkle dust motes the flying orb sheds per frame (blue, white, gold)
   LOOK_FLARE_PERFECT: 1.7,      // PERFECT landing flare size × ring radius (+ per combo step below); smaller keeps the ring and orb readable
   LOOK_FLARE_PER_COMBO: 0.12,
-  LOOK_BURST_SPARKS: 22,        // gold sparks in a PERFECT burst (+2 per combo step)
-  LOOK_BURST_SHARDS: 10,        // purple crystal shards in a PERFECT burst (+1 per combo step)
+  LOOK_BURST_SPARKS: 10,        // gold sparks in a PERFECT burst (+2 per combo step)
+  LOOK_BURST_SHARDS: 5,        // purple crystal shards in a PERFECT burst (+1 per combo step)
   LOOK_STUD_SPIN: 0.12,         // rad/s the bezel studs and sheen turn
   LOOK_BEZEL_GAP: 9,            // gold bezel sits this far outside the neon ring (the traffic-light groove)
   LOOK_BEZEL_W: 14,             // bezel width (groove is 1/2 of it)
@@ -908,23 +917,38 @@ const CONFIG = {
 
   /* LOOKS picker (2026-12-18): painted orb skins and world backdrops
      (www/assets/). Presentation only: the orb's hit size never changes. */
-  HERO_WORLD: "violet_magenta_gold", // one art-directed world. Other palettes keep their own rings
   HERO_TILT: 32,                // camera tilt baked into the transparent Cycles sprites
   HERO_HALF: 1.11,              // Blender ortho width / 2, with the rail centred on unit radius
-  HERO_SHADE: 0.76,             // darken only the playfield under the hero assets
+  HERO_FRAME_OUTER: 1.07,       // frame.webp/rail.webp alpha ends at this × unit radius (measured, 2026-12-20)
+  HERO_PINK: "#FF4FD8",         // the sprites' own accent (Violet Gold outer, the untinted reference world)…
+  HERO_RAIL: "#3FA9FF",         // …and rail colour (Violet Gold inner); other worlds hue-shift from these at bake time
+  HERO_RAIL_ALT: "#9A6BFF",     // rail for a world whose accent is already blue/cyan
+  HERO_HUE_NEAR: 60,            // degrees: an accent this close to HERO_RAIL's hue takes HERO_RAIL_ALT
+  HERO_TINT_SAT: 0.35,          // a ring colour below this saturation (white, cream) can't tint
+  HERO_TINT_CACHE: 3,           // tinted ring bakes kept (one per world, oldest dropped)
+  /* Visual footprint (2026-12-20): everything a ring draws (frame, halos, bulbs,
+     glows) stays inside r + RING_FOOTPRINT_PX, so two rings at TARGET_DIST_MIN
+     never touch (tools/test-hero.mjs: 2 × (TARGET_R_BASE + this) < TARGET_DIST_MIN).
+     Draw only: collision radius, orbit gap and spawn distance are unchanged. */
+  RING_FOOTPRINT_PX: 28,
+  HERO_SHADE: 0.62,             // play corridor: darkness over the board's centre during a run…
+  HERO_SHADE_EDGE: 0.22,        // …falling to this at the screen edges (the periphery keeps its nebula)
+  HERO_SHADE_EARN: 0.4,         // the corridor lifts by up to this fraction as the run heats up (combo, FEVER)
+  HERO_DESAT: 0.45,             // corridor desaturation baked into the board during a run (0 = none)
+  HERO_RUN_MOTES: 0.4,          // motes and stars during a run × this (the orb and target own the light)
   HERO_ORB_SCALE: 2.45,         // visible orb radius in multiples of DOT_R
   ART_SKIN_SCALE: 3.0,          // painted orb drawn at DOT_R × this (radius); the glow grows with it
-  ART_SKIN_BAKE_PX: 128,        // painted orb baked once to a sprite this many px wide (crisp, no per-frame downscale)
+  ART_SKIN_BAKE_PX: 256,        // painted orb baked once to a sprite this many px wide. 256 (2026-12-20): drawn ≈212 device px on DPR 3, so 128 upscaled soft; 256 = +9–11 dB PSNR vs the 512 source, 256 KB, <1 ms bake
   ART_WORLD_FLOOR_ALPHA: 0.1,   // board marble over a painted world (lighter than LOOK_FLOOR_ALPHA)
   /* LUX juice (Eugene 2026-12-18: premium casino feel = polished gold,
      glitter, sparkle; no gambling items). Pooled particles, capped counts,
      all off under prefers-reduced-motion. */
-  LUX_LAND_SPARKS: 10,          // gold glitter on a plain landing
-  LUX_PERFECT_SPARKS: 18,       // …on a PERFECT, plus per combo step…
-  LUX_PERFECT_SPARKS_PER_COMBO: 2,
-  LUX_SPARKS_MAX: 36,           // …capped here
-  LUX_LAND_FLASH: 0.3,          // soft warm flash on a landing (Game.fx.flash scale)
-  LUX_PERFECT_FLASH: 0.55,      // …on a PERFECT
+  LUX_LAND_SPARKS: 0,          // gold glitter on a plain landing
+  LUX_PERFECT_SPARKS: 8,       // …on a PERFECT, plus per combo step…
+  LUX_PERFECT_SPARKS_PER_COMBO: 1,
+  LUX_SPARKS_MAX: 14,           // …capped here
+  LUX_LAND_FLASH: 0,          // soft warm flash on a landing (Game.fx.flash scale)
+  LUX_PERFECT_FLASH: 0.4,      // …on a PERFECT
   LUX_TRAIL_GLITTER: 1,         // gold glitter motes per frame behind the flying orb
   LUX_WORLD_MOTES: 22,          // drifting gold sparkle motes over a painted world
   LUX_MOTE_DRIFT: 0.012,        // …screen heights per second they rise
@@ -1463,7 +1487,7 @@ const Audio2={
   /* sub-bass "boom" under PERFECTs — heavier as the combo climbs */
   boom(combo){ this.blip(120,38,0.28,"sine",Math.min(0.75,0.35+combo*0.05)); this.noise(0.06,0.25+combo*0.03,2400); },
   /* praise-word stinger: a bright major chord, pitched up per tier */
-  stinger(tier){ const b=392*Math.pow(2,tier/12); [0,4,7,12].forEach((st,i)=>this.blip(b*Math.pow(2,st/12),b*Math.pow(2,st/12),0.32,"triangle",0.22,i*0.025)); },
+  stinger(tier,delay=0){ const b=392*Math.pow(2,tier/12); [0,4,7,12].forEach((st,i)=>this.blip(b*Math.pow(2,st/12),b*Math.pow(2,st/12),0.32,"triangle",0.22,delay+i*0.025)); },
   /* mid-run NEW BEST fanfare */
   superRiser(){ this.blip(180,1400,0.55,"sawtooth",0.14); this.noise(0.5,0.1,3200); this.fanfare(); },
   superHit(n){ const f=523*Math.pow(2,n*CONFIG.SUPER_PITCH_STEP/12); this.blip(f,f*1.5,0.16,"triangle",0.3); this.blip(f*2,f*2,0.12,"sine",0.15,0.05); },
@@ -2509,7 +2533,7 @@ const Game={
     this.missMargin=margin;
     Audio2.miss(); Haptics.death();
     this.fx.shake=1;
-    Particles.burst(this.dot.x,this.dot.y,"#ff5e8a",22,240);
+    Juice.fracture(this.dot);
     Juice.death(margin);
     Music.dip();
   },
@@ -2995,9 +3019,10 @@ const Look={
     if(this.worldArt) this.drawWorld(x,-20,-20,vw+40,vh+40);
     const s=1+40/Math.min(vw,vh), bw=vw*s, bh=vh*s;
     x.drawImage(floor,(vw-bw)/2,(vh-bh)/2,bw,bh);
-    if(shade){
-      x.globalAlpha=CONFIG.HERO_SHADE; x.fillStyle="#030419";
-      x.fillRect(0,0,vw,vh); x.globalAlpha=1;
+    if(shade&&CONFIG.HERO_DESAT>0){            // quieter corridor: drain colour from the middle (the darkness is per frame, drawCorridor)
+      x.globalCompositeOperation="saturation"; x.globalAlpha=CONFIG.HERO_DESAT;
+      x.drawImage(this.grey(),-vw*.2,-vh*.1,vw*1.4,vh*1.2);
+      x.globalCompositeOperation="source-over"; x.globalAlpha=1;
     }
     this.boardDirty=false; this.boardArt=this.worldArt; this.boardShade=shade;
     this.boardW=board.width; this.boardH=board.height;
@@ -3054,13 +3079,14 @@ const Look={
   /* drifting gold sparkle motes over a painted world (screen space, pooled) */
   drawMotes(ctx,vw,vh,t){
     if(!(this.worldArt||this.worldCol)||this.still||S.lowFX) return;
+    const dim=this.runDim();
     ctx.globalCompositeOperation="lighter";
     for(let i=0,n=this.dense(this.motes.length);i<n;i++){
       const m=this.motes[i];
       const tw=Math.sin(t*m.sp+m.ph); if(tw<=0) continue;
       let y=(m.y-t*CONFIG.LUX_MOTE_DRIFT)%1; if(y<0) y+=1;
       const sz=m.s*(1+tw)*2;
-      ctx.globalAlpha=tw*tw*0.85; ctx.drawImage(this.glow(m.gold?PAL.gold:PAL.white),m.x*vw-sz,y*vh-sz,sz*2,sz*2);
+      ctx.globalAlpha=tw*tw*0.85*dim; ctx.drawImage(this.glow(m.gold?PAL.gold:PAL.white),m.x*vw-sz,y*vh-sz,sz*2,sz*2);
     }
     ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
   },
@@ -3079,7 +3105,8 @@ const Look={
   ringCol(which,fallback){ return this.worldCol?this.worldCol[which]:fallback; },
 
   // Load once, outside render. Never block boot or replace a partly loaded ring.
-  hero:null, heroPending:null, heroOrb:null, orbPending:null,
+  // Every world uses the rendered ring (2026-12-20): one visual standard, tinted per world.
+  hero:null, heroPending:null, heroOrb:null, orbPending:null, tints:new Map(), tint:null,
   loadHero(){
     if(typeof Image!=="function") return;
     const read=name=>new Promise((ok,no)=>{
@@ -3091,13 +3118,85 @@ const Look={
     if(!this.orbPending&&!S.looks.skin&&S.equip.skin===0){
       this.orbPending=read("orb").then(img=>{ this.heroOrb=img; },()=>{ this.orbPending=null; });
     }
-    if(!this.heroPending&&S.looks.world===CONFIG.HERO_WORLD&&this.view3){
+    if(!this.heroPending&&this.view3){
       this.heroPending=Promise.all([read("frame"),read("rail")]).then(([frame,rail])=>{
-        this.hero={frame,rail,halo:this.halo("#ff23a6"),blue:this.halo("#127aff"),amber:this.halo("#ff961e")};
+        this.hero={frame,rail}; this.ringSet(); this.corridor(); this.grey();        // pre-warm: bake the current world's ring now, not on first draw
       },()=>{ this.heroPending=null; });
     }
   },
-  hasHero(){ return !!this.hero&&this.view3&&this.worldArtId===CONFIG.HERO_WORLD; },
+  hasHero(){ return !!this.hero&&this.view3; },
+  /* motes and stars during a run: dimmer, earning some light back as the run heats up */
+  runDim(){ const st=Game.state; return st==="playing"||st==="dying"?CONFIG.HERO_RUN_MOTES+(1-CONFIG.HERO_RUN_MOTES)*this.intensity*CONFIG.HERO_SHADE_EARN:1; },
+  /* hex ⇄ hue/sat/value (bake time only) */
+  hsv(hex){
+    const n=parseInt(hex.slice(1),16), r=(n>>16&255)/255, g=(n>>8&255)/255, b=(n&255)/255;
+    const mx=Math.max(r,g,b), ch=mx-Math.min(r,g,b);
+    let h=0; if(ch>0) h=mx===r?((g-b)/ch+6)%6:mx===g?(b-r)/ch+2:(r-g)/ch+4;
+    return [h*60,mx>0?ch/mx:0,mx];
+  },
+  hueShift(hex,dh){
+    if(!dh) return hex;
+    const [h0,s,v]=this.hsv(hex), h=((h0+dh)%360+360)%360/60, i=Math.floor(h), f=h-i;
+    const p=v*(1-s), q=v*(1-s*f), t=v*(1-s*(1-f));
+    const rgb=[[v,t,p],[q,v,p],[p,v,t],[p,q,v],[t,p,v],[v,p,q]][i%6];
+    return "#"+rgb.map(c=>Math.round(c*255).toString(16).padStart(2,"0")).join("");
+  },
+  /* a world's ring palette: accent = its first saturated non-gold ring colour,
+     rail = its inner colour if saturated, else blue (violet if the accent is blue) */
+  ringPalette(wc){
+    const sat=hex=>{ const [h,s]=this.hsv(hex); return s>=CONFIG.HERO_TINT_SAT&&!(h>=25&&h<=65); };
+    const near=(a,b)=>{ const d=Math.abs(this.hsv(a)[0]-this.hsv(b)[0])%360; return Math.min(d,360-d)<CONFIG.HERO_HUE_NEAR; };
+    let accent=CONFIG.HERO_PINK, rail=CONFIG.HERO_RAIL;
+    if(wc){
+      accent=sat(wc.outer)?wc.outer:sat(wc.middle)?wc.middle:CONFIG.HERO_PINK;
+      rail=sat(wc.inner)&&!near(wc.inner,accent)?wc.inner:near(accent,CONFIG.HERO_RAIL)?CONFIG.HERO_RAIL_ALT:CONFIG.HERO_RAIL;
+    }
+    const d=(a,b)=>{ let x=this.hsv(a)[0]-this.hsv(b)[0]; if(x>180) x-=360; if(x<-180) x+=360; return Math.round(x); };
+    return {dp:d(accent,CONFIG.HERO_PINK),db:d(rail,CONFIG.HERO_RAIL)};
+  },
+  /* hue-shift a sprite's pink pixels by dp and its blue/violet pixels by db;
+     gold, bronze and white stay as rendered. Once per world, never per frame. */
+  shiftArt(img,dp,db){
+    if(!dp&&!db) return img;
+    const w=img.naturalWidth||img.width, h=img.naturalHeight||img.height, c=this.canvas(w,h), x=c.getContext("2d");
+    x.drawImage(img,0,0);
+    let d; try{ d=x.getImageData(0,0,w,h); }catch(e){ return img; }
+    const a=d.data, n=a.length;
+    for(let i=0;i<n;i+=4){
+      if(!a[i+3]) continue;
+      const r=a[i], g=a[i+1], b=a[i+2], mx=Math.max(r,g,b), ch=mx-Math.min(r,g,b);
+      if(ch<12) continue;                                          // greys and whites
+      let hh=(mx===r?((g-b)/ch+6)%6:mx===g?(b-r)/ch+2:(r-g)/ch+4)*60, dh;
+      if(hh>=285||hh<5) dh=dp; else if(hh>=180) dh=db; else continue;   // gold/bronze (5–180) untouched
+      if(!dh) continue;
+      hh=((hh+dh)%360+360)%360/60;
+      const k=Math.floor(hh), f=hh-k, s=ch/mx, v=mx, p=v*(1-s), q=v*(1-s*f), t=v*(1-s*(1-f));
+      switch(k%6){
+        case 0: a[i]=v;a[i+1]=t;a[i+2]=p; break;  case 1: a[i]=q;a[i+1]=v;a[i+2]=p; break;
+        case 2: a[i]=p;a[i+1]=v;a[i+2]=t; break;  case 3: a[i]=p;a[i+1]=q;a[i+2]=v; break;
+        case 4: a[i]=t;a[i+1]=p;a[i+2]=v; break;  default: a[i]=v;a[i+1]=p;a[i+2]=q;
+      }
+    }
+    x.putImageData(d,0,0); return c;
+  },
+  /* the current world's ring set (tinted frame + rail, halos, aperture colours), cached per world */
+  ringSet(){
+    if(!this.hero) return null;
+    const key=this.worldKey()||"-";
+    if(this.tint&&this.tint.key===key) return this.tint;
+    let t=this.tints.get(key);
+    if(!t){
+      const {dp,db}=this.ringPalette(this.worldCol), sh=c=>this.hueShift(c,dp), sb=c=>this.hueShift(c,db);
+      t={key,dp,db,frame:this.shiftArt(this.hero.frame,dp,db),rail:this.shiftArt(this.hero.rail,dp,db),
+         halo:this.halo(sh("#ff23a6")),blue:this.halo(sb("#127aff")),amber:this.halo("#ff961e"),
+         rim:sb("#81eaff"),tick:sb("#e1ffff"),fill:sb("#2a86ff"),trail:sb(PAL.electric)};
+      if(this.tints.size>=CONFIG.HERO_TINT_CACHE) this.tints.delete(this.tints.keys().next().value);
+      this.tints.set(key,t);
+    }
+    return (this.tint=t);
+  },
+  /* the furthest any ring layer draws from its centre (the visual footprint) */
+  ringOuter(r){ return r+CONFIG.RING_FOOTPRINT_PX; },
   // Bake the falloff once. Its brightest point lies at 80% of the texture radius.
   halo(color){
     const c=this.canvas(256,256), x=c.getContext("2d");
@@ -3112,21 +3211,23 @@ const Look={
     const w=r*CONFIG.HERO_HALF, h=w/Math.cos(CONFIG.HERO_TILT*Math.PI/180);
     ctx.drawImage(img,-w,-h,w*2,h*2);
   },
+  /* The frame is scaled so its outer alpha edge sits on the footprint
+     (r + RING_FOOTPRINT_PX); the rail stays on the catch radius r. */
   renderedRing(ctx,r,tint,glow,time){
-    const edge=r+CONFIG.ORBIT_GAP+CONFIG.RING_PINK_GAP;
+    const t=this.ringSet(), out=this.ringOuter(r), edge=out/CONFIG.HERO_FRAME_OUTER;
     ctx.save();
     ctx.fillStyle="rgba(3,4,20,.78)";
     ctx.beginPath(); ctx.arc(0,0,edge,0,TAU); ctx.fill();
-    this.plate(ctx,this.hero.frame,edge);
-    this.plate(ctx,this.hero.rail,r);
+    this.plate(ctx,t.frame,edge);
+    this.plate(ctx,t.rail,r);
     // Keep the real collision boundary fixed. Proximity affects light only.
     if(this.rich()){
       ctx.globalCompositeOperation="lighter";
       ctx.globalAlpha=Math.min(1,glow*.86);
-      const outer=edge*1.25, inner=r*1.25, band=outer*.81;
-      ctx.drawImage(this.hero.halo,-outer,-outer,2*outer,2*outer);
-      ctx.drawImage(this.hero.blue,-inner,-inner,2*inner,2*inner);
-      ctx.drawImage(this.hero.amber,-band,-band,2*band,2*band);
+      const inner=Math.min(r*1.25,out), band=out*.81;
+      ctx.drawImage(t.halo,-out,-out,2*out,2*out);
+      ctx.drawImage(t.blue,-inner,-inner,2*inner,2*inner);
+      ctx.drawImage(t.amber,-band,-band,2*band,2*band);
       const bulb=this.glow(PAL.bulb), sz=edge*.31;
       for(let i=0;i<24;i++){
         const a=i*TAU/24, d=edge*.81;
@@ -3135,26 +3236,54 @@ const Look={
       }
       ctx.globalCompositeOperation="source-over";
     }
-    if(tint){
+    if(tint){                                   // traffic light in the frame's groove
       ctx.globalAlpha=1;
-      ctx.beginPath(); ctx.arc(0,0,edge*.71,0,TAU);
+      ctx.beginPath(); ctx.arc(0,0,edge*.91,0,TAU);
       ctx.strokeStyle="#05051b"; ctx.lineWidth=edge*.078; ctx.stroke();
       ctx.strokeStyle=tint; ctx.lineWidth=edge*.045; ctx.stroke();
     }
     ctx.restore();
   },
+  /* the hollow precision zone (every world): a thin ring with four ticks and a
+     pin-point centre, never a sphere: the player orb is the only free-floating ball */
   aperture(ctx,pr,prox){
+    const t=this.tint||{rim:"#81eaff",tick:"#e1ffff",fill:"#2a86ff"};
     ctx.save();
     ctx.beginPath(); ctx.arc(0,0,pr,0,TAU);
-    ctx.fillStyle="rgba(42,134,255,.13)"; ctx.fill();
-    ctx.strokeStyle="#81eaff"; ctx.globalAlpha=.68+.3*prox; ctx.lineWidth=1.4; ctx.stroke();
-    ctx.globalAlpha=1; ctx.strokeStyle="#e1ffff"; ctx.lineWidth=2.4;
+    ctx.globalAlpha=.13; ctx.fillStyle=t.fill; ctx.fill();
+    ctx.strokeStyle=t.rim; ctx.globalAlpha=.68+.3*prox; ctx.lineWidth=1.4; ctx.stroke();
+    ctx.globalAlpha=1; ctx.strokeStyle=t.tick; ctx.lineWidth=2.4;
     for(let i=0;i<4;i++){
       const a=i*TAU/4;
       ctx.beginPath(); ctx.arc(0,0,pr,a-.18,a+.18); ctx.stroke();
     }
-    ctx.fillStyle="#bffaff"; ctx.beginPath(); ctx.arc(0,0,2,0,TAU); ctx.fill();
+    ctx.fillStyle=t.tick; ctx.beginPath(); ctx.arc(0,0,2,0,TAU); ctx.fill();
     ctx.restore();
+  },
+  /* play corridor (baked once): dark over the middle, light at the edges; drawn
+     each run frame with an alpha that lifts as the run heats up */
+  corridorArt:null, greyArt:null,
+  corridor(){
+    if(this.corridorArt) return this.corridorArt;
+    const c=this.canvas(64,64), x=c.getContext("2d"), g=x.createRadialGradient(32,32,0,32,32,32);
+    g.addColorStop(0,"rgba(3,4,25,1)"); g.addColorStop(.5,"rgba(3,4,25,1)");
+    g.addColorStop(1,`rgba(3,4,25,${CONFIG.HERO_SHADE_EDGE/CONFIG.HERO_SHADE})`);
+    x.fillStyle=g; x.fillRect(0,0,64,64);
+    return (this.corridorArt=c);
+  },
+  grey(){
+    if(this.greyArt) return this.greyArt;
+    const c=this.canvas(64,64), x=c.getContext("2d"), g=x.createRadialGradient(32,32,0,32,32,32);
+    g.addColorStop(0,"rgba(128,128,128,1)"); g.addColorStop(.55,"rgba(128,128,128,.8)"); g.addColorStop(1,"rgba(128,128,128,0)");
+    x.fillStyle=g; x.fillRect(0,0,64,64);
+    return (this.greyArt=c);
+  },
+  drawCorridor(ctx,vw,vh){
+    const st=Game.state;
+    if(!this.hasHero()||(st!=="playing"&&st!=="dying")) return;
+    ctx.globalAlpha=CONFIG.HERO_SHADE*(1-CONFIG.HERO_SHADE_EARN*this.intensity);
+    ctx.drawImage(this.corridor(),-vw*.15,-vh*.08,vw*1.3,vh*1.16);
+    ctx.globalAlpha=1;
   },
 
   /* ── frame pacing ─────────────────────────────────────────────────── */
@@ -3469,16 +3598,16 @@ const Look={
       const n=this.dense(CONFIG.LOOK_BURST_SPARKS+combo*2);
       for(let i=0;i<n;i++){
         const a=this.rr(0,TAU), s=this.rr(90,260+combo*18);
-        Particles.emit(0,ring.x+Math.cos(a)*ring.r*0.5,ring.y+Math.sin(a)*ring.r*0.5,Math.cos(a)*s,Math.sin(a)*s,this.rr(0.6,1.2),this.rr(2.2,4.2),i%3?PAL.gold:PAL.white);
+        Particles.emit(0,ring.x+Math.cos(a)*ring.r*0.5,ring.y+Math.sin(a)*ring.r*0.5,Math.cos(a)*s,Math.sin(a)*s,this.rr(0.25,CONFIG.JUICE_FX_LIFE),this.rr(2.2,4.2),i%3?PAL.gold:PAL.white);
       }
-      const m=this.dense(CONFIG.LOOK_BURST_SHARDS+combo);      // purple crystal shards flying out
+      const m=this.dense(CONFIG.LOOK_BURST_SHARDS+(combo>>1));      // a few crystal fragments flying out
       for(let i=0;i<m;i++){
         const a=this.rr(0,TAU), s=this.rr(110,300);
-        Particles.emit(2,ring.x,ring.y,Math.cos(a)*s,Math.sin(a)*s,this.rr(0.7,1.3),this.rr(4,7),i%3?PAL.shard:PAL.violet);
+        Particles.emit(2,ring.x,ring.y,Math.cos(a)*s,Math.sin(a)*s,this.rr(0.3,CONFIG.JUICE_FX_LIFE),this.rr(4,7),i%3?PAL.shard:PAL.violet);
       }
     }else{
-      this.flare(ring.x,ring.y,ring.r*2.6,PAL.cyan,0.3);
-      const n=this.dense(6);
+      this.flare(ring.x,ring.y,ring.r*1.6,PAL.cyan,0.22);
+      const n=this.dense(4);
       for(let i=0;i<n;i++){
         const a=this.rr(0,TAU), s=this.rr(60,160);
         Particles.emit(0,ring.x+Math.cos(a)*ring.r,ring.y+Math.sin(a)*ring.r,Math.cos(a)*s,Math.sin(a)*s,this.rr(0.25,0.5),this.rr(1.2,2.4),PAL.cyan);
@@ -3510,7 +3639,7 @@ const Look={
     const n=this.dense(perfect?Math.min(CONFIG.LUX_SPARKS_MAX,CONFIG.LUX_PERFECT_SPARKS+combo*CONFIG.LUX_PERFECT_SPARKS_PER_COMBO):CONFIG.LUX_LAND_SPARKS);
     for(let i=0;i<n;i++){
       const a=this.rr(0,TAU), s=this.rr(40,perfect?240:150), r0=ring.r*this.rr(0.3,1);
-      Particles.emit(3,ring.x+Math.cos(a)*r0,ring.y+Math.sin(a)*r0,Math.cos(a)*s,Math.sin(a)*s-30,this.rr(0.5,1.05),this.rr(1,2.4),i%3?PAL.gold:PAL.white);
+      Particles.emit(3,ring.x+Math.cos(a)*r0,ring.y+Math.sin(a)*r0,Math.cos(a)*s,Math.sin(a)*s-30,this.rr(0.3,CONFIG.JUICE_FX_LIFE),this.rr(1,2.4),i%3?PAL.gold:PAL.white);
     }
     Game.fx.flash=Math.max(Game.fx.flash,perfect?CONFIG.LUX_PERFECT_FLASH:CONFIG.LUX_LAND_FLASH);
   },
@@ -3612,6 +3741,7 @@ Game.render=function(){
   // deep-space backdrop with the equipped world as nebulae (baked, Look.background)
   ctx.globalAlpha=1;
   Look.drawBoard(vw,vh);
+  Look.drawCorridor(ctx,vw,vh);
   Look.drawMotes(ctx,vw,vh,this.time);
   // long runs build heat: a magenta/gold glow rising from below (escalating intensity)
   const heat=Look.intensity;
@@ -3623,12 +3753,12 @@ Game.render=function(){
   }
 
   // parallax starfield: soft twinkling points (one baked sprite)
-  const star=Look.haze(PAL.ice);
+  const star=Look.haze(PAL.ice), dim=Look.runDim();
   ctx.globalCompositeOperation="lighter";
   for(let i=0,n=Look.dense(this.stars.length);i<n;i++){
     const st=this.stars[i];
     let sy=(st.y-this.camY*st.p)%(vh*1.5); if(sy<0)sy+=vh*1.5;
-    ctx.globalAlpha=st.a*(0.7+0.3*Math.sin(this.time*st.tw+i));
+    ctx.globalAlpha=st.a*(0.7+0.3*Math.sin(this.time*st.tw+i))*dim;
     const sz=st.s*4.2;
     ctx.drawImage(star,st.x-sz/2,sy-vh*0.25-sz/2,sz,sz);
   }
@@ -3657,10 +3787,11 @@ Game.render=function(){
     L.onFloor(ctx,c.x,c.y-cam);
     L.heroRing(ctx,cr,c.r,this.time,null,0.9+c.pulse);
     const curC=L.ringCol("middle",PAL.electric);
-    if(c.pulse>0&&!this.lowFX()){
+    if(c.pulse>0&&!this.lowFX()){                                     // landing pulse, inside the ring's footprint
+      const G=Math.min(cr*1.6,L.ringOuter(c.r));
       ctx.globalCompositeOperation="lighter";
-      ctx.globalAlpha=c.pulse*0.35; ctx.drawImage(L.glow(curC),-cr*1.6,-cr*1.6,cr*3.2,cr*3.2);
-      ctx.globalAlpha=c.pulse*0.5; ctx.strokeStyle="#ffffff"; ctx.lineWidth=2+c.pulse*4;
+      ctx.globalAlpha=c.pulse*0.25; ctx.drawImage(L.glow(curC),-G,-G,G*2,G*2);
+      ctx.globalAlpha=c.pulse*0.4; ctx.strokeStyle="#ffffff"; ctx.lineWidth=2+c.pulse*3;
       ctx.beginPath(); ctx.arc(0,0,cr,0,TAU); ctx.stroke();
       ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
     }
@@ -3672,7 +3803,6 @@ Game.render=function(){
 
     // Target pulses on approach. Rendered rail and precision aperture stay fixed.
     const n=this.next;
-    const breathe=1+Math.sin(this.time*3)*0.04;
     let prox=0.15+0.1*Math.sin(this.time*3);
     if(d.mode==="fly") prox=clamp(1-(Math.hypot(d.x-n.x,d.y-n.y)-n.r)/220,prox,1);
     // traffic-light assist: the bezel's groove on the NEXT ring only, colored by
@@ -3687,30 +3817,19 @@ Game.render=function(){
     }
     L.onFloor(ctx,n.x,n.y-cam);
     L.heroRing(ctx,n.r+prox*2,n.r,-this.time,tint,0.7+prox*0.9);
-    if(this.superLeft>0){                                             // SUPER: the target glows gold
-      const G=n.r*(2.4+0.2*Math.sin(this.time*6));
+    if(this.superLeft>0){                                             // SUPER: the target glows gold (inside its footprint)
+      const G=L.ringOuter(n.r)*(0.92+0.08*Math.sin(this.time*6));
       ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.6;
       ctx.drawImage(L.glow(PAL.gold),-G,-G,G*2,G*2);
       ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
       L.ring(ctx,0,0,n.r+3,PAL.gold,1.4,3);
     }
-    if(L.hasHero()) L.aperture(ctx,n.r*n.pf,prox);
-    else{
-      // Other worlds retain their own perfect-zone colour and gem.
-      const pr=n.r*n.pf*breathe;
-      if(!this.lowFX()){
-        ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.45+prox*0.3;
-        ctx.drawImage(L.haze(trailC),-pr*1.7,-pr*1.7,pr*3.4,pr*3.4);
-        ctx.globalCompositeOperation="source-over";
-      }
-      // a glossy gem in the trail colour (baked crystal sprite)
-      ctx.globalAlpha=1; ctx.drawImage(L.orb(L.ringCol("inner",trailC)),-pr,-pr,pr*2,pr*2);
-    }
+    L.aperture(ctx,n.r*n.pf,prox);                                   // hollow precision zone on every world
     ctx.restore();
 
     // comet trail (while flying): a tapering streak behind the orb along its
     // flight line (glow, bright body, white-hot core), at orb height
-    if(d.mode==="fly"&&!this.lowFX()){
+    if(d.mode==="fly"&&this.state!=="dying"&&!this.lowFX()){
       const v=Math.hypot(d.vx,d.vy)||1, ux=d.vx/v, uy=d.vy/v, Lc=CONFIG.LOOK_COMET_LEN, nS=CONFIG.LOOK_COMET_SEGS;
       ctx.lineCap="round"; ctx.globalCompositeOperation="lighter";
       for(let i=0;i<nS;i++){
@@ -3718,7 +3837,7 @@ Game.render=function(){
         L.pj(d.x-ux*Lc*t0,d.y-uy*Lc*t0-cam); const x0=L.px, y0=L.py-lift*L.ps*L.sinT, k=L.ps;
         L.pj(d.x-ux*Lc*t1,d.y-uy*Lc*t1-cam);
         ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(L.px,L.py-lift*L.ps*L.sinT);
-        ctx.strokeStyle=L.hasHero()&&this.superLeft===0?PAL.electric:trailC;
+        ctx.strokeStyle=this.superLeft>0?PAL.gold:L.tint&&L.hasHero()?L.tint.trail:trailC;
         ctx.globalAlpha=a*0.28; ctx.lineWidth=(6+a*30)*k; ctx.stroke();   // wide glow…
         ctx.globalAlpha=a*0.75; ctx.lineWidth=(2+a*12)*k; ctx.stroke();   // …bright body…
         ctx.strokeStyle="#ffffff"; ctx.globalAlpha=a*0.9; ctx.lineWidth=(0.8+a*4)*k; ctx.stroke(); // …white-hot core
@@ -3726,6 +3845,15 @@ Game.render=function(){
       ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
     }
 
+    // SUPER homing guide: a gold dotted line from the orb to the target's centre
+    // (where SUPER steers every shot); faint while orbiting, bright in flight
+    if(this.superLeft>0&&!this.lowFX()){
+      L.pj(d.x,d.y-cam); const hx=L.px, hy=L.py-lift*L.ps*L.sinT;
+      L.pj(n.x,n.y-cam);
+      ctx.globalAlpha=d.mode==="fly"?0.85:0.4; ctx.strokeStyle=PAL.gold; ctx.lineWidth=2.5; ctx.lineCap="round";
+      ctx.setLineDash(L.DASH); ctx.beginPath(); ctx.moveTo(hx,hy); ctx.lineTo(L.px,L.py); ctx.stroke();
+      ctx.setLineDash(L.NODASH); ctx.globalAlpha=1;
+    }
     // aim hint while orbiting: tangent line showing launch direction.
     // Long at level 1 for onboarding, shrinks smoothly with level to a
     // floor (INDICATOR_LEN_BASE/MIN — independent of TARGET_R_MIN).
@@ -3745,15 +3873,17 @@ Game.render=function(){
     }
 
     // orb: a soft contact shadow on the board, the orb floating above it
-    if(lift>0){
+    if(lift>0&&this.state!=="dying"){
       L.onFloor(ctx,d.x,d.y-cam);
       const r=CONFIG.DOT_R*2.2;
       ctx.globalAlpha=0.55; ctx.drawImage(L.haze("#000000"),-r,-r,r*2,r*2);
       ctx.restore(); ctx.globalAlpha=1;
     }
-    L.upright(ctx,d.x,d.y-cam,lift);
-    this.drawDot(ctx,0,0,cam);
-    ctx.restore();
+    if(this.state!=="dying"){                // a miss shatters the orb (Juice.fracture): no ball left to draw
+      L.upright(ctx,d.x,d.y-cam,lift);
+      this.drawDot(ctx,0,0,cam);
+      ctx.restore();
+    }
   }
 
   Look.drawFlares(ctx,cam);
@@ -3949,12 +4079,13 @@ const Juice={
     Game.fx.hitstop=CONFIG.JUICE_HITSTOP_S*(fev?1.6:1);
     Game.fx.punch=1;
     if(combo===CONFIG.JUICE_FEVER_COMBO) Game.fx.flash=Math.max(Game.fx.flash,0.7);   // only on entering FEVER
-    // shockwaves stay well short of the next target so aiming stays clean
-    this.wave(ring.x,ring.y,ring.r,ring.r*2.2,0.4,c,6);
-    if(combo>=3) this.wave(ring.x,ring.y,ring.r*0.5,ring.r*2.8,0.5,"#ffffff",3);
+    Look.flare(Game.dot.x,Game.dot.y,CONFIG.JUICE_CONTACT_PX,PAL.white,CONFIG.JUICE_CONTACT_S);   // 0 ms: contact point
+    // gold shockwave; stays well short of the next target so aiming stays clean
+    this.wave(ring.x,ring.y,ring.r,ring.r*2,0.36,PAL.gold,6);
+    if(combo>=3) this.wave(ring.x,ring.y,ring.r*0.5,ring.r*2.4,0.42,"#ffffff",3);
     Audio2.boom(combo);
     const W=tr("words"), word=W[Math.min(combo-1,W.length-1)];
-    if(word){ this.say(word,fev?PAL.magenta:c,38+combo*3,true); Audio2.stinger(combo); }
+    if(word){ this.say(word,fev?PAL.magenta:c,38+combo*3,true); Game.word.age=-CONFIG.JUICE_WORD_DELAY_S; Audio2.stinger(combo,CONFIG.JUICE_WORD_DELAY_S); }
     Look.landing(ring,combo,true);
     if(combo%CONFIG.LOOK_SHIMMER_EVERY===0) Look.shimmer();   // gold sweep on combo milestones
     if(combo===CONFIG.JUICE_FEVER_COMBO){
@@ -3988,9 +4119,9 @@ const Juice={
     this.wave(ring.x,ring.y,ring.r*0.6,ring.r*2.4,0.7,"#fff3c4",4);
     Audio2.fanfare();
   },
-  hit(ring){
-    this.wave(ring.x,ring.y,ring.r,ring.r*1.8,0.3,"#ffffff",3);
-    Game.fx.punch=Math.max(Game.fx.punch,0.35);
+  hit(ring){                                            // a plain landing: a brief local ripple
+    this.wave(ring.x,ring.y,ring.r,ring.r*1.35,0.25,"#ffffff",2);
+    Game.fx.punch=Math.max(Game.fx.punch,0.2);
     Look.landing(ring,1,false);
   },
   newBest(ring){
@@ -4005,6 +4136,20 @@ const Juice={
     Audio2.blip(330,880,0.25,"triangle",0.35); Audio2.blip(660,1320,0.2,"sine",0.2,0.08);
     Haptics.hit(); Game.fx.shake=Math.max(Game.fx.shake,0.5);
     Game.float(ring.x,ring.y+ring.r+30,tr("free_save"),"#ffffff",16);
+  },
+  /* miss: the orb shatters into crystal fragments and the scene freezes briefly */
+  fracture(d){
+    Game.fx.hitstop=Math.max(Game.fx.hitstop,CONFIG.JUICE_MISS_FREEZE_S);
+    Look.flare(d.x,d.y,CONFIG.JUICE_CONTACT_PX*1.4,"#ff9ab8",0.3);
+    const col=Look.skinGlow||PAL.shard, n=Look.dense(Game.lowFX()?CONFIG.JUICE_MISS_SHARDS>>1:CONFIG.JUICE_MISS_SHARDS);
+    for(let i=0;i<n;i++){
+      const a=Look.rr(0,TAU), s=Look.rr(80,260);
+      Particles.emit(2,d.x,d.y,Math.cos(a)*s,Math.sin(a)*s,Look.rr(0.45,0.8),Look.rr(3,7),i%3?col:PAL.ice);
+    }
+    for(let i=0;i<n;i++){
+      const a=Look.rr(0,TAU), s=Look.rr(40,200);
+      Particles.emit(0,d.x,d.y,Math.cos(a)*s,Math.sin(a)*s,Look.rr(0.25,0.5),Look.rr(1.2,2.6),i%2?"#ff5e8a":PAL.white);
+    }
   },
   death(margin){
     if(margin!==null&&margin<=CONFIG.NEAR_MISS_SHOW_PX){
@@ -4044,11 +4189,13 @@ const Juice={
     ctx.globalAlpha=1;
   },
   drawScreen(ctx,vw,vh,inRun){
-    // FEVER: pulsing edge glow in the trail colour while the combo is hot
-    if(inRun&&this.fever()&&Look.rich()){
-      const pulse=0.07+0.04*Math.sin(Game.time*10);
-      // cached: rebuilt only when the trail colour or the screen size changes
-      const col=UI.trailColor();
+    // FEVER (combo state): pulsing magenta edge glow. SUPER (gold power-up) replaces it
+    // with a slower gold glow, so the two never read alike.
+    const sup=Game.superLeft>0;
+    if(inRun&&(sup||this.fever())&&Look.rich()){
+      const pulse=sup?0.09+0.03*Math.sin(Game.time*5):0.07+0.04*Math.sin(Game.time*10);
+      // cached: rebuilt only when the colour or the screen size changes
+      const col=sup?PAL.gold:PAL.magenta;
       if(this.feverGrad===null||this.feverGradCol!==col||this.feverGradW!==vw||this.feverGradH!==vh){
         this.feverGrad=ctx.createRadialGradient(vw/2,vh/2,vh*0.3,vw/2,vh/2,vh*0.75);
         this.feverGrad.addColorStop(0,"rgba(0,0,0,0)"); this.feverGrad.addColorStop(1,col);
@@ -4064,7 +4211,7 @@ const Juice={
     }
     // praise word: overshoot pop-in, hold, float up and fade
     const w=Game.word;
-    if(w.age<1.1&&w.txt){
+    if(w.age>=0&&w.age<1.1&&w.txt){
       const pop=w.age<0.12?w.age/0.12*1.35:w.age<0.22?1.35-(w.age-0.12)/0.1*0.35:1;
       const a=w.age>0.8?1-(w.age-0.8)/0.3:1;
       // below the orbit ring: never covers the ring you're aiming at

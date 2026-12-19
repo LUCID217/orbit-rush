@@ -189,3 +189,6 @@ Web ads ship switched off. In this order, then set `CONFIG.WEB_ADS_ENABLED: true
 - Both canvas layers fit at least 1080 by 1920 in either orientation within safety limits. Low FX and timing tiers preserve this floor. Only motion on the foreground now gets camera shake and punch.
 - See _reports/preview-performance.md for limits, tests and device checks. Browser frame callbacks and Canvas commands cannot certify tap-to-photon latency.
 - Live follow-up on PR #9: count immediate fatal misses in the timing overlay. The full-effects browser reached 60 FPS but dropped frames, see the report.
+
+## 2026-12-20 visual standard (or/visual)
+Rendered ring on every world (tinted), hollow precision zone, ring footprint test, run corridor, 256 px orb bake, signature PERFECT/miss, FEVER vs SUPER. Report `_reports/or-visual-standard.md`. Not yet device-tested; top view keeps procedural rings (footprint applies to the rendered ring only).

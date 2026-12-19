@@ -10,7 +10,7 @@ The living state of the project. Each run updates it.
 
 ## Last run (2026-12-20, audit fixes on or/fixes)
 Six audit defects fixed, see `_reports/2026-12-20-audit-fixes.md` and `tools/test-audit.mjs`. Not changed (Eugene's calls): ring spawn distance, level affecting difficulty, odds, ads, billing. Integrator: run the full `tools/check.sh` after merging lanes.
-## Last run (2026-12-20, home lobby, report _reports/2026-12-20-home-lobby.md, branch or/menu)
+## Also last run (2026-12-20, home lobby, report _reports/2026-12-20-home-lobby.md, branch or/menu)
 Home recomposed as a lobby (brand, performance strip, hero showcase, rewards row, PLAY, nav: Looks/Shop/Missions/Settings);
 sound/music/FX/language/privacy moved into a Settings sheet, missions into a Missions sheet. test-look frame-time checks
 fail under heavy box load on base and branch alike: rerun on a quiet machine.

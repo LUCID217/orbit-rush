@@ -176,3 +176,8 @@ Web ads ship switched off. In this order, then set `CONFIG.WEB_ADS_ENABLED: true
 - Branch art/rendered-orbit-slice starts at 91cb751 (PR #8). The default tilt on this branch is 32°. Violet Gold uses the rendered frame and catch rail, other worlds keep their palettes. Classic uses the rendered orb. Top view retains procedural rings.
 - Rebuild from the repo root with bash _art/hero/build.sh (Blender 4.3, ImageMagick 6). ORBIT_SAVE_BLEND=1 also saves editable scenes under renders/. Only the WebPs belong under www/.
 - Node suite and local Canvas checks passed. Browser / device checks outstanding. Keep the closest-spawn cases in the visual QA set. See _reports/rendered-orbit-slice.md.
+
+## Gameplay performance, 2026-12-20
+- Branch art/rendered-orbit-slice. Add ?perf=1 to the PR #9 preview and play. Read the last second's FPS, worst frame gap and maximum accepted event-to-draw time. The final fraction counts releases above 25 ms. Values reset on a new run.
+- Both canvas layers fit at least 1080 by 1920 in either orientation within safety limits. Low FX and timing tiers preserve this floor. Only motion on the foreground now gets camera shake and punch.
+- See _reports/preview-performance.md for limits, tests and device checks. Browser frame callbacks and Canvas commands cannot certify tap-to-photon latency.

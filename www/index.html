@@ -53,7 +53,11 @@ body{
   user-select:none;-webkit-user-select:none;
   overscroll-behavior:none;
 }
-canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block}
+canvas#board{pointer-events:none}
+canvas#board,canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block}
+#perf{position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;
+ pointer-events:none;white-space:pre;text-align:right;color:#def;background:#030419dc;
+ padding:5px 8px;border-radius:6px;font:12px/1.4 monospace;direction:ltr}
 
 /* Invisible probes: their computed height gives us the safe-area inset in px
    so the canvas renderer (which can't read env()) can offset the HUD. */
@@ -386,7 +390,9 @@ body.lofx h1.logo,body.lofx button.primary::after{animation:none}
 </head>
 <body>
 <svg id="icons" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d0"/><stop offset=".38" stop-color="#ffd76a"/><stop offset=".62" stop-color="#e0a12a"/><stop offset="1" stop-color="#9a6214"/></linearGradient></defs><symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="#7a4a10" stroke-width="1.1"/><path d="M12 7.6l1.3 2.9 3.1.3-2.4 2 .8 3.1L12 14.2l-2.8 1.7.8-3.1-2.4-2 3.1-.3z" fill="#fff3c4" stroke="#7a4a10" stroke-width=".5"/></symbol><symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="17" rx="7" ry="3" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="9" cy="14" rx="7" ry="3" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="9" cy="11" rx="7" ry="3" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="17" cy="9" r="5.5" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="17" cy="9" r="3.4" fill="none" stroke="#7a4a10" stroke-width=".9"/></symbol><symbol id="i-cart" viewBox="0 0 24 24"><path d="M2.5 4h3l2.2 10.5h10.6L21 7H7" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.8" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="17" cy="19" r="1.8" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="5" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.9" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 2l1.8 5.7L17.5 9.5l-5.7 1.8L10 17l-1.8-5.7L2.5 9.5l5.7-1.8z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 010 7M18.3 6a8.5 8.5 0 010 12" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M15.5 9l5 6M20.5 9l-5 6" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/><ellipse cx="6.5" cy="17.5" rx="3" ry="2.4" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="17.5" cy="15.5" rx="3" ry="2.4" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M12 6l4.5 1.7v3.8c0 3-2 5.3-4.5 6.3" fill="none" stroke="#fff3c4" stroke-width="1.1" opacity=".8"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-25 12 12)" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><circle cx="12" cy="12" r="4.6" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="19.2" cy="7.6" r="1.6" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5c1 3.6 5.5 5.6 5.5 11a5.5 5.5 0 01-11 0c0-2.4 1.2-4 2.4-5.2.2 1.7.9 2.8 2 3.3-.6-3.3.2-6.4 1.1-9.1z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M12 13.2c1.3 1.1 2.3 2.2 2.3 3.6a2.3 2.3 0 01-4.6 0c0-1.3.9-2.4 2.3-3.6z" fill="#fff3c4"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="1.2" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><rect x="2.5" y="6.5" width="19" height="4" rx="1" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M12 6.5v14M12 6.5C10 2.5 6 3 7 5.6 7.6 6.6 12 6.5 12 6.5zm0 0c2-4 6-3.5 5-.9-.6 1-5 .9-5 .9z" fill="none" stroke="#7a4a10" stroke-width="1.3"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></symbol><symbol id="i-noads" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 5.8l12.4 12.4" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 102.2-5.3" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.7 2.8v4.1h4.1" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5l13 7.5-13 7.5z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3.5h10v5a5 5 0 01-10 0z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M7 5H3.5c0 3 1.5 5 4 5.2M17 5h3.5c0 3-1.5 5-4 5.2" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.5 13h3v3.5h-3zM7.5 20.5c0-2 2-3.5 4.5-3.5s4.5 1.5 4.5 3.5z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol></svg>
+<canvas id="board" aria-hidden="true"></canvas>
 <canvas id="game"></canvas>
+<div id="perf" hidden aria-hidden="true"></div>
 <div id="probe-top"></div><div id="probe-bottom"></div>
 <button id="btn-pause">II</button>
 <div id="toasts"></div>
@@ -683,18 +689,21 @@ const CONFIG = {
   IAP_GRANTED_MAX: 200,         // purchase tokens remembered in the save (S.iapGranted) so a coin pack is never paid twice
 
   /* ── PERFORMANCE / FX ─────────────────────────────────────────────── */
-  DPR_CAP: 3,                   // cap devicePixelRatio (the LOOK_TIERS step it down on weak phones)
+  DPR_CAP: 3,                   // preferred ratio, subject to the framebuffer bounds below
+  RENDER_SHORT: 1080, RENDER_LONG: 1920,
+  RENDER_MAX_EDGE: 4096, RENDER_MAX_PIXELS: 4194304,
+  TARGET_FPS: 60, TAP_BUDGET_MS: 25,
   PARTICLE_POOL: 420,           // fixed pool, zero per-frame allocation
 
   /* ── LOOK (premium presentation, 2026-12-18). Pure presentation: none
         of these touch hits, scoring, odds or difficulty. ────────────── */
-  LOOK_TIERS: [                 // ETSAO-style steps: effect density + canvas pixel ratio
-    { density:1,    dpr:3   },  // full
-    { density:0.6,  dpr:2   },  // a phone that misses its frame budget steps down…
-    { density:0.35, dpr:1.5 },  // …to here at most (also drops ring inner glow, trail motes, text glow)
+  LOOK_TIERS: [                 // keep resolution stable and shed decorative work first
+    { density:1 },
+    { density:0.6 },
+    { density:0.35 },           // also drops ring inner glow, trail motes, text glow
   ],
   LOOK_WINDOW: 30,              // frames per frame-time window (sampled during a run only)
-  LOOK_STEP_DOWN_AT: 1.3,       // window p90 over budget×this…
+  LOOK_STEP_DOWN_AT: 1.12,      // window p90 over budget×this…
   LOOK_STEP_DOWN_WINDOWS: 2,    // …this many windows in a row → one tier down
   LOOK_STEP_UP_AT: 1.08,        // p90 under budget×this…
   LOOK_STEP_UP_WINDOWS: 10,     // …this many windows in a row → one tier up
@@ -842,6 +851,7 @@ const CONFIG = {
    ═══════════════════════════════════════════════════════════════════════ */
 const STR={
 en:{
+  perf_gap:"Max gap", perf_tap:"Max tap",
   /* 5x5 looks + daily gift (2026-12-18) */
   look_new:"New look unlocked: {name}",look_how:"{name}: reach level {lvl} ({n} to go), or buy it for {c} coins.",look_buy:"Buy · {c}",gift_title:"Daily gift",gift_open:"OPEN GIFT",gift_ready:"Your gift is ready!",gift_wait:"Come back tomorrow for the next gift.",gift_day:"Day {n}",gift_look_short:"Look",gift_got_coins:"+{n} coins!",over_next:"{n} more levels to {name}",over_next_1:"1 more level to {name}",look_world_electric_violet:"Electric Violet",look_world_sunset_gold:"Magenta Gold",look_world_royal_blush:"Royal Blush",look_world_sapphire_gold:"Sapphire Gold",look_world_indigo_cyan:"Indigo Cyan",look_world_rose_gold_violet:"Rose Gold Violet",look_world_amber_deep:"Deep Amber",look_world_teal_purple:"Teal Purple",look_world_plum_gold:"Plum Gold",look_world_ultra_pink:"Ultra Pink",look_world_midnight_glitter:"Midnight Glitter",look_world_amethyst_silver:"Amethyst Silver",look_world_cobalt_magenta:"Cobalt Magenta",look_world_aurora_emerald:"Aurora Emerald",look_world_purple_sunset:"Purple Sunset",look_world_navy_pink:"Navy Pink",look_world_lavender_gold:"Lavender Gold",look_world_blue_lilac:"Blue Lilac",look_world_galaxy_gold:"Galaxy Gold",look_world_neon_sunrise:"Neon Sunrise",look_world_electric_lime:"Electric Lime",look_world_candy_violet:"Candy Violet",look_world_solar_flare:"Solar Flare",look_world_ice_fire:"Ice Fire",look_skin_rose_pearl:"Rose Pearl",
   /* LOOKS picker (2026-12-18) */
@@ -877,6 +887,7 @@ en:{
   crew_title:"Get Orbit Rush on Google Play first", crew_text:"Plus early access to our next games. Only launch and game news, and you can unsubscribe any time.", crew_ph:"you@email.com", crew_go:"Count me in", crew_skip:"No thanks", crew_fine:"Optional. The game stays free either way.", privacy_link:"Privacy", crew_bad:"That email doesn't look right. Check it and try again.", crew_err:"Couldn't send. Check your connection and try again.", crew_done:"✔ You're on the crew list!", crew_done_text:"We'll email you when Orbit Rush lands on Google Play.",
 },
 es:{
+  perf_gap:"Intervalo máx.", perf_tap:"Toque máx.",
   /* 5x5 looks + daily gift (2026-12-18) */
   look_new:"Nuevo estilo desbloqueado: {name}",look_how:"{name}: llega al nivel {lvl} (faltan {n}) o cómpralo por {c} monedas.",look_buy:"Comprar · {c}",gift_title:"Regalo diario",gift_open:"ABRIR REGALO",gift_ready:"¡Tu regalo está listo!",gift_wait:"Vuelve mañana por el próximo regalo.",gift_day:"Día {n}",gift_look_short:"Estilo",gift_got_coins:"¡+{n} monedas!",over_next:"{n} niveles más para {name}",over_next_1:"1 nivel más para {name}",look_world_electric_violet:"Violeta Eléctrico",look_world_sunset_gold:"Magenta Dorado",look_world_royal_blush:"Rubor Real",look_world_sapphire_gold:"Zafiro Dorado",look_world_indigo_cyan:"Índigo Cian",look_world_rose_gold_violet:"Violeta Oro Rosa",look_world_amber_deep:"Ámbar Profundo",look_world_teal_purple:"Turquesa Púrpura",look_world_plum_gold:"Ciruela Dorado",look_world_ultra_pink:"Ultra Rosa",look_world_midnight_glitter:"Brillo de Medianoche",look_world_amethyst_silver:"Amatista Plata",look_world_cobalt_magenta:"Cobalto Magenta",look_world_aurora_emerald:"Aurora Esmeralda",look_world_purple_sunset:"Atardecer Púrpura",look_world_navy_pink:"Marino Rosa",look_world_lavender_gold:"Lavanda Dorado",look_world_blue_lilac:"Azul Lila",look_world_galaxy_gold:"Galaxia Dorada",look_world_neon_sunrise:"Amanecer Neón",look_world_electric_lime:"Lima Eléctrica",look_world_candy_violet:"Violeta Dulce",look_world_solar_flare:"Llamarada Solar",look_world_ice_fire:"Hielo y Fuego",look_skin_rose_pearl:"Perla Rosa",
   /* LOOKS picker (2026-12-18) */
@@ -912,6 +923,7 @@ es:{
   crew_title:"Consigue Orbit Rush en Google Play antes que nadie", crew_text:"Y acceso anticipado a nuestros próximos juegos. Solo novedades de lanzamientos y juegos, y puedes darte de baja cuando quieras.", crew_ph:"tu@correo.com", crew_go:"¡Me apunto!", crew_skip:"No, gracias", crew_fine:"Opcional. El juego sigue siendo gratis igual.", privacy_link:"Privacidad", crew_bad:"Ese correo no parece correcto. Revísalo e inténtalo de nuevo.", crew_err:"No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.", crew_done:"✔ ¡Ya estás en la tripulación!", crew_done_text:"Te avisaremos por correo cuando Orbit Rush llegue a Google Play.",
 },
 "pt-BR":{
+  perf_gap:"Intervalo máx.", perf_tap:"Toque máx.",
   /* 5x5 looks + daily gift (2026-12-18) */
   look_new:"Novo visual desbloqueado: {name}",look_how:"{name}: chegue ao nível {lvl} (faltam {n}) ou compre por {c} moedas.",look_buy:"Comprar · {c}",gift_title:"Presente diário",gift_open:"ABRIR PRESENTE",gift_ready:"Seu presente está pronto!",gift_wait:"Volte amanhã para o próximo presente.",gift_day:"Dia {n}",gift_look_short:"Visual",gift_got_coins:"+{n} moedas!",over_next:"Mais {n} níveis para {name}",over_next_1:"Mais 1 nível para {name}",look_world_electric_violet:"Violeta Elétrico",look_world_sunset_gold:"Magenta Dourado",look_world_royal_blush:"Rubor Real",look_world_sapphire_gold:"Safira Dourada",look_world_indigo_cyan:"Índigo Ciano",look_world_rose_gold_violet:"Violeta Ouro Rosé",look_world_amber_deep:"Âmbar Profundo",look_world_teal_purple:"Turquesa Roxo",look_world_plum_gold:"Ameixa Dourado",look_world_ultra_pink:"Ultra Rosa",look_world_midnight_glitter:"Brilho da Meia-Noite",look_world_amethyst_silver:"Ametista Prata",look_world_cobalt_magenta:"Cobalto Magenta",look_world_aurora_emerald:"Aurora Esmeralda",look_world_purple_sunset:"Pôr do Sol Roxo",look_world_navy_pink:"Marinho Rosa",look_world_lavender_gold:"Lavanda Dourado",look_world_blue_lilac:"Azul Lilás",look_world_galaxy_gold:"Galáxia Dourada",look_world_neon_sunrise:"Amanhecer Neon",look_world_electric_lime:"Limão Elétrico",look_world_candy_violet:"Violeta Doce",look_world_solar_flare:"Erupção Solar",look_world_ice_fire:"Gelo e Fogo",look_skin_rose_pearl:"Pérola Rosa",
   /* LOOKS picker (2026-12-18) */
@@ -947,6 +959,7 @@ es:{
   crew_title:"Tenha Orbit Rush no Google Play antes de todo mundo", crew_text:"E acesso antecipado aos nossos próximos jogos. Só novidades de lançamentos e jogos, e você pode cancelar quando quiser.", crew_ph:"voce@email.com", crew_go:"Quero!", crew_skip:"Agora não", crew_fine:"Opcional. O jogo continua grátis de qualquer jeito.", privacy_link:"Privacidade", crew_bad:"Esse e-mail não parece certo. Confira e tente de novo.", crew_err:"Não deu para enviar. Confira sua conexão e tente de novo.", crew_done:"✔ Você está na tripulação!", crew_done_text:"Vamos te avisar por e-mail quando Orbit Rush chegar ao Google Play.",
 },
 id:{
+  perf_gap:"Jeda maks.", perf_tap:"Ketuk maks.",
   /* 5x5 looks + daily gift (2026-12-18) */
   look_new:"Tampilan baru terbuka: {name}",look_how:"{name}: capai level {lvl} (kurang {n}), atau beli seharga {c} koin.",look_buy:"Beli · {c}",gift_title:"Hadiah harian",gift_open:"BUKA HADIAH",gift_ready:"Hadiahmu sudah siap!",gift_wait:"Kembali besok untuk hadiah berikutnya.",gift_day:"Hari {n}",gift_look_short:"Tampilan",gift_got_coins:"+{n} koin!",over_next:"{n} level lagi ke {name}",over_next_1:"1 level lagi ke {name}",look_world_electric_violet:"Violet Listrik",look_world_sunset_gold:"Magenta Emas",look_world_royal_blush:"Merah Muda Agung",look_world_sapphire_gold:"Safir Emas",look_world_indigo_cyan:"Nila Sian",look_world_rose_gold_violet:"Violet Emas Mawar",look_world_amber_deep:"Amber Pekat",look_world_teal_purple:"Toska Ungu",look_world_plum_gold:"Prem Emas",look_world_ultra_pink:"Ultra Merah Muda",look_world_midnight_glitter:"Gemerlap Tengah Malam",look_world_amethyst_silver:"Ametis Perak",look_world_cobalt_magenta:"Kobalt Magenta",look_world_aurora_emerald:"Aurora Zamrud",look_world_purple_sunset:"Senja Ungu",look_world_navy_pink:"Biru Tua Merah Muda",look_world_lavender_gold:"Lavender Emas",look_world_blue_lilac:"Biru Lilac",look_world_galaxy_gold:"Galaksi Emas",look_world_neon_sunrise:"Fajar Neon",look_world_electric_lime:"Jeruk Nipis Listrik",look_world_candy_violet:"Violet Permen",look_world_solar_flare:"Letupan Surya",look_world_ice_fire:"Es dan Api",look_skin_rose_pearl:"Mutiara Mawar",
   /* LOOKS picker (2026-12-18) */
@@ -982,6 +995,7 @@ id:{
   crew_title:"Dapatkan Orbit Rush di Google Play lebih dulu", crew_text:"Plus akses awal ke game kami berikutnya. Hanya kabar rilis dan game, dan kamu bisa berhenti berlangganan kapan saja.", crew_ph:"kamu@email.com", crew_go:"Ikut dong", crew_skip:"Nggak dulu", crew_fine:"Opsional. Game-nya tetap gratis.", privacy_link:"Privasi", crew_bad:"Email itu sepertinya salah. Cek lagi lalu coba lagi.", crew_err:"Gagal mengirim. Cek koneksimu lalu coba lagi.", crew_done:"✔ Kamu sudah masuk daftar kru!", crew_done_text:"Kami akan kirim email saat Orbit Rush rilis di Google Play.",
 },
 fil:{
+  perf_gap:"Max agwat", perf_tap:"Max tap",
   /* 5x5 looks + daily gift (2026-12-18) */
   look_new:"Bagong itsura: {name}",look_how:"{name}: abutin ang level {lvl} ({n} pa), o bilhin sa {c} barya.",look_buy:"Bilhin · {c}",gift_title:"Pang-araw-araw na regalo",gift_open:"BUKSAN ANG REGALO",gift_ready:"Handa na ang regalo mo!",gift_wait:"Bumalik bukas para sa susunod na regalo.",gift_day:"Araw {n}",gift_look_short:"Itsura",gift_got_coins:"+{n} barya!",over_next:"{n} level pa para sa {name}",over_next_1:"1 level pa para sa {name}",look_world_electric_violet:"Elektrik Violet",look_world_sunset_gold:"Magenta Ginto",look_world_royal_blush:"Royal Blush",look_world_sapphire_gold:"Safiro at Ginto",look_world_indigo_cyan:"Indigo Cyan",look_world_rose_gold_violet:"Violet Rose Gold",look_world_amber_deep:"Malalim na Amber",look_world_teal_purple:"Teal Lila",look_world_plum_gold:"Plum Ginto",look_world_ultra_pink:"Ultra Pink",look_world_midnight_glitter:"Kislap ng Hatinggabi",look_world_amethyst_silver:"Amatista Pilak",look_world_cobalt_magenta:"Cobalt Magenta",look_world_aurora_emerald:"Esmeraldang Aurora",look_world_purple_sunset:"Lilang Paglubog",look_world_navy_pink:"Navy Pink",look_world_lavender_gold:"Lavender Ginto",look_world_blue_lilac:"Asul na Lilac",look_world_galaxy_gold:"Galaxy Ginto",look_world_neon_sunrise:"Neon na Bukang-liwayway",look_world_electric_lime:"Electric Lime",look_world_candy_violet:"Candy Violet",look_world_solar_flare:"Solar Flare",look_world_ice_fire:"Yelo at Apoy",look_skin_rose_pearl:"Rosas na Perlas",
   /* LOOKS picker (2026-12-18) */
@@ -1916,6 +1930,53 @@ const Progress={
    CONFIG.VIRTUAL_W (480), height varies with aspect ratio. One finger,
    one verb: tap = release the orbiting dot.
    ═══════════════════════════════════════════════════════════════════════ */
+// Local diagnostics only (?perf=1). Frame intervals come from rAF.
+// Event timestamp -> end of the first canvas draw includes input queueing
+// but cannot see the browser compositor, panel scan-out or digitiser.
+const Perf={
+  enabled:/[?&]perf=1(?:&|$)/.test(location.search||""),
+  reset(){
+    this.el=$("perf"); this.el.hidden=false;
+    this.count=this.late=this.maxTap=this.maxGap=this.fps=0;
+    this.pause(); this.show();
+  },
+  pause(){
+    this.last=this.start=this.pending=null;
+    this.frames=0;
+  },
+  tap(stamp){
+    if(!Number.isFinite(stamp)) return;
+    if(stamp>1e12) stamp-=performance.timeOrigin;
+    if(stamp>=0&&stamp<=performance.now()) this.pending=stamp;
+  },
+  finish(t){
+    const tapped=this.pending!==null;
+    if(tapped){
+      const ms=performance.now()-this.pending;
+      this.pending=null; this.count++;
+      this.maxTap=Math.max(this.maxTap,ms);
+      if(ms>CONFIG.TAP_BUDGET_MS) this.late++;
+    }
+    if(this.last===null) this.start=t;
+    else {
+      this.maxGap=Math.max(this.maxGap,t-this.last);
+      this.frames++;
+    }
+    this.last=t;
+    const elapsed=t-this.start;
+    if(elapsed>=1000){
+      this.fps=this.frames*1000/elapsed;
+      this.frames=0; this.start=t;
+    }
+    if(tapped||elapsed>=1000) this.show();
+  },
+  show(){
+    const c=Game.canvas;
+    this.el.textContent=c.width+"×"+c.height+"  "+(this.fps?this.fps.toFixed(1):"—")+" FPS"+
+       "\n"+tr("perf_gap")+" "+(this.maxGap?this.maxGap.toFixed(1):"—")+" ms  T"+Look.tier+
+       "\n"+tr("perf_tap")+" "+(this.count?this.maxTap.toFixed(1):"—")+" ms  >"+CONFIG.TAP_BUDGET_MS+" ms "+this.late+"/"+this.count;
+  }
+};
 const Game={
   canvas:null, ctx:null,
   dpr:1, scale:1, vw:480, vh:800,      // virtual view size
@@ -1957,6 +2018,7 @@ const Game={
   init(){
     this.canvas=$("game");
     this.ctx=this.canvas.getContext("2d");
+    this.board=$("board");
     for(let i=0;i<12;i++) this.floats.push({on:false,x:0,y:0,txt:"",life:0,maxLife:1,color:"#fff",size:16,world:true});
     this.resize();
     // A screen-size change mid-run (rotation, split screen, desktop window)
@@ -1968,16 +2030,17 @@ const Game={
     });
     // Input: pointerdown covers touch + mouse with zero delay
     // (touch-action:none in CSS suppresses browser gestures).
-    this.canvas.addEventListener("pointerdown",e=>{e.preventDefault();this.onTap();},{passive:false});
+    this.canvas.addEventListener("pointerdown",e=>{e.preventDefault();this.onTap(e.timeStamp);},{passive:false});
     window.addEventListener("keydown",e=>{
       if(e.target&&e.target.closest&&e.target.closest("#crew")) return; // typing an email, not playing
       if(e.code==="Space"){e.preventDefault();
         if(this.state==="over"&&performance.now()-(UI.overShownAt||0)>450){ Ads.reviveDeclined(); this.startRun(); }
-        else this.onTap();}
+        else this.onTap(e.timeStamp);}
       if(e.code==="Escape"&&this.state==="playing") UI.pause();
     });
     this.lastT=performance.now();
-    requestAnimationFrame(t=>this.frame(t));
+    this.nextFrame=this.frame.bind(this);
+    requestAnimationFrame(this.nextFrame);
   },
 
   resize(){
@@ -1987,10 +2050,12 @@ const Game={
     // last good size and wait for the next real resize event.
     if(!(cssW>0&&cssH>0)) return;
     this.cssW=cssW; this.cssH=cssH;
-    // Cap DPR: cheap-GPU phones burn fill-rate fast; lowFX drops to 1.
-    this.dpr=Look.dpr();
-    this.canvas.width=Math.round(cssW*this.dpr);
-    this.canvas.height=Math.round(cssH*this.dpr);
+    this.dpr=Look.dpr(cssW,cssH);
+    const w=Math.max(1,Math.round(cssW*this.dpr)), h=Math.max(1,Math.round(cssH*this.dpr));
+    if(this.canvas.width!==w) this.canvas.width=w;
+    if(this.canvas.height!==h) this.canvas.height=h;
+    if(this.board.width!==w) this.board.width=w;
+    if(this.board.height!==h) this.board.height=h;
     // Fit by width on phones (portrait), but never let the view get
     // shorter than VIRTUAL_MIN_H — on tablets/landscape/desktop the world
     // widens instead, so the next ring can't spawn off the top edge.
@@ -2054,6 +2119,8 @@ const Game={
   startRun(){
     Look.loadHero();
     this.state="playing";
+    this.fx.hitstop=0;
+    if(Perf.enabled) Perf.reset();
     // a new run takes the play area's width from the screen as it is now
     this.playW=0; this.refit();
     this.playW=this.vw;
@@ -2107,10 +2174,13 @@ const Game={
     return "miss";
   },
 
-  onTap(){
+  onTap(stamp){
     if(this.state!=="playing") return;
     const d=this.dot;
     if(d.mode!=="orbit") return;
+    // A previous landing's freeze must never delay an accepted release.
+    this.fx.hitstop=0;
+    if(Perf.enabled) Perf.tap(stamp);
     // Release: fly along the orbit tangent, in fixed steps from now.
     this.launch(d);
     d.mode="fly"; d.simT=this.time; d.acc=0; d.trail.length=0;   // a fresh comet trail per shot
@@ -2325,17 +2395,17 @@ const Game={
 
   /* ── main loop ──────────────────────────────────────────────────── */
   frame(t){
-    requestAnimationFrame(tt=>this.frame(tt));
+    requestAnimationFrame(this.nextFrame);
     if(Look.capped(t)) return;             // idle menus: LOOK_IDLE_FPS (dt carries over)
     Look.sample(t-this.lastT);             // frame-time tiers (during a run)
     let dt=(t-this.lastT)/1000; this.lastT=t;
     if(dt>0.1) dt=0.1;                     // tab-switch spike guard
     if(this.state==="paused") return;      // loop halted while paused
     // hit-stop: freeze the sim for a few frames on big hits (impact read)
-    if(this.fx.hitstop>0){ this.fx.hitstop-=dt; this.render(); return; }
-    this.time+=dt;
-    this.update(dt);
+    if(this.fx.hitstop>0) this.fx.hitstop-=dt;
+    else { this.time+=dt; this.update(dt); }
     this.render();
+    if(Perf.enabled&&this.state==="playing") Perf.finish(t);
   },
 
   update(dt){
@@ -2358,7 +2428,8 @@ const Game={
 
     const d=this.dot;
     // moving targets oscillate horizontally (smooth, clamped amplitude)
-    for(const ring of [this.cur,this.next]){
+    for(let i=0;i<2;i++){
+      const ring=i?this.next:this.cur;
       if(ring) ring.x=ringXAt(ring,this.time);
       if(ring&&ring.pulse>0) ring.pulse=Math.max(0,ring.pulse-dt*2.5);
     }
@@ -2476,8 +2547,8 @@ function segPointDist(ax,ay,bx,by,cx,cy){
      no per-frame gradients) and stamped with drawImage. Pre-warmed at boot
      and when the player equips something, so first use never hitches.
    · ETSAO-style tiers: frame times are sampled during a run; a phone that
-     can't hold its frame budget steps down effect density and canvas
-     resolution (LOOK_TIERS); it steps back up when there's headroom.
+     can't hold its frame budget steps down effect density (LOOK_TIERS)
+     and steps back up when there's headroom.
    · Idle cap: menus run at LOOK_IDLE_FPS once nothing has been touched for
      LOOK_IDLE_AFTER_MS, and jump to full rate on the next touch.
    ═══════════════════════════════════════════════════════════════════════ */
@@ -2502,8 +2573,15 @@ const Look={
   T(){ return CONFIG.LOOK_TIERS[Math.min(this.tier,CONFIG.LOOK_TIERS.length-1)]; },
   /* particle count scaled by the tier's effect density (≥1 when n>0) */
   dense(n){ return n>0?Math.max(1,Math.round(n*this.T().density)):0; },
-  /* canvas pixel ratio: device ratio capped by CONFIG and by the tier */
-  dpr(){ return S.lowFX?1:Math.min(window.devicePixelRatio||1,CONFIG.DPR_CAP,this.T().dpr); },
+  /* Fit Full HD in either orientation, including Low FX. Extreme split
+     windows and large monitors must still fit a mobile canvas budget. */
+  dpr(w,h){
+    const short=Math.min(w,h), long=Math.max(w,h);
+    const floor=Math.max(CONFIG.RENDER_SHORT/short,CONFIG.RENDER_LONG/long);
+    const preferred=S.lowFX?1:Math.min(window.devicePixelRatio||1,CONFIG.DPR_CAP);
+    return Math.min(Math.max(floor,preferred),CONFIG.RENDER_MAX_EDGE/long,
+                    Math.sqrt(CONFIG.RENDER_MAX_PIXELS/(w*h)));
+  },
   rich(){ return this.tier<CONFIG.LOOK_TIERS.length-1&&!S.lowFX; },
 
   init(){
@@ -2631,7 +2709,7 @@ const Look={
     x.globalAlpha=1; x.globalCompositeOperation="source-over";
     let g;
     if(this.worldArt){
-      // painted world: the picture is drawn sharp every frame (Game.render);
+      // painted world: the picture is drawn sharp on the board layer;
       // this bake is only the see-through board floor and vignette over it
       x.clearRect(0,0,w,h);
     }else{
@@ -2670,7 +2748,7 @@ const Look={
       x.globalCompositeOperation="lighter"; x.globalAlpha=CONFIG.LUX_WORLD_SPOT; x.fillStyle=g; x.fillRect(0,0,w,h);
       x.globalCompositeOperation="source-over"; x.globalAlpha=1;
     }
-    this.bg=c; this.bgFor=S.equip.bg; this.bgArt=this.worldKey(); this.bgW=vw; this.bgH=vh;
+    this.boardDirty=true; this.bg=c; this.bgFor=S.equip.bg; this.bgArt=this.worldKey(); this.bgW=vw; this.bgH=vh;
     return c;
   },
   /* the painted world, sharp, covering (x,y,w,h) and centred (no allocation) */
@@ -2678,6 +2756,25 @@ const Look={
     const img=this.worldArt, iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height;
     const s=Math.max(w/iw,h/ih), sw=w/s, sh=h/s;
     ctx.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h);
+  },
+  // Static scenery lives on its own opaque layer. Shake and punch stay
+  // on the action, so even a Perfect does not copy or rescale the sky.
+  drawBoard(vw,vh){
+    const floor=this.background(vw,vh), board=Game.board;
+    const shade=this.hasHero()&&(Game.state==="playing"||Game.state==="dying");
+    if(!this.boardDirty&&this.boardArt===this.worldArt&&this.boardShade===shade&&
+       this.boardW===board.width&&this.boardH===board.height) return;
+    const x=board.getContext("2d",{alpha:false});
+    x.setTransform(board.width/vw,0,0,board.height/vh,0,0);
+    if(this.worldArt) this.drawWorld(x,-20,-20,vw+40,vh+40);
+    const s=1+40/Math.min(vw,vh), bw=vw*s, bh=vh*s;
+    x.drawImage(floor,(vw-bw)/2,(vh-bh)/2,bw,bh);
+    if(shade){
+      x.globalAlpha=CONFIG.HERO_SHADE; x.fillStyle="#030419";
+      x.fillRect(0,0,vw,vh); x.globalAlpha=1;
+    }
+    this.boardDirty=false; this.boardArt=this.worldArt; this.boardShade=shade;
+    this.boardW=board.width; this.boardH=board.height;
   },
 
   /* ── LOOKS: painted orb skins and worlds (www/assets/). Only the chosen
@@ -2732,7 +2829,8 @@ const Look={
   drawMotes(ctx,vw,vh,t){
     if(!(this.worldArt||this.worldCol)||this.still||S.lowFX) return;
     ctx.globalCompositeOperation="lighter";
-    for(const m of this.motes){
+    for(let i=0,n=this.dense(this.motes.length);i<n;i++){
+      const m=this.motes[i];
       const tw=Math.sin(t*m.sp+m.ph); if(tw<=0) continue;
       let y=(m.y-t*CONFIG.LUX_MOTE_DRIFT)%1; if(y<0) y+=1;
       const sz=m.s*(1+tw)*2;
@@ -2851,7 +2949,7 @@ const Look={
     this.wn=0; this.win.sort();
     const n=this.win.length, median=this.win[n>>1], p90=this.win[Math.floor(n*0.9)];
     if(median>0&&median<10.5) this.hz=120;
-    const budget=1000/60;
+    const budget=1000/CONFIG.TARGET_FPS;
     if(p90>budget*CONFIG.LOOK_STEP_DOWN_AT){ this.calm=0; if(++this.slow>=CONFIG.LOOK_STEP_DOWN_WINDOWS){ this.slow=0; this.setTier(this.tier+1); } }
     else if(p90<budget*CONFIG.LOOK_STEP_UP_AT){ this.slow=0; if(++this.calm>=CONFIG.LOOK_STEP_UP_WINDOWS){ this.calm=0; this.setTier(this.tier-1); } }
     else { this.slow=0; this.calm=0; }
@@ -2859,7 +2957,7 @@ const Look={
   setTier(i){
     const t=clamp(i,0,CONFIG.LOOK_TIERS.length-1);
     if(t===this.tier) return;
-    this.tier=t; Game.resize(); this.bodyClass();
+    this.tier=t; this.bodyClass();
   },
   bodyClass(){ document.body.classList.toggle("lofx",S.lowFX||!this.rich()); },
 
@@ -3264,12 +3362,15 @@ const Look={
 <script>
 "use strict";
 /* ═══════════════════════════════════════════════════════════════════════
-   RENDER — one canvas pass per frame. All drawing in virtual units via a
+   RENDER — one moving layer above a static canvas. All drawing in virtual units via a
    single setTransform; minimal state changes, zero per-frame allocation.
    ═══════════════════════════════════════════════════════════════════════ */
 Game.render=function(){
   const ctx=this.ctx, vw=this.vw, vh=this.vh;
   const k=this.scale*this.dpr;
+
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,this.canvas.width,this.canvas.height);
 
   // screen shake (skipped in low-FX mode)
   let shx=0,shy=0;
@@ -3284,29 +3385,21 @@ Game.render=function(){
 
   // deep-space backdrop with the equipped world as nebulae (baked, Look.background)
   ctx.globalAlpha=1;
-  if(Look.worldArt) Look.drawWorld(ctx,-20,-20,vw+40,vh+40);   // painted world (LOOKS), sharp
-  // the baked floor + vignette has the view's own shape: overscan it by one uniform factor (a fixed 20 px on both
-  // axes stretched it ~4% sideways on tall phones)
-  const bgS=1+40/Math.min(vw,vh), bgW=vw*bgS, bgH=vh*bgS;
-  ctx.drawImage(Look.background(vw,vh),(vw-bgW)/2,(vh-bgH)/2,bgW,bgH);
-  if(Look.hasHero()&&(this.state==="playing"||this.state==="dying")){
-    ctx.globalAlpha=CONFIG.HERO_SHADE; ctx.fillStyle="#030419";
-    ctx.fillRect(-20,-20,vw+40,vh+40); ctx.globalAlpha=1;
-  }
+  Look.drawBoard(vw,vh);
   Look.drawMotes(ctx,vw,vh,this.time);
   // long runs build heat: a magenta/gold glow rising from below (escalating intensity)
   const heat=Look.intensity;
-  if(heat>0.02&&!this.lowFX()){
+  if(heat>0.02&&Look.rich()){
     ctx.globalCompositeOperation="lighter";
     ctx.globalAlpha=heat*0.5; ctx.drawImage(Look.haze(PAL.magenta),-vw*0.35,vh*0.5,vw*1.7,vh*0.95);
-    ctx.globalAlpha=heat*0.35; ctx.drawImage(Look.haze(PAL.gold),vw*0.1,vh*0.72,vw*0.8,vh*0.6);
+    if(!Look.tier){ ctx.globalAlpha=heat*0.35; ctx.drawImage(Look.haze(PAL.gold),vw*0.1,vh*0.72,vw*0.8,vh*0.6); }
     ctx.globalCompositeOperation="source-over";
   }
 
   // parallax starfield: soft twinkling points (one baked sprite)
   const star=Look.haze(PAL.ice);
   ctx.globalCompositeOperation="lighter";
-  for(let i=0;i<this.stars.length;i++){
+  for(let i=0,n=Look.dense(this.stars.length);i<n;i++){
     const st=this.stars[i];
     let sy=(st.y-this.camY*st.p)%(vh*1.5); if(sy<0)sy+=vh*1.5;
     ctx.globalAlpha=st.a*(0.7+0.3*Math.sin(this.time*st.tw+i));
@@ -3725,9 +3818,8 @@ const Juice={
     ctx.globalAlpha=1;
   },
   drawScreen(ctx,vw,vh,inRun){
-    const low=Game.lowFX();
     // FEVER: pulsing edge glow in the trail colour while the combo is hot
-    if(inRun&&this.fever()&&!low){
+    if(inRun&&this.fever()&&Look.rich()){
       const pulse=0.07+0.04*Math.sin(Game.time*10);
       // cached: rebuilt only when the trail colour or the screen size changes
       const col=UI.trailColor();
@@ -3740,7 +3832,7 @@ const Juice={
       ctx.globalAlpha=1;
     }
     // full-screen flash on PERFECT / NEW BEST
-    if(Game.fx.flash>0&&!low){
+    if(Game.fx.flash>0&&Look.rich()){
       ctx.globalAlpha=Game.fx.flash*0.12; ctx.fillStyle="#fff3c4";
       ctx.fillRect(-20,-20,vw+40,vh+40); ctx.globalAlpha=1;
     }
@@ -3995,6 +4087,7 @@ const UI={
   pause(){
     if(Game.state!=="playing") return;
     Game.state="paused";
+    if(Perf.enabled) Perf.pause();
     Audio2.suspend(); Awake.off();
     this.showScreen("pause");
   },

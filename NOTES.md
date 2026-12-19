@@ -181,3 +181,4 @@ Web ads ship switched off. In this order, then set `CONFIG.WEB_ADS_ENABLED: true
 - Branch art/rendered-orbit-slice. Add ?perf=1 to the PR #9 preview and play. Read the last second's FPS, worst frame gap and maximum accepted event-to-draw time. The final fraction counts releases above 25 ms. Values reset on a new run.
 - Both canvas layers fit at least 1080 by 1920 in either orientation within safety limits. Low FX and timing tiers preserve this floor. Only motion on the foreground now gets camera shake and punch.
 - See _reports/preview-performance.md for limits, tests and device checks. Browser frame callbacks and Canvas commands cannot certify tap-to-photon latency.
+- Live follow-up on PR #9: count immediate fatal misses in the timing overlay. The full-effects browser reached 60 FPS but dropped frames, see the report.

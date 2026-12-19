@@ -21,3 +21,7 @@ Measure a sustained run with Fever and Super on representative phones, with and 
 ## Playbook
 
 Test resolution across every effects tier and measure frame gaps separately from JavaScript work and physical latency.
+
+## Live preview follow-up
+
+On the first browser pass at 1920×1319, full effects frequently showed 60 FPS but there were gaps of 33–50 ms and one 1033 ms gap during remote capture. The cause of that stall is unconfirmed. The diagnostic originally sampled state after update and skipped a shot that immediately ended a run. It now checks the state at frame entry. The test forces a downward miss with no shield and verifies that a simulated 29 ms sample is counted as late.

@@ -1968,7 +1968,7 @@ const Perf={
       this.fps=this.frames*1000/elapsed;
       this.frames=0; this.start=t;
     }
-    if(tapped||elapsed>=1000) this.show();
+    if(tapped||elapsed>=1000||Game.state!=="playing") this.show();
   },
   show(){
     const c=Game.canvas;
@@ -2401,11 +2401,14 @@ const Game={
     let dt=(t-this.lastT)/1000; this.lastT=t;
     if(dt>0.1) dt=0.1;                     // tab-switch spike guard
     if(this.state==="paused") return;      // loop halted while paused
+    // A shot moving away from the target can fail on its first step.
+    // Measure that draw too, even if update() switches us to dying.
+    const measure=Perf.enabled&&this.state==="playing";
     // hit-stop: freeze the sim for a few frames on big hits (impact read)
     if(this.fx.hitstop>0) this.fx.hitstop-=dt;
     else { this.time+=dt; this.update(dt); }
     this.render();
-    if(Perf.enabled&&this.state==="playing") Perf.finish(t);
+    if(measure) Perf.finish(t);
   },
 
   update(dt){

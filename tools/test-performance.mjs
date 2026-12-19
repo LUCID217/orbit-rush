@@ -65,6 +65,18 @@ Game.startRun();
 assert.equal(Perf.count,0);
 assert.equal(Perf.maxTap,0);
 assert.equal(Perf.maxGap,0);
+// Point directly down with no shield. A miss on step one still counts.
+frame(3123);
+Game.savesLeft=0;
+Game.dot.angle=0;
+Game.dot.dir=1;
+Game.onTap(3120);
+frame(3149);
+assert.equal(Game.state,"dying");
+assert.equal(Perf.count,1);
+assert.equal(Perf.maxTap,29);
+assert.equal(Perf.late,1);
+Game.startRun();
 for(let i=0;i<CONFIG.LOOK_WINDOW*CONFIG.LOOK_STEP_DOWN_WINDOWS;i++) Look.sample(22);
 assert.equal(Look.tier,1);
 assert.deepEqual(size(),[1080,2400]);

@@ -274,6 +274,11 @@ body.lofx h1.logo,body.lofx button.primary::after{animation:none}
 .lkbar{display:block;height:4px;border-radius:3px;background:#ffffff26;overflow:hidden}
 .lkbar u{display:block;height:100%;background:linear-gradient(90deg,#ffd76a,#ff7bd8);border-radius:3px;width:0;text-decoration:none}
 .lk .lkl{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;font-style:normal;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap}
+.lkgroups{display:flex;flex-direction:column;align-items:center;gap:4px}
+.lksub{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#cfd3ff;margin-top:4px}
+.lk .lkl .ico{width:11px;height:11px;vertical-align:-1px;margin-right:1px}
+#lk-info{position:sticky;bottom:0;z-index:2}
+#looks.screen{padding-left:4px;padding-right:4px}   /* 5 tiles of 64 px + gaps = 352 px: fits a 360 px phone with no sideways scroll */
 .lkinfo{max-width:94vw;min-height:46px;padding:8px 12px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center}
 .nextun{max-width:92vw;padding:8px 14px;font-size:14px;font-weight:700;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
 .giftbtn{position:relative}
@@ -600,13 +605,13 @@ button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
   </div>
 </div>
 
-<!-- ── LOOKS SCREEN (painted orbs and worlds; all free for now) ─────── -->
+<!-- ── LOOKS SCREEN: the one place to see and wear orbs and worlds (painted catalog + the older shop ones) ── -->
 <div class="screen hidden" id="looks">
   <h1 class="logo" style="font-size:30px" data-i18n="looks_title">LOOKS</h1>
   <div class="lkhead"><span data-i18n="looks_orbs">Orbs</span> <b id="lk-n1"></b></div>
-  <div class="lkgrid" id="lk-skins" role="group"></div>
+  <div class="lkgroups" id="lk-skins" role="group"></div>
   <div class="lkhead"><span data-i18n="looks_worlds">Worlds</span> <b id="lk-n2"></b></div>
-  <div class="lkgrid" id="lk-worlds" role="group"></div>
+  <div class="lkgroups" id="lk-worlds" role="group"></div>
   <div class="lkinfo glass" id="lk-info" role="status" aria-live="polite"><span id="lk-info-t" data-i18n="looks_help">Tap an orb or a world to use it.</span> <button class="ad hidden" id="lk-buy" style="min-height:40px;padding:6px 14px;font-size:14px"></button></div>
   <button class="ghostbtn" id="btn-lk-back" data-i18n="back">Back</button>
 </div>
@@ -627,12 +632,11 @@ button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
   <div class="statline glass shopstats"><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg> <b id="u-coins">0</b> · <span data-i18n="lifetime_xp">lifetime XP</span> <b id="u-xp">0</b></div>
   <div class="tabs">
     <button data-tab="trail" class="on" data-i18n="tab_colors">Colors</button>
-    <button data-tab="skin" data-i18n="tab_skins">Skins</button>
-    <button data-tab="bg" data-i18n="tab_worlds">Worlds</button>
     <button data-tab="sound" data-i18n="tab_sound">Sound</button>
     <button data-tab="fx" data-i18n="tab_fx">FX</button>
     <button data-tab="coins" aria-label="Coins"><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg>+</button>
   </div>
+  <div class="dimtxt hidden" id="u-note" data-i18n="shop_world_trail">Your world brings its own trail colour. Tap a colour to use yours instead.</div>
   <div class="grid" id="u-grid"></div>
   <div class="dimtxt" data-i18n="shop_help">XP unlocks a tier · coins buy it. Tap an owned item to equip (sound &amp; FX preview on tap). New styles generate forever.</div>
   <button class="ghostbtn" id="btn-u-back" data-i18n="back">Back</button>
@@ -984,6 +988,7 @@ const CONFIG = {
   LOOK_LVL_WORLD: [0,3,4,6,7,9,10,12,14,16,18,21,23,26,29,32,36],   // 0 = always open (the default world)
   LOOK_COIN_PER_LEVEL: 45,      // or buy a look outright: its level × this many coins
   LOOK_STARTER_PEAK: 4,         // a save from before 5x5 starts here at least (a few starter looks)
+  LOOK_SHOP_TEASE: 2,           // Looks: how many XP-locked shop orbs/worlds to show ahead under "Locked"
   GIFT_CAL: [{coins:120},{coins:180},{coins:150,look:1},{coins:260},{coins:340},{coins:200,look:1},{coins:600,look:1}], // 7-day calendar; it advances per gift claimed, a missed day never resets it
   GIFT_LOOK_FALLBACK_COINS: 400,// a look day when everything is unlocked
 };
@@ -1006,7 +1011,7 @@ en:{
   /* 5x5 looks + daily gift (2026-12-18) */
   look_new:"New look unlocked: {name}",look_how:"{name}: reach level {lvl} ({n} to go), or buy it for {c} coins.",look_buy:"Buy · {c}",gift_title:"Daily gift",gift_open:"OPEN GIFT",gift_ready:"Your gift is ready!",gift_wait:"Come back tomorrow for the next gift.",gift_day:"Day {n}",gift_look_short:"Look",gift_got_coins:"+{n} coins!",over_next:"{n} more levels to {name}",over_next_1:"1 more level to {name}",look_world_electric_violet:"Electric Violet",look_world_sunset_gold:"Magenta Gold",look_world_royal_blush:"Royal Blush",look_world_sapphire_gold:"Sapphire Gold",look_world_indigo_cyan:"Indigo Cyan",look_world_rose_gold_violet:"Rose Gold Violet",look_world_amber_deep:"Deep Amber",look_world_teal_purple:"Teal Purple",look_world_plum_gold:"Plum Gold",look_world_ultra_pink:"Ultra Pink",look_world_midnight_glitter:"Midnight Glitter",look_world_amethyst_silver:"Amethyst Silver",look_world_cobalt_magenta:"Cobalt Magenta",look_world_aurora_emerald:"Aurora Emerald",look_world_purple_sunset:"Purple Sunset",look_world_navy_pink:"Navy Pink",look_world_lavender_gold:"Lavender Gold",look_world_blue_lilac:"Blue Lilac",look_world_galaxy_gold:"Galaxy Gold",look_world_neon_sunrise:"Neon Sunrise",look_world_electric_lime:"Electric Lime",look_world_candy_violet:"Candy Violet",look_world_solar_flare:"Solar Flare",look_world_ice_fire:"Ice Fire",look_skin_rose_pearl:"Rose Pearl",
   /* LOOKS picker (2026-12-18) */
-  looks:"Looks", looks_title:"LOOKS", looks_orbs:"Orbs", looks_worlds:"Worlds", looks_default:"Classic", looks_help:"Tap an orb or a world to use it.", look_skin_ruby_fire:"Ruby Fire", look_skin_amethyst_crystal:"Amethyst Crystal", look_skin_rose_gold_filigree:"Rose Gold Filigree", look_skin_jade_gold_veins:"Jade Gold Veins", look_skin_tiger_eye:"Tiger Eye", look_skin_obsidian_gold:"Obsidian Gold", look_skin_aurora:"Aurora", look_skin_comet_ice:"Comet Ice", look_skin_lava_magma:"Lava Magma", look_skin_sunstone:"Sunstone", look_skin_frozen_snowflake:"Frozen Snowflake", look_skin_deep_sea:"Deep Sea", look_skin_starfield:"Starfield", look_skin_copper_clockwork:"Copper Clockwork", look_skin_platinum_diamond:"Platinum Diamond", look_skin_pearl_moonlight:"Pearl Moonlight", look_skin_opal_shimmer:"Opal Shimmer", look_skin_black_hole:"Black Hole", look_skin_galaxy_spiral:"Galaxy Spiral", look_skin_electric_storm:"Electric Storm", look_skin_cherry_blossom:"Cherry Blossom", look_skin_toxic_neon:"Toxic Neon", look_skin_prism_rainbow:"Prism Rainbow", look_world_emerald_aurora:"Emerald Aurora", look_world_golden_core:"Golden Core", look_world_teal_stars:"Teal Stars", look_world_twin_moons:"Twin Moons", look_world_crystal_cave:"Crystal Cave", look_world_desert_dunes:"Desert Dunes", look_world_violet_magenta_gold:"Violet Gold", look_world_purple_orange_sunset:"Purple Sunset", look_world_royal_purple_pink:"Royal Pink", look_world_violet_rose_gold:"Violet Rose Gold", look_world_electric_blue_violet:"Electric Blue", look_world_purple_teal:"Purple Teal", look_world_galaxy_violet_gold:"Golden Galaxy", look_world_violet_emerald:"Violet Emerald", look_world_magenta_gold:"Magenta Gold", look_world_deep_blue_amber:"Deep Amber", look_world_plum_gold_dust:"Plum Gold Dust", look_world_ultraviolet_pink:"Ultraviolet Pink", look_world_blue_lilac_starburst:"Lilac Starburst", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · {n} left", super_end:"BRILLIANT!",
+  looks:"Looks", looks_title:"LOOKS", looks_orbs:"Orbs", looks_worlds:"Worlds", looks_default:"Classic", looks_help:"Tap an orb or a world to use it.", looks_owned:"Owned", looks_buy:"Buy with coins", looks_locked:"Locked", look_shop_how:"{name}: buy it for {c} coins.", shop_world_trail:"Your world brings its own trail colour. Tap a colour to use yours instead.", look_skin_ruby_fire:"Ruby Fire", look_skin_amethyst_crystal:"Amethyst Crystal", look_skin_rose_gold_filigree:"Rose Gold Filigree", look_skin_jade_gold_veins:"Jade Gold Veins", look_skin_tiger_eye:"Tiger Eye", look_skin_obsidian_gold:"Obsidian Gold", look_skin_aurora:"Aurora", look_skin_comet_ice:"Comet Ice", look_skin_lava_magma:"Lava Magma", look_skin_sunstone:"Sunstone", look_skin_frozen_snowflake:"Frozen Snowflake", look_skin_deep_sea:"Deep Sea", look_skin_starfield:"Starfield", look_skin_copper_clockwork:"Copper Clockwork", look_skin_platinum_diamond:"Platinum Diamond", look_skin_pearl_moonlight:"Pearl Moonlight", look_skin_opal_shimmer:"Opal Shimmer", look_skin_black_hole:"Black Hole", look_skin_galaxy_spiral:"Galaxy Spiral", look_skin_electric_storm:"Electric Storm", look_skin_cherry_blossom:"Cherry Blossom", look_skin_toxic_neon:"Toxic Neon", look_skin_prism_rainbow:"Prism Rainbow", look_world_emerald_aurora:"Emerald Aurora", look_world_golden_core:"Golden Core", look_world_teal_stars:"Teal Stars", look_world_twin_moons:"Twin Moons", look_world_crystal_cave:"Crystal Cave", look_world_desert_dunes:"Desert Dunes", look_world_violet_magenta_gold:"Violet Gold", look_world_purple_orange_sunset:"Purple Sunset", look_world_royal_purple_pink:"Royal Pink", look_world_violet_rose_gold:"Violet Rose Gold", look_world_electric_blue_violet:"Electric Blue", look_world_purple_teal:"Purple Teal", look_world_galaxy_violet_gold:"Golden Galaxy", look_world_violet_emerald:"Violet Emerald", look_world_magenta_gold:"Magenta Gold", look_world_deep_blue_amber:"Deep Amber", look_world_plum_gold_dust:"Plum Gold Dust", look_world_ultraviolet_pink:"Ultraviolet Pink", look_world_blue_lilac_starburst:"Lilac Starburst", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · {n} left", super_end:"BRILLIANT!",
   /* home lobby (2026-12-20) */
   settings:"Settings", missions:"Missions", close:"Close", set_sound:"Sound", set_music:"Music", set_fx:"Effects", set_lang:"Language", home_first:"Land your first ring to set a best", home_mdone:"{d}/{n} done", gift_chip_ready:"Gift ready!",
   tagline:"tap to release · land in the next ring", best:"BEST", best_lower:"best", streak:"STREAK", coins:"coins", lvl:"LVL",
@@ -1044,7 +1049,7 @@ es:{
   /* 5x5 looks + daily gift (2026-12-18) */
   look_new:"Nuevo estilo desbloqueado: {name}",look_how:"{name}: llega al nivel {lvl} (faltan {n}) o cómpralo por {c} monedas.",look_buy:"Comprar · {c}",gift_title:"Regalo diario",gift_open:"ABRIR REGALO",gift_ready:"¡Tu regalo está listo!",gift_wait:"Vuelve mañana por el próximo regalo.",gift_day:"Día {n}",gift_look_short:"Estilo",gift_got_coins:"¡+{n} monedas!",over_next:"{n} niveles más para {name}",over_next_1:"1 nivel más para {name}",look_world_electric_violet:"Violeta Eléctrico",look_world_sunset_gold:"Magenta Dorado",look_world_royal_blush:"Rubor Real",look_world_sapphire_gold:"Zafiro Dorado",look_world_indigo_cyan:"Índigo Cian",look_world_rose_gold_violet:"Violeta Oro Rosa",look_world_amber_deep:"Ámbar Profundo",look_world_teal_purple:"Turquesa Púrpura",look_world_plum_gold:"Ciruela Dorado",look_world_ultra_pink:"Ultra Rosa",look_world_midnight_glitter:"Brillo de Medianoche",look_world_amethyst_silver:"Amatista Plata",look_world_cobalt_magenta:"Cobalto Magenta",look_world_aurora_emerald:"Aurora Esmeralda",look_world_purple_sunset:"Atardecer Púrpura",look_world_navy_pink:"Marino Rosa",look_world_lavender_gold:"Lavanda Dorado",look_world_blue_lilac:"Azul Lila",look_world_galaxy_gold:"Galaxia Dorada",look_world_neon_sunrise:"Amanecer Neón",look_world_electric_lime:"Lima Eléctrica",look_world_candy_violet:"Violeta Dulce",look_world_solar_flare:"Llamarada Solar",look_world_ice_fire:"Hielo y Fuego",look_skin_rose_pearl:"Perla Rosa",
   /* LOOKS picker (2026-12-18) */
-  looks:"Estilo", looks_title:"ESTILO", looks_orbs:"Orbes", looks_worlds:"Mundos", looks_default:"Clásico", looks_help:"Toca un orbe o un mundo para usarlo.", look_skin_ruby_fire:"Fuego Rubí", look_skin_amethyst_crystal:"Cristal de Amatista", look_skin_rose_gold_filigree:"Filigrana Oro Rosa", look_skin_jade_gold_veins:"Jade con Vetas de Oro", look_skin_tiger_eye:"Ojo de Tigre", look_skin_obsidian_gold:"Obsidiana y Oro", look_skin_aurora:"Aurora", look_skin_comet_ice:"Cometa de Hielo", look_skin_lava_magma:"Magma", look_skin_sunstone:"Piedra Solar", look_skin_frozen_snowflake:"Copo de Nieve", look_skin_deep_sea:"Mar Profundo", look_skin_starfield:"Campo Estelar", look_skin_copper_clockwork:"Engranaje de Cobre", look_skin_platinum_diamond:"Diamante Platino", look_skin_pearl_moonlight:"Perla Lunar", look_skin_opal_shimmer:"Brillo de Ópalo", look_skin_black_hole:"Agujero Negro", look_skin_galaxy_spiral:"Espiral Galáctica", look_skin_electric_storm:"Tormenta Eléctrica", look_skin_cherry_blossom:"Flor de Cerezo", look_skin_toxic_neon:"Neón Tóxico", look_skin_prism_rainbow:"Prisma Arcoíris", look_world_emerald_aurora:"Aurora Esmeralda", look_world_golden_core:"Núcleo Dorado", look_world_teal_stars:"Estrellas Turquesa", look_world_twin_moons:"Lunas Gemelas", look_world_crystal_cave:"Cueva de Cristal", look_world_desert_dunes:"Dunas del Desierto", look_world_violet_magenta_gold:"Violeta Dorado", look_world_purple_orange_sunset:"Atardecer Púrpura", look_world_royal_purple_pink:"Rosa Real", look_world_violet_rose_gold:"Violeta Oro Rosa", look_world_electric_blue_violet:"Azul Eléctrico", look_world_purple_teal:"Púrpura Turquesa", look_world_galaxy_violet_gold:"Galaxia Dorada", look_world_violet_emerald:"Violeta Esmeralda", look_world_magenta_gold:"Magenta Dorado", look_world_deep_blue_amber:"Ámbar Profundo", look_world_plum_gold_dust:"Polvo de Oro Ciruela", look_world_ultraviolet_pink:"Rosa Ultravioleta", look_world_blue_lilac_starburst:"Estallido Lila", super:"¡SÚPER!", super_hit:"SÚPER ×{n}", super_left:"SÚPER · quedan {n}", super_end:"¡BRILLANTE!",
+  looks:"Estilo", looks_title:"ESTILO", looks_orbs:"Orbes", looks_worlds:"Mundos", looks_default:"Clásico", looks_help:"Toca un orbe o un mundo para usarlo.", looks_owned:"Tuyos", looks_buy:"Comprar con monedas", looks_locked:"Bloqueados", look_shop_how:"{name}: cómpralo por {c} monedas.", shop_world_trail:"Tu mundo trae su propio color de estela. Toca un color para usar el tuyo.", look_skin_ruby_fire:"Fuego Rubí", look_skin_amethyst_crystal:"Cristal de Amatista", look_skin_rose_gold_filigree:"Filigrana Oro Rosa", look_skin_jade_gold_veins:"Jade con Vetas de Oro", look_skin_tiger_eye:"Ojo de Tigre", look_skin_obsidian_gold:"Obsidiana y Oro", look_skin_aurora:"Aurora", look_skin_comet_ice:"Cometa de Hielo", look_skin_lava_magma:"Magma", look_skin_sunstone:"Piedra Solar", look_skin_frozen_snowflake:"Copo de Nieve", look_skin_deep_sea:"Mar Profundo", look_skin_starfield:"Campo Estelar", look_skin_copper_clockwork:"Engranaje de Cobre", look_skin_platinum_diamond:"Diamante Platino", look_skin_pearl_moonlight:"Perla Lunar", look_skin_opal_shimmer:"Brillo de Ópalo", look_skin_black_hole:"Agujero Negro", look_skin_galaxy_spiral:"Espiral Galáctica", look_skin_electric_storm:"Tormenta Eléctrica", look_skin_cherry_blossom:"Flor de Cerezo", look_skin_toxic_neon:"Neón Tóxico", look_skin_prism_rainbow:"Prisma Arcoíris", look_world_emerald_aurora:"Aurora Esmeralda", look_world_golden_core:"Núcleo Dorado", look_world_teal_stars:"Estrellas Turquesa", look_world_twin_moons:"Lunas Gemelas", look_world_crystal_cave:"Cueva de Cristal", look_world_desert_dunes:"Dunas del Desierto", look_world_violet_magenta_gold:"Violeta Dorado", look_world_purple_orange_sunset:"Atardecer Púrpura", look_world_royal_purple_pink:"Rosa Real", look_world_violet_rose_gold:"Violeta Oro Rosa", look_world_electric_blue_violet:"Azul Eléctrico", look_world_purple_teal:"Púrpura Turquesa", look_world_galaxy_violet_gold:"Galaxia Dorada", look_world_violet_emerald:"Violeta Esmeralda", look_world_magenta_gold:"Magenta Dorado", look_world_deep_blue_amber:"Ámbar Profundo", look_world_plum_gold_dust:"Polvo de Oro Ciruela", look_world_ultraviolet_pink:"Rosa Ultravioleta", look_world_blue_lilac_starburst:"Estallido Lila", super:"¡SÚPER!", super_hit:"SÚPER ×{n}", super_left:"SÚPER · quedan {n}", super_end:"¡BRILLANTE!",
   /* home lobby (2026-12-20) */
   settings:"Ajustes", missions:"Misiones", close:"Cerrar", set_sound:"Sonido", set_music:"Música", set_fx:"Efectos", set_lang:"Idioma", home_first:"Aterriza en tu primer anillo para marcar un récord", home_mdone:"{d}/{n} listas", gift_chip_ready:"¡Regalo listo!",
   tagline:"toca para soltar · aterriza en el siguiente anillo", best:"RÉCORD", best_lower:"récord", streak:"RACHA", coins:"monedas", lvl:"NIV",
@@ -1082,7 +1087,7 @@ es:{
   /* 5x5 looks + daily gift (2026-12-18) */
   look_new:"Novo visual desbloqueado: {name}",look_how:"{name}: chegue ao nível {lvl} (faltam {n}) ou compre por {c} moedas.",look_buy:"Comprar · {c}",gift_title:"Presente diário",gift_open:"ABRIR PRESENTE",gift_ready:"Seu presente está pronto!",gift_wait:"Volte amanhã para o próximo presente.",gift_day:"Dia {n}",gift_look_short:"Visual",gift_got_coins:"+{n} moedas!",over_next:"Mais {n} níveis para {name}",over_next_1:"Mais 1 nível para {name}",look_world_electric_violet:"Violeta Elétrico",look_world_sunset_gold:"Magenta Dourado",look_world_royal_blush:"Rubor Real",look_world_sapphire_gold:"Safira Dourada",look_world_indigo_cyan:"Índigo Ciano",look_world_rose_gold_violet:"Violeta Ouro Rosé",look_world_amber_deep:"Âmbar Profundo",look_world_teal_purple:"Turquesa Roxo",look_world_plum_gold:"Ameixa Dourado",look_world_ultra_pink:"Ultra Rosa",look_world_midnight_glitter:"Brilho da Meia-Noite",look_world_amethyst_silver:"Ametista Prata",look_world_cobalt_magenta:"Cobalto Magenta",look_world_aurora_emerald:"Aurora Esmeralda",look_world_purple_sunset:"Pôr do Sol Roxo",look_world_navy_pink:"Marinho Rosa",look_world_lavender_gold:"Lavanda Dourado",look_world_blue_lilac:"Azul Lilás",look_world_galaxy_gold:"Galáxia Dourada",look_world_neon_sunrise:"Amanhecer Neon",look_world_electric_lime:"Limão Elétrico",look_world_candy_violet:"Violeta Doce",look_world_solar_flare:"Erupção Solar",look_world_ice_fire:"Gelo e Fogo",look_skin_rose_pearl:"Pérola Rosa",
   /* LOOKS picker (2026-12-18) */
-  looks:"Visual", looks_title:"VISUAL", looks_orbs:"Orbes", looks_worlds:"Mundos", looks_default:"Clássico", looks_help:"Toque num orbe ou num mundo para usar.", look_skin_ruby_fire:"Fogo Rubi", look_skin_amethyst_crystal:"Cristal de Ametista", look_skin_rose_gold_filigree:"Filigrana Ouro Rosé", look_skin_jade_gold_veins:"Jade com Veios de Ouro", look_skin_tiger_eye:"Olho de Tigre", look_skin_obsidian_gold:"Obsidiana e Ouro", look_skin_aurora:"Aurora", look_skin_comet_ice:"Cometa de Gelo", look_skin_lava_magma:"Magma", look_skin_sunstone:"Pedra do Sol", look_skin_frozen_snowflake:"Floco de Neve", look_skin_deep_sea:"Mar Profundo", look_skin_starfield:"Campo Estelar", look_skin_copper_clockwork:"Engrenagem de Cobre", look_skin_platinum_diamond:"Diamante Platina", look_skin_pearl_moonlight:"Pérola Lunar", look_skin_opal_shimmer:"Brilho de Opala", look_skin_black_hole:"Buraco Negro", look_skin_galaxy_spiral:"Espiral Galáctica", look_skin_electric_storm:"Tempestade Elétrica", look_skin_cherry_blossom:"Flor de Cerejeira", look_skin_toxic_neon:"Neon Tóxico", look_skin_prism_rainbow:"Prisma Arco-Íris", look_world_emerald_aurora:"Aurora Esmeralda", look_world_golden_core:"Núcleo Dourado", look_world_teal_stars:"Estrelas Turquesa", look_world_twin_moons:"Luas Gêmeas", look_world_crystal_cave:"Caverna de Cristal", look_world_desert_dunes:"Dunas do Deserto", look_world_violet_magenta_gold:"Violeta Dourado", look_world_purple_orange_sunset:"Pôr do Sol Roxo", look_world_royal_purple_pink:"Rosa Real", look_world_violet_rose_gold:"Violeta Ouro Rosé", look_world_electric_blue_violet:"Azul Elétrico", look_world_purple_teal:"Roxo Turquesa", look_world_galaxy_violet_gold:"Galáxia Dourada", look_world_violet_emerald:"Violeta Esmeralda", look_world_magenta_gold:"Magenta Dourado", look_world_deep_blue_amber:"Âmbar Profundo", look_world_plum_gold_dust:"Pó de Ouro Ameixa", look_world_ultraviolet_pink:"Rosa Ultravioleta", look_world_blue_lilac_starburst:"Explosão Lilás", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · faltam {n}", super_end:"BRILHANTE!",
+  looks:"Visual", looks_title:"VISUAL", looks_orbs:"Orbes", looks_worlds:"Mundos", looks_default:"Clássico", looks_help:"Toque num orbe ou num mundo para usar.", looks_owned:"Seus", looks_buy:"Comprar com moedas", looks_locked:"Bloqueados", look_shop_how:"{name}: compre por {c} moedas.", shop_world_trail:"Seu mundo traz a própria cor de rastro. Toque numa cor para usar a sua.", look_skin_ruby_fire:"Fogo Rubi", look_skin_amethyst_crystal:"Cristal de Ametista", look_skin_rose_gold_filigree:"Filigrana Ouro Rosé", look_skin_jade_gold_veins:"Jade com Veios de Ouro", look_skin_tiger_eye:"Olho de Tigre", look_skin_obsidian_gold:"Obsidiana e Ouro", look_skin_aurora:"Aurora", look_skin_comet_ice:"Cometa de Gelo", look_skin_lava_magma:"Magma", look_skin_sunstone:"Pedra do Sol", look_skin_frozen_snowflake:"Floco de Neve", look_skin_deep_sea:"Mar Profundo", look_skin_starfield:"Campo Estelar", look_skin_copper_clockwork:"Engrenagem de Cobre", look_skin_platinum_diamond:"Diamante Platina", look_skin_pearl_moonlight:"Pérola Lunar", look_skin_opal_shimmer:"Brilho de Opala", look_skin_black_hole:"Buraco Negro", look_skin_galaxy_spiral:"Espiral Galáctica", look_skin_electric_storm:"Tempestade Elétrica", look_skin_cherry_blossom:"Flor de Cerejeira", look_skin_toxic_neon:"Neon Tóxico", look_skin_prism_rainbow:"Prisma Arco-Íris", look_world_emerald_aurora:"Aurora Esmeralda", look_world_golden_core:"Núcleo Dourado", look_world_teal_stars:"Estrelas Turquesa", look_world_twin_moons:"Luas Gêmeas", look_world_crystal_cave:"Caverna de Cristal", look_world_desert_dunes:"Dunas do Deserto", look_world_violet_magenta_gold:"Violeta Dourado", look_world_purple_orange_sunset:"Pôr do Sol Roxo", look_world_royal_purple_pink:"Rosa Real", look_world_violet_rose_gold:"Violeta Ouro Rosé", look_world_electric_blue_violet:"Azul Elétrico", look_world_purple_teal:"Roxo Turquesa", look_world_galaxy_violet_gold:"Galáxia Dourada", look_world_violet_emerald:"Violeta Esmeralda", look_world_magenta_gold:"Magenta Dourado", look_world_deep_blue_amber:"Âmbar Profundo", look_world_plum_gold_dust:"Pó de Ouro Ameixa", look_world_ultraviolet_pink:"Rosa Ultravioleta", look_world_blue_lilac_starburst:"Explosão Lilás", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · faltam {n}", super_end:"BRILHANTE!",
   /* home lobby (2026-12-20) */
   settings:"Ajustes", missions:"Missões", close:"Fechar", set_sound:"Som", set_music:"Música", set_fx:"Efeitos", set_lang:"Idioma", home_first:"Caia no seu primeiro anel para marcar um recorde", home_mdone:"{d}/{n} feitas", gift_chip_ready:"Presente pronto!",
   tagline:"toque para soltar · caia no próximo anel", best:"RECORDE", best_lower:"recorde", streak:"SEQUÊNCIA", coins:"moedas", lvl:"NV",
@@ -1120,7 +1125,7 @@ id:{
   /* 5x5 looks + daily gift (2026-12-18) */
   look_new:"Tampilan baru terbuka: {name}",look_how:"{name}: capai level {lvl} (kurang {n}), atau beli seharga {c} koin.",look_buy:"Beli · {c}",gift_title:"Hadiah harian",gift_open:"BUKA HADIAH",gift_ready:"Hadiahmu sudah siap!",gift_wait:"Kembali besok untuk hadiah berikutnya.",gift_day:"Hari {n}",gift_look_short:"Tampilan",gift_got_coins:"+{n} koin!",over_next:"{n} level lagi ke {name}",over_next_1:"1 level lagi ke {name}",look_world_electric_violet:"Violet Listrik",look_world_sunset_gold:"Magenta Emas",look_world_royal_blush:"Merah Muda Agung",look_world_sapphire_gold:"Safir Emas",look_world_indigo_cyan:"Nila Sian",look_world_rose_gold_violet:"Violet Emas Mawar",look_world_amber_deep:"Amber Pekat",look_world_teal_purple:"Toska Ungu",look_world_plum_gold:"Prem Emas",look_world_ultra_pink:"Ultra Merah Muda",look_world_midnight_glitter:"Gemerlap Tengah Malam",look_world_amethyst_silver:"Ametis Perak",look_world_cobalt_magenta:"Kobalt Magenta",look_world_aurora_emerald:"Aurora Zamrud",look_world_purple_sunset:"Senja Ungu",look_world_navy_pink:"Biru Tua Merah Muda",look_world_lavender_gold:"Lavender Emas",look_world_blue_lilac:"Biru Lilac",look_world_galaxy_gold:"Galaksi Emas",look_world_neon_sunrise:"Fajar Neon",look_world_electric_lime:"Jeruk Nipis Listrik",look_world_candy_violet:"Violet Permen",look_world_solar_flare:"Letupan Surya",look_world_ice_fire:"Es dan Api",look_skin_rose_pearl:"Mutiara Mawar",
   /* LOOKS picker (2026-12-18) */
-  looks:"Tampilan", looks_title:"TAMPILAN", looks_orbs:"Orb", looks_worlds:"Dunia", looks_default:"Klasik", looks_help:"Ketuk orb atau dunia untuk memakainya.", look_skin_ruby_fire:"Api Rubi", look_skin_amethyst_crystal:"Kristal Ametis", look_skin_rose_gold_filigree:"Filigri Emas Mawar", look_skin_jade_gold_veins:"Giok Urat Emas", look_skin_tiger_eye:"Mata Harimau", look_skin_obsidian_gold:"Obsidian Emas", look_skin_aurora:"Aurora", look_skin_comet_ice:"Komet Es", look_skin_lava_magma:"Magma Lava", look_skin_sunstone:"Batu Matahari", look_skin_frozen_snowflake:"Kepingan Salju", look_skin_deep_sea:"Laut Dalam", look_skin_starfield:"Medan Bintang", look_skin_copper_clockwork:"Jam Tembaga", look_skin_platinum_diamond:"Berlian Platina", look_skin_pearl_moonlight:"Mutiara Bulan", look_skin_opal_shimmer:"Kilau Opal", look_skin_black_hole:"Lubang Hitam", look_skin_galaxy_spiral:"Spiral Galaksi", look_skin_electric_storm:"Badai Listrik", look_skin_cherry_blossom:"Bunga Sakura", look_skin_toxic_neon:"Neon Beracun", look_skin_prism_rainbow:"Prisma Pelangi", look_world_emerald_aurora:"Aurora Zamrud", look_world_golden_core:"Inti Emas", look_world_teal_stars:"Bintang Toska", look_world_twin_moons:"Bulan Kembar", look_world_crystal_cave:"Gua Kristal", look_world_desert_dunes:"Gurun Pasir", look_world_violet_magenta_gold:"Violet Emas", look_world_purple_orange_sunset:"Senja Ungu", look_world_royal_purple_pink:"Merah Muda Agung", look_world_violet_rose_gold:"Violet Emas Mawar", look_world_electric_blue_violet:"Biru Listrik", look_world_purple_teal:"Ungu Toska", look_world_galaxy_violet_gold:"Galaksi Emas", look_world_violet_emerald:"Violet Zamrud", look_world_magenta_gold:"Magenta Emas", look_world_deep_blue_amber:"Amber Dalam", look_world_plum_gold_dust:"Debu Emas Plum", look_world_ultraviolet_pink:"Merah Muda Ultraviolet", look_world_blue_lilac_starburst:"Ledakan Bintang Lila", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · sisa {n}", super_end:"LUAR BIASA!",
+  looks:"Tampilan", looks_title:"TAMPILAN", looks_orbs:"Orb", looks_worlds:"Dunia", looks_default:"Klasik", looks_help:"Ketuk orb atau dunia untuk memakainya.", looks_owned:"Dimiliki", looks_buy:"Beli dengan koin", looks_locked:"Terkunci", look_shop_how:"{name}: beli seharga {c} koin.", shop_world_trail:"Duniamu punya warna jejak sendiri. Ketuk warna untuk memakai warnamu.", look_skin_ruby_fire:"Api Rubi", look_skin_amethyst_crystal:"Kristal Ametis", look_skin_rose_gold_filigree:"Filigri Emas Mawar", look_skin_jade_gold_veins:"Giok Urat Emas", look_skin_tiger_eye:"Mata Harimau", look_skin_obsidian_gold:"Obsidian Emas", look_skin_aurora:"Aurora", look_skin_comet_ice:"Komet Es", look_skin_lava_magma:"Magma Lava", look_skin_sunstone:"Batu Matahari", look_skin_frozen_snowflake:"Kepingan Salju", look_skin_deep_sea:"Laut Dalam", look_skin_starfield:"Medan Bintang", look_skin_copper_clockwork:"Jam Tembaga", look_skin_platinum_diamond:"Berlian Platina", look_skin_pearl_moonlight:"Mutiara Bulan", look_skin_opal_shimmer:"Kilau Opal", look_skin_black_hole:"Lubang Hitam", look_skin_galaxy_spiral:"Spiral Galaksi", look_skin_electric_storm:"Badai Listrik", look_skin_cherry_blossom:"Bunga Sakura", look_skin_toxic_neon:"Neon Beracun", look_skin_prism_rainbow:"Prisma Pelangi", look_world_emerald_aurora:"Aurora Zamrud", look_world_golden_core:"Inti Emas", look_world_teal_stars:"Bintang Toska", look_world_twin_moons:"Bulan Kembar", look_world_crystal_cave:"Gua Kristal", look_world_desert_dunes:"Gurun Pasir", look_world_violet_magenta_gold:"Violet Emas", look_world_purple_orange_sunset:"Senja Ungu", look_world_royal_purple_pink:"Merah Muda Agung", look_world_violet_rose_gold:"Violet Emas Mawar", look_world_electric_blue_violet:"Biru Listrik", look_world_purple_teal:"Ungu Toska", look_world_galaxy_violet_gold:"Galaksi Emas", look_world_violet_emerald:"Violet Zamrud", look_world_magenta_gold:"Magenta Emas", look_world_deep_blue_amber:"Amber Dalam", look_world_plum_gold_dust:"Debu Emas Plum", look_world_ultraviolet_pink:"Merah Muda Ultraviolet", look_world_blue_lilac_starburst:"Ledakan Bintang Lila", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · sisa {n}", super_end:"LUAR BIASA!",
   /* home lobby (2026-12-20) */
   settings:"Pengaturan", missions:"Misi", close:"Tutup", set_sound:"Suara", set_music:"Musik", set_fx:"Efek", set_lang:"Bahasa", home_first:"Mendarat di cincin pertamamu untuk mencetak rekor", home_mdone:"{d}/{n} selesai", gift_chip_ready:"Hadiah siap!",
   tagline:"ketuk untuk melepas · mendarat di cincin berikutnya", best:"TERBAIK", best_lower:"terbaik", streak:"BERUNTUN", coins:"koin", lvl:"LV",
@@ -1158,7 +1163,7 @@ fil:{
   /* 5x5 looks + daily gift (2026-12-18) */
   look_new:"Bagong itsura: {name}",look_how:"{name}: abutin ang level {lvl} ({n} pa), o bilhin sa {c} barya.",look_buy:"Bilhin · {c}",gift_title:"Pang-araw-araw na regalo",gift_open:"BUKSAN ANG REGALO",gift_ready:"Handa na ang regalo mo!",gift_wait:"Bumalik bukas para sa susunod na regalo.",gift_day:"Araw {n}",gift_look_short:"Itsura",gift_got_coins:"+{n} barya!",over_next:"{n} level pa para sa {name}",over_next_1:"1 level pa para sa {name}",look_world_electric_violet:"Elektrik Violet",look_world_sunset_gold:"Magenta Ginto",look_world_royal_blush:"Royal Blush",look_world_sapphire_gold:"Safiro at Ginto",look_world_indigo_cyan:"Indigo Cyan",look_world_rose_gold_violet:"Violet Rose Gold",look_world_amber_deep:"Malalim na Amber",look_world_teal_purple:"Teal Lila",look_world_plum_gold:"Plum Ginto",look_world_ultra_pink:"Ultra Pink",look_world_midnight_glitter:"Kislap ng Hatinggabi",look_world_amethyst_silver:"Amatista Pilak",look_world_cobalt_magenta:"Cobalt Magenta",look_world_aurora_emerald:"Esmeraldang Aurora",look_world_purple_sunset:"Lilang Paglubog",look_world_navy_pink:"Navy Pink",look_world_lavender_gold:"Lavender Ginto",look_world_blue_lilac:"Asul na Lilac",look_world_galaxy_gold:"Galaxy Ginto",look_world_neon_sunrise:"Neon na Bukang-liwayway",look_world_electric_lime:"Electric Lime",look_world_candy_violet:"Candy Violet",look_world_solar_flare:"Solar Flare",look_world_ice_fire:"Yelo at Apoy",look_skin_rose_pearl:"Rosas na Perlas",
   /* LOOKS picker (2026-12-18) */
-  looks:"Itsura", looks_title:"ITSURA", looks_orbs:"Orb", looks_worlds:"Mundo", looks_default:"Klasiko", looks_help:"I-tap ang orb o mundo para gamitin.", look_skin_ruby_fire:"Apoy na Rubi", look_skin_amethyst_crystal:"Kristal na Amatista", look_skin_rose_gold_filigree:"Rose Gold Filigree", look_skin_jade_gold_veins:"Jade na may Gintong Ugat", look_skin_tiger_eye:"Mata ng Tigre", look_skin_obsidian_gold:"Obsidian at Ginto", look_skin_aurora:"Aurora", look_skin_comet_ice:"Kometang Yelo", look_skin_lava_magma:"Lava Magma", look_skin_sunstone:"Sunstone", look_skin_frozen_snowflake:"Nagyeyelong Snowflake", look_skin_deep_sea:"Malalim na Dagat", look_skin_starfield:"Larangan ng Bituin", look_skin_copper_clockwork:"Tansong Orasan", look_skin_platinum_diamond:"Platinum na Diamante", look_skin_pearl_moonlight:"Perlas ng Buwan", look_skin_opal_shimmer:"Kislap ng Opal", look_skin_black_hole:"Black Hole", look_skin_galaxy_spiral:"Galaxy Spiral", look_skin_electric_storm:"Kidlat na Bagyo", look_skin_cherry_blossom:"Bulaklak ng Seresa", look_skin_toxic_neon:"Toxic Neon", look_skin_prism_rainbow:"Prismang Bahaghari", look_world_emerald_aurora:"Esmeraldang Aurora", look_world_golden_core:"Gintong Ubod", look_world_teal_stars:"Bituing Teal", look_world_twin_moons:"Kambal na Buwan", look_world_crystal_cave:"Kristal na Kuweba", look_world_desert_dunes:"Disyertong Buhangin", look_world_violet_magenta_gold:"Lilang Ginto", look_world_purple_orange_sunset:"Lilang Takipsilim", look_world_royal_purple_pink:"Maharlikang Rosas", look_world_violet_rose_gold:"Lilang Rose Gold", look_world_electric_blue_violet:"Elektrik Asul", look_world_purple_teal:"Lilang Teal", look_world_galaxy_violet_gold:"Gintong Galaxy", look_world_violet_emerald:"Lilang Esmeralda", look_world_magenta_gold:"Magentang Ginto", look_world_deep_blue_amber:"Malalim na Amber", look_world_plum_gold_dust:"Plum na Gintong Alikabok", look_world_ultraviolet_pink:"Ultraviolet na Rosas", look_world_blue_lilac_starburst:"Lilang Starburst", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · {n} pa", super_end:"ASTIG!",
+  looks:"Itsura", looks_title:"ITSURA", looks_orbs:"Orb", looks_worlds:"Mundo", looks_default:"Klasiko", looks_help:"I-tap ang orb o mundo para gamitin.", looks_owned:"Sa iyo", looks_buy:"Bilhin gamit ang barya", looks_locked:"Naka-lock", look_shop_how:"{name}: bilhin sa {c} barya.", shop_world_trail:"May sariling kulay ng trail ang mundo mo. I-tap ang kulay para gamitin ang sa iyo.", look_skin_ruby_fire:"Apoy na Rubi", look_skin_amethyst_crystal:"Kristal na Amatista", look_skin_rose_gold_filigree:"Rose Gold Filigree", look_skin_jade_gold_veins:"Jade na may Gintong Ugat", look_skin_tiger_eye:"Mata ng Tigre", look_skin_obsidian_gold:"Obsidian at Ginto", look_skin_aurora:"Aurora", look_skin_comet_ice:"Kometang Yelo", look_skin_lava_magma:"Lava Magma", look_skin_sunstone:"Sunstone", look_skin_frozen_snowflake:"Nagyeyelong Snowflake", look_skin_deep_sea:"Malalim na Dagat", look_skin_starfield:"Larangan ng Bituin", look_skin_copper_clockwork:"Tansong Orasan", look_skin_platinum_diamond:"Platinum na Diamante", look_skin_pearl_moonlight:"Perlas ng Buwan", look_skin_opal_shimmer:"Kislap ng Opal", look_skin_black_hole:"Black Hole", look_skin_galaxy_spiral:"Galaxy Spiral", look_skin_electric_storm:"Kidlat na Bagyo", look_skin_cherry_blossom:"Bulaklak ng Seresa", look_skin_toxic_neon:"Toxic Neon", look_skin_prism_rainbow:"Prismang Bahaghari", look_world_emerald_aurora:"Esmeraldang Aurora", look_world_golden_core:"Gintong Ubod", look_world_teal_stars:"Bituing Teal", look_world_twin_moons:"Kambal na Buwan", look_world_crystal_cave:"Kristal na Kuweba", look_world_desert_dunes:"Disyertong Buhangin", look_world_violet_magenta_gold:"Lilang Ginto", look_world_purple_orange_sunset:"Lilang Takipsilim", look_world_royal_purple_pink:"Maharlikang Rosas", look_world_violet_rose_gold:"Lilang Rose Gold", look_world_electric_blue_violet:"Elektrik Asul", look_world_purple_teal:"Lilang Teal", look_world_galaxy_violet_gold:"Gintong Galaxy", look_world_violet_emerald:"Lilang Esmeralda", look_world_magenta_gold:"Magentang Ginto", look_world_deep_blue_amber:"Malalim na Amber", look_world_plum_gold_dust:"Plum na Gintong Alikabok", look_world_ultraviolet_pink:"Ultraviolet na Rosas", look_world_blue_lilac_starburst:"Lilang Starburst", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · {n} pa", super_end:"ASTIG!",
   /* home lobby (2026-12-20) */
   settings:"Settings", missions:"Mga misyon", close:"Isara", set_sound:"Tunog", set_music:"Musika", set_fx:"Mga epekto", set_lang:"Wika", home_first:"Lumapag sa unang singsing para magka-record", home_mdone:"{d}/{n} tapos", gift_chip_ready:"Handa na ang regalo!",
   tagline:"i-tap para bitawan · lumapag sa susunod na singsing", best:"RECORD", best_lower:"record", streak:"SUNOD-SUNOD", coins:"barya", lvl:"LVL",
@@ -1299,14 +1304,15 @@ const DEFAULT_SAVE={
   owned:{trail:[0],skin:[0],bg:[0],sound:[0],fx:[0]},
   equip:{trail:0,skin:0,bg:0,sound:0,fx:0},
   shopSeen:{trail:1,skin:1,bg:1,sound:1,fx:1}, // per-category count seen → NEW badges
-  looks:{skin:"",world:"violet_magenta_gold",have:[],peak:1},    // LOOKS picker (have = bought/gifted ids "s:id"/"w:id", peak = best level reached): painted orb skin / world id ("" = the shop's procedural look, the bright classic sky; also what an id no longer in the catalog draws)
+  looks:{skin:"",world:"violet_magenta_gold",have:[],peak:1,ownTrail:false},    // LOOKS picker (have = bought/gifted ids "s:id"/"w:id", peak = best level reached): painted orb skin / world id ("" = the shop's procedural look, the bright classic sky; also what an id no longer in the catalog draws)
   gift:{day:"",n:0},           // daily gift: last local day claimed, gifts claimed so far (the calendar position)
   muted:false, lowFX:false, musicOn:true,
   lang:"",                     // "" = follow ?lang= link / ETS site / device
   crew:{sess:0,last:-99,closes:0,done:false}, // email invite: visits, visit last shown, times closed, joined
   saveCount:0,                 // save counter: +1 on every write; a tab never writes over a newer save (missing = 0)
 };
-const SHOP_CATS=["trail","skin","bg","sound","fx"];
+const SHOP_CATS=["trail","skin","bg","sound","fx"];   // every saved shop category (skin and bg are shown and worn in Looks since 2026-12-20)
+const SHOP_TABS=["trail","sound","fx"];               // what the Shop screen still sells
 let S=loadSave();
 /* A fresh deep copy of a default (JSON, not structuredClone: that needs WebView 98+). */
 function cloneDefault(v){ return JSON.parse(JSON.stringify(v)); } // a function, not a const: loadSave() runs above it at boot
@@ -1327,6 +1333,7 @@ function loadSave(){
     // LOOKS ids are plain strings; anything else (or an id a later build dropped) draws the default look
     for(const k of ["skin","world"]) if(typeof s.looks[k]!=="string") s.looks[k]="";
     if(!Array.isArray(s.looks.have)) s.looks.have=[];
+    s.looks.ownTrail=s.looks.ownTrail===true;   // 2026-12-20: true once the player picks a shop colour over a painted world's own trail (missing = the world's trail, as before)
     // 5x5 unlocks: a save from before them keeps every look it had chosen and starts with a few starter looks
     const oldPeak=parsed&&parsed.looks&&typeof parsed.looks.peak==="number";
     s.looks.peak=Math.max(oldPeak?s.looks.peak:CONFIG.LOOK_STARTER_PEAK, 1, s.level|0, s.rebirths>0?CONFIG.REBIRTH_LEVEL:0);
@@ -1764,6 +1771,19 @@ const Looks={
     for(const kind of ["skin","world"]) for(const e of this.list(kind)){ const l=this.lvl(kind,e.id); if(l>old&&l<=S.level) UI.toast(tr("look_new",{name:this.name(kind,e.id)}),true); }
   },
   /* a chosen look is never locked behind a save from before unlocks */
+  /* ONE equipped orb and ONE equipped world (2026-12-20): painted catalog looks and the old shop orbs/worlds
+     share a slot. The save keeps its two fields (looks.skin/world = painted id, equip.skin/bg = shop index) so
+     older builds still read it; what is worn is derived here, the same way the renderer draws it: a painted id
+     still in the catalog wins, else the shop item. Key: "p:<id>" painted, "s:<i>" shop ("s:0" = Classic). */
+  shopCat(kind){ return kind==="skin"?"skin":"bg"; },
+  worn(kind){ const id=S.looks[kind]; return id&&(kind==="skin"?lookSkin(id):lookWorld(id))?"p:"+id:"s:"+S.equip[this.shopCat(kind)]; },
+  /* wear one look; the other kind of look in the same slot comes off. A painted world brings its own trail colour. */
+  wear(kind,key){
+    const v=key.slice(2);
+    if(key[0]==="p"){ S.looks[kind]=v; if(kind==="world") S.looks.ownTrail=false; }
+    else{ const i=v|0, c=this.shopCat(kind); if(!S.owned[c].includes(i)) return false; S.looks[kind]=""; S.equip[c]=i; }
+    return true;
+  },
   adopt(){ for(const kind of ["skin","world"]){ const id=S.looks[kind]; if(id&&this.lvl(kind,id)>0&&!this.has(kind,id)) this.grant(kind,id); } },
   dayKey(){ const d=new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; },
   giftReady(){ return S.gift.day!==this.dayKey(); },
@@ -4233,7 +4253,8 @@ const UI={
   curTab:"trail",
   pendingBuy:null, pendingBuyT:0,    // two-tap purchase state
   rebirthArmed:false, rebirthT:0,    // two-tap rebirth state
-  trailColor(){ return Look.worldCol?Look.worldCol.trail:trailItem(S.equip.trail).c; },  // a painted world brings its own trail
+  trailColor(){ return this.worldTrail()?Look.worldCol.trail:trailItem(S.equip.trail).c; },
+  worldTrail(){ return !!Look.worldCol&&!S.looks.ownTrail; },   // a painted world brings its own trail, until the player picks a shop colour
 
   init(){
     $("btn-play").addEventListener("click",()=>{ Audio2.ensure(); Audio2.ui(); Game.startRun(); });
@@ -4293,13 +4314,16 @@ const UI={
     $("btn-unlocks").addEventListener("click",()=>{ Audio2.ui(); this.showScreen("unlocks"); this.renderUnlocks(); });
     $("btn-looks").addEventListener("click",()=>{ Audio2.ui(); this.showScreen("looks"); this.renderLooks(); });
     $("btn-lk-back").addEventListener("click",()=>{ Audio2.ui(); this.home(); });
-    $("lk-buy").addEventListener("click",e=>{ const b=e.currentTarget; this.buyLook(b.dataset.kind,b.dataset.id); });
+    $("lk-buy").addEventListener("click",e=>{ const b=e.currentTarget; if(b.dataset.shop) this.buyShopLook(b.dataset.kind,+b.dataset.shop); else this.buyLook(b.dataset.kind,b.dataset.id); });
     $("btn-gift").addEventListener("click",()=>{ Audio2.ui(); this.showScreen("gift"); this.renderGift(); });
     $("btn-gift-back").addEventListener("click",()=>{ Audio2.ui(); this.home(); });
     $("btn-gift-open").addEventListener("click",()=>this.openGift());
     // one listener per grid: a tile is a <button> (touch, mouse, Enter/Space)
     for(const [id,kind] of [["lk-skins","skin"],["lk-worlds","world"]])
-      $(id).addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("button[data-look]"); if(b) this.pickLook(kind,b.dataset.look); });
+      $(id).addEventListener("click",e=>{
+        const b=e.target.closest&&e.target.closest("button[data-look],button[data-shop]"); if(!b) return;
+        if(b.dataset.shop!=null) this.pickShop(kind,+b.dataset.shop); else this.pickLook(kind,b.dataset.look);
+      });
     $("btn-u-back").addEventListener("click",()=>{ Audio2.ui(); this.home(); });
     document.querySelectorAll("#unlocks .tabs button").forEach(b=>{
       b.addEventListener("click",()=>{
@@ -4353,37 +4377,57 @@ const UI={
     if(!$("looks").classList.contains("hidden")) this.renderLooks();
   },
 
-  /* the Classic orb tile shows the orb the game draws: the rendered Classic
-     orb for the default skin (Look.heroOrb, loaded now so play matches),
-     else the equipped shop skin's own gem */
-  classicOrbPic(){
-    if(S.equip.skin===0){ Look.loadHero(); return '<img src="assets/hero/orb.webp" alt="">'; }
-    const sk=skinItem(S.equip.skin), u=Look.previewURL(sk.shape,sk.c);
-    return u?`<img src="${u}" alt="">`:"<i></i>";
+  /* the Classic orb tile shows the orb the game draws for shop orb 0: the
+     rendered Classic orb (Look.heroOrb, loaded now so play matches) */
+  classicOrbPic(){ Look.loadHero(); return '<img src="assets/hero/orb.webp" alt="">'; },
+  /* an older shop orb or world as a Looks picture */
+  shopPic(kind,i){
+    if(kind==="world"){ const b=bgItem(i); return `<i class="wsw" style="background:radial-gradient(circle at 30% 30%,${b.top} 0,#0000 62%),radial-gradient(circle at 75% 78%,${b.bot} 0,#0000 62%),#160f48"></i>`; }
+    const k=skinItem(i), u=Look.previewURL(k.shape,k.c);
+    return u?`<img src="${u}" alt="">`:`<i style="background:${k.c}"></i>`;
   },
-  /* LOOKS picker: "" = the classic (shop) look. Pictures load only while
-     the picker is open (thumbnails) or once chosen (the full picture). */
+  /* LOOKS: the one place to see and wear orbs and worlds, painted catalog looks
+     and the older shop ones alike, grouped Owned / Buy with coins / Locked.
+     Pictures load only while the picker is open (thumbnails) or once chosen. */
   renderLooks(){
-    const tile=(kind,id)=>{
-      const on=S.looks[kind]===id, has=Looks.has(kind,id), label=id?Looks.name(kind,id):tr("looks_default");
-      const pic=!id&&kind==="skin"?this.classicOrbPic():id?`<img${kind==="world"?' class="wsw"':""} src="${Look.thumbURL(kind,id)}" alt="" loading="lazy" decoding="async">`
-        :kind==="skin"?"<i></i>":`<i class="wsw" style="background:radial-gradient(circle at 25% 20%,#8a3cffcc,#0000 60%),radial-gradient(circle at 80% 85%,#ff2bd6aa,#0000 60%),#160f48"></i>`;
-      const lv=id?Looks.lvl(kind,id):0, pct=lv>0?clamp(S.looks.peak/lv*100,0,100):100;
-      const lock=has?"":`<em class="lkl">${tr("lvl")} ${lv}</em><span class="lkbar"><u style="width:${pct}%"></u></span>`;
-      return `<button class="lk${on?" on":""}${has?"":" lock"}" data-look="${id}" aria-pressed="${on}" aria-label="${label}${has?"":" · "+tr("lvl")+" "+lv}">${pic}${lock}<span>${label}</span></button>`;
-    };
-    $("lk-skins").innerHTML=tile("skin","")+LOOK_SKINS.map(k=>tile("skin",k.id)).join("");
-    $("lk-worlds").innerHTML=tile("world","")+LOOK_WORLDS.map(w=>tile("world",w.id)).join("");
-    const n=k=>1+Looks.list(k).filter(e=>Looks.has(k,e.id)).length;
-    $("lk-n1").textContent=`${n("skin")}/${LOOK_SKINS.length+1}`; $("lk-n2").textContent=`${n("world")}/${LOOK_WORLDS.length+1}`;
+    const avail=unlockedCount();
+    for(const kind of ["skin","world"]){
+      const cat=Looks.shopCat(kind), worn=Looks.worn(kind), own=[], buy=[], lock=[];
+      const btn=(attr,key,cls,label,pic,extra,aria=label)=>{ const on=worn===key;
+        return `<button class="lk${on?" on":""}${cls}" ${attr} aria-pressed="${on}" aria-label="${String(aria).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}">${pic}${extra}<span>${icHTML(label)}</span></button>`; };
+      // Classic = shop item 0, always owned
+      own.push(btn('data-look=""',"s:0","",tr("looks_default"),kind==="skin"?this.classicOrbPic()
+        :`<i class="wsw" style="background:radial-gradient(circle at 25% 20%,#8a3cffcc,#0000 60%),radial-gradient(circle at 80% 85%,#ff2bd6aa,#0000 60%),#160f48"></i>`,""));
+      for(const e of Looks.list(kind)){
+        const id=e.id, has=Looks.has(kind,id), label=Looks.name(kind,id), lv=Looks.lvl(kind,id);
+        const pic=`<img${kind==="world"?' class="wsw"':""} src="${Look.thumbURL(kind,id)}" alt="" loading="lazy" decoding="async">`;
+        if(has) own.push(btn(`data-look="${id}"`,"p:"+id,"",label,pic,""));
+        else lock.push(btn(`data-look="${id}"`,"p:"+id," lock",label,pic,
+          `<em class="lkl">${tr("lvl")} ${lv}</em><span class="lkbar"><u style="width:${clamp(S.looks.peak/lv*100,0,100)}%"></u></span>`,`${label} · ${tr("lvl")} ${lv}`));
+      }
+      const owned=S.owned[cat].filter(i=>i>0).sort((a,b)=>a-b);
+      for(const i of owned) own.push(btn(`data-shop="${i}"`,"s:"+i,"",CAT_ITEM[cat](i).name,this.shopPic(kind,i),""));
+      for(let i=1;i<avail;i++) if(!S.owned[cat].includes(i))
+        buy.push(btn(`data-shop="${i}"`,"s:"+i," buy",CAT_ITEM[cat](i).name,this.shopPic(kind,i),`<em class="lkl">${ic("coin")}${coinPrice(i)}</em>`,tr("look_shop_how",{name:CAT_ITEM[cat](i).name,c:coinPrice(i)})));
+      for(let i=avail;i<avail+CONFIG.LOOK_SHOP_TEASE;i++)
+        lock.push(btn(`data-shop="${i}"`,"s:"+i," lock",CAT_ITEM[cat](i).name,this.shopPic(kind,i),`<em class="lkl">${ic("star")}${unlockCost(i)}</em>`,tr("locked",{cost:unlockCost(i),xp:S.lifetimeXP})));
+      const grp=(key,list)=>list.length?`<div class="lksub">${tr(key)}</div><div class="lkgrid">${list.join("")}</div>`:"";
+      $(kind==="skin"?"lk-skins":"lk-worlds").innerHTML=grp("looks_owned",own)+grp("looks_buy",buy)+grp("looks_locked",lock);
+      $(kind==="skin"?"lk-n1":"lk-n2").textContent=`${own.length}`;
+      S.shopSeen[cat]=Math.max(S.shopSeen[cat],avail);   // the shop's NEW badges for orbs/worlds now live here
+    }
+  },
+  lookBuyBtn(kind,price){
+    const btn=$("lk-buy");
+    btn.classList.remove("hidden"); btn.textContent=tr("look_buy",{c:price});
+    btn.dataset.kind=kind; btn.disabled=S.coins<price; btn.style.opacity=btn.disabled?".5":"";
+    return btn;
   },
   /* tapping a locked look says how to get it; coins can buy it outright */
   lookInfo(kind,id){
-    const lv=Looks.lvl(kind,id), go=Looks.toGo(kind,id), price=Looks.price(kind,id), btn=$("lk-buy");
+    const lv=Looks.lvl(kind,id), go=Looks.toGo(kind,id), price=Looks.price(kind,id);
     $("lk-info-t").textContent=tr("look_how",{name:Looks.name(kind,id),lvl:lv,n:go,c:price});
-    btn.classList.remove("hidden"); btn.textContent=tr("look_buy",{c:price});
-    btn.dataset.kind=kind; btn.dataset.id=id;
-    btn.disabled=S.coins<price; btn.style.opacity=btn.disabled?".5":"";
+    const btn=this.lookBuyBtn(kind,price); btn.dataset.id=id; delete btn.dataset.shop;
   },
   buyLook(kind,id){
     const price=Looks.price(kind,id);
@@ -4392,14 +4436,37 @@ const UI={
     $("lk-buy").classList.add("hidden"); $("lk-info-t").textContent=tr("look_new",{name:Looks.name(kind,id)});
     this.renderLooks(); this.pickLook(kind,id);
   },
+  /* wear the shown look and swap its picture in (the current look stays until the new one is decoded and baked) */
+  wearLook(kind,key){
+    if(!Looks.wear(kind,key)) return Promise.resolve(false);
+    $("lk-buy").classList.add("hidden"); $("lk-info-t").textContent=tr("looks_help");
+    Audio2.ui(); Haptics.tap();
+    save(); Look.loadHero(); Look.warm();
+    this.renderLooks();
+    return Look.setArt(kind,key[0]==="p"?key.slice(2):"");
+  },
   pickLook(kind,id){
     if(!(id===""||(kind==="skin"?lookSkin(id):lookWorld(id)))) return;
     if(!Looks.has(kind,id)){ Audio2.ui(); this.lookInfo(kind,id); return; }
-    $("lk-buy").classList.add("hidden"); $("lk-info-t").textContent=tr("looks_help");
-    Audio2.ui(); Haptics.tap();
-    S.looks[kind]=id; save(); Look.loadHero();
-    this.renderLooks();
-    return Look.setArt(kind,id);      // the current look stays until the new picture is decoded and baked
+    return this.wearLook(kind,id===""?"s:0":"p:"+id);
+  },
+  /* an older shop orb/world: owned → wear it; open tier → coins buy it; XP-locked → how to open it */
+  pickShop(kind,i){
+    const cat=Looks.shopCat(kind);
+    if(!(i>=0)) return;
+    if(S.owned[cat].includes(i)) return this.wearLook(kind,"s:"+i);
+    Audio2.ui();
+    if(i>=unlockedCount()){ $("lk-info-t").textContent=tr("locked",{cost:unlockCost(i),xp:S.lifetimeXP}); $("lk-buy").classList.add("hidden"); return; }
+    const price=coinPrice(i);
+    $("lk-info-t").textContent=tr("look_shop_how",{name:CAT_ITEM[cat](i).name,c:price});
+    const btn=this.lookBuyBtn(kind,price); btn.dataset.shop=String(i); delete btn.dataset.id;
+  },
+  buyShopLook(kind,i){
+    const cat=Looks.shopCat(kind), price=coinPrice(i);
+    if(S.owned[cat].includes(i)||i<1||i>=unlockedCount()||S.coins<price) return;
+    S.coins-=price; S.owned[cat].push(i); save(); Audio2.unlock(); Haptics.perfect();
+    this.toast(tr("equipped",{name:CAT_ITEM[cat](i).name}),true);
+    return this.wearLook(kind,"s:"+i);
   },
   /* DAILY GIFT: one a local day, a 7-day calendar that never punishes a missed day */
   renderGift(res){
@@ -4661,6 +4728,7 @@ const UI={
     $("u-coins").textContent=S.coins;
     const grid=$("u-grid"); grid.innerHTML="";
     const cat=this.curTab;
+    $("u-note").classList.toggle("hidden",!(cat==="trail"&&this.worldTrail()));
     if(cat==="coins"){ this.renderCoinsTab(grid); return; }
     grid.style.gridTemplateColumns="";   // restore 4-col grid after coins tab
     const avail=unlockedCount();        // XP-availability (shared tier curve)
@@ -4695,9 +4763,10 @@ const UI={
         if(i>=seen&&!armed) cell.innerHTML+=`<div class="badge">${tr("new_badge")}</div>`;
         cell.addEventListener("click",()=>this.buy(cat,i));
       }else{                            // owned: tap to equip (+preview)
-        if(S.equip[cat]===i) cell.classList.add("eq");
+        if(S.equip[cat]===i&&!(cat==="trail"&&this.worldTrail())) cell.classList.add("eq");   // marked only when it is what you see
         cell.addEventListener("click",()=>{
-          S.equip[cat]=i; save(); Haptics.tap(); Look.warm();
+          S.equip[cat]=i; if(cat==="trail") S.looks.ownTrail=true;
+          save(); Haptics.tap(); Look.warm();
           if(cat==="sound") Audio2.preview(i); else Audio2.ui();
           if(cat==="trail") this.applyScheme();
           if(cat==="fx")    // live demo burst behind the translucent panel
@@ -4731,6 +4800,7 @@ const UI={
     }
     clearTimeout(this.pendingBuyT); this.pendingBuy=null;
     S.coins-=price; S.owned[cat].push(i); S.equip[cat]=i;
+    if(cat==="trail") S.looks.ownTrail=true;
     save(); Look.warm(); Audio2.unlock(); Haptics.perfect();
     this.toast(tr("equipped",{name:item.name}),true);
     if(cat==="trail") this.applyScheme();
@@ -4765,7 +4835,7 @@ const UI={
   },
   shopHasNew(){                          // any buyable tier not yet seen?
     const avail=unlockedCount();
-    return SHOP_CATS.some(c=>avail>S.shopSeen[c]);
+    return SHOP_TABS.some(c=>avail>S.shopSeen[c]);   // orbs and worlds live in Looks now
   },
   /* equipped colour scheme drives the trail AND the UI accent palette */
   applyScheme(){

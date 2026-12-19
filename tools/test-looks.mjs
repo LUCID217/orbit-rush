@@ -66,8 +66,14 @@ await page.evaluate(() => Look.setArt("world", "black_marble_gold"));
 ok(await page.evaluate(() => !Look.worldCol && !Look.worldArt), "a removed world id falls back to the classic sky");
 await page.click("#btn-looks");
 ok(await page.isVisible("#looks"), "Home → Looks opens the picker");
-ok(await page.locator("#lk-skins button").count() === 22 && await page.locator("#lk-worlds button").count() === 18, "picker: Classic + 21 orbs, Classic + 17 worlds");
-ok(await page.locator("#lk-skins button.lock").count() === 21 && await page.locator("#lk-worlds button.lock").count() === 16, "a new player has everything but Classic and the default world locked, each with its level and a bar");
+ok(await page.locator("#lk-skins button[data-look]").count() === 22 && await page.locator("#lk-worlds button[data-look]").count() === 18, "picker: Classic + 21 orbs, Classic + 17 worlds");
+ok(await page.locator("#lk-skins button[data-look].lock").count() === 21 && await page.locator("#lk-worlds button[data-look].lock").count() === 16, "a new player has everything but Classic and the default world locked, each with its level and a bar");
+// 2026-12-20: Looks is the one picker. Groups: Owned / Buy with coins / Locked; the shop's XP-locked orbs/worlds are teased under Locked
+const grp = await page.evaluate(() => [...document.querySelectorAll("#lk-skins .lksub")].map(e => e.textContent));
+ok(JSON.stringify(grp) === JSON.stringify(await page.evaluate(() => [tr("looks_owned"), tr("looks_locked")])), `a new player's orbs: Owned, then Locked (${grp.join(" / ")})`);
+ok(await page.locator("#lk-skins button[data-shop].lock").count() === 2 && await page.locator("#lk-worlds button[data-shop].lock").count() === 2, "the next shop orbs and worlds show under Locked with their XP");
+ok(await page.locator("#lk-skins button.on").count() === 1 && await page.locator("#lk-worlds button.on").count() === 1, "exactly one orb and one world marked worn");
+ok(await page.evaluate(() => !document.querySelector('#unlocks .tabs [data-tab="skin"]') && !document.querySelector('#unlocks .tabs [data-tab="bg"]')), "the Shop no longer has its own Skins and Worlds tabs");
 await page.waitForTimeout(400);
 const thumbs = fetched.filter(f => f.startsWith("catalog/thumbs/"));
 ok(thumbs.length > 0 && fetched.filter(f => !f.startsWith("catalog/thumbs/")).length === 1, `opening the picker loads thumbnails only (${thumbs.length}), no full pictures`);
@@ -156,6 +162,55 @@ await pg2.evaluate(() => { S.looks.peak = 100; return Promise.all([UI.pickLook("
 await pg2.evaluate(() => { UI.showScreen(null); Game.startRun(); });
 await pg2.waitForTimeout(400);
 ok(errors.length === 0, `no page errors${errors.length ? ": " + errors.join(" | ") : ""}`);
+
+// 2026-12-20: an old save with shop orbs/worlds owned (and a painted look worn over them): Looks shows them all,
+// one orb and one world worn, and what is marked is what is drawn (play, hero, tile)
+const shopSave = { v: 1, level: 9, coins: 5000, lifetimeXP: 20000,
+  owned: { trail: [0, 3], skin: [0, 1, 4], bg: [0, 2], sound: [0], fx: [0] }, equip: { trail: 3, skin: 4, bg: 2, sound: 0, fx: 0 },
+  looks: { skin: "aurora", world: "magenta_gold", have: [], peak: 9 } };
+const pg3 = await ctx.newPage();
+pg3.on("pageerror", e => errors.push(e.message));
+await pg3.addInitScript(raw => { if (!sessionStorage.seeded) { sessionStorage.seeded = "1"; localStorage.setItem("orbitRush.save.v1", raw); } }, JSON.stringify(shopSave));
+await pg3.goto(url); await pg3.waitForFunction(() => typeof UI === "object");
+await pg3.waitForFunction(() => Look.skinArtId === "aurora" && Look.worldArtId === "magenta_gold", null, { timeout: 5000 }).catch(() => {});
+await pg3.click("#btn-looks");
+const on = () => pg3.evaluate(() => [...document.querySelectorAll("#lk-skins .on, #lk-worlds .on")].map(b => b.dataset.look ?? "s" + b.dataset.shop));
+ok(await pg3.locator('#lk-skins button[data-shop="1"]:not(.lock):not(.buy)').count() === 1 && await pg3.locator('#lk-skins button[data-shop="4"]:not(.lock)').count() === 1
+  && await pg3.locator('#lk-worlds button[data-shop="2"]:not(.lock)').count() === 1, "owned shop orbs (1, 4) and world (2) are in Looks under Owned");
+ok(JSON.stringify(await on()) === JSON.stringify(["aurora", "magenta_gold"]), `the painted orb and world worn are the ones marked (${(await on()).join(", ")})`);
+await pg3.click('#lk-skins button[data-shop="4"]');
+await pg3.click('#lk-worlds button[data-shop="2"]');
+await pg3.waitForFunction(() => !Look.skinArt && !Look.worldArt, null, { timeout: 5000 }).catch(() => {});
+let st = await pg3.evaluate(() => ({ skin: S.looks.skin, world: S.looks.world, es: S.equip.skin, eb: S.equip.bg, art: !!Look.skinArt, wart: !!Look.worldCol,
+  hero: UI.heroOrbURL(), gem: Look.previewURL(skinItem(4).shape, skinItem(4).c) }));
+ok(st.skin === "" && st.world === "" && st.es === 4 && st.eb === 2 && !st.art && !st.wart, "tapping a shop orb and world takes the painted ones off and draws the shop ones in play");
+ok(st.hero === st.gem && JSON.stringify(await on()) === JSON.stringify(["s4", "s2"]), "…the home hero shows that orb and only those tiles are marked");
+// buy a shop orb that is open but not owned
+const tier = await pg3.evaluate(() => { for (let i = 1; i < unlockedCount(); i++) if (!S.owned.skin.includes(i)) return i; return -1; });
+ok(tier > 0 && await pg3.locator(`#lk-skins button[data-shop="${tier}"].buy`).count() === 1, `an open shop orb (${tier}) sits under Buy with coins with its price`);
+await pg3.click(`#lk-skins button[data-shop="${tier}"]`);
+ok(await pg3.evaluate(t => S.equip.skin === 4 && !S.owned.skin.includes(t), tier) && await pg3.isVisible("#lk-buy"), "tapping it offers Buy and wears nothing yet");
+const c0 = await pg3.evaluate(() => S.coins);
+await pg3.click("#lk-buy");
+st = await pg3.evaluate(t => ({ owned: S.owned.skin.includes(t), eq: S.equip.skin, coins: S.coins, price: coinPrice(t) }), tier);
+ok(st.owned && st.eq === tier && st.coins === c0 - st.price, `buying charges the shop price once (${st.price}) and wears it`);
+// back to a painted orb: the shop one comes off, still owned
+await pg3.click('#lk-skins button[data-look="aurora"]');
+await pg3.waitForFunction(() => Look.skinArtId === "aurora", null, { timeout: 5000 }).catch(() => {});
+ok(await pg3.evaluate(t => S.looks.skin === "aurora" && Look.skinArtId === "aurora" && S.owned.skin.includes(t) && UI.heroOrbURL().includes("aurora"), tier), "wearing a painted orb again: drawn, in the hero, shop orb still owned");
+// trail: a painted world's own trail until the player picks a shop colour; a painted world picked later brings its trail back
+await pg3.click('#lk-worlds button[data-look="indigo_cyan"]');
+await pg3.waitForFunction(() => Look.worldCol && Look.worldCol.id === "indigo_cyan", null, { timeout: 5000 }).catch(() => {});
+ok(await pg3.evaluate(() => UI.trailColor() === Look.worldCol.trail), "a painted world brings its own trail colour");
+await pg3.evaluate(() => { UI.showScreen("unlocks"); UI.curTab = "trail"; UI.renderUnlocks(); });
+ok(await pg3.isVisible("#u-note") && await pg3.locator("#u-grid .cell.eq").count() === 0, "Shop Colours says the world's colour is on, and marks no colour");
+await pg3.locator("#u-grid .cell").nth(3).click();
+ok(await pg3.evaluate(() => UI.trailColor() === trailItem(3).c && S.looks.ownTrail) && !(await pg3.isVisible("#u-note")) && await pg3.locator("#u-grid .cell.eq").count() === 1, "tapping an owned colour: that colour is drawn and marked");
+await pg3.evaluate(() => { UI.showScreen("looks"); UI.renderLooks(); });
+await pg3.click('#lk-worlds button[data-look="magenta_gold"]');
+await pg3.waitForFunction(() => Look.worldCol && Look.worldCol.id === "magenta_gold", null, { timeout: 5000 }).catch(() => {});
+ok(await pg3.evaluate(() => !S.looks.ownTrail && UI.trailColor() === Look.worldCol.trail), "picking a painted world later brings back its own trail");
+ok(errors.length === 0, `no page errors (old shop save)${errors.length ? ": " + errors.join(" | ") : ""}`);
 
 await browser.close();
 console.log(fails ? "LOOKS TEST: FAIL" : "LOOKS TEST: OK");

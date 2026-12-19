@@ -8,6 +8,9 @@ The living state of the project. Each run updates it.
 - Release blockers (from README): real AdMob IDs, real in-app product IDs, launcher icon, privacy policy, Play Console forms.
 - Agent kit added: `GLOSSARY.md`, `CODING_STANDARDS.md`, `REVIEW.md`, `docs/adr/`, `_briefs/`, `_reports/`, `tools/check.sh`, `.claude/settings.json`.
 
+## Looks is the one picker (2026-12-20, or/looks-one, report _reports/2026-12-20-looks-one.md)
+Orbs and worlds (painted catalog + the older shop skins/backgrounds) are seen, bought and worn only in Looks, grouped Owned / Buy with coins / Locked; the Shop keeps Colours, Sound, FX and Coins. One orb and one world worn: `Looks.worn(kind)` / `Looks.wear(kind,key)` ("p:<id>" painted, "s:<i>" shop). No schema change: one additive flag `looks.ownTrail` (a shop colour beats a painted world's trail once picked; a painted world picked later brings its trail back). Rollback to main tested in `tools/test-save.mjs` (10).
+
 ## Last run (2026-12-20, audit fixes on or/fixes)
 Six audit defects fixed, see `_reports/2026-12-20-audit-fixes.md` and `tools/test-audit.mjs`. Not changed (Eugene's calls): ring spawn distance, level affecting difficulty, odds, ads, billing. Integrator: run the full `tools/check.sh` after merging lanes.
 ## Also last run (2026-12-20, home lobby, report _reports/2026-12-20-home-lobby.md, branch or/menu)

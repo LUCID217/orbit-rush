@@ -179,5 +179,54 @@ const stored = local => JSON.parse(local.get(KEY));
   ok(local.get(BAK) === "{broken", "an unreadable stored save is backed up before a write replaces it");
 }
 
+// 10. One equipped orb and one equipped world (2026-12-20, Looks is the one picker). No migration: the save
+//     keeps its fields and what is worn is derived the way the renderer draws it, so every save keeps the
+//     look its player sees, and main (before Looks) still reads a save written by this build.
+{
+  const mainShaped = {
+    v: 1, level: 9, coins: 800, lifetimeXP: 20000,
+    owned: { trail: [0, 3], skin: [0, 1, 4], bg: [0, 2], sound: [0], fx: [0] },
+    equip: { trail: 3, skin: 4, bg: 2, sound: 0, fx: 0 },
+  };
+  const local = new Map([[KEY, JSON.stringify(mainShaped)]]);
+  const r = boot(local);
+  ok(!r.error && r.run('Looks.worn("skin")') === "s:4" && r.run('Looks.worn("world")') === "s:2" && r.S.looks.ownTrail === false,
+    "a save from main wears the shop orb and world it showed (s:4, s:2)");
+  ok(r.run("UI.trailColor()") === r.run("trailItem(3).c"), "…and its shop trail colour");
+  // PR #10 shape: a painted orb and world worn over owned shop items
+  const pr10 = { ...mainShaped, looks: { skin: "aurora", world: "magenta_gold", have: [], peak: 60 } };
+  const l2 = new Map([[KEY, JSON.stringify(pr10)]]);
+  const r2 = boot(l2);
+  ok(r2.run('Looks.worn("skin")') === "p:aurora" && r2.run('Looks.worn("world")') === "p:magenta_gold", "a PR #10 save wears its painted orb and world (painted wins, as drawn)");
+  ok(r2.run('Looks.wear("skin","s:1")') === true && r2.S.looks.skin === "" && r2.S.equip.skin === 1 && r2.run('Looks.worn("skin")') === "s:1",
+    "wearing an owned shop orb takes the painted one off: one orb worn");
+  ok(r2.run('Looks.wear("world","s:2")') === true && r2.S.looks.world === "" && r2.run('Looks.worn("world")') === "s:2", "…and the same for worlds");
+  ok(r2.run('Looks.wear("skin","s:7")') === false && r2.run('Looks.worn("skin")') === "s:1", "a shop orb the player doesn't own can't be worn");
+  r2.run('Looks.wear("skin","p:lava_magma"); S.looks.ownTrail=true; Looks.wear("world","p:indigo_cyan");');
+  ok(r2.S.equip.skin === 1 && r2.S.owned.skin.join() === "0,1,4" && r2.S.looks.ownTrail === false,
+    "wearing a painted look keeps every shop item owned; a painted world brings back its own trail");
+  // a painted id a later build dropped: the shop orb shows, and Looks marks that one
+  const l3 = new Map([[KEY, JSON.stringify({ ...pr10, looks: { skin: "rose_pearl", world: "black_marble_gold", have: [], peak: 9 } })]]);
+  const r3 = boot(l3);
+  ok(r3.run('Looks.worn("skin")') === "s:4" && r3.run('Looks.worn("world")') === "s:2", "a dropped painted id wears the shop orb/world the game draws");
+  // round trip + rollback: a save written by this build loads in main's code (when git has main)
+  r2.run("save();"); r2.flushTimers();
+  const written = JSON.parse(l2.get(KEY));
+  ok(written.looks.ownTrail === false && written.equip.skin === 1 && written.looks.skin === "lava_magma", "the written save keeps both fields and the new trail flag");
+  let mainFile = null;
+  try {
+    const { execSync } = await import("node:child_process");
+    const os = await import("node:os"), fs = await import("node:fs"), path = await import("node:path");
+    const html = execSync("git show origin/main:www/index.html", { stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 });
+    mainFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "or-main-")), "index.html"); fs.writeFileSync(mainFile, html);
+  } catch { console.log("rollback check skipped: no origin/main in git"); }
+  if (mainFile) {
+    const lm = new Map([[KEY, l2.get(KEY)]]);
+    const rm = bootGame(lm, { file: mainFile });
+    ok(!rm.error && rm.S.equip.skin === 1 && rm.S.owned.skin.join() === "0,1,4" && rm.S.coins === written.coins,
+      `rolling back to main: main loads this build's save, shop items and coins kept${rm.error ? " (threw: " + rm.error.message + ")" : ""}`);
+  }
+}
+
 console.log(fails ? "SAVE TEST: FAIL" : "SAVE TEST: OK");
 process.exit(fails ? 1 : 0);

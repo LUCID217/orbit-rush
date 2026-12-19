@@ -5,7 +5,7 @@
 <!-- viewport-fit=cover → we can read safe-area insets on notched phones.
      user-scalable=no + touch-action:none kills double-tap zoom & 300ms delay. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#2f6bff">
+<meta name="theme-color" content="#050818">
 <title>Orbit Rush</title>
 <!-- Add to Home Screen / browser Install (light: manifest + icons, no service worker). -->
 <link rel="manifest" href="/manifest.webmanifest">
@@ -19,7 +19,9 @@
 <meta name="application-name" content="Orbit Rush">
 <style>
 /* ═══════════════════════════════════════════════════════════════════════
-   ORBIT RUSH — styles. Dark, high-contrast, thumb-sized touch targets.
+   ORBIT RUSH — styles. Premium look (2026-12-18): deep navy space, electric
+   cyan + hot magenta neon, luxury gold; glass panels with thin gold borders.
+   Thumb-sized touch targets. Blur only on small panels, never full-screen.
    ═══════════════════════════════════════════════════════════════════════ */
 :root{
   /* Safe-area insets (0 on non-notched devices / desktop browsers). */
@@ -28,15 +30,25 @@
   /* Height reserved for the AdMob banner; set from JS when a banner shows
      so no UI or gameplay-critical info ever sits behind the ad. */
   --banner-h: 0px;
-  --ink:#ffffff; --dim:#e4e8ffd9; --accent:#ffd23f; --accent2:#ff3ea5;
-  --panel:#3a1f9ef0; --btn:#ffffff2e; --deep:#24107a;   /* deep = outlines/shadows */
+  --ink:#ffffff; --dim:#c9d6ffcc; --accent:#ffd23f; --accent2:#ff2bd6;
+  --cyan:#22e6ff; --magenta:#ff2bd6; --gold:#ffcf4a; --gold2:#e0a12a;
+  --navy:#050818; --navy2:#0b1033;
+  --panel:#0b1033e6; --btn:#ffffff14; --deep:#02030c;   /* deep = outlines/shadows */
+  --glass:linear-gradient(180deg,#ffffff17,#ffffff06);
+  --goldline:#f2c75c99;
+  --goldtext:linear-gradient(180deg,#fff8dc 0%,#ffe08a 34%,#f0b232 56%,#c9861a 74%,#ffe9a8 100%);
+  --marble:linear-gradient(160deg,#0d1024,#05060f);  /* replaced at boot by the baked marble tile (Look.bakeMarble) */
+  --marblebg:linear-gradient(180deg,#ffffff16,#ffffff00 42%),linear-gradient(#050716b8,#050716d0),var(--marble) center/256px;
+  --filigree:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='' fill='none' stroke='%23f2c75c' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M1.5 20V9.5Q1.5 1.5 9.5 1.5H20M5.5 15q0-8.5 8.5-8.5M7.8 4.2l1.9-1.9 1.9 1.9-1.9 1.9z'/%3E%3C/g%3E%3C/svg%3E") left 3px top 3px/20px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate(22 0) scale(-1 1)' fill='none' stroke='%23f2c75c' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M1.5 20V9.5Q1.5 1.5 9.5 1.5H20M5.5 15q0-8.5 8.5-8.5M7.8 4.2l1.9-1.9 1.9 1.9-1.9 1.9z'/%3E%3C/g%3E%3C/svg%3E") right 3px top 3px/20px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate(0 22) scale(1 -1)' fill='none' stroke='%23f2c75c' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M1.5 20V9.5Q1.5 1.5 9.5 1.5H20M5.5 15q0-8.5 8.5-8.5M7.8 4.2l1.9-1.9 1.9 1.9-1.9 1.9z'/%3E%3C/g%3E%3C/svg%3E") left 3px bottom 3px/20px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate(22 22) scale(-1 -1)' fill='none' stroke='%23f2c75c' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M1.5 20V9.5Q1.5 1.5 9.5 1.5H20M5.5 15q0-8.5 8.5-8.5M7.8 4.2l1.9-1.9 1.9 1.9-1.9 1.9z'/%3E%3C/g%3E%3C/svg%3E") right 3px bottom 3px/20px no-repeat;
+  --goldframe:linear-gradient(180deg,#fff6d0,#ffd76a 22%,#c9861a 45%,#6b3f0c 55%,#e0a12a 75%,#fff1b8);
+  --font:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
   position:fixed; inset:0; overflow:hidden;
-  background:#2f6bff; color:var(--ink);
-  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:var(--navy); color:var(--ink);
+  font-family:var(--font);
   touch-action:none;                 /* no browser gestures, no tap delay */
   user-select:none;-webkit-user-select:none;
   overscroll-behavior:none;
@@ -53,14 +65,16 @@ canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block}
    It is centred by the two auto margins below when there's room; when the
    content is taller, the info blocks (.fit: home missions, game-over card)
    give up height first and scroll inside, then the screen itself scrolls.
-   Never justify-content:center: it clips the top out of reach. */
+   Never justify-content:center: it clips the top out of reach.
+   The screen is a dark tint, not opaque: the canvas starfield shows through. */
 .screen{
   --gap:14px;
   position:absolute; inset:0; z-index:10;
   display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
   gap:var(--gap); padding:calc(var(--sat) + 16px) 22px calc(var(--sab) + var(--banner-h) + 16px);
-  background:linear-gradient(165deg,#3d74ffeb 0%,#7b3cffeb 55%,#ff4fa0eb 100%);
-  backdrop-filter:blur(2px);
+  background:radial-gradient(120% 60% at 50% 0%,#2a145a80 0%,#0000 60%),
+             radial-gradient(90% 50% at 50% 100%,#0e3a5a66 0%,#0000 70%),
+             linear-gradient(180deg,#050818b3 0%,#070b24cc 100%);
   text-align:center;
   overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y;
 }
@@ -69,103 +83,218 @@ canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block}
 .screen>*{flex-shrink:0}
 .screen>.fit{flex-shrink:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
 .screen.hidden{display:none}
+
+/* Title: bold modern sans in a metallic gold gradient with a soft glow */
 h1.logo{
-  font-size:clamp(38px,11vw,64px); font-weight:900; letter-spacing:.04em;
-  color:#fff;                         /* chunky candy title: white + deep drop */
-  text-shadow:0 5px 0 var(--deep),0 0 28px #ffffff99;
+  font-size:clamp(38px,11vw,64px); font-weight:900; letter-spacing:.05em; line-height:1.02;
+  background:var(--goldtext); -webkit-background-clip:text; background-clip:text;
+  color:transparent; -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px 0 #4a2c00) drop-shadow(0 0 16px #ffc94a59);
   animation:logoFloat 3.2s ease-in-out infinite;   /* subtle live menu motion */
 }
-@keyframes logoFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
-.tag{color:var(--dim);font-size:15px;margin-top:-8px}
+/* title crest: dark shield with a gold bezel (inline SVG), gold title inside */
+.crest{position:relative;width:min(320px,84vw);aspect-ratio:300/172;display:flex;align-items:flex-start;justify-content:center;
+  padding-top:5.5%;animation:logoFloat 3.2s ease-in-out infinite;filter:drop-shadow(0 8px 18px #000c) drop-shadow(0 0 22px #ffc94a33)}
+.crest-bg{position:absolute;inset:0;width:100%;height:100%}
+.crest h1.logo{position:relative;font-size:clamp(34px,10.5vw,50px);line-height:.98;max-width:5.2em;animation:none;letter-spacing:.04em}
+body.lofx .crest{animation:none}
+@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.tag{color:#9feeff;font-size:13px;margin-top:-8px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
+  text-shadow:0 0 10px #22e6ff66}
 
+/* Buttons: springy press (fast squash down, bouncy release) */
 button{
   font:inherit; color:var(--ink); border:0; cursor:pointer;
   background:var(--btn); border-radius:14px;
   padding:14px 22px; min-height:52px; min-width:64px;  /* thumb-sized */
-  font-size:17px; font-weight:700;
-  transition:transform .08s;
+  font-size:17px; font-weight:800;
+  transition:transform .32s cubic-bezier(.3,1.9,.45,1), filter .2s;
 }
-button:active{transform:scale(.95)}
+button:active{transform:scale(.92);transition-duration:.06s;filter:brightness(1.25)}
+
+/* Glossy neon primary (PLAY / RESUME / PLAY AGAIN): neon gradient border,
+   gold outer rim, glow that breathes (opacity only) and a shine that sweeps. */
 button.primary{
-  background:linear-gradient(180deg,#ffe86b,#ffb01f); color:#5a2a00;
-  font-size:22px; padding:18px 54px; border-radius:18px;
-  box-shadow:0 6px 0 #c96a00,0 10px 28px #00000040;   /* chunky 3D press */
-  animation:pulseBtn 1.6s ease-in-out infinite;
+  position:relative; overflow:hidden; isolation:isolate;
+  background:radial-gradient(120% 90% at 50% 110%,#ff2bd659,#0000 60%) padding-box,
+             linear-gradient(180deg,#2c1b78 0%,#140c44 55%,#0b0730 100%) padding-box,
+             var(--goldframe) border-box;
+  border:4px solid transparent; color:#fff;
+  font-size:30px; font-weight:900; letter-spacing:.14em; padding:16px 64px; border-radius:999px;
+  text-shadow:0 0 14px #22e6ffcc,0 3px 0 #1a0f3a,0 4px 6px #000;
+  box-shadow:0 0 0 1px #3a2200,0 0 26px #22e6ff66,0 0 46px #ff2bd655,0 8px 20px #000a,
+             inset 0 0 0 2px #22e6ffcc,inset 0 0 16px #22e6ff99,inset 0 -10px 22px #ff2bd666;
 }
+button.primary::before{   /* glossy top highlight */
+  content:""; position:absolute; left:7%; right:7%; top:4px; height:42%; border-radius:999px 999px 40% 40%;
+  background:linear-gradient(180deg,#ffffff40,#ffffff00); z-index:-1; pointer-events:none;
+}
+button.primary::after{    /* shine sweep */
+  content:""; position:absolute; top:-20%; bottom:-20%; width:34%; left:-50%;
+  background:linear-gradient(100deg,#fff0 0%,#ffffff55 50%,#fff0 100%);
+  transform:skewX(-18deg); animation:shine 3.4s ease-in-out infinite; pointer-events:none;
+}
+#btn-retry{font-size:20px;letter-spacing:.06em;padding:14px 30px;max-width:92vw}
+@keyframes shine{0%,62%{left:-50%}100%{left:130%}}
 @keyframes pulseBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-button.ad{background:linear-gradient(180deg,#ff7ac0,#ff3ea5);color:#fff;box-shadow:0 5px 0 #b3166d}
-button.ghostbtn{background:#ffffff2e;box-shadow:0 4px 0 #00000026}
+button.ad{background:linear-gradient(180deg,#ff4fd8,#b0129a);color:#fff;
+  box-shadow:0 0 18px #ff2bd666,inset 0 1px 0 #ffffff66;border:1px solid #ffb3f0aa}
+button.ghostbtn{background:var(--marblebg);border:1px solid var(--goldline);
+  box-shadow:inset 0 1px 0 #ffffff1f,inset 0 0 0 1px #000a,0 4px 14px #0008}
 button:disabled{opacity:.35; animation:none}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 
+/* Glass panel: semi-transparent, small blur, thin gold border */
+.glass{background:var(--filigree),var(--marblebg);border:1px solid var(--goldline);border-radius:14px;
+  box-shadow:inset 0 1px 0 #ffffff26,inset 0 0 0 1px #00000080,0 10px 26px #0009}
+body.lofx .glass,body.lofx #crew,body.lofx .toast{-webkit-backdrop-filter:none;backdrop-filter:none;background:#0b1033f0}
+body.lofx .crest{filter:none}
+body.lofx h1.logo,body.lofx button.primary::after{animation:none}
+
+/* Home stat cards */
+.statcards{display:flex;gap:8px;width:min(360px,90vw)}
+.stat{flex:1 1 0;min-width:0;padding:8px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.stat small{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#9feeff}
+.stat b{font-size:20px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.stat.streak{border-color:#ff9a3caa;box-shadow:inset 0 0 18px #ff5a1f33,0 0 18px #ff7a1f33,0 10px 26px #0009}
+.stat.streak b{background:var(--goldtext);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.flame{display:inline-block;font-style:normal;-webkit-text-fill-color:initial;margin-left:2px;
+  animation:flick .5s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes flick{from{transform:scale(1) rotate(-4deg)}to{transform:scale(1.15) rotate(4deg)}}
+.xpcard{width:min(360px,90vw);padding:9px 12px 10px}
+.xpcard .xplabel{margin:0 0 5px;font-size:12px}
+.xpcard .xplabel b{color:#fff}
+#s-rebirth{color:#d6b8ff;font-weight:800}
 .statline{color:var(--dim);font-size:14px;font-weight:600}
 .statline b{color:var(--ink)}
-.bigscore{font-size:clamp(52px,18vw,96px);font-weight:900;line-height:1;text-shadow:0 5px 0 var(--deep)}
-.newbest{color:#ffe86b;text-shadow:0 3px 0 var(--deep);font-weight:900;letter-spacing:.12em;animation:pulseBtn 1s infinite}
+.bigscore{font-size:clamp(52px,18vw,96px);font-weight:900;line-height:1;
+  background:var(--goldtext);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 4px 0 #3a2200) drop-shadow(0 0 20px #ffc94a55)}
+.newbest{color:#ffe86b;text-shadow:0 0 14px #ffc94a,0 2px 0 var(--deep);font-weight:900;letter-spacing:.12em;animation:pulseBtn 1s infinite}
 
 /* game-over: headline + carried-over progress card */
-.headline{font-size:clamp(22px,7vw,30px);font-weight:900;color:#ffe86b;text-shadow:0 3px 0 var(--deep);
+.headline{font-size:clamp(22px,7vw,30px);font-weight:900;color:#fff;letter-spacing:.03em;
+  text-shadow:0 0 16px #ff2bd6,0 0 4px #ff2bd6,0 2px 0 var(--deep);
   animation:pulseBtn 1.2s ease-in-out infinite;max-width:92vw}
-.headline.calm{color:#fff;animation:none}
+.headline.calm{color:#dff9ff;text-shadow:0 0 14px #22e6ff88,0 2px 0 var(--deep);animation:none}
 #over{--gap:11px}
-.carry{width:min(340px,88vw);background:#00000024;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.carry{width:min(340px,88vw);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .carryrow{display:flex;justify-content:space-between;font-size:14px;font-weight:800}
 .mission .up{color:#3dffb4;font-weight:900;margin-left:4px}
 
-/* XP bar (start + game-over screens) */
+/* XP bar (start + game-over screens): gold fill in a dark glass track */
 .xpwrap{width:min(320px,80vw)}
-.xpbar{height:10px;background:#00000030;border-radius:6px;overflow:hidden}
+.xpbar{height:10px;background:#00000066;border-radius:6px;overflow:hidden;box-shadow:inset 0 0 0 1px #f2c75c40}
 .xpbar>i{display:block;height:100%;width:0%;border-radius:6px;
-  background:linear-gradient(90deg,#ffe86b,#ff9f1c);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  background:linear-gradient(90deg,#c9861a,#ffd76a 70%,#fff3c4);box-shadow:0 0 10px #ffc94a99;
+  transition:width .5s cubic-bezier(.2,.8,.2,1)}
 .xplabel{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-top:4px}
 
 /* Ghost bar: last run vs best */
-.ghost{position:relative;width:min(320px,80vw);height:14px;background:#00000030;border-radius:7px}
-.ghost>i.you{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:#ffd23f}
-.ghost>i.mark{position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff;border-radius:2px}
+.ghost{position:relative;width:min(320px,80vw);height:14px;background:#00000066;border-radius:7px;box-shadow:inset 0 0 0 1px #f2c75c40}
+.ghost>i.you{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,#c9861a,#ffd76a);box-shadow:0 0 10px #ffc94a88}
+.ghost>i.mark{position:absolute;top:-3px;bottom:-3px;width:3px;background:#22e6ff;border-radius:2px;box-shadow:0 0 8px #22e6ff}
 .ghost>span{position:absolute;right:6px;top:-18px;font-size:11px;color:var(--dim)}
 
-/* Missions */
+/* Missions: framed as challenges (glass rows, gold accent, glow when done) */
 .missions{display:flex;flex-direction:column;gap:6px;width:min(340px,86vw)}
-.mission{display:flex;align-items:center;gap:10px;background:#ffffff26;border-radius:12px;
-  padding:9px 12px;font-size:13px;text-align:left}
+.mission{display:flex;align-items:center;gap:10px;background:var(--marblebg);border:1px solid #f2c75c55;
+  border-left:3px solid var(--gold);border-radius:12px;padding:9px 12px;font-size:13px;text-align:left;
+  box-shadow:inset 0 1px 0 #ffffff14}
 .mission .mprog{margin-left:auto;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
-.mission.done{background:#ffd23f55}
-.mission.done .mprog{color:var(--accent)}
+.mission.done{background:linear-gradient(90deg,#ffcf4a40,#ffcf4a12);border-color:#ffcf4a99;box-shadow:0 0 14px #ffcf4a40}
+.mission.done .mprog{color:var(--gold)}
 
-/* Unlocks browser */
+/* Shop: gold-framed tiles that glow like display cases */
 #unlocks .tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:94vw}
-#unlocks .tabs button{padding:10px 14px;min-height:44px;min-width:0;font-size:14px}
-#unlocks .tabs button.on{background:#ffd23f;color:#5a2a00}
+#unlocks .tabs button{padding:10px 14px;min-height:44px;min-width:0;font-size:14px;background:var(--marblebg);
+  border:1px solid #f2c75c66}
+#unlocks .tabs button.on{background:linear-gradient(180deg,#ffe48a,#e0a12a);color:#3a2200;border-color:#fff3c4;
+  box-shadow:0 0 16px #ffc94a77}
+.shopstats{padding:8px 16px}
 .grid{display:grid;grid-template-columns:repeat(4,64px);gap:10px;max-height:44vh;
-  overflow-y:auto;padding:6px;touch-action:pan-y}
-.cell{width:64px;height:64px;border-radius:14px;border:2px solid #ffffff55;position:relative;
-  display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff}
-.cell.eq{border-color:#fff;box-shadow:0 0 0 3px #ffd23f,0 0 16px #ffd23faa}
+  overflow-y:auto;padding:8px;touch-action:pan-y}
+.cell{width:64px;height:64px;border-radius:12px;border:2px solid transparent;position:relative;padding:0;min-width:0;min-height:0;
+  background:radial-gradient(circle at 50% 38%,#2a1f5a99,#0000 70%) padding-box,linear-gradient(#050716a0,#050716c8) padding-box,var(--marble) center/160px padding-box,var(--goldframe) border-box;
+  display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;
+  box-shadow:inset 0 0 0 2px #00000059,inset 0 8px 14px #ffffff26,0 6px 14px #0008}
+.cell.eq{border-color:#fff3c4;box-shadow:0 0 0 2px #ffcf4a,0 0 18px #ffcf4acc,inset 0 8px 14px #ffffff33}
 .cell.lock{opacity:.42}
+.cell img.gem{width:58px;height:58px;pointer-events:none}
+.cell .ico{width:30px;height:30px}
+.cell .cost .ico{width:10px;height:10px;vertical-align:-1px;filter:none}
 .cell .cost{position:absolute;bottom:3px;left:0;right:0;font-size:9px;color:#fff;text-shadow:0 1px 2px #000}
-.cell .badge{position:absolute;top:-6px;right:-6px;background:var(--accent2);color:#fff;
-  font-size:8px;font-weight:900;padding:2px 5px;border-radius:8px;letter-spacing:.05em;
+.cell .badge{position:absolute;top:-6px;right:-6px;background:var(--magenta);color:#fff;
+  font-size:8px;font-weight:900;padding:2px 5px;border-radius:8px;letter-spacing:.05em;box-shadow:0 0 10px #ff2bd6;
   animation:pulseBtn 1.2s infinite}
-.cell.arm{border-color:#ffc94d;box-shadow:0 0 14px #ffc94daa;animation:pulseBtn .7s infinite}
+.cell.arm{border-color:#ffcf4a;box-shadow:0 0 16px #ffcf4acc;animation:pulseBtn .7s infinite}
 .packrow{display:flex;align-items:center;justify-content:space-between;gap:10px;
   width:100%;min-height:54px;padding:10px 16px;font-size:14px;text-align:left;
-  background:#ffffff26;border-radius:12px}
-.packrow b{text-align:right;color:#ffe86b;font-size:13px;line-height:1.25}
+  background:var(--filigree),var(--marblebg);border:1px solid var(--goldline);border-radius:12px}
+.packrow b{text-align:right;color:var(--gold);font-size:13px;line-height:1.25}
 .packrow small{color:var(--dim);font-weight:400}
-#shop-dot{color:var(--accent2);font-size:22px;line-height:0;vertical-align:middle;margin-left:4px}
+#shop-dot{color:var(--magenta);font-size:22px;line-height:0;vertical-align:middle;margin-left:4px;text-shadow:0 0 8px #ff2bd6}
+
+/* LOOKS picker: painted orbs in a gold-framed grid, worlds as a swipe row of portrait cards */
+.lkhead{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:-6px}
+.lkgrid{display:grid;grid-template-columns:repeat(4,72px);gap:8px;padding:4px}
+.lkrow{display:flex;gap:8px;overflow-x:auto;max-width:94vw;padding:4px 4px 8px;touch-action:pan-x;overscroll-behavior:contain;scroll-snap-type:x proximity}
+.lk{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;
+  min-width:0;min-height:0;padding:4px 2px;border-radius:12px;border:2px solid transparent;color:#fff;font-size:9.5px;font-weight:700;line-height:1.1;
+  background:radial-gradient(circle at 50% 38%,#2a1f5a99,#0000 70%) padding-box,linear-gradient(#050716a0,#050716c8) padding-box,var(--goldframe) border-box;
+  box-shadow:inset 0 8px 14px #ffffff1a,0 6px 14px #0008}
+.lkgrid .lk{width:72px;height:84px}
+.lkgrid .lk img,.lkgrid .lk i{width:54px;height:54px;flex:none;pointer-events:none}
+.lkrow .lk{flex:none;width:76px;height:150px;scroll-snap-align:start}
+.lkrow .lk img,.lkrow .lk i{width:68px;height:121px;border-radius:8px;object-fit:cover;flex:none;pointer-events:none}
+.lk i{display:block;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--accent) 35%,#0b1033 100%)}
+.lkrow .lk i{background:linear-gradient(180deg,#1c1f63,#2b2a7c 55%,#4a2a78)}
+.lk span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk.on{border-color:#fff3c4;box-shadow:0 0 0 2px #ffcf4a,0 0 18px #ffcf4acc,inset 0 8px 14px #ffffff33;overflow:hidden}
+.lk.on::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:10px;
+  background:linear-gradient(115deg,#0000 35%,#fff6d0aa 48%,#ffd76a66 52%,#0000 65%) no-repeat;background-size:250% 100%;
+  animation:lkGlint 2.4s ease-in-out infinite}
+@keyframes lkGlint{0%{background-position:130% 0}55%,100%{background-position:-30% 0}}
+@media (prefers-reduced-motion:reduce){.lk.on::after{animation:none;display:none}}
+
+/* 5x5 grids, locks, daily gift */
+.lkhead b{color:#fff;font-weight:800;margin-left:6px}
+.lkgrid{grid-template-columns:repeat(5,64px);gap:6px}
+.lkgrid .lk{width:64px;height:78px}
+.lkgrid .lk img,.lkgrid .lk i{width:48px;height:48px}
+.lk i.wsw,.lk img.wsw{border-radius:10px;box-shadow:inset 0 0 0 1px #ffffff55;object-fit:cover}
+.lk.lock img,.lk.lock i{opacity:.38;filter:grayscale(.5)}
+.lk.lock span{color:#cfd3ff}
+.lk .lkbar{position:absolute;left:8px;right:8px;bottom:3px;margin:0}
+.lkbar{display:block;height:4px;border-radius:3px;background:#ffffff26;overflow:hidden}
+.lkbar u{display:block;height:100%;background:linear-gradient(90deg,#ffd76a,#ff7bd8);border-radius:3px;width:0;text-decoration:none}
+.lk .lkl{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;font-style:normal;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;white-space:nowrap}
+.lkinfo{max-width:94vw;min-height:46px;padding:8px 12px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center}
+.nextun{max-width:92vw;padding:8px 14px;font-size:14px;font-weight:700;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
+.giftbtn{position:relative}
+#gift-dot{color:#ff5ce0;margin-left:4px;animation:giftPulse 1.2s ease-in-out infinite}
+@keyframes giftPulse{50%{opacity:.35}}
+.giftcal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;width:min(92vw,380px)}
+.gcell{border-radius:10px;padding:6px 2px;text-align:center;font-size:10px;font-weight:800;line-height:1.25;color:#fff;border:2px solid transparent;
+  background:linear-gradient(#050716a0,#050716c8) padding-box,var(--goldframe) border-box}
+.gcell.now{box-shadow:0 0 0 2px #ffcf4a,0 0 14px #ffcf4acc}
+.gcell.done{opacity:.55}
+.gcell .ico{width:20px;height:20px;display:block;margin:2px auto}
+.giftbox{animation:giftPulse 2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#gift-dot,.giftbox{animation:none}}
 
 /* Toast banners (level-up, unlock, streak, milestone) */
 #toasts{position:absolute;top:calc(var(--sat) + 112px);   /* below the in-game score + combo */
   left:0;right:0;z-index:30;
   display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 .toast{
-  background:var(--panel);border:1px solid #ffffff2a;border-radius:14px;
+  background:var(--marblebg);border:1px solid var(--goldline);border-radius:14px;
   padding:10px 20px;font-weight:800;font-size:16px;
   animation:toastIn .35s cubic-bezier(.2,1.4,.4,1), toastOut .4s ease-in 2.6s forwards;
-  box-shadow:0 8px 30px #00000088;
+  box-shadow:0 0 18px #ffc94a33,0 8px 30px #000a;
 }
-.toast.big{font-size:20px;padding:14px 26px}
+.toast.big{font-size:20px;padding:14px 26px;color:#fff3c4;text-shadow:0 0 12px #ffc94a}
 @keyframes toastIn{from{transform:translateY(-30px) scale(.8);opacity:0}}
 @keyframes toastOut{to{transform:translateY(-16px);opacity:0}}
 
@@ -173,37 +302,39 @@ button:disabled{opacity:.35; animation:none}
 #lvlfx{position:absolute;inset:0;z-index:25;pointer-events:none;display:none;
   align-items:center;justify-content:center}
 #lvlfx.on{display:flex;animation:lvlFlash .9s ease-out}
-#lvlfx .num{font-size:clamp(70px,26vw,150px);font-weight:900;color:#fff;
-  text-shadow:0 6px 0 var(--deep),0 0 40px #ffd23f;
+#lvlfx .num{font-size:clamp(70px,26vw,150px);font-weight:900;
+  background:var(--goldtext);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 5px 0 #3a2200) drop-shadow(0 0 30px #ffc94a);
   animation:lvlRise 1.1s cubic-bezier(.2,.9,.3,1) forwards}
-@keyframes lvlFlash{0%{background:#ffd23f66}100%{background:transparent}}
+@keyframes lvlFlash{0%{background:radial-gradient(circle,#ffcf4a55,#ff2bd61a 60%,#0000)}100%{background:transparent}}
 @keyframes lvlRise{0%{transform:translateY(50px) scale(.5);opacity:0}
   30%{opacity:1}100%{transform:translateY(-40px) scale(1.15);opacity:0}}
 
-/* In-game pause button */
+/* In-game pause button: small glass disc */
 #btn-pause{position:absolute;top:calc(var(--sat) + 10px);right:12px;z-index:5;
   width:46px;height:46px;min-width:46px;min-height:46px;padding:0;border-radius:50%;
-  background:#ffffff33;font-size:18px;display:none;box-shadow:0 4px 0 #00000026}
+  background:#0b103399;border:1px solid var(--goldline);font-size:16px;display:none;
+  box-shadow:inset 0 1px 0 #ffffff26,0 0 12px #22e6ff33}
 
 /* Optional email invite (web build only). A small sheet over the bottom of
    the game-over screen, shown after a new best or a LEGENDARY run. It never
    blocks the retry button and closes by itself when a new run starts. */
 #crew{position:absolute;left:50%;bottom:calc(var(--sab) + var(--banner-h) + 12px);z-index:12;
   width:min(380px,calc(100vw - 24px));transform:translateX(-50%);
-  background:#1d0f5e;border:1px solid #ffffff33;border-radius:18px;padding:14px 14px 12px;
-  box-shadow:0 14px 40px #00000080;text-align:left;
+  background:linear-gradient(180deg,#141a4af2,#0a0e30f2);border:1px solid var(--goldline);border-radius:18px;padding:14px 14px 12px;
+  box-shadow:0 14px 40px #000a;text-align:left;
   touch-action:manipulation;user-select:text;-webkit-user-select:text;
   animation:crewIn .38s cubic-bezier(.2,1.2,.4,1)}
 @keyframes crewIn{from{transform:translate(-50%,40px);opacity:0}}
-#crew h3{font-size:16px;font-weight:900;line-height:1.25;color:#ffe86b;padding-right:30px}
+#crew h3{font-size:16px;font-weight:900;line-height:1.25;color:var(--gold);padding-right:30px}
 #crew p{font-size:13px;color:var(--dim);margin:4px 0 10px;line-height:1.35}
 #crew form{display:flex;gap:8px}
 #crew input[type=email]{flex:1;min-width:0;height:46px;border-radius:12px;border:2px solid #ffffff40;
   background:#ffffff1a;color:#fff;font:inherit;font-size:16px;padding:0 12px;outline:none}
-#crew input[type=email]:focus{border-color:#ffe86b}
+#crew input[type=email]:focus{border-color:var(--gold)}
 #crew input::placeholder{color:#ffffff80}
 #crew button.go{min-height:46px;padding:0 16px;font-size:15px;border-radius:12px;
-  background:linear-gradient(180deg,#ffe86b,#ffb01f);color:#5a2a00;box-shadow:0 4px 0 #c96a00;white-space:nowrap}
+  background:linear-gradient(180deg,#ffe48a,#e0a12a);color:#3a2200;box-shadow:0 0 12px #ffc94a66;white-space:nowrap}
 #crew .x{position:absolute;top:6px;right:6px;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;
   background:transparent;font-size:20px;color:#ffffffb0;border-radius:50%}
 #crew .fine{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;font-size:11px;color:#ffffffa0}
@@ -220,10 +351,16 @@ button:disabled{opacity:.35; animation:none}
   .screen{--gap:7px;padding-top:calc(var(--sat) + 10px);padding-bottom:calc(var(--sab) + var(--banner-h) + 10px)}
   #over{--gap:6px}
   h1.logo{font-size:clamp(28px,6vh,48px)}
-  .tag{margin-top:-3px;font-size:13px}
+  .crest{width:auto;aspect-ratio:auto;padding:0}   /* short screens: the shield gives way, the gold title stays */
+  .crest-bg{display:none}
+  .crest h1.logo{font-size:clamp(28px,6vh,48px);max-width:none}
+  .tag{margin-top:-3px;font-size:11px}
   .statline{font-size:13px}
+  .stat{padding:5px 4px 6px}
+  .stat b{font-size:17px}
+  .xpcard{padding:6px 10px 7px}
   button{min-height:48px;padding:10px 16px;font-size:15px}
-  button.primary{font-size:19px;padding:12px 40px}
+  button.primary{font-size:21px;padding:10px 42px}
   .row{gap:8px}
   #over .row button{flex:1 1 0;min-width:0;max-width:150px;padding:8px 6px;font-size:14px}
   .bigscore{font-size:clamp(36px,9vh,64px)}
@@ -232,6 +369,15 @@ button:disabled{opacity:.35; animation:none}
   .missions{gap:5px}
   .carry{padding:8px 10px;gap:6px}
 }
+@media (prefers-reduced-motion:reduce){
+  .crest,h1.logo,button.primary::after,.flame,.headline,.newbest,.cell .badge{animation:none}
+}
+
+/* gold inline-SVG icons (sprite #icons) */
+.ico{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;flex:none;filter:drop-shadow(0 0 3px #ffc94a59)}
+#btn-sound .ico{width:1.5em;height:1.5em}
+.stat small .ico{width:1.2em;height:1.2em;margin-right:3px}
+.flame .ico{width:.95em;height:.95em}
 
 /* small util */
 .hidden{display:none !important}
@@ -239,6 +385,7 @@ button:disabled{opacity:.35; animation:none}
 </style>
 </head>
 <body>
+<svg id="icons" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d0"/><stop offset=".38" stop-color="#ffd76a"/><stop offset=".62" stop-color="#e0a12a"/><stop offset="1" stop-color="#9a6214"/></linearGradient></defs><symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="#7a4a10" stroke-width="1.1"/><path d="M12 7.6l1.3 2.9 3.1.3-2.4 2 .8 3.1L12 14.2l-2.8 1.7.8-3.1-2.4-2 3.1-.3z" fill="#fff3c4" stroke="#7a4a10" stroke-width=".5"/></symbol><symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="17" rx="7" ry="3" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="9" cy="14" rx="7" ry="3" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="9" cy="11" rx="7" ry="3" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="17" cy="9" r="5.5" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="17" cy="9" r="3.4" fill="none" stroke="#7a4a10" stroke-width=".9"/></symbol><symbol id="i-cart" viewBox="0 0 24 24"><path d="M2.5 4h3l2.2 10.5h10.6L21 7H7" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.8" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="17" cy="19" r="1.8" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="5" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.9" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 2l1.8 5.7L17.5 9.5l-5.7 1.8L10 17l-1.8-5.7L2.5 9.5l5.7-1.8z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 010 7M18.3 6a8.5 8.5 0 010 12" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M15.5 9l5 6M20.5 9l-5 6" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/><ellipse cx="6.5" cy="17.5" rx="3" ry="2.4" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="17.5" cy="15.5" rx="3" ry="2.4" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M12 6l4.5 1.7v3.8c0 3-2 5.3-4.5 6.3" fill="none" stroke="#fff3c4" stroke-width="1.1" opacity=".8"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-25 12 12)" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><circle cx="12" cy="12" r="4.6" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="19.2" cy="7.6" r="1.6" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5c1 3.6 5.5 5.6 5.5 11a5.5 5.5 0 01-11 0c0-2.4 1.2-4 2.4-5.2.2 1.7.9 2.8 2 3.3-.6-3.3.2-6.4 1.1-9.1z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M12 13.2c1.3 1.1 2.3 2.2 2.3 3.6a2.3 2.3 0 01-4.6 0c0-1.3.9-2.4 2.3-3.6z" fill="#fff3c4"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="1.2" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><rect x="2.5" y="6.5" width="19" height="4" rx="1" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M12 6.5v14M12 6.5C10 2.5 6 3 7 5.6 7.6 6.6 12 6.5 12 6.5zm0 0c2-4 6-3.5 5-.9-.6 1-5 .9-5 .9z" fill="none" stroke="#7a4a10" stroke-width="1.3"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></symbol><symbol id="i-noads" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 5.8l12.4 12.4" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 102.2-5.3" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.7 2.8v4.1h4.1" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5l13 7.5-13 7.5z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3.5h10v5a5 5 0 01-10 0z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M7 5H3.5c0 3 1.5 5 4 5.2M17 5h3.5c0 3-1.5 5-4 5.2" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.5 13h3v3.5h-3zM7.5 20.5c0-2 2-3.5 4.5-3.5s4.5 1.5 4.5 3.5z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol></svg>
 <canvas id="game"></canvas>
 <div id="probe-top"></div><div id="probe-bottom"></div>
 <button id="btn-pause">II</button>
@@ -247,23 +394,30 @@ button:disabled{opacity:.35; animation:none}
 
 <!-- ── START SCREEN ─────────────────────────────────────────────────── -->
 <div class="screen" id="start">
-  <h1 class="logo">ORBIT RUSH</h1>
+  <div class="crest"><svg class="crest-bg" viewBox="0 0 300 172" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d0"/><stop offset=".3" stop-color="#e0a12a"/><stop offset=".55" stop-color="#7a4a10"/><stop offset=".8" stop-color="#ffd76a"/><stop offset="1" stop-color="#8a5a14"/></linearGradient><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1238"/><stop offset="1" stop-color="#05060f"/></linearGradient></defs><path d="M14 8H286L272 42Q266 92 232 114L150 166 68 114Q34 92 28 42Z" fill="url(#cf)" stroke="url(#cg)" stroke-width="6"/><path d="M30 18H270L260 44Q255 86 226 105L150 153 74 105Q45 86 40 44Z" fill="none" stroke="#f2c75c" stroke-opacity=".55" stroke-width="1.4"/><path d="M118 146q32 -26 64 0" fill="none" stroke="url(#cg)" stroke-width="3"/><path d="M178 132l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z" fill="url(#cg)"/></svg><h1 class="logo" data-i18n="title">ORBIT RUSH</h1></div>
   <div class="tag" data-i18n="tagline">tap to release · land in the next ring</div>
-  <div class="statline"><span data-i18n="best">BEST</span> <b id="s-best">0</b> · <span data-i18n="streak">STREAK</span> <b id="s-streak">0</b>🔥 · <b id="s-rebirth"></b></div>
-  <div class="statline">🪙 <b id="s-coins">0</b> <span data-i18n="coins">coins</span></div>
-  <div class="xpwrap">
-    <div class="xplabel"><span><span data-i18n="lvl">LVL</span> <b id="s-level">1</b></span><span id="s-xptext">0 / 100 XP</span></div>
+  <div class="statcards">
+    <div class="glass stat"><small><svg class="ico" aria-hidden="true"><use href="#i-trophy"/></svg><span data-i18n="best">BEST</span></small><b id="s-best">0</b></div>
+    <div class="glass stat streak"><small data-i18n="streak">STREAK</small><b><span id="s-streak">0</span><i class="flame"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg></i></b></div>
+    <div class="glass stat"><small data-i18n="coins">coins</small><b><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg> <span id="s-coins">0</span></b></div>
+  </div>
+  <div class="glass xpcard">
+    <div class="xplabel"><span><span data-i18n="lvl">LVL</span> <b id="s-level">1</b> · <span id="s-rebirth"></span></span><span id="s-xptext">0 / 100 XP</span></div>
     <div class="xpbar"><i id="s-xpfill"></i></div>
   </div>
   <button class="primary" id="btn-play" data-i18n="play">PLAY</button>
   <div class="row">
-    <button class="ghostbtn" id="btn-unlocks">🛒 <span data-i18n="shop">Shop</span><span id="shop-dot" class="hidden">•</span></button>
-    <button class="ghostbtn" id="btn-sound">🔊</button>
-    <button class="ghostbtn" id="btn-music">🎵 ON</button>
-    <button class="ghostbtn" id="btn-fx">✨ FX: HI</button>
+    <button class="ghostbtn" id="btn-unlocks"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg> <span data-i18n="shop">Shop</span><span id="shop-dot" class="hidden">•</span></button>
+    <button class="ghostbtn" id="btn-sound" aria-label="Sound"><svg class="ico" aria-hidden="true"><use href="#i-sound"/></svg></button>
+    <button class="ghostbtn" id="btn-music"><svg class="ico" aria-hidden="true"><use href="#i-music"/></svg> ON</button>
+    <button class="ghostbtn" id="btn-fx"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg> FX: HI</button>
   </div>
-  <button class="ghostbtn" id="btn-lang" style="min-height:44px;padding:8px 16px;font-size:14px">🌐 English</button>
-  <button class="ghostbtn hidden" id="btn-rebirth">🌀 REBIRTH — permanent XP boost</button>
+  <div class="row">
+    <button class="ghostbtn" id="btn-looks" style="min-height:44px;padding:8px 8px;font-size:12px"><svg class="ico" aria-hidden="true"><use href="#i-star"/></svg> <span data-i18n="looks">Looks</span></button>
+    <button class="ghostbtn giftbtn" id="btn-gift" style="min-height:44px;padding:8px 10px;font-size:13px" aria-label="Daily gift"><svg class="ico" aria-hidden="true"><use href="#i-gift"/></svg><span id="gift-dot" class="hidden">•</span></button>
+    <button class="ghostbtn" id="btn-lang" style="min-height:44px;padding:8px 8px;font-size:12px"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg> English</button>
+  </div>
+  <button class="ghostbtn hidden" id="btn-rebirth"><svg class="ico" aria-hidden="true"><use href="#i-orbit"/></svg> REBIRTH — permanent XP boost</button>
   <div class="missions fit" id="s-missions"></div>
   <button class="ghostbtn hidden" id="btn-privacy" style="min-height:40px;padding:8px 14px;font-size:12px;font-weight:400" data-i18n="privacy">Privacy &amp; ad options</button>
 </div>
@@ -275,14 +429,15 @@ button:disabled{opacity:.35; animation:none}
   <div class="ghost"><span><span data-i18n="best_lower">best</span> <b id="o-bestn">0</b></span><i class="you" id="o-you"></i><i class="mark" id="o-mark"></i></div>
   <div class="statline" id="o-miss"></div>
   <div class="row">
-    <button class="ad" id="btn-continue">▶ <span data-i18n="cont">CONTINUE</span><br><small data-i18n="watch_ad_once">watch ad · once</small></button>
-    <button class="ad" id="btn-coinrevive">▶ <span data-i18n="cont">CONTINUE</span><br><small>🪙 <span id="o-revcost">60</span></small></button>
+    <button class="ad" id="btn-continue"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg> <span data-i18n="cont">CONTINUE</span><br><small data-i18n="watch_ad_once">watch ad · once</small></button>
+    <button class="ad" id="btn-coinrevive"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg> <span data-i18n="cont">CONTINUE</span><br><small><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg> <span id="o-revcost">60</span></small></button>
     <button class="ad" id="btn-doublexp"><span data-i18n="double_xp">2× XP</span><br><small data-i18n="watch_ad">watch ad</small></button>
   </div>
   <button class="primary" id="btn-retry" data-i18n="play_again">TAP TO PLAY AGAIN</button>
+  <div class="nextun glass hidden" id="o-next"><span id="o-next-t"></span><div class="lkbar"><u id="o-next-bar"></u></div></div>
   <!-- progress that carries over: a loss still moves you forward -->
-  <div class="carry fit">
-    <div class="carryrow"><span id="o-xp"></span><span id="o-coins"></span></div>
+  <div class="carry glass fit">
+    <div class="carryrow"><span id="o-xp"></span><span><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg> <span id="o-coins"></span></span></div>
     <div class="xpwrap" style="width:100%">
       <div class="xplabel"><span><span data-i18n="lvl">LVL</span> <b id="o-level">1</b></span><span id="o-xptext"></span></div>
       <div class="xpbar"><i id="o-xpfill"></i></div>
@@ -294,7 +449,7 @@ button:disabled{opacity:.35; animation:none}
 
 <!-- ── OPTIONAL EMAIL INVITE (web only, see Crew below) ────────────── -->
 <div id="crew" class="hidden" role="dialog" aria-labelledby="crew-h">
-  <button class="x" id="crew-x" type="button" aria-label="Close">✕</button>
+  <button class="x" id="crew-x" type="button" aria-label="Close"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
   <h3 id="crew-h"></h3>
   <p id="crew-p"></p>
   <form id="crew-form" novalidate>
@@ -316,17 +471,38 @@ button:disabled{opacity:.35; animation:none}
   </div>
 </div>
 
+<!-- ── LOOKS SCREEN (painted orbs and worlds; all free for now) ─────── -->
+<div class="screen hidden" id="looks">
+  <h1 class="logo" style="font-size:30px" data-i18n="looks_title">LOOKS</h1>
+  <div class="lkhead"><span data-i18n="looks_orbs">Orbs</span> <b id="lk-n1"></b></div>
+  <div class="lkgrid" id="lk-skins" role="group"></div>
+  <div class="lkhead"><span data-i18n="looks_worlds">Worlds</span> <b id="lk-n2"></b></div>
+  <div class="lkgrid" id="lk-worlds" role="group"></div>
+  <div class="lkinfo glass" id="lk-info" role="status" aria-live="polite"><span id="lk-info-t" data-i18n="looks_help">Tap an orb or a world to use it.</span> <button class="ad hidden" id="lk-buy" style="min-height:40px;padding:6px 14px;font-size:14px"></button></div>
+  <button class="ghostbtn" id="btn-lk-back" data-i18n="back">Back</button>
+</div>
+
+<!-- ── DAILY GIFT SCREEN ───────────────────────────────────────────── -->
+<div class="screen hidden" id="gift">
+  <h1 class="logo" style="font-size:30px" data-i18n="gift_title">DAILY GIFT</h1>
+  <div class="giftbox" id="g-box" aria-hidden="true"><svg class="ico" style="width:84px;height:84px"><use href="#i-gift"/></svg></div>
+  <div class="giftcal" id="g-cal" role="list"></div>
+  <div class="statline" id="g-msg"></div>
+  <button class="primary" id="btn-gift-open" data-i18n="gift_open">OPEN GIFT</button>
+  <button class="ghostbtn" id="btn-gift-back" data-i18n="back">Back</button>
+</div>
+
 <!-- ── SHOP SCREEN ──────────────────────────────────────────────────── -->
 <div class="screen hidden" id="unlocks">
   <h1 class="logo" style="font-size:30px" data-i18n="shop_title">SHOP</h1>
-  <div class="statline">🪙 <b id="u-coins">0</b> · <span data-i18n="lifetime_xp">lifetime XP</span> <b id="u-xp">0</b></div>
+  <div class="statline glass shopstats"><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg> <b id="u-coins">0</b> · <span data-i18n="lifetime_xp">lifetime XP</span> <b id="u-xp">0</b></div>
   <div class="tabs">
     <button data-tab="trail" class="on" data-i18n="tab_colors">Colors</button>
     <button data-tab="skin" data-i18n="tab_skins">Skins</button>
     <button data-tab="bg" data-i18n="tab_worlds">Worlds</button>
     <button data-tab="sound" data-i18n="tab_sound">Sound</button>
     <button data-tab="fx" data-i18n="tab_fx">FX</button>
-    <button data-tab="coins">🪙+</button>
+    <button data-tab="coins" aria-label="Coins"><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg>+</button>
   </div>
   <div class="grid" id="u-grid"></div>
   <div class="dimtxt" data-i18n="shop_help">XP unlocks a tier · coins buy it. Tap an owned item to equip (sound &amp; FX preview on tap). New styles generate forever.</div>
@@ -507,8 +683,112 @@ const CONFIG = {
   IAP_GRANTED_MAX: 200,         // purchase tokens remembered in the save (S.iapGranted) so a coin pack is never paid twice
 
   /* ── PERFORMANCE / FX ─────────────────────────────────────────────── */
-  DPR_CAP: 2,                   // cap devicePixelRatio for cheap GPUs
-  PARTICLE_POOL: 160,           // fixed pool, zero per-frame allocation
+  DPR_CAP: 3,                   // cap devicePixelRatio (the LOOK_TIERS step it down on weak phones)
+  PARTICLE_POOL: 420,           // fixed pool, zero per-frame allocation
+
+  /* ── LOOK (premium presentation, 2026-12-18). Pure presentation: none
+        of these touch hits, scoring, odds or difficulty. ────────────── */
+  LOOK_TIERS: [                 // ETSAO-style steps: effect density + canvas pixel ratio
+    { density:1,    dpr:3   },  // full
+    { density:0.6,  dpr:2   },  // a phone that misses its frame budget steps down…
+    { density:0.35, dpr:1.5 },  // …to here at most (also drops ring inner glow, trail motes, text glow)
+  ],
+  LOOK_WINDOW: 30,              // frames per frame-time window (sampled during a run only)
+  LOOK_STEP_DOWN_AT: 1.3,       // window p90 over budget×this…
+  LOOK_STEP_DOWN_WINDOWS: 2,    // …this many windows in a row → one tier down
+  LOOK_STEP_UP_AT: 1.08,        // p90 under budget×this…
+  LOOK_STEP_UP_WINDOWS: 10,     // …this many windows in a row → one tier up
+  LOOK_IDLE_FPS: 30,            // menus with nothing moving: frame cap (saves battery and heat)
+  LOOK_IDLE_AFTER_MS: 1500,     // …once nothing has been touched for this long
+  LOOK_SPRITE_CACHE: 64,        // baked sprites kept per kind (glow, haze, ring glow, orb)
+  LOOK_BG_RES: 0.75,            // backdrop bake size vs the view (it's all soft light)
+  LOOK_FLARES: 8,               // pooled landing flares
+  LOOK_INTENSITY_RINGS: 40,     // rings in a run to reach full background heat
+  LOOK_MARBLE_TILE: 256,        // dark marble tile (baked once from noise; CSS panels + board floor)
+  LOOK_LENS_ALPHA: 0.42,        // soft glass inside the rings (was a dark 0.5: Eugene 22:25 "way too dark")
+  LOOK_FOG_ALPHA: 0.35,         // classic backdrop: horizon haze at the top in 3/4
+  LOOK_VIGNETTE_ALPHA: 0.45,    // classic backdrop: edge darkening
+  LOOK_FLOOR_ALPHA: 0.1,       // board floor marble strength (near edge; it fades to the far edge)
+  LOOK_FLOOR_TEXEL: 1.6,        // world units per marble texel on the floor
+  LOOK_STUDS: 8,                // gem and star studs on a ring's outer neon tube (half on the lowest tier)
+  /* Hero rings (Grok concept board 2026-12-18): three glowing layers drawn
+     around every ring; drawing only, the catch radius is still the ring's r. */
+  RING_GOLD_AT: 0.55,           // gold bulb band at r + ORBIT_GAP × this
+  RING_PINK_GAP: 5,             // outer neon tube at r + ORBIT_GAP + this
+  RING_PINK_W: 6,               // outer tube width (bloom adds around it)
+  RING_BLUE_W: 7,               // inner electric track width (a thinner twin line sits inside it)
+  RING_BULBS: 22,               // glowing bulbs along the gold band (half on the lowest tier)
+  RING_BULB_CHASE: 5,           // rad/s the bulbs' brightness chases around the band
+  RING_STUD_SIZE: 15,           // gem / star stud size on the outer tube
+  LOOK_TRAIL_LEN: 40,           // flight positions kept (dust and legacy effects)
+  LOOK_COMET_LEN: 150,          // comet streak drawn this far behind the flying orb (world units)
+  LOOK_COMET_SEGS: 10,          // …in this many tapering segments
+  LOOK_TRAIL_DUST: 3,           // sparkle dust motes the flying orb sheds per frame (blue, white, gold)
+  LOOK_FLARE_PERFECT: 1.7,      // PERFECT landing flare size × ring radius (+ per combo step below); smaller keeps the ring and orb readable
+  LOOK_FLARE_PER_COMBO: 0.12,
+  LOOK_BURST_SPARKS: 22,        // gold sparks in a PERFECT burst (+2 per combo step)
+  LOOK_BURST_SHARDS: 10,        // purple crystal shards in a PERFECT burst (+1 per combo step)
+  LOOK_STUD_SPIN: 0.12,         // rad/s the bezel studs and sheen turn
+  LOOK_BEZEL_GAP: 9,            // gold bezel sits this far outside the neon ring (the traffic-light groove)
+  LOOK_BEZEL_W: 14,             // bezel width (groove is 1/2 of it)
+  LOOK_SHIMMER_S: 0.9,          // gold shimmer sweep on big moments (new best, combo milestones)
+  LOOK_SHIMMER_EVERY: 5,        // …every this many combo
+  /* 3/4 camera: render-only projection (?view=top keeps the flat top-down).
+     World coordinates, flight, landing windows, traffic light and scoring
+     are untouched; only where things are drawn changes. */
+  VIEW_3D: true,                // default camera is the 3/4 view
+  VIEW_TILT_DEG: 40,            // board tilted back from straight down
+  VIEW_DIST: 1.6,               // camera distance from the pivot, × view height (smaller = stronger perspective)
+  VIEW_PIVOT_Y: 0.62,           // pivot = the orbited ring (Game.camTarget puts it at this fraction)
+  VIEW_SCREEN_Y: 0.66,          // …drawn at this fraction of the screen height
+  VIEW_ZOOM_MIN: 0.6,           // auto zoom floor (a far sideways jump on a narrow screen)
+  VIEW_RING_FRAC_MAX: 0.46,     // auto zoom ceiling: the biggest ring (outer tube) spans at most this fraction of the screen's short side…
+  VIEW_FIT_ASPECT: 0.62,        // …where a landscape screen's "short side" counts as this × its height
+  VIEW_FIT_MARGIN: 14,          // auto zoom: keep the field this far in from the screen sides (virtual units)
+  VIEW_FIT_PAD: 16,             // …and this much room round each ring's outer tube (orb, landing burst)
+  VIEW_FIT_HUD_TOP: 100,        // …nothing under the score HUD: this far below the safe area top
+  VIEW_FIT_HUD_BOTTOM: 70,      // …nor under the level badge at the bottom
+  VIEW_SWOOP_RATE: 5,           // camera ease toward the new ring after a jump (1/s)
+  VIEW_SWOOP_PULL: 0.07,        // the camera dollies back this much (fraction of zoom) mid-swoop, then settles in
+  VIEW_SWOOP_TIME: 0.55,        // seconds the dolly takes
+  VIEW_NEAR_MIN: 0.35,          // projection guard (never divide by ~0 far below the screen)
+  VIEW_FLOOR_STRIPS: 16,        // floor drawn as this many perspective strips
+  VIEW_ORB_LIFT: 14,            // orb floats this far above the board (world units) over its contact shadow
+  /* SUPER (Eugene's decision 2026-12-18, ADR 0008): a VISIBLE streak
+     reward. When a PERFECT lifts the combo to a trigger, a roll may start
+     SUPER: announced on screen, the next few releases home onto the ring
+     (they can't fail) and score ×SUPER_SCORE_MULT, with a counter of what's
+     left. Never hidden, never changes odds outside SUPER. */
+  SUPER_TRIGGER_COMBOS: [3, 5], // combo values that can start SUPER…
+  SUPER_CHANCE: [0.5, 0.8],     // …with this chance each (same order)
+  SUPER_COOLDOWN_S: 25,         // game seconds after a SUPER ends before another can start
+  SUPER_HITS_MIN: 3,            // SUPER lasts a random number of landings in MIN..MAX
+  SUPER_HITS_MAX: 8,
+  SUPER_SCORE_MULT: 2,          // points (and so coins) per SUPER landing ×this
+  SUPER_SPARKS: 40,             // gold burst when SUPER starts (pooled, scaled by the tier)
+  SUPER_FLASH_CALM: 0.3,        // flash strength under prefers-reduced-motion (else full)
+  SUPER_PITCH_STEP: 2,          // semitones each SUPER landing rises
+
+  /* LOOKS picker (2026-12-18): painted orb skins and world backdrops
+     (www/assets/). Presentation only: the orb's hit size never changes. */
+  ART_SKIN_SCALE: 3.0,          // painted orb drawn at DOT_R × this (radius); the glow grows with it
+  ART_SKIN_BAKE_PX: 128,        // painted orb baked once to a sprite this many px wide (crisp, no per-frame downscale)
+  ART_WORLD_FLOOR_ALPHA: 0.1,   // board marble over a painted world (lighter than LOOK_FLOOR_ALPHA)
+  /* LUX juice (Eugene 2026-12-18: premium casino feel = polished gold,
+     glitter, sparkle; no gambling items). Pooled particles, capped counts,
+     all off under prefers-reduced-motion. */
+  LUX_LAND_SPARKS: 10,          // gold glitter on a plain landing
+  LUX_PERFECT_SPARKS: 18,       // …on a PERFECT, plus per combo step…
+  LUX_PERFECT_SPARKS_PER_COMBO: 2,
+  LUX_SPARKS_MAX: 36,           // …capped here
+  LUX_LAND_FLASH: 0.3,          // soft warm flash on a landing (Game.fx.flash scale)
+  LUX_PERFECT_FLASH: 0.55,      // …on a PERFECT
+  LUX_TRAIL_GLITTER: 1,         // gold glitter motes per frame behind the flying orb
+  LUX_WORLD_MOTES: 22,          // drifting gold sparkle motes over a painted world
+  LUX_MOTE_DRIFT: 0.012,        // …screen heights per second they rise
+  LUX_WORLD_SPOT: 0.14,         // warm soft spot over the middle of a painted world
+  LUX_WORLD_GOLD: 0.26,         // warm gold glow at a painted world's edges (replaces the cold vignette)
+  LUX_GLINT_S: 2.8,             // a gold glint sweeps across the painted orb once every this many seconds
   SHAKE_MAX: 9,                 // px screen shake at full strength
   VIRTUAL_W: 480,               // design width; world scales to real width
   VIRTUAL_MIN_H: 720,           // min visible height (landscape/tablet fit)
@@ -532,6 +812,14 @@ const CONFIG = {
 
   SAVE_KEY: "orbitRush.save.v1",
   SAVE_BACKUP_KEY: "orbitRush.save.v1.bak", // raw copy of an unreadable save, kept before resetting (never overwritten)
+  /* 5x5 LOOKS: unlocks and the daily gift (fair and visible, ADR 0006). Level = the player's best level
+     (rebirth never takes a look away). Orbs [i] and worlds [i] follow the catalog order; Classic is free. */
+  LOOK_LVL_SKIN:  [2,3,5,6,8,9,11,13,15,17,19,22,25,28,31,34,38,42,46,50,55],
+  LOOK_LVL_WORLD: [0,3,4,6,7,9,10,12,14,16,18,21,23,26,29,32,36],   // 0 = always open (the default world)
+  LOOK_COIN_PER_LEVEL: 45,      // or buy a look outright: its level × this many coins
+  LOOK_STARTER_PEAK: 4,         // a save from before 5x5 starts here at least (a few starter looks)
+  GIFT_CAL: [{coins:120},{coins:180},{coins:150,look:1},{coins:260},{coins:340},{coins:200,look:1},{coins:600,look:1}], // 7-day calendar; it advances per gift claimed, a missed day never resets it
+  GIFT_LOOK_FALLBACK_COINS: 400,// a look day when everything is unlocked
 };
 /* ═══════════════ END CONFIG — code below, knobs above ═══════════════ */
 </script>
@@ -548,8 +836,12 @@ const CONFIG = {
    ═══════════════════════════════════════════════════════════════════════ */
 const STR={
 en:{
+  /* 5x5 looks + daily gift (2026-12-18) */
+  look_new:"New look unlocked: {name}",look_how:"{name}: reach level {lvl} ({n} to go), or buy it for {c} coins.",look_buy:"Buy · {c}",gift_title:"Daily gift",gift_open:"OPEN GIFT",gift_ready:"Your gift is ready!",gift_wait:"Come back tomorrow for the next gift.",gift_day:"Day {n}",gift_look_short:"Look",gift_got_coins:"+{n} coins!",over_next:"{n} more levels to {name}",over_next_1:"1 more level to {name}",look_world_electric_violet:"Electric Violet",look_world_sunset_gold:"Magenta Gold",look_world_royal_blush:"Royal Blush",look_world_sapphire_gold:"Sapphire Gold",look_world_indigo_cyan:"Indigo Cyan",look_world_rose_gold_violet:"Rose Gold Violet",look_world_amber_deep:"Deep Amber",look_world_teal_purple:"Teal Purple",look_world_plum_gold:"Plum Gold",look_world_ultra_pink:"Ultra Pink",look_world_midnight_glitter:"Midnight Glitter",look_world_amethyst_silver:"Amethyst Silver",look_world_cobalt_magenta:"Cobalt Magenta",look_world_aurora_emerald:"Aurora Emerald",look_world_purple_sunset:"Purple Sunset",look_world_navy_pink:"Navy Pink",look_world_lavender_gold:"Lavender Gold",look_world_blue_lilac:"Blue Lilac",look_world_galaxy_gold:"Galaxy Gold",look_world_neon_sunrise:"Neon Sunrise",look_world_electric_lime:"Electric Lime",look_world_candy_violet:"Candy Violet",look_world_solar_flare:"Solar Flare",look_world_ice_fire:"Ice Fire",look_skin_rose_pearl:"Rose Pearl",
+  /* LOOKS picker (2026-12-18) */
+  looks:"Looks", looks_title:"LOOKS", looks_orbs:"Orbs", looks_worlds:"Worlds", looks_default:"Classic", looks_help:"Tap an orb or a world to use it.", look_skin_ruby_fire:"Ruby Fire", look_skin_amethyst_crystal:"Amethyst Crystal", look_skin_rose_gold_filigree:"Rose Gold Filigree", look_skin_jade_gold_veins:"Jade Gold Veins", look_skin_tiger_eye:"Tiger Eye", look_skin_obsidian_gold:"Obsidian Gold", look_skin_aurora:"Aurora", look_skin_comet_ice:"Comet Ice", look_skin_lava_magma:"Lava Magma", look_skin_sunstone:"Sunstone", look_skin_frozen_snowflake:"Frozen Snowflake", look_skin_deep_sea:"Deep Sea", look_skin_starfield:"Starfield", look_skin_copper_clockwork:"Copper Clockwork", look_skin_platinum_diamond:"Platinum Diamond", look_skin_pearl_moonlight:"Pearl Moonlight", look_skin_opal_shimmer:"Opal Shimmer", look_skin_black_hole:"Black Hole", look_skin_galaxy_spiral:"Galaxy Spiral", look_skin_electric_storm:"Electric Storm", look_skin_cherry_blossom:"Cherry Blossom", look_skin_toxic_neon:"Toxic Neon", look_skin_prism_rainbow:"Prism Rainbow", look_world_emerald_aurora:"Emerald Aurora", look_world_golden_core:"Golden Core", look_world_teal_stars:"Teal Stars", look_world_twin_moons:"Twin Moons", look_world_crystal_cave:"Crystal Cave", look_world_desert_dunes:"Desert Dunes", look_world_violet_magenta_gold:"Violet Gold", look_world_purple_orange_sunset:"Purple Sunset", look_world_royal_purple_pink:"Royal Pink", look_world_violet_rose_gold:"Violet Rose Gold", look_world_electric_blue_violet:"Electric Blue", look_world_purple_teal:"Purple Teal", look_world_galaxy_violet_gold:"Golden Galaxy", look_world_violet_emerald:"Violet Emerald", look_world_magenta_gold:"Magenta Gold", look_world_deep_blue_amber:"Deep Amber", look_world_plum_gold_dust:"Plum Gold Dust", look_world_ultraviolet_pink:"Ultraviolet Pink", look_world_blue_lilac_starburst:"Lilac Starburst", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · {n} left", super_end:"BRILLIANT!",
   tagline:"tap to release · land in the next ring", best:"BEST", best_lower:"best", streak:"STREAK", coins:"coins", lvl:"LVL",
-  play:"PLAY", shop:"Shop", fx_hi:"✨ FX: HI", fx_lo:"✨ FX: LO", music_on:"🎵 ON", music_off:"🎵 OFF",
+  title:"ORBIT RUSH", play:"PLAY", shop:"Shop", fx_hi:"✨ FX: HI", fx_lo:"✨ FX: LO", music_on:"🎵 ON", music_off:"🎵 OFF",
   rebirth_btn:"🌀 REBIRTH — permanent XP boost", rebirth_mult:"REBIRTH ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Reset to Lv1, keep unlocks, gain ×{m} XP forever — tap again!",
   pause_aria:"Pause", near_px:"{n}px!",
   privacy:"Privacy & ad options", cont:"CONTINUE", watch_ad_once:"watch ad · once", watch_ad:"watch ad", double_xp:"2× XP",
@@ -579,8 +871,12 @@ en:{
   crew_title:"Get Orbit Rush on Google Play first", crew_text:"Plus early access to our next games. Only launch and game news, and you can unsubscribe any time.", crew_ph:"you@email.com", crew_go:"Count me in", crew_skip:"No thanks", crew_fine:"Optional. The game stays free either way.", privacy_link:"Privacy", crew_bad:"That email doesn't look right. Check it and try again.", crew_err:"Couldn't send. Check your connection and try again.", crew_done:"✔ You're on the crew list!", crew_done_text:"We'll email you when Orbit Rush lands on Google Play.",
 },
 es:{
+  /* 5x5 looks + daily gift (2026-12-18) */
+  look_new:"Nuevo estilo desbloqueado: {name}",look_how:"{name}: llega al nivel {lvl} (faltan {n}) o cómpralo por {c} monedas.",look_buy:"Comprar · {c}",gift_title:"Regalo diario",gift_open:"ABRIR REGALO",gift_ready:"¡Tu regalo está listo!",gift_wait:"Vuelve mañana por el próximo regalo.",gift_day:"Día {n}",gift_look_short:"Estilo",gift_got_coins:"¡+{n} monedas!",over_next:"{n} niveles más para {name}",over_next_1:"1 nivel más para {name}",look_world_electric_violet:"Violeta Eléctrico",look_world_sunset_gold:"Magenta Dorado",look_world_royal_blush:"Rubor Real",look_world_sapphire_gold:"Zafiro Dorado",look_world_indigo_cyan:"Índigo Cian",look_world_rose_gold_violet:"Violeta Oro Rosa",look_world_amber_deep:"Ámbar Profundo",look_world_teal_purple:"Turquesa Púrpura",look_world_plum_gold:"Ciruela Dorado",look_world_ultra_pink:"Ultra Rosa",look_world_midnight_glitter:"Brillo de Medianoche",look_world_amethyst_silver:"Amatista Plata",look_world_cobalt_magenta:"Cobalto Magenta",look_world_aurora_emerald:"Aurora Esmeralda",look_world_purple_sunset:"Atardecer Púrpura",look_world_navy_pink:"Marino Rosa",look_world_lavender_gold:"Lavanda Dorado",look_world_blue_lilac:"Azul Lila",look_world_galaxy_gold:"Galaxia Dorada",look_world_neon_sunrise:"Amanecer Neón",look_world_electric_lime:"Lima Eléctrica",look_world_candy_violet:"Violeta Dulce",look_world_solar_flare:"Llamarada Solar",look_world_ice_fire:"Hielo y Fuego",look_skin_rose_pearl:"Perla Rosa",
+  /* LOOKS picker (2026-12-18) */
+  looks:"Estilo", looks_title:"ESTILO", looks_orbs:"Orbes", looks_worlds:"Mundos", looks_default:"Clásico", looks_help:"Toca un orbe o un mundo para usarlo.", look_skin_ruby_fire:"Fuego Rubí", look_skin_amethyst_crystal:"Cristal de Amatista", look_skin_rose_gold_filigree:"Filigrana Oro Rosa", look_skin_jade_gold_veins:"Jade con Vetas de Oro", look_skin_tiger_eye:"Ojo de Tigre", look_skin_obsidian_gold:"Obsidiana y Oro", look_skin_aurora:"Aurora", look_skin_comet_ice:"Cometa de Hielo", look_skin_lava_magma:"Magma", look_skin_sunstone:"Piedra Solar", look_skin_frozen_snowflake:"Copo de Nieve", look_skin_deep_sea:"Mar Profundo", look_skin_starfield:"Campo Estelar", look_skin_copper_clockwork:"Engranaje de Cobre", look_skin_platinum_diamond:"Diamante Platino", look_skin_pearl_moonlight:"Perla Lunar", look_skin_opal_shimmer:"Brillo de Ópalo", look_skin_black_hole:"Agujero Negro", look_skin_galaxy_spiral:"Espiral Galáctica", look_skin_electric_storm:"Tormenta Eléctrica", look_skin_cherry_blossom:"Flor de Cerezo", look_skin_toxic_neon:"Neón Tóxico", look_skin_prism_rainbow:"Prisma Arcoíris", look_world_emerald_aurora:"Aurora Esmeralda", look_world_golden_core:"Núcleo Dorado", look_world_teal_stars:"Estrellas Turquesa", look_world_twin_moons:"Lunas Gemelas", look_world_crystal_cave:"Cueva de Cristal", look_world_desert_dunes:"Dunas del Desierto", look_world_violet_magenta_gold:"Violeta Dorado", look_world_purple_orange_sunset:"Atardecer Púrpura", look_world_royal_purple_pink:"Rosa Real", look_world_violet_rose_gold:"Violeta Oro Rosa", look_world_electric_blue_violet:"Azul Eléctrico", look_world_purple_teal:"Púrpura Turquesa", look_world_galaxy_violet_gold:"Galaxia Dorada", look_world_violet_emerald:"Violeta Esmeralda", look_world_magenta_gold:"Magenta Dorado", look_world_deep_blue_amber:"Ámbar Profundo", look_world_plum_gold_dust:"Polvo de Oro Ciruela", look_world_ultraviolet_pink:"Rosa Ultravioleta", look_world_blue_lilac_starburst:"Estallido Lila", super:"¡SÚPER!", super_hit:"SÚPER ×{n}", super_left:"SÚPER · quedan {n}", super_end:"¡BRILLANTE!",
   tagline:"toca para soltar · aterriza en el siguiente anillo", best:"RÉCORD", best_lower:"récord", streak:"RACHA", coins:"monedas", lvl:"NIV",
-  play:"JUGAR", shop:"Tienda", fx_hi:"✨ FX: ALTO", fx_lo:"✨ FX: BAJO", music_on:"🎵 SÍ", music_off:"🎵 NO",
+  title:"ORBIT RUSH", play:"JUGAR", shop:"Tienda", fx_hi:"✨ FX: ALTO", fx_lo:"✨ FX: BAJO", music_on:"🎵 SÍ", music_off:"🎵 NO",
   rebirth_btn:"🌀 RENACER — bonus de XP permanente", rebirth_mult:"RENACER ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Vuelve al Nv1, conserva lo desbloqueado y gana ×{m} XP para siempre — ¡toca otra vez!",
   pause_aria:"Pausa", near_px:"{n}px!",
   privacy:"Privacidad y anuncios", cont:"CONTINUAR", watch_ad_once:"ver anuncio · 1 vez", watch_ad:"ver anuncio", double_xp:"2× XP",
@@ -610,8 +906,12 @@ es:{
   crew_title:"Consigue Orbit Rush en Google Play antes que nadie", crew_text:"Y acceso anticipado a nuestros próximos juegos. Solo novedades de lanzamientos y juegos, y puedes darte de baja cuando quieras.", crew_ph:"tu@correo.com", crew_go:"¡Me apunto!", crew_skip:"No, gracias", crew_fine:"Opcional. El juego sigue siendo gratis igual.", privacy_link:"Privacidad", crew_bad:"Ese correo no parece correcto. Revísalo e inténtalo de nuevo.", crew_err:"No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.", crew_done:"✔ ¡Ya estás en la tripulación!", crew_done_text:"Te avisaremos por correo cuando Orbit Rush llegue a Google Play.",
 },
 "pt-BR":{
+  /* 5x5 looks + daily gift (2026-12-18) */
+  look_new:"Novo visual desbloqueado: {name}",look_how:"{name}: chegue ao nível {lvl} (faltam {n}) ou compre por {c} moedas.",look_buy:"Comprar · {c}",gift_title:"Presente diário",gift_open:"ABRIR PRESENTE",gift_ready:"Seu presente está pronto!",gift_wait:"Volte amanhã para o próximo presente.",gift_day:"Dia {n}",gift_look_short:"Visual",gift_got_coins:"+{n} moedas!",over_next:"Mais {n} níveis para {name}",over_next_1:"Mais 1 nível para {name}",look_world_electric_violet:"Violeta Elétrico",look_world_sunset_gold:"Magenta Dourado",look_world_royal_blush:"Rubor Real",look_world_sapphire_gold:"Safira Dourada",look_world_indigo_cyan:"Índigo Ciano",look_world_rose_gold_violet:"Violeta Ouro Rosé",look_world_amber_deep:"Âmbar Profundo",look_world_teal_purple:"Turquesa Roxo",look_world_plum_gold:"Ameixa Dourado",look_world_ultra_pink:"Ultra Rosa",look_world_midnight_glitter:"Brilho da Meia-Noite",look_world_amethyst_silver:"Ametista Prata",look_world_cobalt_magenta:"Cobalto Magenta",look_world_aurora_emerald:"Aurora Esmeralda",look_world_purple_sunset:"Pôr do Sol Roxo",look_world_navy_pink:"Marinho Rosa",look_world_lavender_gold:"Lavanda Dourado",look_world_blue_lilac:"Azul Lilás",look_world_galaxy_gold:"Galáxia Dourada",look_world_neon_sunrise:"Amanhecer Neon",look_world_electric_lime:"Limão Elétrico",look_world_candy_violet:"Violeta Doce",look_world_solar_flare:"Erupção Solar",look_world_ice_fire:"Gelo e Fogo",look_skin_rose_pearl:"Pérola Rosa",
+  /* LOOKS picker (2026-12-18) */
+  looks:"Visual", looks_title:"VISUAL", looks_orbs:"Orbes", looks_worlds:"Mundos", looks_default:"Clássico", looks_help:"Toque num orbe ou num mundo para usar.", look_skin_ruby_fire:"Fogo Rubi", look_skin_amethyst_crystal:"Cristal de Ametista", look_skin_rose_gold_filigree:"Filigrana Ouro Rosé", look_skin_jade_gold_veins:"Jade com Veios de Ouro", look_skin_tiger_eye:"Olho de Tigre", look_skin_obsidian_gold:"Obsidiana e Ouro", look_skin_aurora:"Aurora", look_skin_comet_ice:"Cometa de Gelo", look_skin_lava_magma:"Magma", look_skin_sunstone:"Pedra do Sol", look_skin_frozen_snowflake:"Floco de Neve", look_skin_deep_sea:"Mar Profundo", look_skin_starfield:"Campo Estelar", look_skin_copper_clockwork:"Engrenagem de Cobre", look_skin_platinum_diamond:"Diamante Platina", look_skin_pearl_moonlight:"Pérola Lunar", look_skin_opal_shimmer:"Brilho de Opala", look_skin_black_hole:"Buraco Negro", look_skin_galaxy_spiral:"Espiral Galáctica", look_skin_electric_storm:"Tempestade Elétrica", look_skin_cherry_blossom:"Flor de Cerejeira", look_skin_toxic_neon:"Neon Tóxico", look_skin_prism_rainbow:"Prisma Arco-Íris", look_world_emerald_aurora:"Aurora Esmeralda", look_world_golden_core:"Núcleo Dourado", look_world_teal_stars:"Estrelas Turquesa", look_world_twin_moons:"Luas Gêmeas", look_world_crystal_cave:"Caverna de Cristal", look_world_desert_dunes:"Dunas do Deserto", look_world_violet_magenta_gold:"Violeta Dourado", look_world_purple_orange_sunset:"Pôr do Sol Roxo", look_world_royal_purple_pink:"Rosa Real", look_world_violet_rose_gold:"Violeta Ouro Rosé", look_world_electric_blue_violet:"Azul Elétrico", look_world_purple_teal:"Roxo Turquesa", look_world_galaxy_violet_gold:"Galáxia Dourada", look_world_violet_emerald:"Violeta Esmeralda", look_world_magenta_gold:"Magenta Dourado", look_world_deep_blue_amber:"Âmbar Profundo", look_world_plum_gold_dust:"Pó de Ouro Ameixa", look_world_ultraviolet_pink:"Rosa Ultravioleta", look_world_blue_lilac_starburst:"Explosão Lilás", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · faltam {n}", super_end:"BRILHANTE!",
   tagline:"toque para soltar · caia no próximo anel", best:"RECORDE", best_lower:"recorde", streak:"SEQUÊNCIA", coins:"moedas", lvl:"NV",
-  play:"JOGAR", shop:"Loja", fx_hi:"✨ FX: ALTO", fx_lo:"✨ FX: BAIXO", music_on:"🎵 LIGA", music_off:"🎵 DESL",
+  title:"ORBIT RUSH", play:"JOGAR", shop:"Loja", fx_hi:"✨ FX: ALTO", fx_lo:"✨ FX: BAIXO", music_on:"🎵 LIGA", music_off:"🎵 DESL",
   rebirth_btn:"🌀 RENASCER — bônus de XP permanente", rebirth_mult:"RENASCER ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Volte ao Nv1, mantenha o que desbloqueou e ganhe ×{m} XP para sempre — toque de novo!",
   pause_aria:"Pausar", near_px:"{n}px!",
   privacy:"Privacidade e anúncios", cont:"CONTINUAR", watch_ad_once:"ver anúncio · 1 vez", watch_ad:"ver anúncio", double_xp:"2× XP",
@@ -641,8 +941,12 @@ es:{
   crew_title:"Tenha Orbit Rush no Google Play antes de todo mundo", crew_text:"E acesso antecipado aos nossos próximos jogos. Só novidades de lançamentos e jogos, e você pode cancelar quando quiser.", crew_ph:"voce@email.com", crew_go:"Quero!", crew_skip:"Agora não", crew_fine:"Opcional. O jogo continua grátis de qualquer jeito.", privacy_link:"Privacidade", crew_bad:"Esse e-mail não parece certo. Confira e tente de novo.", crew_err:"Não deu para enviar. Confira sua conexão e tente de novo.", crew_done:"✔ Você está na tripulação!", crew_done_text:"Vamos te avisar por e-mail quando Orbit Rush chegar ao Google Play.",
 },
 id:{
+  /* 5x5 looks + daily gift (2026-12-18) */
+  look_new:"Tampilan baru terbuka: {name}",look_how:"{name}: capai level {lvl} (kurang {n}), atau beli seharga {c} koin.",look_buy:"Beli · {c}",gift_title:"Hadiah harian",gift_open:"BUKA HADIAH",gift_ready:"Hadiahmu sudah siap!",gift_wait:"Kembali besok untuk hadiah berikutnya.",gift_day:"Hari {n}",gift_look_short:"Tampilan",gift_got_coins:"+{n} koin!",over_next:"{n} level lagi ke {name}",over_next_1:"1 level lagi ke {name}",look_world_electric_violet:"Violet Listrik",look_world_sunset_gold:"Magenta Emas",look_world_royal_blush:"Merah Muda Agung",look_world_sapphire_gold:"Safir Emas",look_world_indigo_cyan:"Nila Sian",look_world_rose_gold_violet:"Violet Emas Mawar",look_world_amber_deep:"Amber Pekat",look_world_teal_purple:"Toska Ungu",look_world_plum_gold:"Prem Emas",look_world_ultra_pink:"Ultra Merah Muda",look_world_midnight_glitter:"Gemerlap Tengah Malam",look_world_amethyst_silver:"Ametis Perak",look_world_cobalt_magenta:"Kobalt Magenta",look_world_aurora_emerald:"Aurora Zamrud",look_world_purple_sunset:"Senja Ungu",look_world_navy_pink:"Biru Tua Merah Muda",look_world_lavender_gold:"Lavender Emas",look_world_blue_lilac:"Biru Lilac",look_world_galaxy_gold:"Galaksi Emas",look_world_neon_sunrise:"Fajar Neon",look_world_electric_lime:"Jeruk Nipis Listrik",look_world_candy_violet:"Violet Permen",look_world_solar_flare:"Letupan Surya",look_world_ice_fire:"Es dan Api",look_skin_rose_pearl:"Mutiara Mawar",
+  /* LOOKS picker (2026-12-18) */
+  looks:"Tampilan", looks_title:"TAMPILAN", looks_orbs:"Orb", looks_worlds:"Dunia", looks_default:"Klasik", looks_help:"Ketuk orb atau dunia untuk memakainya.", look_skin_ruby_fire:"Api Rubi", look_skin_amethyst_crystal:"Kristal Ametis", look_skin_rose_gold_filigree:"Filigri Emas Mawar", look_skin_jade_gold_veins:"Giok Urat Emas", look_skin_tiger_eye:"Mata Harimau", look_skin_obsidian_gold:"Obsidian Emas", look_skin_aurora:"Aurora", look_skin_comet_ice:"Komet Es", look_skin_lava_magma:"Magma Lava", look_skin_sunstone:"Batu Matahari", look_skin_frozen_snowflake:"Kepingan Salju", look_skin_deep_sea:"Laut Dalam", look_skin_starfield:"Medan Bintang", look_skin_copper_clockwork:"Jam Tembaga", look_skin_platinum_diamond:"Berlian Platina", look_skin_pearl_moonlight:"Mutiara Bulan", look_skin_opal_shimmer:"Kilau Opal", look_skin_black_hole:"Lubang Hitam", look_skin_galaxy_spiral:"Spiral Galaksi", look_skin_electric_storm:"Badai Listrik", look_skin_cherry_blossom:"Bunga Sakura", look_skin_toxic_neon:"Neon Beracun", look_skin_prism_rainbow:"Prisma Pelangi", look_world_emerald_aurora:"Aurora Zamrud", look_world_golden_core:"Inti Emas", look_world_teal_stars:"Bintang Toska", look_world_twin_moons:"Bulan Kembar", look_world_crystal_cave:"Gua Kristal", look_world_desert_dunes:"Gurun Pasir", look_world_violet_magenta_gold:"Violet Emas", look_world_purple_orange_sunset:"Senja Ungu", look_world_royal_purple_pink:"Merah Muda Agung", look_world_violet_rose_gold:"Violet Emas Mawar", look_world_electric_blue_violet:"Biru Listrik", look_world_purple_teal:"Ungu Toska", look_world_galaxy_violet_gold:"Galaksi Emas", look_world_violet_emerald:"Violet Zamrud", look_world_magenta_gold:"Magenta Emas", look_world_deep_blue_amber:"Amber Dalam", look_world_plum_gold_dust:"Debu Emas Plum", look_world_ultraviolet_pink:"Merah Muda Ultraviolet", look_world_blue_lilac_starburst:"Ledakan Bintang Lila", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · sisa {n}", super_end:"LUAR BIASA!",
   tagline:"ketuk untuk melepas · mendarat di cincin berikutnya", best:"TERBAIK", best_lower:"terbaik", streak:"BERUNTUN", coins:"koin", lvl:"LV",
-  play:"MAIN", shop:"Toko", fx_hi:"✨ FX: TINGGI", fx_lo:"✨ FX: RENDAH", music_on:"🎵 NYALA", music_off:"🎵 MATI",
+  title:"ORBIT RUSH", play:"MAIN", shop:"Toko", fx_hi:"✨ FX: TINGGI", fx_lo:"✨ FX: RENDAH", music_on:"🎵 NYALA", music_off:"🎵 MATI",
   rebirth_btn:"🌀 LAHIR ULANG — bonus XP permanen", rebirth_mult:"LAHIR ULANG ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Kembali ke Lv1, item tetap tersimpan, dapat ×{m} XP selamanya — ketuk lagi!",
   pause_aria:"Jeda", near_px:"{n}px!",
   privacy:"Privasi & iklan", cont:"LANJUT", watch_ad_once:"tonton iklan · 1x", watch_ad:"tonton iklan", double_xp:"2× XP",
@@ -672,8 +976,12 @@ id:{
   crew_title:"Dapatkan Orbit Rush di Google Play lebih dulu", crew_text:"Plus akses awal ke game kami berikutnya. Hanya kabar rilis dan game, dan kamu bisa berhenti berlangganan kapan saja.", crew_ph:"kamu@email.com", crew_go:"Ikut dong", crew_skip:"Nggak dulu", crew_fine:"Opsional. Game-nya tetap gratis.", privacy_link:"Privasi", crew_bad:"Email itu sepertinya salah. Cek lagi lalu coba lagi.", crew_err:"Gagal mengirim. Cek koneksimu lalu coba lagi.", crew_done:"✔ Kamu sudah masuk daftar kru!", crew_done_text:"Kami akan kirim email saat Orbit Rush rilis di Google Play.",
 },
 fil:{
+  /* 5x5 looks + daily gift (2026-12-18) */
+  look_new:"Bagong itsura: {name}",look_how:"{name}: abutin ang level {lvl} ({n} pa), o bilhin sa {c} barya.",look_buy:"Bilhin · {c}",gift_title:"Pang-araw-araw na regalo",gift_open:"BUKSAN ANG REGALO",gift_ready:"Handa na ang regalo mo!",gift_wait:"Bumalik bukas para sa susunod na regalo.",gift_day:"Araw {n}",gift_look_short:"Itsura",gift_got_coins:"+{n} barya!",over_next:"{n} level pa para sa {name}",over_next_1:"1 level pa para sa {name}",look_world_electric_violet:"Elektrik Violet",look_world_sunset_gold:"Magenta Ginto",look_world_royal_blush:"Royal Blush",look_world_sapphire_gold:"Safiro at Ginto",look_world_indigo_cyan:"Indigo Cyan",look_world_rose_gold_violet:"Violet Rose Gold",look_world_amber_deep:"Malalim na Amber",look_world_teal_purple:"Teal Lila",look_world_plum_gold:"Plum Ginto",look_world_ultra_pink:"Ultra Pink",look_world_midnight_glitter:"Kislap ng Hatinggabi",look_world_amethyst_silver:"Amatista Pilak",look_world_cobalt_magenta:"Cobalt Magenta",look_world_aurora_emerald:"Esmeraldang Aurora",look_world_purple_sunset:"Lilang Paglubog",look_world_navy_pink:"Navy Pink",look_world_lavender_gold:"Lavender Ginto",look_world_blue_lilac:"Asul na Lilac",look_world_galaxy_gold:"Galaxy Ginto",look_world_neon_sunrise:"Neon na Bukang-liwayway",look_world_electric_lime:"Electric Lime",look_world_candy_violet:"Candy Violet",look_world_solar_flare:"Solar Flare",look_world_ice_fire:"Yelo at Apoy",look_skin_rose_pearl:"Rosas na Perlas",
+  /* LOOKS picker (2026-12-18) */
+  looks:"Itsura", looks_title:"ITSURA", looks_orbs:"Orb", looks_worlds:"Mundo", looks_default:"Klasiko", looks_help:"I-tap ang orb o mundo para gamitin.", look_skin_ruby_fire:"Apoy na Rubi", look_skin_amethyst_crystal:"Kristal na Amatista", look_skin_rose_gold_filigree:"Rose Gold Filigree", look_skin_jade_gold_veins:"Jade na may Gintong Ugat", look_skin_tiger_eye:"Mata ng Tigre", look_skin_obsidian_gold:"Obsidian at Ginto", look_skin_aurora:"Aurora", look_skin_comet_ice:"Kometang Yelo", look_skin_lava_magma:"Lava Magma", look_skin_sunstone:"Sunstone", look_skin_frozen_snowflake:"Nagyeyelong Snowflake", look_skin_deep_sea:"Malalim na Dagat", look_skin_starfield:"Larangan ng Bituin", look_skin_copper_clockwork:"Tansong Orasan", look_skin_platinum_diamond:"Platinum na Diamante", look_skin_pearl_moonlight:"Perlas ng Buwan", look_skin_opal_shimmer:"Kislap ng Opal", look_skin_black_hole:"Black Hole", look_skin_galaxy_spiral:"Galaxy Spiral", look_skin_electric_storm:"Kidlat na Bagyo", look_skin_cherry_blossom:"Bulaklak ng Seresa", look_skin_toxic_neon:"Toxic Neon", look_skin_prism_rainbow:"Prismang Bahaghari", look_world_emerald_aurora:"Esmeraldang Aurora", look_world_golden_core:"Gintong Ubod", look_world_teal_stars:"Bituing Teal", look_world_twin_moons:"Kambal na Buwan", look_world_crystal_cave:"Kristal na Kuweba", look_world_desert_dunes:"Disyertong Buhangin", look_world_violet_magenta_gold:"Lilang Ginto", look_world_purple_orange_sunset:"Lilang Takipsilim", look_world_royal_purple_pink:"Maharlikang Rosas", look_world_violet_rose_gold:"Lilang Rose Gold", look_world_electric_blue_violet:"Elektrik Asul", look_world_purple_teal:"Lilang Teal", look_world_galaxy_violet_gold:"Gintong Galaxy", look_world_violet_emerald:"Lilang Esmeralda", look_world_magenta_gold:"Magentang Ginto", look_world_deep_blue_amber:"Malalim na Amber", look_world_plum_gold_dust:"Plum na Gintong Alikabok", look_world_ultraviolet_pink:"Ultraviolet na Rosas", look_world_blue_lilac_starburst:"Lilang Starburst", super:"SUPER!", super_hit:"SUPER ×{n}", super_left:"SUPER · {n} pa", super_end:"ASTIG!",
   tagline:"i-tap para bitawan · lumapag sa susunod na singsing", best:"RECORD", best_lower:"record", streak:"SUNOD-SUNOD", coins:"barya", lvl:"LVL",
-  play:"LARO", shop:"Tindahan", fx_hi:"✨ FX: MATAAS", fx_lo:"✨ FX: MABABA", music_on:"🎵 BUKAS", music_off:"🎵 SARADO",
+  title:"ORBIT RUSH", play:"LARO", shop:"Tindahan", fx_hi:"✨ FX: MATAAS", fx_lo:"✨ FX: MABABA", music_on:"🎵 BUKAS", music_off:"🎵 SARADO",
   rebirth_btn:"🌀 ISILANG MULI — permanenteng dagdag XP", rebirth_mult:"ISILANG MULI ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Balik sa Lv1, maiiwan ang mga na-unlock, ×{m} XP habambuhay — i-tap ulit!",
   pause_aria:"I-pause", near_px:"{n}px!",
   privacy:"Privacy at mga ad", cont:"ITULOY", watch_ad_once:"manood ng ad · 1 beses", watch_ad:"manood ng ad", double_xp:"2× XP",
@@ -732,6 +1040,15 @@ const Lang={
   set(code){ this.cur=code; S.lang=code; save(); document.documentElement.lang=code; UI.applyLang(); },
   next(){ const i=this.LIST.indexOf(this.cur); this.set(this.LIST[(i+1)%this.LIST.length]); },
 };
+/* Gold inline-SVG icons (sprite at the top of <body>). Player strings keep
+   their emoji as markers; icHTML() escapes the text and swaps each marker
+   for the matching icon, so every icon is the same crisp gold style. */
+const IC_MAP={"🛒":"cart","🎯":"target","🌐":"globe","✨":"spark","🔊":"sound","🔇":"mute","🎵":"music","🪙":"coin","🛡":"shield","🌀":"orbit","🔥":"flame","🎁":"gift","💰":"coins","⭐":"star","✔":"check","🚫":"noads","↻":"restore","▶":"play","✕":"close"};
+const IC_RE=new RegExp("("+Object.keys(IC_MAP).join("|")+")\uFE0F?","gu");
+function ic(name){ return `<svg class="ico" aria-hidden="true"><use href="#i-${name}"/></svg>`; }
+function icHTML(txt){ return String(txt).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(IC_RE,(m,e)=>ic(IC_MAP[e])); }
+function icStrip(txt){ return String(txt).replace(IC_RE,"").trim(); }
+function setIc(el,txt){ el.innerHTML=icHTML(txt); }
 /* tr("key",{n:3}) → translated string with {placeholders} filled */
 function tr(key,vars){
   const s=(STR[Lang.cur]&&STR[Lang.cur][key])??STR.en[key]??key;
@@ -779,6 +1096,8 @@ const DEFAULT_SAVE={
   owned:{trail:[0],skin:[0],bg:[0],sound:[0],fx:[0]},
   equip:{trail:0,skin:0,bg:0,sound:0,fx:0},
   shopSeen:{trail:1,skin:1,bg:1,sound:1,fx:1}, // per-category count seen → NEW badges
+  looks:{skin:"",world:"violet_magenta_gold",have:[],peak:1},    // LOOKS picker (have = bought/gifted ids "s:id"/"w:id", peak = best level reached): painted orb skin / world id ("" = the shop's procedural look, the bright classic sky; also what an id no longer in the catalog draws)
+  gift:{day:"",n:0},           // daily gift: last local day claimed, gifts claimed so far (the calendar position)
   muted:false, lowFX:false, musicOn:true,
   lang:"",                     // "" = follow ?lang= link / ETS site / device
   crew:{sess:0,last:-99,closes:0,done:false}, // email invite: visits, visit last shown, times closed, joined
@@ -794,11 +1113,22 @@ function loadSave(){
     raw=localStorage.getItem(CONFIG.SAVE_KEY);
     if(!raw) return cloneDefault(DEFAULT_SAVE);
     // Merge over defaults so adding fields in updates never breaks old saves.
-    const s=Object.assign(cloneDefault(DEFAULT_SAVE), JSON.parse(raw));
+    const parsed=JSON.parse(raw);
+    const s=Object.assign(cloneDefault(DEFAULT_SAVE), parsed);
+    // a save from before LOOKS (2026-12-18) keeps the look its player knows: classic, not the new-player world
+    if(parsed&&typeof parsed==="object"&&!parsed.looks) s.looks={skin:"",world:""};
     // nested objects need their own merge (a shallow assign would drop
     // newly added categories like sound/fx from pre-shop saves)
-    for(const k of ["owned","equip","shopSeen","crew"])
+    for(const k of ["owned","equip","shopSeen","crew","looks"])
       s[k]=Object.assign(cloneDefault(DEFAULT_SAVE[k]), s[k]||{});
+    // LOOKS ids are plain strings; anything else (or an id a later build dropped) draws the default look
+    for(const k of ["skin","world"]) if(typeof s.looks[k]!=="string") s.looks[k]="";
+    if(!Array.isArray(s.looks.have)) s.looks.have=[];
+    // 5x5 unlocks: a save from before them keeps every look it had chosen and starts with a few starter looks
+    const oldPeak=parsed&&parsed.looks&&typeof parsed.looks.peak==="number";
+    s.looks.peak=Math.max(oldPeak?s.looks.peak:CONFIG.LOOK_STARTER_PEAK, 1, s.level|0, s.rebirths>0?CONFIG.REBIRTH_LEVEL:0);
+    if(!s.gift||typeof s.gift!=="object"||typeof s.gift.day!=="string") s.gift={day:"",n:0};
+    s.gift.n=Math.max(0,s.gift.n|0);
     if(!Array.isArray(s.iapGranted)) s.iapGranted=[];
     // never leave an un-owned item equipped
     for(const c of SHOP_CATS) if(!s.owned[c].includes(s.equip[c])) s.equip[c]=0;
@@ -856,6 +1186,7 @@ function syncSave(){
    the old copy back (Game.bankRun pays only what's new). */
 function adoptStoredSave(){
   S=loadSave();
+  Look.applyLooks();
   UI.redrawSave();
 }
 
@@ -955,6 +1286,8 @@ const Audio2={
   /* praise-word stinger: a bright major chord, pitched up per tier */
   stinger(tier){ const b=392*Math.pow(2,tier/12); [0,4,7,12].forEach((st,i)=>this.blip(b*Math.pow(2,st/12),b*Math.pow(2,st/12),0.32,"triangle",0.22,i*0.025)); },
   /* mid-run NEW BEST fanfare */
+  superRiser(){ this.blip(180,1400,0.55,"sawtooth",0.14); this.noise(0.5,0.1,3200); this.fanfare(); },
+  superHit(n){ const f=523*Math.pow(2,n*CONFIG.SUPER_PITCH_STEP/12); this.blip(f,f*1.5,0.16,"triangle",0.3); this.blip(f*2,f*2,0.12,"sine",0.15,0.05); },
   fanfare(){ [0,4,7,12,16,19,24].forEach((st,i)=>this.blip(523*Math.pow(2,st/12),523*Math.pow(2,st/12),0.2,"square",0.16,i*0.055)); this.boom(6); },
   /* near-miss: a rising "ooh" so a miss feels close, not cheap */
   soClose(){ this.blip(330,520,0.35,"triangle",0.25,0.05); },
@@ -1135,7 +1468,7 @@ function procHue(i){ return Math.round(i*137.508)%360; }   // golden angle → w
 /* Bright, saturated "candy" set — every colour has to pop on the vivid
    default worlds, so no pastels or dark tones in the hand-made tiers. */
 const HAND_TRAILS=[
-  {name:"Sunburst", c:"#ffd23f"}, {name:"Hot Pink", c:"#ff3ea5"},
+  {name:"Electric", c:"#3fa9ff"}, {name:"Hot Pink", c:"#ff3ea5"},
   {name:"Cyan",     c:"#00f0ff"}, {name:"Mint",     c:"#3dffb4"},
   {name:"Tangerine",c:"#ff8a1f"}, {name:"Lime",     c:"#b6ff2e"},
   {name:"Cherry",   c:"#ff2e4d"}, {name:"Snow",     c:"#ffffff"},
@@ -1155,6 +1488,96 @@ const HAND_BGS=[
   {name:"Jungle",     top:"#10c46b", bot:"#0a7fa8"}, {name:"Electric",  top:"#00a8ff", bot:"#6a1bff"},
   {name:"Sunrise",    top:"#ff6a3d", bot:"#ff2e88"}, {name:"Deep Space",top:"#0b0d1a", bot:"#141a3a"}, // dark option for night play
 ];
+/* LOOKS picker (2026-12-18): painted orb skins and worlds in www/assets/
+   (made in ComfyUI from Grok concepts; tools/build-looks-art.py shrinks
+   them). All free for now. A world brings its own ring colours (outer =
+   the target ring, middle = the orbited ring, inner = the perfect-zone gem)
+   and trail colour; labels are tr("look_skin_"+id) / tr("look_world_"+id). */
+const LOOK_SKINS=[
+  {id:"obsidian_gold",glow:"#ffcf4a"},
+  {id:"lava_magma",glow:"#ff7a1f"},
+  {id:"jade_gold_veins",glow:"#3dffb4"},
+  {id:"amethyst_crystal",glow:"#b47bff"},
+  {id:"ruby_fire",glow:"#ff4a3d"},
+  {id:"pearl_moonlight",glow:"#f4f0ff"},
+  {id:"galaxy_spiral",glow:"#d98cff"},
+  {id:"electric_storm",glow:"#8fd0ff"},
+  {id:"cherry_blossom",glow:"#ffa8d8"},
+  {id:"toxic_neon",glow:"#b6ff2e"},
+  {id:"prism_rainbow",glow:"#8ff0ff"},
+  {id:"black_hole",glow:"#ffb13d"},
+  {id:"aurora",glow:"#5ef2c8"},
+  {id:"copper_clockwork",glow:"#ff9a4a"},
+  {id:"deep_sea",glow:"#22e6ff"},
+  {id:"frozen_snowflake",glow:"#d8ecff"},
+  {id:"platinum_diamond",glow:"#e6e0ff"},
+  {id:"rose_gold_filigree",glow:"#ffb38a"},
+  {id:"starfield",glow:"#9b8cff"},
+  {id:"sunstone",glow:"#ffd23f"},
+  {id:"tiger_eye",glow:"#ffb13d"},
+];   // + Classic = 22; order = www/assets/catalog/skins.json (best first)
+/* catalog worlds (2026-12-19): painted backdrops in www/assets/catalog/worlds (1080x1920 WebP), same order and
+   colours as worlds.json (tools/test-looks.mjs keeps them in step). outer = the target ring, middle = the orbited
+   ring, inner = the perfect-zone gem. The first is the new-player default and always open. */
+const LOOK_WORLDS=[
+  {id:"violet_magenta_gold",outer:"#FF4FD8",middle:"#FFD34D",inner:"#3FA9FF",trail:"#FFE58A"},
+  {id:"purple_orange_sunset",outer:"#FFE066",middle:"#3FE0FF",inner:"#FFFFFF",trail:"#FFF1B8"},
+  {id:"indigo_cyan",outer:"#FFD34D",middle:"#FF5CA8",inner:"#FFFFFF",trail:"#FFE58A"},
+  {id:"royal_purple_pink",outer:"#FFD34D",middle:"#3FE0FF",inner:"#FFFFFF",trail:"#FFB8F0"},
+  {id:"violet_rose_gold",outer:"#FFD9A8",middle:"#45E6FF",inner:"#FFFFFF",trail:"#FFC6A8"},
+  {id:"cobalt_magenta",outer:"#FFD34D",middle:"#3FFFE0",inner:"#FFFFFF",trail:"#FFE58A"},
+  {id:"electric_blue_violet",outer:"#FFD34D",middle:"#FF5CE1",inner:"#4FF0FF",trail:"#FFF1B8"},
+  {id:"purple_teal",outer:"#FFD34D",middle:"#FF5CA8",inner:"#FFFFFF",trail:"#FFE58A"},
+  {id:"galaxy_violet_gold",outer:"#FFD34D",middle:"#FF4FD8",inner:"#4FF0FF",trail:"#FFE58A"},
+  {id:"violet_emerald",outer:"#FFD34D",middle:"#FF4FD8",inner:"#FFFFFF",trail:"#FFE58A"},
+  {id:"magenta_gold",outer:"#FFE066",middle:"#3FE0FF",inner:"#FFFFFF",trail:"#FFD34D"},
+  {id:"sapphire_gold",outer:"#FFD34D",middle:"#FF5CE1",inner:"#FFF6D6",trail:"#FFE58A"},
+  {id:"deep_blue_amber",outer:"#FFD34D",middle:"#FF4FD8",inner:"#7FF6FF",trail:"#FFE9A8"},
+  {id:"plum_gold_dust",outer:"#FFD34D",middle:"#4FF0FF",inner:"#FFFFFF",trail:"#FFE9A8"},
+  {id:"ultraviolet_pink",outer:"#FFD34D",middle:"#3FFFE0",inner:"#FFFFFF",trail:"#FFF1B8"},
+  {id:"navy_pink",outer:"#FFD34D",middle:"#3FFFE0",inner:"#FFFFFF",trail:"#FFE58A"},
+  {id:"blue_lilac_starburst",outer:"#FFD34D",middle:"#FF5CE1",inner:"#FFFFFF",trail:"#FFF1B8"},
+];
+function lookSkin(id){ return LOOK_SKINS.find(k=>k.id===id)||null; }
+function lookWorld(id){ return LOOK_WORLDS.find(w=>w.id===id)||null; }
+/* 5x5 unlocks: a look is open when the player's best level reached its level, or it was bought or gifted.
+   Classic ("") is always open. Level = index into the LOOK_LVL lists in CONFIG; nothing is ever taken away. */
+const Looks={
+  list(kind){ return kind==="skin"?LOOK_SKINS:LOOK_WORLDS; },
+  lvl(kind,id){ const i=this.list(kind).findIndex(e=>e.id===id); return i<0?-1:(kind==="skin"?CONFIG.LOOK_LVL_SKIN:CONFIG.LOOK_LVL_WORLD)[i]; },   // -1 = not in the catalog, 0 = always open
+  price(kind,id){ return this.lvl(kind,id)*CONFIG.LOOK_COIN_PER_LEVEL; },
+  key(kind,id){ return kind[0]+":"+id; },
+  has(kind,id){ if(id==="") return true; const l=this.lvl(kind,id); return l===0||(l>0&&(l<=S.looks.peak||S.looks.have.includes(this.key(kind,id)))); },
+  grant(kind,id){ if(!this.has(kind,id)) S.looks.have.push(this.key(kind,id)); },
+  toGo(kind,id){ return Math.max(0,this.lvl(kind,id)-S.looks.peak); },
+  /* every look still locked, lowest level first */
+  locked(){ const o=[]; for(const kind of ["skin","world"]) for(const e of this.list(kind)) if(!this.has(kind,e.id)) o.push({kind,id:e.id,lvl:this.lvl(kind,e.id)}); return o.sort((p,q)=>p.lvl-q.lvl); },
+  next(){ return this.locked()[0]||null; },
+  name(kind,id){ return tr((kind==="skin"?"look_skin_":"look_world_")+id); },
+  /* the player reached a level: raise the peak, announce what just opened */
+  onLevel(){
+    const old=S.looks.peak; if(S.level<=old) return;
+    S.looks.peak=S.level;
+    for(const kind of ["skin","world"]) for(const e of this.list(kind)){ const l=this.lvl(kind,e.id); if(l>old&&l<=S.level) UI.toast(tr("look_new",{name:this.name(kind,e.id)}),true); }
+  },
+  /* a chosen look is never locked behind a save from before unlocks */
+  adopt(){ for(const kind of ["skin","world"]){ const id=S.looks[kind]; if(id&&this.lvl(kind,id)>0&&!this.has(kind,id)) this.grant(kind,id); } },
+  dayKey(){ const d=new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; },
+  giftReady(){ return S.gift.day!==this.dayKey(); },
+  giftToday(){ return CONFIG.GIFT_CAL[S.gift.n%CONFIG.GIFT_CAL.length]; },
+  /* open today's gift once per local day: coins, and on a look day a look that is still locked (picked by the date, not luck of the draw) */
+  claimGift(){
+    if(!this.giftReady()) return null;
+    const r=this.giftToday(), out={coins:r.coins||0,look:null};
+    if(r.look){
+      const lk=this.locked();
+      if(lk.length){ const k=lk[Math.floor(hash01(S.gift.n*17+S.level)*lk.length)]; this.grant(k.kind,k.id); out.look=k; }
+      else out.coins+=CONFIG.GIFT_LOOK_FALLBACK_COINS;
+    }
+    S.coins+=out.coins; S.gift.day=this.dayKey(); S.gift.n++; save();
+    return out;
+  },
+};
 /* Item i of a category — hand-authored if available, else generated. */
 function trailItem(i){
   if(i<HAND_TRAILS.length) return HAND_TRAILS[i];
@@ -1288,7 +1711,7 @@ const Missions={
    ring-shatter effect on PERFECT hits).
    ═══════════════════════════════════════════════════════════════════════ */
 const Particles={
-  pool:[], n:0,
+  pool:[], n:0, live:0,
   init(){
     for(let i=0;i<CONFIG.PARTICLE_POOL;i++)
       this.pool.push({on:false,kind:0,x:0,y:0,vx:0,vy:0,life:0,maxLife:1,size:2,rot:0,vr:0,arc:0,r:0,color:"#fff"});
@@ -1304,8 +1727,20 @@ const Particles={
       }
     }
   },
+  /* presentation-only spawn (Look effects): Look's own PRNG, never Math.random */
+  emit(kind,x,y,vx,vy,life,size,color){
+    for(let i=0;i<this.pool.length;i++){
+      const p=this.pool[i];
+      if(!p.on){
+        p.on=true;p.kind=kind;p.x=x;p.y=y;p.vx=vx;p.vy=vy;
+        p.life=life;p.maxLife=life;p.size=size;p.color=color;
+        p.r=0;p.arc=0;p.rot=Look.rr(0,TAU);p.vr=Look.rr(-6,6);
+        return;
+      }
+    }
+  },
   burst(x,y,color,n,speed){
-    const count=Game.lowFX()?Math.ceil(n/2):n;
+    const count=Look.dense(Game.lowFX()?Math.ceil(n/2):n);
     for(let i=0;i<count;i++){
       const a=rand(0,TAU), s=rand(speed*0.3,speed);
       this.spawn(0,x,y,Math.cos(a)*s,Math.sin(a)*s,rand(0.3,0.7),rand(1.5,3.5),color);
@@ -1343,7 +1778,7 @@ const Particles={
       case "confetti":   // multicolor scatter
         for(let i=0;i<(Game.lowFX()?9:16);i++){
           const a=rand(0,TAU), s=rand(70,240);
-          this.spawn(0,x,y,Math.cos(a)*s,Math.sin(a)*s,rand(0.4,0.8),rand(2,4),`hsl(${rand(0,360)} 90% 65%)`);
+          this.spawn(i%2?2:0,x,y,Math.cos(a)*s,Math.sin(a)*s,rand(0.4,0.8),rand(2,4),CONFETTI[Math.floor(rand(0,CONFETTI.length))%CONFETTI.length]);
         }
         break;
       case "quake":      // shatter + heavy shake + white flash sparks
@@ -1356,30 +1791,47 @@ const Particles={
     }
   },
   update(dt){
+    let live=0;
     for(let i=0;i<this.pool.length;i++){
       const p=this.pool[i];
       if(!p.on) continue;
       p.life-=dt;
       if(p.life<=0){p.on=false;continue;}
+      live++;
       p.x+=p.vx*dt; p.y+=p.vy*dt;
       p.vx*=0.985; p.vy*=0.985;
       p.rot+=p.vr*dt;
     }
+    this.live=live;
   },
+  /* additive light: sparks and motes are baked glow sprites (no per-frame
+     gradients or blur), shards are small crystal diamonds, kind 1 arcs */
   draw(ctx,camY){
+    ctx.globalCompositeOperation="lighter";
     for(let i=0;i<this.pool.length;i++){
       const p=this.pool[i];
       if(!p.on) continue;
       const a=p.life/p.maxLife;
       ctx.globalAlpha=a;
-      if(p.kind===0){
-        ctx.fillStyle=p.color;
-        ctx.beginPath(); ctx.arc(p.x,p.y-camY,p.size*a+0.5,0,TAU); ctx.fill();
-      }else{
+      if(p.kind===1){              // arcs lie on the board (3/4 camera: ellipses)
+        Look.onFloor(ctx,p.x,p.y-camY);
         ctx.strokeStyle=p.color; ctx.lineWidth=3*a+1;
-        ctx.beginPath(); ctx.arc(p.x,p.y-camY,p.r,p.rot,p.rot+p.arc); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0,0,p.r,p.rot,p.rot+p.arc); ctx.stroke();
+        ctx.restore(); continue;
+      }
+      Look.pj(p.x,p.y-camY);       // sparks and shards: projected points, perspective size
+      const x=Look.px, y=Look.py, k=Look.ps;
+      if(p.kind===0||p.kind===3){
+        const sz=(p.kind===0?p.size*a*3.4+2.5:p.size*a*2.6+1.5)*k;
+        ctx.drawImage(Look.glow(p.color),x-sz,y-sz,sz*2,sz*2);
+      }else{
+        const L=(p.size*2.3*(0.4+a*0.6)+1)*k, W=L*0.42, c=Math.cos(p.rot), s=Math.sin(p.rot);
+        ctx.fillStyle=p.color; ctx.beginPath();
+        ctx.moveTo(x+c*L,y+s*L); ctx.lineTo(x-s*W,y+c*W); ctx.lineTo(x-c*L,y-s*L); ctx.lineTo(x+s*W,y-c*W);
+        ctx.closePath(); ctx.fill();
       }
     }
+    ctx.globalCompositeOperation="source-over";
     ctx.globalAlpha=1;
   },
 };
@@ -1403,6 +1855,7 @@ const Progress={
       S.level++;
       this.celebrateLevel(S.level);
       Missions.progress({level:S.level});
+      Looks.onLevel();
     }
     checkNewUnlocks(prevLifetime);
     save();
@@ -1463,7 +1916,7 @@ const Game={
   playW:0,                             // play area width, fixed for a run (set in startRun; 0 = none)
   safeTop:0, safeBottom:0,             // safe-area + banner, in virtual units
   state:"menu",                        // menu | playing | dying | over | paused
-  camY:0,
+  camY:0, camX:0,
   time:0, lastT:0, running:false,
 
   // run state
@@ -1475,6 +1928,7 @@ const Game={
   payoutCoins:0, payoutXP:0,           // what the latest game over added
   runXPBonus:0, doubleXPUsed:false,    // rewarded 2× XP: once per run
   bestBeforeBank:null,                 // S.best before bankRun() raised it mid-run (game-over headline)
+  superLeft:0, superHits:0, superEndT:-1e9, // SUPER: landings left, landings so far, game time it last ended
 
   cur:null, next:null, prevRing:null,  // ring objects
   rings:0,                       // rings passed this run (n); drives difficulty (reset in startRun)
@@ -1485,7 +1939,7 @@ const Game={
   dyingT:0,
 
   fx:{shake:0,chroma:0,hitstop:0,punch:0,scorePop:0,flash:0},
-  word:{txt:"",age:9,color:"#fff",size:44},   // big centre praise word
+  word:{txt:"",age:9,color:"#fff",size:44,gold:false},   // big centre praise word
   waves:[],                                   // pooled shockwave rings
   beatBestThisRun:false,
   peakCombo:1,                          // highest combo this run (COMBO_MAX = LEGENDARY)
@@ -1528,7 +1982,7 @@ const Game={
     if(!(cssW>0&&cssH>0)) return;
     this.cssW=cssW; this.cssH=cssH;
     // Cap DPR: cheap-GPU phones burn fill-rate fast; lowFX drops to 1.
-    this.dpr=S.lowFX?1:Math.min(window.devicePixelRatio||1,CONFIG.DPR_CAP);
+    this.dpr=Look.dpr();
     this.canvas.width=Math.round(cssW*this.dpr);
     this.canvas.height=Math.round(cssH*this.dpr);
     // Fit by width on phones (portrait), but never let the view get
@@ -1559,7 +2013,7 @@ const Game={
     this.stars=[];
     const n=this.lowFX()?36:80;
     for(let i=0;i<n;i++)
-      this.stars.push({x:rand(0,this.vw),y:rand(0,this.vh*1.5),s:rand(0.5,1.8),a:rand(0.15,0.7),p:rand(0.15,0.45)});
+      this.stars.push({x:rand(0,this.vw),y:rand(0,this.vh*1.5),s:rand(0.5,1.8),a:rand(0.15,0.7),p:rand(0.15,0.45),tw:1+hash01(i)*3});
   },
 
   /* ── difficulty: smooth continuous functions, clamped for playability.
@@ -1605,15 +2059,17 @@ const Game={
     this.payoutCoins=0; this.payoutXP=0;
     this.runXPBonus=0; this.doubleXPUsed=false;
     this.bestBeforeBank=null;
+    this.superLeft=0; this.superHits=0; this.superEndT=-1e9;
     // a run counts once, here: a revive continues it, it doesn't start one
     S.runsPlayed++;
     Missions.snapshot();
     Missions.progress({run:true});
     save();
     this.cur=this.makeRing(this.playW/2, 0, CONFIG.TARGET_R_BASE, 0);
-    this.camY=this.camTarget();
+    this.camY=this.camTarget(); Look.swoopT=9;
     this.prevRing=null;
     this.spawnNext();
+    Look.zoom=Look.fitZoom(this.vw,this.vh); this.camX=Look.view3?Look.fitMid-this.playW/2:0;   // a new run starts framed, no swoop
     const d=this.dot;
     d.mode="orbit"; d.dir=1; d.angle=Math.PI/2; d.omega=this.orbitSpeed(0);
     d.orbR=d.orbRT=this.cur.r+CONFIG.ORBIT_GAP; d.trail.length=0; d.minDist=1e9;
@@ -1650,7 +2106,7 @@ const Game={
     if(d.mode!=="orbit") return;
     // Release: fly along the orbit tangent, in fixed steps from now.
     this.launch(d);
-    d.mode="fly"; d.simT=this.time; d.acc=0;
+    d.mode="fly"; d.simT=this.time; d.acc=0; d.trail.length=0;   // a fresh comet trail per shot
     Audio2.release(); Haptics.tap();
   },
 
@@ -1661,6 +2117,7 @@ const Game={
   launch(f){
     const d=this.dot, top=this.camTarget();
     launchFlight(f,d.x,d.y,d.angle,d.dir);
+    f.home=this.superLeft>0;          // SUPER: the shot homes onto the ring (flightStep)
     f.offL=-CONFIG.FLIGHT_OFF_SIDE_PX; f.offR=this.playW+CONFIG.FLIGHT_OFF_SIDE_PX;
     f.offT=top-CONFIG.FLIGHT_OFF_TOP_PX; f.offB=top+this.vh+CONFIG.FLIGHT_OFF_BOTTOM_PX;
   },
@@ -1672,13 +2129,14 @@ const Game={
   capture(perp){
     const ring=this.next;
     const perfect=classifyShot(perp,ring)==="perfect";
+    const inSuper=this.superLeft>0;
     this.rings++;
     let points;
     if(perfect){
       this.combo=Math.min(this.combo+1,CONFIG.COMBO_MAX);
       this.peakCombo=Math.max(this.peakCombo,this.combo);
       this.perfectRow++; this.runPerfects++;
-      points=this.combo;
+      points=this.combo*(inSuper?CONFIG.SUPER_SCORE_MULT:1);
       Audio2.perfect(this.combo); Haptics.perfect();
       Particles.perfectFX(ring.x,ring.y,ring.r,UI.trailColor());
       Juice.perfect(ring,this.combo);
@@ -1696,6 +2154,8 @@ const Game={
     }
     this.score+=points;
     this.fx.scorePop=1;
+    if(inSuper) this.superStep(ring);
+    else if(perfect) this.maybeSuper(ring);
     // live NEW BEST the moment you pass it (not just on the death screen)
     if(!this.beatBestThisRun&&S.best>=5&&this.score>S.best){ this.beatBestThisRun=true; Juice.newBest(ring); }
     // live XP so level-ups can pop mid-run
@@ -1706,7 +2166,7 @@ const Game={
     // promote rings
     ring.pulse=1;
     this.prevRing=this.cur; this.prevRingFade=1;
-    this.cur=ring;
+    this.cur=ring; Look.swoopT=0;
     this.spawnNext();
 
     // dot latches on: orbit from its capture position, radius eases out
@@ -1722,6 +2182,24 @@ const Game={
       this.float(ring.x,ring.y,(d.dir>0?"⟳ ":"⟲ ")+tr("flip"),"#ffc94d",17);
       Audio2.blip(500,300,0.12,"square",0.2);
     }
+  },
+
+  /* SUPER (the SUPER_* keys in CONFIG): a PERFECT that lifts the combo to a trigger
+     value may start it (once the cooldown has passed). Announced, counted
+     down on the HUD, and every release during it homes onto the ring. */
+  maybeSuper(ring){
+    const i=CONFIG.SUPER_TRIGGER_COMBOS.indexOf(this.combo);
+    if(i<0||this.time-this.superEndT<CONFIG.SUPER_COOLDOWN_S) return false;
+    if(Math.random()>=CONFIG.SUPER_CHANCE[i]) return false;
+    this.superLeft=CONFIG.SUPER_HITS_MIN+Math.floor(Math.random()*(CONFIG.SUPER_HITS_MAX-CONFIG.SUPER_HITS_MIN+1));
+    this.superHits=0;
+    Juice.superStart(ring);
+    return true;
+  },
+  superStep(ring){
+    this.superHits++; this.superLeft--;
+    Juice.superHit(ring,this.superHits);
+    if(this.superLeft<=0){ this.superLeft=0; this.superEndT=this.time; Juice.superEnd(ring); }
   },
 
   /* score milestones: 5,10,25,50,75,100 then every 50 — always a visible
@@ -1834,13 +2312,15 @@ const Game={
 
   float(x,y,txt,color,size){
     for(const f of this.floats){
-      if(!f.on){f.on=true;f.x=x;f.y=y;f.txt=txt;f.color=color;f.size=size;f.life=f.maxLife=1.1;return;}
+      if(!f.on){f.on=true;f.x=x;f.y=y;f.txt=icStrip(txt);f.color=color;f.size=size;f.life=f.maxLife=1.1;return;}
     }
   },
 
   /* ── main loop ──────────────────────────────────────────────────── */
   frame(t){
     requestAnimationFrame(tt=>this.frame(tt));
+    if(Look.capped(t)) return;             // idle menus: LOOK_IDLE_FPS (dt carries over)
+    Look.sample(t-this.lastT);             // frame-time tiers (during a run)
     let dt=(t-this.lastT)/1000; this.lastT=t;
     if(dt>0.1) dt=0.1;                     // tab-switch spike guard
     if(this.state==="paused") return;      // loop halted while paused
@@ -1854,11 +2334,15 @@ const Game={
   update(dt){
     const playing=this.state==="playing"||this.state==="dying";
     Particles.update(dt);
+    Look.update(dt);
     if(this.fx.shake>0) this.fx.shake=Math.max(0,this.fx.shake-dt*2.4);
     if(this.fx.chroma>0) this.fx.chroma=Math.max(0,this.fx.chroma-dt*1.6);
     Juice.update(dt);
     for(const f of this.floats){ if(f.on){ f.life-=dt; f.y-=26*dt; if(f.life<=0) f.on=false; } }
     if(this.prevRing&&this.prevRingFade>0) this.prevRingFade=Math.max(0,this.prevRingFade-dt*1.4);
+    // auto zoom eases toward this screen's fit for the current and target ring (resize, orientation, each landing)
+    const kz=1-Math.exp(-dt*CONFIG.VIEW_SWOOP_RATE);
+    Look.zoom=Look.view3?lerp(Look.zoom||1,Look.fitZoom(this.vw,this.vh),kz):1;
     if(!playing){
       // menu: idle world drift so the background feels alive
       this.camY-=dt*6;
@@ -1900,13 +2384,17 @@ const Game={
         }
       }
       // trail: short ring buffer of previous positions
+      if(d.mode==="fly") Look.trailMotes(d,UI.trailColor());
       d.trail.push(d.x,d.y);
-      if(d.trail.length>26) d.trail.splice(0,2);
+      if(d.trail.length>CONFIG.LOOK_TRAIL_LEN*2) d.trail.splice(0,2);
     }
 
     // camera eases so current ring rests ~62% down the screen
     const targetCam=this.camTarget();
-    this.camY=lerp(this.camY,targetCam,1-Math.exp(-dt*4));
+    const ke=1-Math.exp(-dt*CONFIG.VIEW_SWOOP_RATE);
+    this.camY=lerp(this.camY,targetCam,ke);
+    this.camX=lerp(this.camX,Look.view3?Look.fitMid-this.playW/2:0,ke);   // centred between the current and target ring
+    Look.swoopT+=dt;
   },
 };
 /* ── SHOT RESOLUTION — single source of truth ─────────────────────────
@@ -1933,6 +2421,10 @@ function launchFlight(f,x,y,angle,dir){
    FLIGHT_MISS, or FLIGHT_FLYING. Segment-based, so no tunnelling. */
 function flightStep(f,ring,t,h){
   const px=f.x, py=f.y;
+  if(f.home){                         // SUPER: steer straight at the ring's centre every step (dead-centre landing)
+    const dx=ringXAt(ring,t)-f.x, dy=ring.y-f.y, L=Math.hypot(dx,dy);
+    if(L>0){ f.vx=dx/L*CONFIG.FLY_SPEED; f.vy=dy/L*CONFIG.FLY_SPEED; }
+  }
   f.x+=f.vx*h; f.y+=f.vy*h;
   const rx=ringXAt(ring,t), ry=ring.y;
   const segd=segPointDist(px,py,f.x,f.y,rx,ry);
@@ -1969,6 +2461,720 @@ function segPointDist(ax,ay,bx,by,cx,cy){
 <script>
 "use strict";
 /* ═══════════════════════════════════════════════════════════════════════
+   LOOK — premium presentation layer (2026-12-18). Pure presentation: it
+   never touches hits, scores, odds, saves or difficulty, and never calls
+   Math.random (it has its own PRNG, so seeded tests see the same game).
+   · Baked art: glows, ring inner-glow, crystal orbs and the deep-space
+     backdrop are painted ONCE into small offscreen canvases (no shadowBlur,
+     no per-frame gradients) and stamped with drawImage. Pre-warmed at boot
+     and when the player equips something, so first use never hitches.
+   · ETSAO-style tiers: frame times are sampled during a run; a phone that
+     can't hold its frame budget steps down effect density and canvas
+     resolution (LOOK_TIERS); it steps back up when there's headroom.
+   · Idle cap: menus run at LOOK_IDLE_FPS once nothing has been touched for
+     LOOK_IDLE_AFTER_MS, and jump to full rate on the next touch.
+   ═══════════════════════════════════════════════════════════════════════ */
+const PAL={electric:"#2f9bff",bulb:"#fff3c4",shard:"#b45cff",navy:"#050818",cyan:"#22e6ff",magenta:"#ff2bd6",gold:"#ffcf4a",white:"#ffffff",violet:"#9b5cff",ember:"#ff7a1f",ice:"#d8ecff"};
+const CONFETTI=[PAL.gold,PAL.magenta,PAL.cyan,PAL.white,PAL.violet];
+const LIGHT={perfect:"#3dfc8a",hit:"#ffd54d",miss:"#ff5e4d"};   // traffic-light colours (fixed meaning)
+const LOOK_FONT='"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,sans-serif';
+const Look={
+  tier:0, hz:60,
+  glowCache:new Map(), hazeCache:new Map(), innerCache:new Map(), orbCache:new Map(),
+  bg:null, bgFor:-1, bgArt:"", bgW:0, bgH:0,
+  goldGrad:null, intensity:0,
+  lastInput:-1e9, lastDraw:0, alive:0,
+  win:null, wn:0, slow:0, calm:0,
+  seed:0x9e3779b9, flares:[], motes:[], still:false,
+  DASH:[3,7], NODASH:[],
+  F40:"900 40px "+LOOK_FONT, F13:"900 13px "+LOOK_FONT, F11:"800 11px "+LOOK_FONT, F10:"800 10px "+LOOK_FONT, F15:"900 15px "+LOOK_FONT,
+
+  /* presentation PRNG (xorshift32): never disturbs Math.random */
+  rnd(){ let x=this.seed; x^=x<<13; x^=x>>>17; x^=x<<5; this.seed=x>>>0; return this.seed/4294967296; },
+  rr(a,b){ return a+(b-a)*this.rnd(); },
+  T(){ return CONFIG.LOOK_TIERS[Math.min(this.tier,CONFIG.LOOK_TIERS.length-1)]; },
+  /* particle count scaled by the tier's effect density (≥1 when n>0) */
+  dense(n){ return n>0?Math.max(1,Math.round(n*this.T().density)):0; },
+  /* canvas pixel ratio: device ratio capped by CONFIG and by the tier */
+  dpr(){ return S.lowFX?1:Math.min(window.devicePixelRatio||1,CONFIG.DPR_CAP,this.T().dpr); },
+  rich(){ return this.tier<CONFIG.LOOK_TIERS.length-1&&!S.lowFX; },
+
+  init(){
+    this.win=new Float32Array(CONFIG.LOOK_WINDOW);
+    this.view3=CONFIG.VIEW_3D&&!/[?&]view=top\b/.test(location.search||"");
+    try{ this.still=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){ this.still=false; }
+    for(let i=0;i<CONFIG.LUX_WORLD_MOTES;i++) this.motes.push({x:this.rnd(),y:this.rnd(),s:this.rr(1.2,3.2),ph:this.rr(0,TAU),sp:this.rr(0.8,2.2),gold:i%3!==0});
+    for(let i=0;i<CONFIG.LOOK_FLARES;i++) this.flares.push({on:false,x:0,y:0,size:0,life:0,maxLife:1,color:"#fff"});
+    const touch=()=>{ this.lastInput=performance.now(); };
+    for(const ev of ["pointerdown","keydown","wheel","touchstart"]) window.addEventListener(ev,touch,{passive:true,capture:true});
+  },
+  /* bake every sprite the next minutes can need (boot + after an equip) */
+  warm(){
+    const g=this.gold();
+    for(const c of Object.values(PAL)) { this.glow(c); this.haze(c); }
+    for(const c of Object.values(LIGHT)) this.haze(c);
+    for(const t of HAND_TRAILS){ this.glow(t.c); this.inner(t.c); }
+    for(const k of HAND_SKINS) this.glow(k.c);
+    const tc=UI.trailColor(), sk=skinItem(S.equip.skin).c, fx=fxItem(S.equip.fx);
+    this.glow(tc); this.inner(tc); this.haze(tc); this.orb(tc); this.glow(sk); this.orb(sk); this.inner(PAL.cyan);
+    const wc=this.worldCol;
+    if(wc){ this.inner(wc.outer); this.glow(wc.middle); this.inner(wc.middle); this.orb(wc.inner); }
+    if(this.skinGlow) this.glow(this.skinGlow);
+    if(fx.hue!==undefined) this.glow(`hsl(${fx.hue} 90% 65%)`);
+    this.bakeMarble(); this.bezel0(); this.band(); this.haze("#000000");
+    for(const c of [PAL.violet,PAL.electric,PAL.magenta]) this.gem(c);
+    this.star(PAL.gold); this.bakeCrystal(); this.inner(PAL.electric); this.inner(PAL.magenta);
+    if(Game.vw>0) this.background(Game.vw,Game.vh);
+    this.prime(Game.ctx);
+    return g;
+  },
+  /* first-use warm-up on the game canvas: stamp every baked sprite and draw
+     the HUD fonts once, nearly invisible, so the GPU uploads and the font
+     setup happen at boot/equip, not on the first frame of a run */
+  prime(ctx){
+    if(!ctx||!ctx.drawImage) return;
+    ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=0.004;
+    for(const cache of [this.glowCache,this.hazeCache,this.innerCache,this.orbCache,this.gemCache])
+      for(const c of cache.values()) ctx.drawImage(c,0,0,2,2);
+    if(this.bg) ctx.drawImage(this.bg,0,0,2,2);
+    if(this.worldArt) ctx.drawImage(this.worldArt,0,0,2,2);
+    if(this.skinArt) ctx.drawImage(this.skinArt,0,0,2,2);
+    if(this.crystal) ctx.drawImage(this.crystal,0,0,2,2);
+    if(this.marble) ctx.drawImage(this.marble,0,0,2,2);
+    if(this.shimBand) ctx.drawImage(this.shimBand,0,0,2,2);
+    for(const f of [this.F40,this.F13,this.F11,this.F10,this.F15]){ ctx.font=f; ctx.fillText("0×⟳⟲",0,8); }  // symbol glyphs load a fallback font: do it now
+    this.goldText(ctx,"0",4,4,4,0.004,PAL.cyan);
+    ctx.restore();
+  },
+  canvas(w,h){ const c=document.createElement("canvas"); c.width=w; c.height=h; return c; },
+  full(cache){ return cache.size>=CONFIG.LOOK_SPRITE_CACHE; },
+  /* soft light with a white-hot core (sparks, flares, halos) */
+  glow(color){
+    let s=this.glowCache.get(color); if(s) return s;
+    if(this.full(this.glowCache)) return this.glowCache.get(PAL.white)||this.bakeGlow(PAL.white);
+    return this.bakeGlow(color);
+  },
+  bakeGlow(color){
+    const n=64, c=this.canvas(n,n), x=c.getContext("2d");
+    let g=x.createRadialGradient(32,32,0,32,32,32);
+    g.addColorStop(0,color); g.addColorStop(1,"rgba(0,0,0,0)");
+    x.globalAlpha=0.55; x.fillStyle=g; x.fillRect(0,0,n,n);
+    g=x.createRadialGradient(32,32,0,32,32,13);
+    g.addColorStop(0,"#ffffff"); g.addColorStop(0.35,color); g.addColorStop(1,"rgba(0,0,0,0)");
+    x.globalAlpha=1; x.fillStyle=g; x.fillRect(0,0,n,n);
+    this.glowCache.set(color,c); return c;
+  },
+  /* colour-only haze (nebula heat, flames, stars) */
+  haze(color){
+    let s=this.hazeCache.get(color); if(s) return s;
+    if(this.full(this.hazeCache)) return this.glow(color);
+    const n=64, c=this.canvas(n,n), x=c.getContext("2d");
+    const g=x.createRadialGradient(32,32,0,32,32,32);
+    g.addColorStop(0,color); g.addColorStop(0.4,color); g.addColorStop(1,"rgba(0,0,0,0)");
+    x.globalAlpha=0.6; x.fillStyle=g; x.fillRect(0,0,n,n);
+    this.hazeCache.set(color,c); return c;
+  },
+  /* a ring's inner glow: light hugging the inside of its edge */
+  inner(color){
+    let s=this.innerCache.get(color); if(s) return s;
+    if(this.full(this.innerCache)) return this.inner(PAL.cyan);
+    const n=128, c=this.canvas(n,n), x=c.getContext("2d");
+    const g=x.createRadialGradient(64,64,0,64,64,64);
+    g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(0.55,"rgba(0,0,0,0)");
+    g.addColorStop(0.93,color); g.addColorStop(1,"rgba(0,0,0,0)");
+    x.fillStyle=g; x.fillRect(0,0,n,n);
+    this.innerCache.set(color,c); return c;
+  },
+  /* crystal orb: lit body, coloured core, dark rim, specular highlight */
+  orb(color){
+    let s=this.orbCache.get(color); if(s) return s;
+    if(this.full(this.orbCache)) return this.orb(PAL.white);
+    const n=64, h=32, c=this.canvas(n,n), x=c.getContext("2d");
+    let g=x.createRadialGradient(h*0.72,h*0.62,1,h,h,h);
+    g.addColorStop(0,"#ffffff"); g.addColorStop(0.22,color); g.addColorStop(0.72,color); g.addColorStop(1,"#0b1033");
+    x.fillStyle=g; x.beginPath(); x.arc(h,h,h-1,0,TAU); x.fill();
+    g=x.createRadialGradient(h*1.25,h*1.3,0,h*1.25,h*1.3,h*0.7);      // inner nebula light
+    g.addColorStop(0,"rgba(255,43,214,0.55)"); g.addColorStop(1,"rgba(0,0,0,0)");
+    x.globalCompositeOperation="lighter"; x.fillStyle=g; x.beginPath(); x.arc(h,h,h-1,0,TAU); x.fill();
+    x.globalCompositeOperation="source-over";
+    x.strokeStyle="rgba(255,255,255,0.75)"; x.lineWidth=2.2; x.beginPath(); x.arc(h,h,h-2.2,0,TAU); x.stroke();
+    x.fillStyle="rgba(255,255,255,0.9)"; x.beginPath(); x.ellipse(h*0.68,h*0.56,h*0.26,h*0.15,-0.6,0,TAU); x.fill();
+    x.fillStyle="rgba(255,255,255,0.35)"; x.beginPath(); x.ellipse(h*1.3,h*1.45,h*0.2,h*0.08,-0.6,0,TAU); x.fill();
+    this.orbCache.set(color,c); return c;
+  },
+  /* gold text gradient for a 40px font drawn around textBaseline middle */
+  gold(){
+    if(this.goldGrad) return this.goldGrad;
+    const x=this.canvas(1,1).getContext("2d");
+    const g=x.createLinearGradient(0,-20,0,20);
+    g.addColorStop(0,"#fff8dc"); g.addColorStop(0.36,"#ffe08a"); g.addColorStop(0.56,"#f0b232");
+    g.addColorStop(0.78,"#c9861a"); g.addColorStop(1,"#ffe9a8");
+    return (this.goldGrad=g);
+  },
+  /* deep-space backdrop: navy base, the equipped world's colours as soft
+     nebulae, faint dust and a vignette. Baked at reduced size (it is all
+     soft light) and rebuilt only when the world or the view size changes. */
+  background(vw,vh){
+    if(this.bg&&this.bgFor===S.equip.bg&&this.bgArt===this.worldKey()&&this.bgW===vw&&this.bgH===vh) return this.bg;
+    const w=Math.max(8,Math.ceil(vw*CONFIG.LOOK_BG_RES)), h=Math.max(8,Math.ceil(vh*CONFIG.LOOK_BG_RES));
+    const c=this.bg&&this.bg.width===w&&this.bg.height===h?this.bg:this.canvas(w,h);
+    const x=c.getContext("2d"), world=bgItem(S.equip.bg);
+    x.globalAlpha=1; x.globalCompositeOperation="source-over";
+    let g;
+    if(this.worldArt){
+      // painted world: the picture is drawn sharp every frame (Game.render);
+      // this bake is only the see-through board floor and vignette over it
+      x.clearRect(0,0,w,h);
+    }else{
+    g=x.createLinearGradient(0,0,0,h);
+    const wcol=this.worldCol, nA=wcol?wcol.a:PAL.violet, nB=wcol?wcol.b:PAL.magenta;
+    g.addColorStop(0,"#0d0b33"); g.addColorStop(0.55,wcol?wcol.base:"#160f48"); g.addColorStop(1,wcol?wcol.base:"#26105a");   // deep navy-purple (never black): the neon carries the light
+    x.fillStyle=g; x.fillRect(0,0,w,h);
+    const blob=(cx,cy,r,col,a)=>{
+      const gg=x.createRadialGradient(cx,cy,0,cx,cy,r);
+      gg.addColorStop(0,col); gg.addColorStop(1,"rgba(0,0,0,0)");
+      x.globalAlpha=a; x.fillStyle=gg; x.fillRect(0,0,w,h);
+    };
+    x.globalCompositeOperation="lighter";
+    blob(w*0.85,h*0.18,w*0.7,nA,0.34);      // vivid violet nebulae…
+    blob(w*0.08,h*0.5,w*0.55,nA,0.28);
+    blob(w*0.18,h*0.22,w*0.5,world.top,0.16);         // …tinted by the shop world
+    blob(w*0.88,h*0.8,w*0.6,world.bot,0.16);
+    blob(w*0.7,h*0.1,w*0.4,nB,0.22);
+    blob(w*0.3,h*0.95,w*0.5,nB,0.24);
+    x.globalAlpha=1; x.fillStyle="#cfe3ff";
+    for(let i=0;i<Math.round(w*h/500);i++){ x.globalAlpha=this.rr(0.15,0.7); x.fillStyle=i%7?"#cfe3ff":"#ffd76a"; x.fillRect(this.rr(0,w),this.rr(0,h),1,1); }
+    x.globalCompositeOperation="source-over";
+    }
+    // marble board floor, baked in (perspective strips in 3/4): free per frame
+    x.save(); x.scale(w/vw,h/vh); this.camera(vw,vh,true);
+    this.drawFloor(x,vw,vh,0,w/vw,this.worldArt?CONFIG.ART_WORLD_FLOOR_ALPHA:CONFIG.LOOK_FLOOR_ALPHA); x.restore(); this.camera(vw,vh);
+    g=x.createRadialGradient(w/2,h*0.55,Math.min(w,h)*0.25,w/2,h*0.55,Math.max(w,h)*0.8);
+    if(this.worldArt){      // painted world: warm gold light at the edges, so it reads luxe, not cold space
+      g.addColorStop(0,"rgba(255,190,80,0)"); g.addColorStop(0.6,"rgba(255,170,60,0.25)"); g.addColorStop(1,"rgba(255,200,90,1)");
+      x.globalAlpha=CONFIG.LUX_WORLD_GOLD;
+    }else{ g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,6,0.6)"); x.globalAlpha=CONFIG.LOOK_VIGNETTE_ALPHA; }
+    x.fillStyle=g; x.fillRect(0,0,w,h); x.globalAlpha=1;
+    if(this.worldArt){      // a gentle warm soft spot over the play area (lifts the middle, no dim centre)
+      g=x.createRadialGradient(w/2,h*0.6,0,w/2,h*0.6,Math.max(w,h)*0.55);
+      g.addColorStop(0,"rgba(255,240,210,1)"); g.addColorStop(1,"rgba(255,240,210,0)");
+      x.globalCompositeOperation="lighter"; x.globalAlpha=CONFIG.LUX_WORLD_SPOT; x.fillStyle=g; x.fillRect(0,0,w,h);
+      x.globalCompositeOperation="source-over"; x.globalAlpha=1;
+    }
+    this.bg=c; this.bgFor=S.equip.bg; this.bgArt=this.worldKey(); this.bgW=vw; this.bgH=vh;
+    return c;
+  },
+  /* the painted world, sharp, covering (x,y,w,h) and centred (no allocation) */
+  drawWorld(ctx,x,y,w,h){
+    const img=this.worldArt, iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height;
+    const s=Math.max(w/iw,h/ih), sw=w/s, sh=h/s;
+    ctx.drawImage(img,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h);
+  },
+
+  /* ── LOOKS: painted orb skins and worlds (www/assets/). Only the chosen
+     picture is fetched; it is decoded off the main thread (img.decode())
+     and baked BEFORE it replaces the current look, so a switch never
+     hitches. A missing or broken file keeps the procedural look. ───── */
+  skinArt:null, skinArtId:"", skinGlow:null,
+  worldArt:null, worldArtId:"", worldCol:null,
+  worldKey(){ return this.worldArtId||(this.worldCol?this.worldCol.id:""); },
+  artGen:{skin:0,world:0},
+  artURL(kind,id){ return `assets/catalog/${kind}s/${id}.webp`; },
+  thumbURL(kind,id){ return `assets/catalog/thumbs/${kind}s/${id}.webp`; },   // picker only (tools/build-catalog-thumbs.py)
+  applyLooks(){ return Promise.all([this.setArt("skin",S.looks.skin),this.setArt("world",S.looks.world)]); },
+  /* load + decode, then swap; resolves true once the picture is in use */
+  setArt(kind,id){
+    const entry=kind==="skin"?lookSkin(id):lookWorld(id), gen=++this.artGen[kind];
+    if(!entry){ if(kind==="skin"?this.skinArt:(this.worldArt||this.worldCol)) this.swapArt(kind,null,null); return Promise.resolve(false); }
+    if((kind==="skin"?this.skinArtId:this.worldArtId)===id) return Promise.resolve(true);
+    if(typeof Image!=="function") return Promise.resolve(false);
+    const img=new Image(); img.decoding="async";
+    const ready=new Promise((ok,no)=>{ img.onload=ok; img.onerror=no; });
+    img.src=this.artURL(kind,id);
+    return ready.then(()=>img.decode?img.decode():0).then(()=>{
+      if(gen!==this.artGen[kind]) return false;          // the player picked something else meanwhile
+      this.swapArt(kind,entry,img); return true;
+    },()=>{
+      if(gen===this.artGen[kind]&&(kind==="skin"?this.skinArt:this.worldArt)) this.swapArt(kind,null,null);
+      return false;
+    });
+  },
+  swapArt(kind,entry,img){
+    if(kind==="skin"){ this.skinArt=img?this.bakeSkin(img):null; this.skinArtId=img?entry.id:""; this.skinGlow=img?entry.glow:null; }
+    else{ this.worldArt=img; this.worldArtId=img?entry.id:""; this.worldCol=entry||null; }
+    UI.applyScheme();                                    // trail colour + bake the new sprites (and the backdrop) now
+    this.lastInput=performance.now();                    // redraw at full rate (the menu may be idle-capped)
+  },
+  /* painted orb → a small square sprite, downscaled once with high quality */
+  bakeSkin(img){
+    const n=CONFIG.ART_SKIN_BAKE_PX, c=this.canvas(n,n), x=c.getContext("2d");
+    x.imageSmoothingEnabled=true; x.imageSmoothingQuality="high";
+    x.drawImage(img,0,0,n,n);
+    // glossy rim: thin gold edge + a white highlight arc top-left (baked once)
+    const r=n*0.46;
+    x.globalCompositeOperation="lighter";
+    x.globalAlpha=0.45; x.strokeStyle="#ffd76a"; x.lineWidth=n*0.018; x.beginPath(); x.arc(n/2,n/2,r,0,TAU); x.stroke();
+    x.globalAlpha=0.75; x.strokeStyle="#ffffff"; x.lineWidth=n*0.03; x.lineCap="round";
+    x.beginPath(); x.arc(n/2,n/2,r*0.93,Math.PI*1.08,Math.PI*1.42); x.stroke();
+    x.globalAlpha=1; x.globalCompositeOperation="source-over";
+    return c;
+  },
+  /* drifting gold sparkle motes over a painted world (screen space, pooled) */
+  drawMotes(ctx,vw,vh,t){
+    if(!(this.worldArt||this.worldCol)||this.still||S.lowFX) return;
+    ctx.globalCompositeOperation="lighter";
+    for(const m of this.motes){
+      const tw=Math.sin(t*m.sp+m.ph); if(tw<=0) continue;
+      let y=(m.y-t*CONFIG.LUX_MOTE_DRIFT)%1; if(y<0) y+=1;
+      const sz=m.s*(1+tw)*2;
+      ctx.globalAlpha=tw*tw*0.85; ctx.drawImage(this.glow(m.gold?PAL.gold:PAL.white),m.x*vw-sz,y*vh-sz,sz*2,sz*2);
+    }
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+  },
+  /* gold glint sweeping across the painted orb (drawn in its upright space) */
+  drawGlint(ctx,x,y,R,t){
+    if(this.still||S.lowFX) return;
+    const p=(t%CONFIG.LUX_GLINT_S)/CONFIG.LUX_GLINT_S/0.35; if(p>=1) return;
+    const d=(-0.75+1.5*p)*R*0.75, gx=x+d, gy=y+d, a=Math.sin(Math.PI*p), L=R*0.9*a;
+    ctx.globalCompositeOperation="lighter";
+    ctx.globalAlpha=0.8*a; ctx.drawImage(this.glow(PAL.gold),gx-R*0.7,gy-R*0.7,R*1.4,R*1.4);
+    ctx.strokeStyle="#ffffff"; ctx.lineWidth=1.2; ctx.beginPath();
+    ctx.moveTo(gx-L,gy); ctx.lineTo(gx+L,gy); ctx.moveTo(gx,gy-L); ctx.lineTo(gx,gy+L); ctx.stroke();
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+  },
+  /* a ring colour from the painted world, else the shop's own */
+  ringCol(which,fallback){ return this.worldCol?this.worldCol[which]:fallback; },
+
+  /* ── frame pacing ─────────────────────────────────────────────────── */
+  /* true = skip this frame (idle menu, capped). Never during a run. */
+  capped(t){
+    const st=Game.state;
+    if(st==="playing"||st==="dying"||this.alive>0||Game.fx.flash>0||performance.now()-this.lastInput<CONFIG.LOOK_IDLE_AFTER_MS){
+      this.lastDraw=t; return false;
+    }
+    if(t-this.lastDraw<1000/CONFIG.LOOK_IDLE_FPS-2) return true;
+    this.lastDraw=t; return false;
+  },
+  /* frame-time sampling during a run → tier steps (one hitch never steps) */
+  sample(ms){
+    if(Game.state!=="playing"||!(ms>0&&ms<250)) return;
+    this.win[this.wn++]=ms;
+    if(this.wn<this.win.length) return;
+    this.wn=0; this.win.sort();
+    const n=this.win.length, median=this.win[n>>1], p90=this.win[Math.floor(n*0.9)];
+    if(median>0&&median<10.5) this.hz=120;
+    const budget=1000/60;
+    if(p90>budget*CONFIG.LOOK_STEP_DOWN_AT){ this.calm=0; if(++this.slow>=CONFIG.LOOK_STEP_DOWN_WINDOWS){ this.slow=0; this.setTier(this.tier+1); } }
+    else if(p90<budget*CONFIG.LOOK_STEP_UP_AT){ this.slow=0; if(++this.calm>=CONFIG.LOOK_STEP_UP_WINDOWS){ this.calm=0; this.setTier(this.tier-1); } }
+    else { this.slow=0; this.calm=0; }
+  },
+  setTier(i){
+    const t=clamp(i,0,CONFIG.LOOK_TIERS.length-1);
+    if(t===this.tier) return;
+    this.tier=t; Game.resize(); this.bodyClass();
+  },
+  bodyClass(){ document.body.classList.toggle("lofx",S.lowFX||!this.rich()); },
+
+  /* ── marble: dark navy/black stone with fine gold veins, from periodic
+     value noise (tileable), baked ONCE: a 3×2-tile canvas for the board
+     floor (wrap-free sampling) and a PNG for the CSS panels (--marble). */
+  marble:null, bezelGrad:null, gemCache:new Map(), shimBand:null, shim:0,
+  bakeMarble(){
+    if(this.marble) return this.marble;
+    const N=CONFIG.LOOK_MARBLE_TILE, t=this.canvas(N,N), x=t.getContext("2d");
+    const img=x.createImageData?x.createImageData(N,N):null;
+    if(img&&img.data){
+      const d=img.data, L=[];
+      for(let o=0;o<5;o++){ const g=4<<o, a=new Float32Array(g*g); for(let i=0;i<a.length;i++) a[i]=this.rnd(); L.push(a); }
+      const val=(a,g,u,v)=>{ const X=u*g, Y=v*g, i=Math.floor(X), j=Math.floor(Y), fx=X-i, fy=Y-j;
+        const sx=fx*fx*(3-2*fx), sy=fy*fy*(3-2*fy), i0=i%g, j0=j%g, i1=(i+1)%g, j1=(j+1)%g;
+        const p=a[j0*g+i0]+(a[j0*g+i1]-a[j0*g+i0])*sx, q=a[j1*g+i0]+(a[j1*g+i1]-a[j1*g+i0])*sx; return p+(q-p)*sy; };
+      for(let py=0;py<N;py++) for(let px=0;px<N;px++){
+        const u=px/N, v=py/N;
+        let f=0, amp=0.5, wf=0; for(let o=0;o<5;o++){ const q=val(L[o],4<<o,u,v)*amp; f+=q; if(o<2) wf+=q; amp*=0.5; }
+        const w=val(L[1],8,(u+0.37)%1,(v+0.61)%1);
+        const v1=Math.pow(1-Math.abs(Math.sin(Math.PI*(u+v+wf*2.2+f*0.25))),40);          // gold veins
+        const v2=Math.pow(1-Math.abs(Math.sin(Math.PI*(2*u-v+w*1.4+wf*0.9))),110);      // fine pale veins
+        const k=(py*N+px)*4, base=0.55+f*0.9;
+        d[k]  =Math.min(255,8*base+v1*170+v2*55);
+        d[k+1]=Math.min(255,10*base+v1*125+v2*62);
+        d[k+2]=Math.min(255,24*base+v1*45+v2*85);
+        d[k+3]=255;
+      }
+      x.putImageData(img,0,0);
+    }else{ x.fillStyle="#0a0c1c"; x.fillRect(0,0,N,N); }
+    const c=this.canvas(N*3,N*2), cx=c.getContext("2d");
+    for(let i=0;i<3;i++) for(let j=0;j<2;j++) cx.drawImage(t,i*N,j*N);
+    try{ if(t.toDataURL&&document.documentElement.style) document.documentElement.style.setProperty("--marble",`url(${t.toDataURL("image/png")})`); }catch(e){}
+    return (this.marble=c);
+  },
+  /* gold bezel sheen: one gradient made once around the origin; rings are
+     drawn translated to their centre, so it fits every ring */
+  bezel0(){
+    if(this.bezelGrad) return this.bezelGrad;
+    const x=this.canvas(1,1).getContext("2d"), st=["#6b3f0c","#ffe9a8","#c9861a","#fff6d0","#8a5a14","#ffd76a","#a86e18","#fff1b8","#6b3f0c"];
+    const g=x.createConicGradient?x.createConicGradient(0,0,0):x.createLinearGradient(-80,-80,80,80);
+    st.forEach((c,i)=>g.addColorStop(i/(st.length-1),c));
+    return (this.bezelGrad=g);
+  },
+  /* a faceted gem in a gold setting (bezel studs, shop skins) */
+  gem(color){
+    let s=this.gemCache.get(color); if(s) return s;
+    if(this.full(this.gemCache)) return this.gem(PAL.magenta);
+    const n=48, h=24, c=this.canvas(n,n), x=c.getContext("2d");
+    let g=x.createRadialGradient(h*0.7,h*0.6,1,h,h,h);
+    g.addColorStop(0,"#fff6d0"); g.addColorStop(0.5,"#e0a12a"); g.addColorStop(1,"#5a3408");
+    x.fillStyle=g; x.beginPath(); x.arc(h,h,h-2,0,TAU); x.fill();
+    x.fillStyle="#1a0f02"; x.beginPath(); x.arc(h,h,h*0.7,0,TAU); x.fill();
+    g=x.createLinearGradient(h*0.4,h*0.4,h*1.6,h*1.6);
+    g.addColorStop(0,"#ffffff"); g.addColorStop(0.3,color); g.addColorStop(1,"#14082a");
+    x.fillStyle=g; x.beginPath(); x.moveTo(h,h*0.38); x.lineTo(h*1.62,h); x.lineTo(h,h*1.62); x.lineTo(h*0.38,h); x.closePath(); x.fill();
+    x.fillStyle="rgba(255,255,255,0.55)"; x.beginPath(); x.moveTo(h,h*0.38); x.lineTo(h*1.25,h*0.95); x.lineTo(h,h); x.lineTo(h*0.75,h*0.95); x.closePath(); x.fill();
+    this.gemCache.set(color,c); return c;
+  },
+  /* shimmer band: a soft diagonal streak of gold-white light */
+  band(){
+    if(this.shimBand) return this.shimBand;
+    const c=this.canvas(64,4), x=c.getContext("2d"), g=x.createLinearGradient(0,0,64,0);
+    g.addColorStop(0,"rgba(255,207,74,0)"); g.addColorStop(0.42,"rgba(255,207,74,0.5)"); g.addColorStop(0.5,"rgba(255,250,225,0.95)");
+    g.addColorStop(0.58,"rgba(255,207,74,0.5)"); g.addColorStop(1,"rgba(255,207,74,0)");
+    x.fillStyle=g; x.fillRect(0,0,64,4); return (this.shimBand=c);
+  },
+  shimmer(){ if(!S.lowFX) this.shim=1; },
+  /* small gold vector icons for the canvas HUD (no emoji fonts) */
+  icon(ctx,name,x,y,r){
+    ctx.save(); ctx.translate(x,y); ctx.beginPath();
+    if(name==="shield"){ ctx.moveTo(0,-r); ctx.lineTo(r*0.85,-r*0.62); ctx.lineTo(r*0.85,0); ctx.quadraticCurveTo(r*0.8,r*0.75,0,r); ctx.quadraticCurveTo(-r*0.8,r*0.75,-r*0.85,0); ctx.lineTo(-r*0.85,-r*0.62); ctx.closePath(); }
+    else { ctx.arc(0,0,r*0.5,0,TAU); }
+    ctx.fillStyle=PAL.gold; ctx.fill(); ctx.strokeStyle="#7a4a10"; ctx.lineWidth=1; ctx.stroke();
+    if(name==="orbit"){ ctx.beginPath(); ctx.ellipse(0,0,r,r*0.42,-0.45,0,TAU); ctx.strokeStyle=PAL.gold; ctx.lineWidth=1.4; ctx.stroke(); }
+    ctx.restore();
+  },
+  /* shop previews: a crystal gem of the item (round skins = the orb, other
+     shapes cut in the colour with a gold edge), baked once to a data URL */
+  previewCache:new Map(),
+  previewURL(shape,color){
+    const key=shape+color; let u=this.previewCache.get(key); if(u!==undefined) return u;
+    const n=96, h=48, c=this.canvas(n,n), x=c.getContext("2d");
+    if(!c.toDataURL||!x||!x.drawImage){ this.previewCache.set(key,""); return ""; }
+    x.globalCompositeOperation="lighter"; x.globalAlpha=0.7; x.drawImage(this.glow(color),0,0,n,n);
+    x.globalCompositeOperation="source-over"; x.globalAlpha=1;
+    const r=26;
+    if(shape==="dot"||shape==="comet"||shape==="eye"||!shape) x.drawImage(this.orb(color),h-r,h-r,r*2,r*2);
+    else{
+      x.beginPath();
+      if(shape==="ring"){ x.arc(h,h,r,0,TAU); x.arc(h,h,r*0.55,0,TAU,true); }
+      else if(shape==="square") x.rect(h-r*0.8,h-r*0.8,r*1.6,r*1.6);
+      else if(shape==="diamond"){ x.moveTo(h,h-r); x.lineTo(h+r,h); x.lineTo(h,h+r); x.lineTo(h-r,h); x.closePath(); }
+      else if(shape==="tri"){ x.moveTo(h,h-r); x.lineTo(h+r*0.9,h+r*0.7); x.lineTo(h-r*0.9,h+r*0.7); x.closePath(); }
+      else { for(let i=0;i<10;i++){ const rr=i%2?r*0.48:r, a=i/10*TAU-Math.PI/2; x.lineTo(h+Math.cos(a)*rr,h+Math.sin(a)*rr); } x.closePath(); }
+      const g=x.createLinearGradient(h-r,h-r,h+r,h+r);
+      g.addColorStop(0,"#ffffff"); g.addColorStop(0.3,color); g.addColorStop(1,"#120a2a");
+      x.fillStyle=g; x.fill("evenodd"); x.strokeStyle="#ffd76a"; x.lineWidth=2.2; x.stroke();
+    }
+    try{ u=c.toDataURL("image/png"); }catch(e){ u=""; }
+    this.previewCache.set(key,u); return u;
+  },
+
+  /* ── 3/4 camera: render-only projection ───────────────────────────
+     A point on the board (x, yv = world y − camY) is seen by a camera
+     tilted VIEW_TILT_DEG back from straight down: further up the screen is
+     smaller (perspective) and squashed (ellipse rings). Top view = identity.
+     pj() writes px/py/ps (no allocation). */
+  view3:true, cosT:1, sinT:0, camD:1, camPY:0, camSY:0, camZ:1, camCX:0, panX:0, baseZ:1, swoopT:9, px:0, py:0, ps:1,
+  zoom:0, zoomCap:1, fitMid:0,
+  camera(vw,vh,bake){
+    if(!this.view3){ this.cosT=1; this.sinT=0; this.camD=1; this.camPY=0; this.camSY=0; this.camZ=1; this.camCX=vw/2; this.panX=0; return; }
+    const a=CONFIG.VIEW_TILT_DEG*Math.PI/180;
+    this.cosT=Math.cos(a); this.sinT=Math.sin(a); this.camD=CONFIG.VIEW_DIST*vh;
+    this.camPY=CONFIG.VIEW_PIVOT_Y*vh; this.camSY=CONFIG.VIEW_SCREEN_Y*vh; this.camCX=vw/2;
+    // auto zoom (fitZoom, eased in Game.update); the baked floor uses the screen's ceiling. A landing dollies back a touch and settles (draw scale only)
+    if(!(this.zoom>0)) this.zoom=this.fitZoom(vw,vh);
+    this.baseZ=bake?this.zoomCap:this.zoom;
+    const t=this.swoopT/CONFIG.VIEW_SWOOP_TIME, env=t>=1||bake?0:Math.sin(Math.PI*t);
+    this.camZ=this.baseZ*(1-CONFIG.VIEW_SWOOP_PULL*env);
+    this.panX=bake?0:Game.camX;
+  },
+  /* AUTO ZOOM: the closest camera (≤ the screen's ceiling) that keeps the current ring, the target ring, both
+     move ranges and their bursts inside the play rect (clear of the HUD and the screen sides), worked out from
+     this screen's virtual size (CSS size, aspect, safe areas) through the same projection as pj(). Also sets
+     fitMid, the board x the camera centres on. Draw only: hit logic never sees it. No allocation. */
+  fitZoom(vw,vh){
+    const ext=CONFIG.ORBIT_GAP+CONFIG.RING_PINK_GAP+CONFIG.VIEW_FIT_PAD;
+    const cap=CONFIG.VIEW_RING_FRAC_MAX*Math.min(vw,vh*CONFIG.VIEW_FIT_ASPECT)/(2*(CONFIG.TARGET_R_BASE+CONFIG.ORBIT_GAP+CONFIG.RING_PINK_GAP));
+    this.zoomCap=cap;
+    const c=Game.cur; if(!c){ this.fitMid=vw/2; return cap; }
+    const n=Game.next||c, a=CONFIG.VIEW_TILT_DEG*Math.PI/180, cs=Math.cos(a), sn=Math.sin(a), D=CONFIG.VIEW_DIST*vh, sy=CONFIG.VIEW_SCREEN_Y*vh;
+    const cR=c.r+ext, nR=n.r+ext, cA=c.moveAmp||0, nA=n.moveAmp||0;
+    const l=Math.min(c.baseX-cA-cR,n.baseX-nA-nR), r=Math.max(c.baseX+cA+cR,n.baseX+nA+nR), mid=(l+r)/2;
+    this.fitMid=mid;
+    const half=vw/2-CONFIG.VIEW_FIT_MARGIN, Un=n.y-c.y;
+    let z=cap;
+    // sides: each ring's widest row, at its own depth (further up = smaller)
+    z=Math.min(z,half/(Math.max(Math.abs(c.baseX-cA-cR-mid),Math.abs(c.baseX+cA+cR-mid))*this.depthK(D,sn,0)));
+    z=Math.min(z,half/(Math.max(Math.abs(n.baseX-nA-nR-mid),Math.abs(n.baseX+nA+nR-mid))*this.depthK(D,sn,Un)));
+    // top: the far edge of the higher ring stays under the HUD
+    const Ut=Math.min(Un-nR,-cR), top=Game.safeTop+CONFIG.VIEW_FIT_HUD_TOP;
+    z=Math.min(z,(sy-top)/(-Ut*cs*this.depthK(D,sn,Ut)));
+    // bottom: the near edge of the current ring stays above the level badge
+    const Ub=Math.max(cR,Un+nR), bot=vh-Game.safeBottom-CONFIG.VIEW_FIT_HUD_BOTTOM;
+    if(Ub>0) z=Math.min(z,(bot-sy)/(Ub*cs*this.depthK(D,sn,Ub)));
+    return Math.max(CONFIG.VIEW_ZOOM_MIN,Math.min(cap,z));
+  },
+  depthK(D,sn,U){ return D/Math.max(D*CONFIG.VIEW_NEAR_MIN,D-U*sn); },
+  pj(x,yv){
+    const U=yv-this.camPY, s=this.camD/Math.max(this.camD*CONFIG.VIEW_NEAR_MIN,this.camD-U*this.sinT)*this.camZ;
+    this.ps=s; this.px=this.camCX+(x-this.camCX-this.panX)*s; this.py=this.camSY+U*this.cosT*s;
+  },
+  /* screen y → board yv (inverse of pj), for the floor strips */
+  unY(sy){
+    const q=sy-this.camSY, den=this.cosT*this.camD*this.camZ+q*this.sinT;
+    return this.camPY+(den>0?q*this.camD/den:-1e5);
+  },
+  /* draw lying on the board at (x,yv): circles become perspective ellipses.
+     Pair with ctx.restore(). */
+  onFloor(ctx,x,yv){ this.pj(x,yv); ctx.save(); ctx.translate(this.px,this.py); ctx.scale(this.ps,this.ps*this.cosT); },
+  /* draw standing up at (x,yv), lifted above the board */
+  upright(ctx,x,yv,lift){ this.pj(x,yv); ctx.save(); ctx.translate(this.px,this.py-lift*this.ps*this.sinT); ctx.scale(this.ps,this.ps); },
+  /* marble board floor: perspective strips plus a horizon fog in 3/4;
+     baked into the backdrop (Look.background), never drawn per frame */
+  drawFloor(ctx,vw,vh,cam,k,alpha){     // k: pixels per unit, so strip edges land on whole pixels (no seams)
+    const m=this.marble; if(!m) return;
+    const N=CONFIG.LOOK_MARBLE_TILE, K=CONFIG.LOOK_FLOOR_TEXEL, n=CONFIG.VIEW_FLOOR_STRIPS;
+    for(let i=0;i<n;i++){
+      const y0=Math.round(vh*i/n*k)/k, y1=Math.round(vh*(i+1)/n*k)/k, u0=this.unY(y0), u1=this.unY(y1);
+      this.pj(this.camCX,(u0+u1)/2); const s=this.ps;
+      if(!(s>0)) continue;
+      const xw0=this.camCX-this.camCX/s, span=vw/s;
+      const sw=Math.min(N*2,span/K), sh=Math.min(N,Math.max(0.5,(u1-u0)/K));
+      let sx=(xw0/K)%N; if(sx<0) sx+=N;
+      let sy=((u0+cam)/K)%N; if(sy<0) sy+=N;
+      ctx.globalAlpha=alpha;
+      ctx.drawImage(m,sx,sy,sw,sh,-2,y0,vw+4,y1-y0);
+    }
+    ctx.globalAlpha=1;
+    if(this.view3&&!this.worldArt){ ctx.globalAlpha=CONFIG.LOOK_FOG_ALPHA; ctx.drawImage(this.haze(PAL.navy),-vw*0.4,-vh*0.42,vw*1.8,vh*0.75); ctx.globalAlpha=1; }
+  },
+  /* gold bezel around a ring, drawn in onFloor space at the origin: dark
+     seat, turning metallic sheen, groove (traffic-light tint when given),
+     top highlight and gem studs */
+  bezel(ctx,R,time,tint){
+    const w=CONFIG.LOOK_BEZEL_W, rich=this.rich();
+    ctx.beginPath(); ctx.arc(0,0,R,0,TAU);
+    if(rich){ ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.22; ctx.strokeStyle=PAL.gold; ctx.lineWidth=w*2.4; ctx.stroke(); ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1; }  // gold bloom
+    ctx.strokeStyle="rgba(40,22,2,0.9)"; ctx.lineWidth=w+3; ctx.stroke();
+    ctx.save(); ctx.rotate(time*CONFIG.LOOK_STUD_SPIN*3);
+    ctx.strokeStyle=this.bezel0(); ctx.lineWidth=w; ctx.stroke(); ctx.restore();
+    ctx.strokeStyle="rgba(70,40,6,0.75)"; ctx.lineWidth=w*0.3; ctx.stroke();
+    if(tint){
+      if(rich){ ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.35; ctx.strokeStyle=tint; ctx.lineWidth=w*0.8; ctx.stroke(); ctx.globalCompositeOperation="source-over"; }
+      ctx.globalAlpha=1; ctx.strokeStyle=tint; ctx.lineWidth=w*0.32; ctx.stroke();
+    }
+    ctx.globalAlpha=0.7; ctx.strokeStyle="#fff6d0"; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.arc(0,0,R+w*0.5-0.5,Math.PI*1.05,Math.PI*1.8); ctx.stroke(); ctx.globalAlpha=1;
+    // a row of glowing bulbs in the groove, their brightness chasing round
+    const n=rich?CONFIG.RING_BULBS:CONFIG.RING_BULBS/2, bulb=this.glow(PAL.bulb), sz=w*1.5;
+    ctx.globalCompositeOperation="lighter";
+    for(let i=0;i<n;i++){
+      const a=i/n*TAU+time*CONFIG.LOOK_STUD_SPIN;
+      ctx.globalAlpha=0.55+0.45*Math.sin(i*1.3-time*CONFIG.RING_BULB_CHASE);
+      ctx.drawImage(bulb,Math.cos(a)*R-sz/2,Math.sin(a)*R-sz/2,sz,sz);
+    }
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+  },
+  /* a hero ring (concept board): dark glass floor, electric inner track (the
+     catch radius r), gold bulb band, hot-pink outer neon tube with gem and
+     star studs. In onFloor space at the origin. R0 = the ring's own radius. */
+  heroRing(ctx,r,R0,time,tint,glow){
+    const gap=CONFIG.ORBIT_GAP, rg=R0+gap*CONFIG.RING_GOLD_AT, rp=R0+gap+CONFIG.RING_PINK_GAP;
+    const blue=this.ringCol("middle",PAL.electric), pink=this.ringCol("outer",PAL.magenta);
+    ctx.globalAlpha=CONFIG.LOOK_LENS_ALPHA; ctx.fillStyle="#0b0a33";
+    ctx.beginPath(); ctx.arc(0,0,rp,0,TAU); ctx.fill(); ctx.globalAlpha=1;
+    this.ring(ctx,0,0,rp,pink,glow*1.2,CONFIG.RING_PINK_W);
+    this.bezel(ctx,rg,time,tint);
+    this.ring(ctx,0,0,r,blue,glow*1.3,CONFIG.RING_BLUE_W);
+    this.ring(ctx,0,0,r-CONFIG.RING_BLUE_W*1.5,blue,glow*0.7,CONFIG.RING_BLUE_W*0.4);
+    const n=this.rich()?CONFIG.LOOK_STUDS:CONFIG.LOOK_STUDS/2, sz=CONFIG.RING_STUD_SIZE;
+    for(let i=0;i<n;i++){
+      const a=i/n*TAU-time*CONFIG.LOOK_STUD_SPIN, k=i%4;
+      ctx.drawImage(k===1?this.star(PAL.gold):this.gem(k===0?PAL.violet:k===2?PAL.electric:PAL.magenta),Math.cos(a)*rp-sz/2,Math.sin(a)*rp-sz/2,sz,sz);
+    }
+  },
+  /* a gold five-point star stud (baked once) */
+  star(color){
+    const key="*"+color; let s=this.gemCache.get(key); if(s) return s;
+    const n=48, h=24, c=this.canvas(n,n), x=c.getContext("2d");
+    x.beginPath();
+    for(let i=0;i<10;i++){ const rr=i%2?h*0.42:h*0.95, a=i/10*TAU-Math.PI/2; x.lineTo(h+Math.cos(a)*rr,h+Math.sin(a)*rr); }
+    x.closePath();
+    const g=x.createLinearGradient(0,0,n,n); g.addColorStop(0,"#fff6d0"); g.addColorStop(0.45,color); g.addColorStop(1,"#7a4a10");
+    x.fillStyle=g; x.fill(); x.strokeStyle="#5a3408"; x.lineWidth=1.5; x.stroke();
+    this.gemCache.set(key,c); return c;
+  },
+  /* the classic orb (concept board): a big clear crystal sphere, violet-blue
+     glass, a white-hot inner core and sparkle dust, baked once */
+  crystal:null,
+  bakeCrystal(){
+    if(this.crystal) return this.crystal;
+    const n=CONFIG.ART_SKIN_BAKE_PX, h=n/2, c=this.canvas(n,n), x=c.getContext("2d");
+    let g=x.createRadialGradient(h*0.8,h*0.75,h*0.1,h,h,h*0.98);
+    g.addColorStop(0,"rgba(130,90,255,0.55)"); g.addColorStop(0.65,"rgba(80,40,200,0.65)"); g.addColorStop(0.92,"rgba(190,140,255,0.95)"); g.addColorStop(1,"rgba(255,255,255,0.0)");
+    x.fillStyle=g; x.beginPath(); x.arc(h,h,h*0.98,0,TAU); x.fill();
+    x.globalCompositeOperation="lighter";
+    g=x.createRadialGradient(h*0.95,h*0.9,0,h*0.95,h*0.9,h*0.7);
+    g.addColorStop(0,"rgba(255,255,255,1)"); g.addColorStop(0.15,"rgba(150,200,255,0.95)"); g.addColorStop(0.5,"rgba(90,110,255,0.45)"); g.addColorStop(1,"rgba(60,40,200,0)");
+    x.fillStyle=g; x.fillRect(0,0,n,n);
+    for(let i=0;i<60;i++){                                   // sparkle dust inside the glass
+      const a=this.rr(0,TAU), d=Math.sqrt(this.rnd())*h*0.85;
+      x.globalAlpha=this.rr(0.3,1); x.fillStyle=i%3?"#ffd76a":"#ffffff";
+      x.fillRect(h+Math.cos(a)*d,h+Math.sin(a)*d,this.rr(0.6,1.8),this.rr(0.6,1.8));
+    }
+    x.globalAlpha=1; x.globalCompositeOperation="source-over";
+    x.strokeStyle="rgba(230,220,255,0.85)"; x.lineWidth=n*0.022; x.beginPath(); x.arc(h,h,h*0.96,0,TAU); x.stroke();
+    x.fillStyle="rgba(255,255,255,0.85)"; x.beginPath(); x.ellipse(h*0.62,h*0.5,h*0.28,h*0.13,-0.6,0,TAU); x.fill();
+    x.globalAlpha=0.5; x.strokeStyle="#ffffff"; x.lineWidth=n*0.03; x.lineCap="round";
+    x.beginPath(); x.arc(h,h,h*0.86,Math.PI*0.15,Math.PI*0.55); x.stroke(); x.globalAlpha=1;
+    return (this.crystal=c);
+  },
+  drawShimmer(ctx,vw,vh,dt){
+    if(this.shim<=0) return;
+    const p=1-this.shim, b=this.band();
+    ctx.save(); ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=Math.min(1,this.shim*2.2)*0.55;
+    ctx.translate(-vw*0.6+p*vw*2.2,vh*0.5); ctx.rotate(-0.5);
+    ctx.drawImage(b,-vw*0.18,-vh*0.9,vw*0.36,vh*1.8);
+    ctx.restore();
+  },
+
+  /* ── effects ───────────────────────────────────────────────────────── */
+  flare(x,y,size,color,life){
+    for(const f of this.flares) if(!f.on){ f.on=true; f.x=x; f.y=y; f.size=size; f.color=color; f.life=f.maxLife=life; return; }
+  },
+  /* landing burst: bright flare + sparks (+ crystal shards on a PERFECT) */
+  landing(ring,combo,perfect){
+    if(perfect){
+      this.flare(ring.x,ring.y,ring.r*(CONFIG.LOOK_FLARE_PERFECT+combo*CONFIG.LOOK_FLARE_PER_COMBO),PAL.gold,0.4);
+      const n=this.dense(CONFIG.LOOK_BURST_SPARKS+combo*2);
+      for(let i=0;i<n;i++){
+        const a=this.rr(0,TAU), s=this.rr(90,260+combo*18);
+        Particles.emit(0,ring.x+Math.cos(a)*ring.r*0.5,ring.y+Math.sin(a)*ring.r*0.5,Math.cos(a)*s,Math.sin(a)*s,this.rr(0.6,1.2),this.rr(2.2,4.2),i%3?PAL.gold:PAL.white);
+      }
+      const m=this.dense(CONFIG.LOOK_BURST_SHARDS+combo);      // purple crystal shards flying out
+      for(let i=0;i<m;i++){
+        const a=this.rr(0,TAU), s=this.rr(110,300);
+        Particles.emit(2,ring.x,ring.y,Math.cos(a)*s,Math.sin(a)*s,this.rr(0.7,1.3),this.rr(4,7),i%3?PAL.shard:PAL.violet);
+      }
+    }else{
+      this.flare(ring.x,ring.y,ring.r*2.6,PAL.cyan,0.3);
+      const n=this.dense(6);
+      for(let i=0;i<n;i++){
+        const a=this.rr(0,TAU), s=this.rr(60,160);
+        Particles.emit(0,ring.x+Math.cos(a)*ring.r,ring.y+Math.sin(a)*ring.r,Math.cos(a)*s,Math.sin(a)*s,this.rr(0.25,0.5),this.rr(1.2,2.4),PAL.cyan);
+      }
+    }
+    this.luxLanding(ring,combo,perfect);
+  },
+  /* motes shed by the flying orb (the light trail's sparkle) + gold glitter */
+  trailMotes(d,color){
+    if(!this.rich()) return;
+    const n=this.dense(CONFIG.LOOK_TRAIL_DUST);
+    for(let i=0;i<n;i++) Particles.emit(3,d.x+this.rr(-6,6),d.y+this.rr(-6,6),this.rr(-30,30),this.rr(-30,30),this.rr(0.35,0.75),this.rr(0.8,2.2),i%3===2?PAL.gold:i%3?PAL.white:color);
+    if(this.still) return;
+    const g=this.dense(CONFIG.LUX_TRAIL_GLITTER);
+    for(let i=0;i<g;i++) Particles.emit(3,d.x+this.rr(-5,5),d.y+this.rr(-5,5),this.rr(-15,15),this.rr(-15,15),this.rr(0.4,0.7),this.rr(0.6,1.4),this.rnd()<0.6?PAL.gold:PAL.white);
+  },
+  /* SUPER start: a big gold explosion (pooled sparks + glitter + flare) */
+  superBurst(ring){
+    this.flare(ring.x,ring.y,ring.r*5,PAL.gold,0.6);
+    const n=this.dense(Look.still?CONFIG.SUPER_SPARKS/4:CONFIG.SUPER_SPARKS);
+    for(let i=0;i<n;i++){
+      const a=this.rr(0,TAU), s=this.rr(120,420);
+      Particles.emit(i%2?3:0,ring.x,ring.y,Math.cos(a)*s,Math.sin(a)*s,this.rr(0.5,1.1),this.rr(1.6,3.4),i%3?PAL.gold:PAL.white);
+    }
+  },
+  /* luxe landing: gold glitter burst + a soft warm flash (richer on a PERFECT) */
+  luxLanding(ring,combo,perfect){
+    if(this.still) return;
+    const n=this.dense(perfect?Math.min(CONFIG.LUX_SPARKS_MAX,CONFIG.LUX_PERFECT_SPARKS+combo*CONFIG.LUX_PERFECT_SPARKS_PER_COMBO):CONFIG.LUX_LAND_SPARKS);
+    for(let i=0;i<n;i++){
+      const a=this.rr(0,TAU), s=this.rr(40,perfect?240:150), r0=ring.r*this.rr(0.3,1);
+      Particles.emit(3,ring.x+Math.cos(a)*r0,ring.y+Math.sin(a)*r0,Math.cos(a)*s,Math.sin(a)*s-30,this.rr(0.5,1.05),this.rr(1,2.4),i%3?PAL.gold:PAL.white);
+    }
+    Game.fx.flash=Math.max(Game.fx.flash,perfect?CONFIG.LUX_PERFECT_FLASH:CONFIG.LUX_LAND_FLASH);
+  },
+  update(dt){
+    const run=Game.state==="playing"||Game.state==="dying";
+    const target=run?Math.min(1,Game.rings/CONFIG.LOOK_INTENSITY_RINGS)*0.6+(Juice.fever()?0.4:0):0;
+    this.intensity+=(target-this.intensity)*Math.min(1,dt*2);
+    let alive=0;
+    for(const f of this.flares){ if(!f.on) continue; f.life-=dt; if(f.life<=0) f.on=false; else alive++; }
+    if(this.shim>0) this.shim=Math.max(0,this.shim-dt/CONFIG.LOOK_SHIMMER_S);
+    this.alive=alive+Particles.live+(this.shim>0?1:0);
+  },
+
+  /* ── drawing helpers (no allocation) ──────────────────────────────── */
+  rrect(ctx,x,y,w,h,r){
+    ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+  },
+  /* glass pill: dark translucent fill, thin gold line */
+  pill(ctx,x,y,w,h){
+    this.rrect(ctx,x,y,w,h,h/2);
+    ctx.fillStyle="rgba(11,16,51,0.62)"; ctx.fill();
+    ctx.strokeStyle="rgba(242,199,92,0.6)"; ctx.lineWidth=1; ctx.stroke();
+  },
+  /* neon ring with thickness: inner glow, outer halo, body, white-hot core */
+  ring(ctx,x,y,r,color,glow,w){
+    const gl=Math.min(1.6,glow);
+    ctx.globalCompositeOperation="lighter";
+    if(this.rich()){ ctx.globalAlpha=Math.min(1,0.55*gl); ctx.drawImage(this.inner(color),x-r*1.04,y-r*1.04,r*2.08,r*2.08); }
+    ctx.beginPath(); ctx.arc(x,y,r,0,TAU);
+    ctx.strokeStyle=color;
+    ctx.globalAlpha=Math.min(1,0.12*gl); ctx.lineWidth=w+14; ctx.stroke();
+    ctx.globalAlpha=Math.min(1,0.26*gl); ctx.lineWidth=w+6; ctx.stroke();
+    ctx.globalCompositeOperation="source-over";
+    ctx.globalAlpha=1; ctx.lineWidth=w; ctx.stroke();
+    ctx.strokeStyle="#ffffff"; ctx.globalAlpha=0.85; ctx.lineWidth=Math.max(1.2,w*0.3); ctx.stroke();
+    ctx.globalAlpha=1;
+  },
+  /* styled text: optional colour glow, dark outline, gold gradient fill */
+  goldText(ctx,txt,x,y,size,alpha,glowCol,fill){
+    ctx.save(); ctx.translate(x,y); const s=size/40; ctx.scale(s,s);
+    ctx.font=this.F40; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.lineJoin="round";
+    if(glowCol&&this.rich()){
+      ctx.globalAlpha=0.45*alpha; ctx.strokeStyle=glowCol; ctx.lineWidth=15; ctx.strokeText(txt,0,0);
+    }
+    ctx.globalAlpha=alpha; ctx.lineWidth=8; ctx.strokeStyle="rgba(5,8,24,0.92)"; ctx.strokeText(txt,0,0);
+    ctx.fillStyle=fill||this.gold(); ctx.fillText(txt,0,0);
+    ctx.restore();
+  },
+  /* streak fire under the combo counter: more and taller flames as it climbs */
+  flames(ctx,cx,baseY,combo,time){
+    const n=this.dense(Math.min(14,(combo-1)*2)), fev=combo>=CONFIG.JUICE_FEVER_COMBO;
+    ctx.globalCompositeOperation="lighter";
+    for(let i=0;i<n;i++){
+      const fl=0.6+0.4*Math.sin(time*(11+i*1.3)+i*2.1);
+      const h=(16+combo*4.6+(fev?10:0))*fl, w=h*0.55, fx=cx+(i-(n-1)/2)*10;
+      ctx.globalAlpha=0.75*fl;
+      ctx.drawImage(this.haze(i%3===0?PAL.gold:fev&&i%3===1?PAL.magenta:PAL.ember),fx-w/2,baseY-h,w,h*1.25);
+    }
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+  },
+  drawFlares(ctx,cam){
+    ctx.globalCompositeOperation="lighter";
+    for(const f of this.flares){
+      if(!f.on) continue;
+      this.pj(f.x,f.y-cam);
+      const a=f.life/f.maxLife, sz=f.size*(1.15-a*0.4)*this.ps;
+      ctx.globalAlpha=a*0.75; ctx.drawImage(this.glow(f.color),this.px-sz/2,this.py-sz/2,sz,sz);
+    }
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+  },
+};
+</script>
+
+<script>
+"use strict";
+/* ═══════════════════════════════════════════════════════════════════════
    RENDER — one canvas pass per frame. All drawing in virtual units via a
    single setTransform; minimal state changes, zero per-frame allocation.
    ═══════════════════════════════════════════════════════════════════════ */
@@ -1978,100 +3184,129 @@ Game.render=function(){
 
   // screen shake (skipped in low-FX mode)
   let shx=0,shy=0;
-  if(this.fx.shake>0&&!this.lowFX()){
+  if(this.fx.shake>0&&!this.lowFX()&&!Look.still){
     const s=this.fx.shake*CONFIG.SHAKE_MAX;
     shx=rand(-s,s); shy=rand(-s,s);
   }
   // zoom punch toward the orbit point (where the action is) on hits
-  const z=1+this.fx.punch*CONFIG.JUICE_PUNCH_ZOOM, zx=vw/2, zy=vh*0.62;
+  Look.camera(vw,vh);
+  const z=1+this.fx.punch*CONFIG.JUICE_PUNCH_ZOOM, zx=vw/2, zy=Look.view3?Look.camSY:vh*CONFIG.VIEW_PIVOT_Y;
   ctx.setTransform(k*z,0,0,k*z,(shx+zx*(1-z))*k,(shy+zy*(1-z))*k);
 
-  // background gradient from the equipped "world"
-  // cached: rebuilt only when the world or the screen height changes
-  if(this.bgGrad===null||this.bgGradFor!==S.equip.bg||this.bgGradH!==vh){
-    const bg=bgItem(S.equip.bg);
-    this.bgGrad=ctx.createLinearGradient(0,0,0,vh);
-    this.bgGrad.addColorStop(0,bg.top); this.bgGrad.addColorStop(1,bg.bot);
-    this.bgGradFor=S.equip.bg; this.bgGradH=vh;
+  // deep-space backdrop with the equipped world as nebulae (baked, Look.background)
+  ctx.globalAlpha=1;
+  if(Look.worldArt) Look.drawWorld(ctx,-20,-20,vw+40,vh+40);   // painted world (LOOKS), sharp
+  ctx.drawImage(Look.background(vw,vh),-20,-20,vw+40,vh+40);
+  Look.drawMotes(ctx,vw,vh,this.time);
+  // long runs build heat: a magenta/gold glow rising from below (escalating intensity)
+  const heat=Look.intensity;
+  if(heat>0.02&&!this.lowFX()){
+    ctx.globalCompositeOperation="lighter";
+    ctx.globalAlpha=heat*0.5; ctx.drawImage(Look.haze(PAL.magenta),-vw*0.35,vh*0.5,vw*1.7,vh*0.95);
+    ctx.globalAlpha=heat*0.35; ctx.drawImage(Look.haze(PAL.gold),vw*0.1,vh*0.72,vw*0.8,vh*0.6);
+    ctx.globalCompositeOperation="source-over";
   }
-  ctx.fillStyle=this.bgGrad; ctx.fillRect(-20,-20,vw+40,vh+40);
 
-  // parallax starfield
-  ctx.fillStyle="#ffffff";
+  // parallax starfield: soft twinkling points (one baked sprite)
+  const star=Look.haze(PAL.ice);
+  ctx.globalCompositeOperation="lighter";
   for(let i=0;i<this.stars.length;i++){
     const st=this.stars[i];
     let sy=(st.y-this.camY*st.p)%(vh*1.5); if(sy<0)sy+=vh*1.5;
-    ctx.globalAlpha=st.a*0.75;
-    ctx.beginPath(); ctx.arc(st.x,sy-vh*0.25,st.s*1.3,0,TAU); ctx.fill();
+    ctx.globalAlpha=st.a*(0.7+0.3*Math.sin(this.time*st.tw+i));
+    const sz=st.s*4.2;
+    ctx.drawImage(star,st.x-sz/2,sy-vh*0.25-sz/2,sz,sz);
   }
+  ctx.globalCompositeOperation="source-over";
   ctx.globalAlpha=1;
 
   const cam=this.camY;
   const trailC=UI.trailColor();
+  const L=Look, lift=L.view3?CONFIG.VIEW_ORB_LIFT:0;
 
   // fading previous ring
   if(this.prevRing&&this.prevRingFade>0){
+    L.onFloor(ctx,this.prevRing.x,this.prevRing.y-cam);
     ctx.globalAlpha=this.prevRingFade*0.35;
-    ctx.strokeStyle="#ffffff"; ctx.lineWidth=3;
-    ctx.beginPath(); ctx.arc(this.prevRing.x,this.prevRing.y-cam,this.prevRing.r,0,TAU); ctx.stroke();
-    ctx.globalAlpha=1;
+    ctx.strokeStyle=trailC; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(0,0,this.prevRing.r,0,TAU); ctx.stroke();
+    ctx.globalAlpha=1; ctx.restore();
   }
 
   const inRun=this.state==="playing"||this.state==="dying";
   if(inRun){
-    // current ring (the one we orbit)
-    const c=this.cur;
-    ctx.strokeStyle="rgba(36,16,122,.38)"; ctx.lineWidth=7+c.pulse*5;   // candy drop shadow
-    ctx.beginPath(); ctx.arc(c.x,c.y-cam+5,c.r+c.pulse*8,0,TAU); ctx.stroke();
-    ctx.strokeStyle=trailC; ctx.lineWidth=7+c.pulse*5;
-    ctx.beginPath(); ctx.arc(c.x,c.y-cam,c.r+c.pulse*8,0,TAU); ctx.stroke();
-    // faint orbit path
-    ctx.globalAlpha=0.35; ctx.lineWidth=2; ctx.strokeStyle="#ffffff";
-    ctx.beginPath(); ctx.arc(c.x,c.y-cam,this.dot.orbRT,0,TAU); ctx.stroke();
-    ctx.globalAlpha=1;
+    const d=this.dot, gap=CONFIG.LOOK_BEZEL_GAP;
+    // current ring (the one we orbit): neon in the equipped colour inside a
+    // gold bezel with gem studs; flashes on landing
+    const c=this.cur, cr=c.r+c.pulse*8;
+    L.onFloor(ctx,c.x,c.y-cam);
+    L.heroRing(ctx,cr,c.r,this.time,null,0.9+c.pulse);
+    const curC=L.ringCol("middle",PAL.electric);
+    if(c.pulse>0&&!this.lowFX()){
+      ctx.globalCompositeOperation="lighter";
+      ctx.globalAlpha=c.pulse*0.35; ctx.drawImage(L.glow(curC),-cr*1.6,-cr*1.6,cr*3.2,cr*3.2);
+      ctx.globalAlpha=c.pulse*0.5; ctx.strokeStyle="#ffffff"; ctx.lineWidth=2+c.pulse*4;
+      ctx.beginPath(); ctx.arc(0,0,cr,0,TAU); ctx.stroke();
+      ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+    }
+    // faint dotted orbit path
+    ctx.globalAlpha=0.3; ctx.lineWidth=1.5; ctx.strokeStyle=PAL.cyan; ctx.setLineDash(L.DASH);
+    ctx.beginPath(); ctx.arc(0,0,d.orbRT,0,TAU); ctx.stroke();
+    ctx.setLineDash(L.NODASH); ctx.globalAlpha=1;
+    ctx.restore();
 
-    // target ring: outer + dashed inner "perfect zone" that breathes
+    // target ring: thick neon cyan in a gold bezel; perfect zone = glowing
+    // gem. It pulses softly, and brighter as the orb flies in.
     const n=this.next;
     const breathe=1+Math.sin(this.time*3)*0.04;
-    // traffic-light assist: edge glow on the NEXT ring only, colored by
+    let prox=0.15+0.1*Math.sin(this.time*3);
+    if(d.mode==="fly") prox=clamp(1-(Math.hypot(d.x-n.x,d.y-n.y)-n.r)/220,prox,1);
+    // traffic-light assist: the bezel's groove on the NEXT ring only, colored by
     // predictRelease() — the same steps and classifyShot() the score uses — so green
     // means "release now = guaranteed PERFECT". Fixed semantic colors
-    // (not the equipped scheme), drawn as a glow outside the neutral
-    // white ring so it reads on every backdrop without repainting it.
-    if(CONFIG.TRAFFIC_LIGHT_ASSIST&&this.state==="playing"&&this.dot.mode==="orbit"){
+    // (not the equipped scheme), drawn as a band outside the ring so it
+    // reads on every backdrop without repainting it.
+    let tint=null;
+    if(CONFIG.TRAFFIC_LIGHT_ASSIST&&this.state==="playing"&&d.mode==="orbit"){
       const res=this.predictRelease();
-      const tint=res==="perfect"?"#3dfc8a":res==="hit"?"#ffd54d":"#ff5e4d";
-      // dark underlay + solid colour band: reads on every bright world
-      ctx.strokeStyle="rgba(36,16,122,.45)"; ctx.lineWidth=13;
-      ctx.beginPath(); ctx.arc(n.x,n.y-cam,n.r+9,0,TAU); ctx.stroke();
-      ctx.strokeStyle=tint; ctx.lineWidth=7;
-      ctx.beginPath(); ctx.arc(n.x,n.y-cam,n.r+9,0,TAU); ctx.stroke();
+      tint=LIGHT[res]||LIGHT.miss;
     }
-    ctx.fillStyle="rgba(36,16,122,.38)";                            // drop shadow
-    ctx.beginPath(); ctx.arc(n.x,n.y-cam+6,n.r+3,0,TAU); ctx.fill();
-    ctx.globalAlpha=0.28; ctx.fillStyle="#ffffff";
-    ctx.beginPath(); ctx.arc(n.x,n.y-cam,n.r,0,TAU); ctx.fill();
-    ctx.globalAlpha=1;
-    ctx.strokeStyle="#ffffff"; ctx.lineWidth=5;
-    ctx.beginPath(); ctx.arc(n.x,n.y-cam,n.r,0,TAU); ctx.stroke();
-    // perfect zone: solid bullseye in the trail colour
-    ctx.fillStyle=trailC; ctx.globalAlpha=0.95;
-    ctx.beginPath(); ctx.arc(n.x,n.y-cam,n.r*n.pf*breathe,0,TAU); ctx.fill();
-    ctx.globalAlpha=1;
+    L.onFloor(ctx,n.x,n.y-cam);
+    L.heroRing(ctx,n.r+prox*2,n.r,-this.time,tint,0.7+prox*0.9);
+    if(this.superLeft>0){                                             // SUPER: the target glows gold
+      const G=n.r*(2.4+0.2*Math.sin(this.time*6));
+      ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.6;
+      ctx.drawImage(L.glow(PAL.gold),-G,-G,G*2,G*2);
+      ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+      L.ring(ctx,0,0,n.r+3,PAL.gold,1.4,3);
+    }
+    // perfect zone: solid bullseye in the trail colour with a soft bloom
+    const pr=n.r*n.pf*breathe;
+    if(!this.lowFX()){
+      ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.45+prox*0.3;
+      ctx.drawImage(L.haze(trailC),-pr*1.7,-pr*1.7,pr*3.4,pr*3.4);
+      ctx.globalCompositeOperation="source-over";
+    }
+    // a glossy gem in the trail colour (baked crystal sprite)
+    ctx.globalAlpha=1; ctx.drawImage(L.orb(L.ringCol("inner",trailC)),-pr,-pr,pr*2,pr*2);
+    ctx.restore();
 
-    // dot trail (while flying) — cheap fading polyline
-    const d=this.dot;
-    if(d.mode==="fly"&&d.trail.length>=4&&!this.lowFX()){
-      ctx.strokeStyle=trailC; ctx.lineCap="round";
-      for(let i=0;i<d.trail.length-2;i+=2){
-        const a=i/d.trail.length;
-        ctx.globalAlpha=a*0.6; ctx.lineWidth=1+a*5;
-        ctx.beginPath();
-        ctx.moveTo(d.trail[i],d.trail[i+1]-cam);
-        ctx.lineTo(d.trail[i+2],d.trail[i+3]-cam);
-        ctx.stroke();
+    // comet trail (while flying): a tapering streak behind the orb along its
+    // flight line (glow, bright body, white-hot core), at orb height
+    if(d.mode==="fly"&&!this.lowFX()){
+      const v=Math.hypot(d.vx,d.vy)||1, ux=d.vx/v, uy=d.vy/v, Lc=CONFIG.LOOK_COMET_LEN, nS=CONFIG.LOOK_COMET_SEGS;
+      ctx.lineCap="round"; ctx.globalCompositeOperation="lighter";
+      for(let i=0;i<nS;i++){
+        const t0=i/nS, t1=(i+1)/nS, a=1-t0;        // a: 1 at the orb, fading to the tail
+        L.pj(d.x-ux*Lc*t0,d.y-uy*Lc*t0-cam); const x0=L.px, y0=L.py-lift*L.ps*L.sinT, k=L.ps;
+        L.pj(d.x-ux*Lc*t1,d.y-uy*Lc*t1-cam);
+        ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(L.px,L.py-lift*L.ps*L.sinT);
+        ctx.strokeStyle=trailC;
+        ctx.globalAlpha=a*0.28; ctx.lineWidth=(6+a*30)*k; ctx.stroke();   // wide glow…
+        ctx.globalAlpha=a*0.75; ctx.lineWidth=(2+a*12)*k; ctx.stroke();   // …bright body…
+        ctx.strokeStyle="#ffffff"; ctx.globalAlpha=a*0.9; ctx.lineWidth=(0.8+a*4)*k; ctx.stroke(); // …white-hot core
       }
-      ctx.globalAlpha=1;
+      ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
     }
 
     // aim hint while orbiting: tangent line showing launch direction.
@@ -2083,18 +3318,28 @@ Game.render=function(){
       const tx=-Math.sin(d.angle)*d.dir, ty=Math.cos(d.angle)*d.dir;
       // high-contrast aim line: dark outline under a solid white stroke,
       // with a round tip so the launch direction reads at a glance
-      const x0=d.x+tx*14, y0=d.y-cam+ty*14, x1=d.x+tx*(14+len), y1=d.y-cam+ty*(14+len);
+      L.pj(d.x+tx*14,d.y-cam+ty*14); const x0=L.px, y0=L.py-lift*L.ps*L.sinT;
+      L.pj(d.x+tx*(14+len),d.y-cam+ty*(14+len)); const x1=L.px, y1=L.py-lift*L.ps*L.sinT;
       ctx.lineCap="round";
-      ctx.strokeStyle="rgba(36,16,122,.5)"; ctx.lineWidth=7;
-      ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
-      ctx.strokeStyle="#ffffff"; ctx.lineWidth=3.5;
-      ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1);
+      ctx.strokeStyle="rgba(5,8,24,.6)"; ctx.lineWidth=7; ctx.stroke();
+      ctx.strokeStyle="#ffffff"; ctx.lineWidth=3.5; ctx.stroke();
       ctx.fillStyle="#ffffff"; ctx.beginPath(); ctx.arc(x1,y1,4,0,TAU); ctx.fill();
     }
 
-    this.drawDot(ctx,d.x,d.y-cam,cam);
+    // orb: a soft contact shadow on the board, the orb floating above it
+    if(lift>0){
+      L.onFloor(ctx,d.x,d.y-cam);
+      const r=CONFIG.DOT_R*2.2;
+      ctx.globalAlpha=0.55; ctx.drawImage(L.haze("#000000"),-r,-r,r*2,r*2);
+      ctx.restore(); ctx.globalAlpha=1;
+    }
+    L.upright(ctx,d.x,d.y-cam,lift);
+    this.drawDot(ctx,0,0,cam);
+    ctx.restore();
   }
 
+  Look.drawFlares(ctx,cam);
   Particles.draw(ctx,cam);
 
   // floating texts (world-anchored)
@@ -2102,22 +3347,23 @@ Game.render=function(){
   for(const f of this.floats){
     if(!f.on) continue;
     ctx.globalAlpha=Math.min(1,f.life/f.maxLife*1.6);
-    ctx.font=`900 ${f.size}px system-ui,sans-serif`;
-    ctx.lineWidth=5; ctx.lineJoin="round"; ctx.strokeStyle="rgba(36,16,122,.8)";
-    ctx.strokeText(f.txt,f.x,f.y-cam);
+    ctx.font=`900 ${f.size}px ${LOOK_FONT}`;
+    Look.pj(f.x,f.y-cam);
+    ctx.lineWidth=5; ctx.lineJoin="round"; ctx.strokeStyle="rgba(5,8,24,.85)";
+    ctx.strokeText(f.txt,Look.px,Look.py);
     ctx.fillStyle=f.color;
-    ctx.fillText(f.txt,f.x,f.y-cam);
+    ctx.fillText(f.txt,Look.px,Look.py);
   }
   ctx.globalAlpha=1;
 
-  // chromatic pulse on level-up: expanding RGB-split rings from center
+  // chromatic pulse on level-up: expanding neon rings from center
   if(this.fx.chroma>0&&!this.lowFX()){
     const p=1-this.fx.chroma;
     const r=p*vh*0.8+40;
     ctx.globalAlpha=this.fx.chroma*0.7; ctx.lineWidth=10*this.fx.chroma+2;
-    ctx.strokeStyle="#ff004c"; ctx.beginPath(); ctx.arc(vw/2-4,vh/2,r,0,TAU); ctx.stroke();
-    ctx.strokeStyle="#00e5ff"; ctx.beginPath(); ctx.arc(vw/2+4,vh/2,r*1.02,0,TAU); ctx.stroke();
-    ctx.strokeStyle="#ffffff"; ctx.beginPath(); ctx.arc(vw/2,vh/2,r*1.01,0,TAU); ctx.stroke();
+    ctx.strokeStyle=PAL.magenta; ctx.beginPath(); ctx.arc(vw/2-4,vh/2,r,0,TAU); ctx.stroke();
+    ctx.strokeStyle=PAL.cyan; ctx.beginPath(); ctx.arc(vw/2+4,vh/2,r*1.02,0,TAU); ctx.stroke();
+    ctx.strokeStyle=PAL.gold; ctx.beginPath(); ctx.arc(vw/2,vh/2,r*1.01,0,TAU); ctx.stroke();
     ctx.globalAlpha=1;
   }
 
@@ -2126,83 +3372,131 @@ Game.render=function(){
   // HUD never slides off the edges
   ctx.setTransform(k,0,0,k,shx*k,shy*k);
   Juice.drawScreen(ctx,vw,vh,inRun);
+  Look.drawShimmer(ctx,vw,vh);
   if(inRun) this.drawHUD(ctx);
 };
 
-/* equipped skin renderer — shapes are procedural, no image assets */
+/* equipped skin renderer — shapes are procedural, no image assets.
+   Every skin gets a halo of light; round skins are a baked crystal orb
+   with a rotating glint. */
 Game.drawDot=function(ctx,x,y,cam){
   const skin=skinItem(S.equip.skin);
   const r=CONFIG.DOT_R;
-  ctx.fillStyle="rgba(36,16,122,.38)"; ctx.beginPath(); ctx.arc(x,y+4,r+2,0,TAU); ctx.fill();
+  if(this.superLeft>0){                   // SUPER: pulsing gold aura around the orb
+    const A=r*CONFIG.ART_SKIN_SCALE*(2.6+0.4*Math.sin(this.time*9));
+    ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.85;
+    ctx.drawImage(Look.glow(PAL.gold),x-A,y-A,A*2,A*2);
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+  }
+  if(Look.skinArt){                       // painted orb (LOOKS): baked sprite under its own glow
+    const R=r*CONFIG.ART_SKIN_SCALE;
+    if(!this.lowFX()){
+      ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.5;
+      ctx.drawImage(Look.glow(Look.skinGlow),x-R*2.4,y-R*2.4,R*4.8,R*4.8);
+      ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+    }
+    ctx.drawImage(Look.skinArt,x-R,y-R,R*2,R*2);
+    Look.drawGlint(ctx,x,y,R,this.time);
+    return;
+  }
+  if(!this.lowFX()&&skin.shape!=="dot"){
+    ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.6;
+    ctx.drawImage(Look.glow(skin.c),x-r*3.4,y-r*3.4,r*6.8,r*6.8);
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+  }
   ctx.fillStyle=skin.c; ctx.strokeStyle=skin.c;
+  let round=false;
   switch(skin.shape){
     case "ring": ctx.lineWidth=3.5; ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.stroke(); break;
     case "square": ctx.save(); ctx.translate(x,y); ctx.rotate(this.time*2); ctx.fillRect(-r,-r,r*2,r*2); ctx.restore(); break;
     case "diamond": ctx.save(); ctx.translate(x,y); ctx.rotate(Math.PI/4+this.time); ctx.fillRect(-r*0.9,-r*0.9,r*1.8,r*1.8); ctx.restore(); break;
-    case "comet": ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill();
-      ctx.globalAlpha=0.4; ctx.beginPath(); ctx.arc(x,y,r*1.9,0,TAU); ctx.fill(); ctx.globalAlpha=1; break;
+    case "comet": ctx.globalAlpha=0.4; ctx.beginPath(); ctx.arc(x,y,r*1.9,0,TAU); ctx.fill(); ctx.globalAlpha=1;
+      ctx.drawImage(Look.orb(skin.c),x-r-1,y-r-1,r*2+2,r*2+2); round=true; break;
     case "star":{ ctx.save(); ctx.translate(x,y); ctx.rotate(this.time*1.5); ctx.beginPath();
       for(let i=0;i<10;i++){const rr=i%2?r*0.5:r*1.3, a=i/10*TAU; ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}
       ctx.closePath(); ctx.fill(); ctx.restore(); break; }
-    case "eye": ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill();
+    case "eye": ctx.drawImage(Look.orb(skin.c),x-r-1,y-r-1,r*2+2,r*2+2);
       ctx.fillStyle="#0b0d1a"; ctx.beginPath(); ctx.arc(x,y,r*0.45,0,TAU); ctx.fill(); break;
     case "tri": ctx.save(); ctx.translate(x,y);
       ctx.rotate(this.dot.mode==="fly"?Math.atan2(this.dot.vy,this.dot.vx)+Math.PI/2:this.dot.angle);
       ctx.beginPath(); ctx.moveTo(0,-r*1.3); ctx.lineTo(r,r); ctx.lineTo(-r,r); ctx.closePath(); ctx.fill(); ctx.restore(); break;
-    default: ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill();
+    default:{                             // the classic orb: the concept's big crystal sphere
+      const R=r*CONFIG.ART_SKIN_SCALE;
+      if(!this.lowFX()){ ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.5; ctx.drawImage(Look.glow(PAL.violet),x-R*2.2,y-R*2.2,R*4.4,R*4.4); ctx.globalAlpha=0.45; ctx.drawImage(Look.glow(PAL.electric),x-R*1.4,y-R*1.4,R*2.8,R*2.8); ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1; }
+      ctx.drawImage(Look.bakeCrystal(),x-R,y-R,R*2,R*2);
+      Look.drawGlint(ctx,x,y,R,this.time);
+      return; }
+  }
+  // crystal glint: a small four-point sparkle that turns slowly
+  if(round&&!this.lowFX()){
+    const a=this.time*2.2, gx=x-r*0.38, gy=y-r*0.42, L=r*0.62, c=Math.cos(a)*L, s=Math.sin(a)*L;
+    ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.8; ctx.strokeStyle="#ffffff"; ctx.lineWidth=1.1;
+    ctx.beginPath(); ctx.moveTo(gx-c,gy-s); ctx.lineTo(gx+c,gy+s); ctx.moveTo(gx+s*0.6,gy-c*0.6); ctx.lineTo(gx-s*0.6,gy+c*0.6); ctx.stroke();
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
   }
 };
 
-/* in-run HUD: ghost progress bar, big score, combo, next milestone,
-   level chip. All offset by safe-area + banner so nothing is obscured. */
+/* in-run HUD: ghost progress bar, big score, combo with streak fire, next
+   milestone, level chip — glass pills with thin gold lines, kept small so
+   the board stays clean. All offset by safe-area + banner. */
 Game.drawHUD=function(ctx){
   const vw=this.vw, top=this.safeTop, bot=this.vh-this.safeBottom;
 
   // ghost bar: this run vs best (plus last-run marker) — always visible
   const best=Math.max(S.best,1);
   const bw=vw*0.6, bx=(vw-bw)/2, by=top+14;
-  ctx.fillStyle="#00000030"; ctx.fillRect(bx,by,bw,6);
-  ctx.fillStyle="#ffd23f"; ctx.fillRect(bx,by,bw*clamp(this.score/best,0,1),6);
+  Look.pill(ctx,bx-3,by-3,bw+6,12);
+  const fillW=bw*clamp(this.score/best,0,1);
+  if(fillW>1){ Look.rrect(ctx,bx,by,fillW,6,3); ctx.fillStyle=PAL.gold; ctx.fill(); }
   if(S.lastRun>0){
-    ctx.fillStyle="#ffffff";
-    ctx.fillRect(bx+bw*clamp(S.lastRun/best,0,1)-1.5,by-3,3,11);
+    ctx.fillStyle=PAL.cyan;
+    ctx.fillRect(bx+bw*clamp(S.lastRun/best,0,1)-1.5,by-4,3,14);
   }
-  ctx.fillStyle="#ffffffcc"; ctx.font="800 10px system-ui,sans-serif";
-  ctx.textAlign="left"; ctx.fillText("0",bx-12,by+6);
-  ctx.textAlign="right"; ctx.fillText(`${S.best}`,bx+bw+26,by+6);
+  ctx.fillStyle="#ffffffcc"; ctx.font=Look.F10;
+  ctx.textAlign="left"; ctx.fillText("0",bx-14,by+6);
+  ctx.textAlign="right"; ctx.fillText(`${S.best}`,bx+bw+28,by+6);
 
-  // score + combo
-  ctx.textAlign="center";
-  ctx.font=`900 ${Math.round(46*(1+this.fx.scorePop*0.35))}px system-ui,sans-serif`;
-  ctx.fillStyle="rgba(36,16,122,.45)"; ctx.fillText(`${this.score}`,vw/2,top+68);   // drop shadow
-  ctx.fillStyle="#ffffff"; ctx.fillText(`${this.score}`,vw/2,top+64);
+  // score: big and punchy, a soft cyan bloom behind it
+  const pop=1+this.fx.scorePop*0.35;
+  if(!this.lowFX()){
+    ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.3+this.fx.scorePop*0.4;
+    ctx.drawImage(Look.haze(PAL.cyan),vw/2-80*pop,top+30,160*pop,52);
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+  }
+  Look.goldText(ctx,`${this.score}`,vw/2,top+56,46*pop,1,null,"#ffffff");
   if(this.combo>1){
+    // streak fire: more, taller flames as the combo climbs (FEVER adds magenta)
+    Look.flames(ctx,vw/2,top+104,this.combo,this.time);
     const pulse=1+Math.sin(this.time*8)*0.08;
-    ctx.font=`900 ${Math.round(20*pulse)}px system-ui,sans-serif`;
-    ctx.lineWidth=5; ctx.lineJoin="round"; ctx.strokeStyle="rgba(36,16,122,.8)";
     const comboTxt=tr("combo",{n:this.combo});   // outline and fill must be the same (translated) text
-    ctx.strokeText(comboTxt,vw/2,top+90);
-    ctx.fillStyle=UI.trailColor(); ctx.fillText(comboTxt,vw/2,top+90);
+    Look.goldText(ctx,comboTxt,vw/2,top+88,22*pulse,1,Juice.fever()?PAL.magenta:UI.trailColor());
   }else{
-    ctx.fillStyle="#ffffffd9"; ctx.font="800 12px system-ui,sans-serif";
-    ctx.fillText(tr("next",{n:this.nextMilestone(this.score)}),vw/2,top+86);
+    ctx.fillStyle="#9feeffd9"; ctx.font=Look.F11; ctx.textAlign="center";
+    ctx.fillText(tr("next",{n:this.nextMilestone(this.score)}),vw/2,top+90);
   }
 
+  // SUPER: visible counter of the landings left
+  if(this.superLeft>0){
+    const sp=1+Math.sin(this.time*10)*0.06;
+    Look.goldText(ctx,tr("super_left",{n:this.superLeft}),vw/2,top+124,20*sp,1,PAL.gold);
+  }
   // free-save shield chip (top-left) while it's still available
   if(this.savesLeft>0){
-    ctx.textAlign="left"; ctx.font="900 15px system-ui,sans-serif";
-    ctx.fillStyle="#ffffff"; ctx.fillText(`🛡×${this.savesLeft}`,14,top+30);
+    Look.pill(ctx,8,top+12,58,26);
+    ctx.textAlign="left"; ctx.font=Look.F15;
+    Look.icon(ctx,"shield",25,top+25,9); ctx.fillStyle="#ffffff"; ctx.fillText(`×${this.savesLeft}`,36,top+31);
   }
 
   // level chip bottom-left with mini XP bar (clears banner via safeBottom)
   const need=xpForLevel(S.level);
-  ctx.textAlign="left"; ctx.fillStyle="#ffffff"; ctx.font="900 13px system-ui,sans-serif";
-  ctx.fillText(`${tr("lvl")} ${S.level}`,14,bot-22);
-  ctx.fillStyle="#00000030"; ctx.fillRect(14,bot-16,90,5);
-  ctx.fillStyle="#ffd23f";  ctx.fillRect(14,bot-16,90*clamp(S.xpInLevel/need,0,1),4);
+  Look.pill(ctx,8,bot-40,106,32);
+  ctx.textAlign="left"; ctx.fillStyle="#ffffff"; ctx.font=Look.F13;
+  ctx.fillText(`${tr("lvl")} ${S.level}`,20,bot-24);
+  ctx.fillStyle="#00000080"; ctx.fillRect(20,bot-19,82,4);
+  ctx.fillStyle=PAL.gold;  ctx.fillRect(20,bot-19,82*clamp(S.xpInLevel/need,0,1),4);
   if(S.rebirths>0){
-    ctx.fillStyle="#a78bfa"; ctx.font="700 11px system-ui,sans-serif";
-    ctx.fillText(`🌀×${(1+S.rebirths*CONFIG.REBIRTH_MULT_GAIN).toFixed(1)}`,112,bot-18);
+    ctx.fillStyle="#d6b8ff"; ctx.font=Look.F11;
+    Look.icon(ctx,"orbit",127,bot-23,7); ctx.fillStyle="#d6b8ff"; ctx.fillText(`×${(1+S.rebirths*CONFIG.REBIRTH_MULT_GAIN).toFixed(1)}`,136,bot-18);
   }
 };
 </script>
@@ -2225,8 +3519,8 @@ const Juice={
       if(!v.on){ v.on=true;v.x=x;v.y=y;v.r=r0;v.r0=r0;v.maxR=r1;v.life=v.maxLife=life;v.color=color;v.w=w; return; }
     }
   },
-  say(txt,color,size=44){
-    const w=Game.word; w.txt=txt; w.color=color; w.size=size; w.age=0;
+  say(txt,color,size=44,gold=false){
+    const w=Game.word; w.txt=txt; w.color=color; w.size=size; w.age=0; w.gold=gold;
   },
   fever(){ return Game.combo>=CONFIG.JUICE_FEVER_COMBO; },
 
@@ -2240,7 +3534,9 @@ const Juice={
     if(combo>=3) this.wave(ring.x,ring.y,ring.r*0.5,ring.r*2.8,0.5,"#ffffff",3);
     Audio2.boom(combo);
     const W=tr("words"), word=W[Math.min(combo-1,W.length-1)];
-    if(word){ this.say(word,fev?"#ffffff":c,38+combo*3); Audio2.stinger(combo); }
+    if(word){ this.say(word,fev?PAL.magenta:c,38+combo*3,true); Audio2.stinger(combo); }
+    Look.landing(ring,combo,true);
+    if(combo%CONFIG.LOOK_SHIMMER_EVERY===0) Look.shimmer();   // gold sweep on combo milestones
     if(combo===CONFIG.JUICE_FEVER_COMBO){
       Game.float(ring.x,ring.y+ring.r+34,tr("fever"),"#ffc94d",22);
       Particles.burst(ring.x,ring.y,"#ffc94d",24,300);
@@ -2252,15 +3548,36 @@ const Juice={
     const h=window.Capacitor?.Plugins?.Haptics;
     if(fev&&h) h.impact({style:"HEAVY"}).catch(()=>{});
   },
+  /* SUPER: big gold announcement; each SUPER landing rises in pitch; a settle at the end */
+  superStart(ring){
+    this.say(tr("super"),PAL.gold,64,true);
+    Game.fx.flash=Math.max(Game.fx.flash,Look.still?CONFIG.SUPER_FLASH_CALM:1);
+    if(!Look.still){ Game.fx.shake=Math.max(Game.fx.shake,0.8); Game.fx.chroma=1; Look.shimmer(); }
+    this.wave(ring.x,ring.y,ring.r,ring.r*3.2,0.6,PAL.gold,9);
+    Look.superBurst(ring);
+    Audio2.superRiser(); Haptics.perfect();
+  },
+  superHit(ring,n){
+    Game.float(ring.x,ring.y-ring.r-26,tr("super_hit",{n}),PAL.gold,24);
+    Look.luxLanding(ring,CONFIG.COMBO_MAX,true);
+    Audio2.superHit(n);
+  },
+  superEnd(ring){
+    this.say(tr("super_end"),PAL.gold,48,true);
+    if(!Look.still) Look.shimmer();
+    this.wave(ring.x,ring.y,ring.r*0.6,ring.r*2.4,0.7,"#fff3c4",4);
+    Audio2.fanfare();
+  },
   hit(ring){
     this.wave(ring.x,ring.y,ring.r,ring.r*1.8,0.3,"#ffffff",3);
     Game.fx.punch=Math.max(Game.fx.punch,0.35);
+    Look.landing(ring,1,false);
   },
   newBest(ring){
-    this.say(tr("say_new_best"),"#ffc94d",50);
+    this.say(tr("say_new_best"),PAL.magenta,50,true);
     Audio2.fanfare(); Haptics.perfect();
     for(let i=0;i<3;i++) Particles.perfectFX(ring.x,ring.y,ring.r,UI.trailColor(),{style:"confetti"});
-    Game.fx.flash=1;
+    Game.fx.flash=1; Look.shimmer();
   },
   saved(ring,margin){
     this.say(tr("saved"),"#3dffb4",48);
@@ -2296,9 +3613,14 @@ const Juice={
     for(const v of Game.waves){
       if(!v.on) continue;
       const a=v.life/v.maxLife;
-      ctx.globalAlpha=a*0.8; ctx.strokeStyle=v.color; ctx.lineWidth=v.w*a+1;
-      ctx.beginPath(); ctx.arc(v.x,v.y-cam,v.r,0,TAU); ctx.stroke();
+      Look.onFloor(ctx,v.x,v.y-cam);
+      ctx.globalCompositeOperation="lighter";
+      ctx.beginPath(); ctx.arc(0,0,v.r,0,TAU); ctx.strokeStyle=v.color;
+      ctx.globalAlpha=a*0.25; ctx.lineWidth=v.w*a*3+4; ctx.stroke();
+      ctx.globalAlpha=a*0.85; ctx.lineWidth=v.w*a+1; ctx.stroke();
+      ctx.restore();
     }
+    ctx.globalCompositeOperation="source-over";
     ctx.globalAlpha=1;
   },
   drawScreen(ctx,vw,vh,inRun){
@@ -2318,7 +3640,7 @@ const Juice={
     }
     // full-screen flash on PERFECT / NEW BEST
     if(Game.fx.flash>0&&!low){
-      ctx.globalAlpha=Game.fx.flash*0.10; ctx.fillStyle="#ffffff";
+      ctx.globalAlpha=Game.fx.flash*0.12; ctx.fillStyle="#fff3c4";
       ctx.fillRect(-20,-20,vw+40,vh+40); ctx.globalAlpha=1;
     }
     // praise word: overshoot pop-in, hold, float up and fade
@@ -2326,18 +3648,10 @@ const Juice={
     if(w.age<1.1&&w.txt){
       const pop=w.age<0.12?w.age/0.12*1.35:w.age<0.22?1.35-(w.age-0.12)/0.1*0.35:1;
       const a=w.age>0.8?1-(w.age-0.8)/0.3:1;
-      ctx.save();
       // below the orbit ring: never covers the ring you're aiming at
-      ctx.translate(vw/2,vh*0.82-w.age*18);
-      ctx.font=`900 ${w.size}px system-ui,sans-serif`;
-      const fit=Math.min(1,vw*0.86/ctx.measureText(w.txt).width);
-      ctx.scale(pop*fit,pop*fit);
-      ctx.globalAlpha=clamp(a,0,1);
-      ctx.textAlign="center"; ctx.textBaseline="middle";
-      ctx.font=`900 ${w.size}px system-ui,sans-serif`;
-      ctx.lineWidth=8; ctx.lineJoin="round"; ctx.strokeStyle="rgba(36,16,122,.9)"; ctx.strokeText(w.txt,0,0);
-      ctx.fillStyle=w.color; ctx.fillText(w.txt,0,0);
-      ctx.restore();
+      ctx.font=Look.F40;
+      const fit=Math.min(1,vw*0.86/(ctx.measureText(w.txt).width*w.size/40));
+      Look.goldText(ctx,w.txt,vw/2,vh*0.82-w.age*18,w.size*pop*fit,clamp(a,0,1),w.color,w.gold?null:w.color);
       ctx.textBaseline="alphabetic";
     }
   },
@@ -2353,7 +3667,7 @@ const UI={
   curTab:"trail",
   pendingBuy:null, pendingBuyT:0,    // two-tap purchase state
   rebirthArmed:false, rebirthT:0,    // two-tap rebirth state
-  trailColor(){ return trailItem(S.equip.trail).c; },
+  trailColor(){ return Look.worldCol?Look.worldCol.trail:trailItem(S.equip.trail).c; },  // a painted world brings its own trail
 
   init(){
     $("btn-play").addEventListener("click",()=>{ Audio2.ensure(); Audio2.ui(); Game.startRun(); });
@@ -2407,10 +3721,19 @@ const UI={
       }
       const mult=(1+(S.rebirths+1)*CONFIG.REBIRTH_MULT_GAIN).toFixed(1);
       this.rebirthArmed=true; Audio2.ui();
-      $("btn-rebirth").textContent=tr("rebirth_confirm",{m:mult});
+      setIc($("btn-rebirth"),tr("rebirth_confirm",{m:mult}));
       this.rebirthT=setTimeout(()=>{ this.rebirthArmed=false; this.refreshHome(); },3500);
     });
     $("btn-unlocks").addEventListener("click",()=>{ Audio2.ui(); this.showScreen("unlocks"); this.renderUnlocks(); });
+    $("btn-looks").addEventListener("click",()=>{ Audio2.ui(); this.showScreen("looks"); this.renderLooks(); });
+    $("btn-lk-back").addEventListener("click",()=>{ Audio2.ui(); this.home(); });
+    $("lk-buy").addEventListener("click",e=>{ const b=e.currentTarget; this.buyLook(b.dataset.kind,b.dataset.id); });
+    $("btn-gift").addEventListener("click",()=>{ Audio2.ui(); this.showScreen("gift"); this.renderGift(); });
+    $("btn-gift-back").addEventListener("click",()=>{ Audio2.ui(); this.home(); });
+    $("btn-gift-open").addEventListener("click",()=>this.openGift());
+    // one listener per grid: a tile is a <button> (touch, mouse, Enter/Space)
+    for(const [id,kind] of [["lk-skins","skin"],["lk-worlds","world"]])
+      $(id).addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("button[data-look]"); if(b) this.pickLook(kind,b.dataset.look); });
     $("btn-u-back").addEventListener("click",()=>{ Audio2.ui(); this.home(); });
     document.querySelectorAll("#unlocks .tabs button").forEach(b=>{
       b.addEventListener("click",()=>{
@@ -2441,10 +3764,78 @@ const UI={
     Crew.text();
     this.refreshHome();
     if(!$("unlocks").classList.contains("hidden")) this.renderUnlocks();
+    if(!$("looks").classList.contains("hidden")) this.renderLooks();
+  },
+
+  /* LOOKS picker: "" = the classic (shop) look. Pictures load only while
+     the picker is open (thumbnails) or once chosen (the full picture). */
+  renderLooks(){
+    const tile=(kind,id)=>{
+      const on=S.looks[kind]===id, has=Looks.has(kind,id), label=id?Looks.name(kind,id):tr("looks_default");
+      const pic=id?`<img${kind==="world"?' class="wsw"':""} src="${Look.thumbURL(kind,id)}" alt="" loading="lazy" decoding="async">`
+        :kind==="skin"?"<i></i>":`<i class="wsw" style="background:radial-gradient(circle at 25% 20%,#8a3cffcc,#0000 60%),radial-gradient(circle at 80% 85%,#ff2bd6aa,#0000 60%),#160f48"></i>`;
+      const lv=id?Looks.lvl(kind,id):0, pct=lv>0?clamp(S.looks.peak/lv*100,0,100):100;
+      const lock=has?"":`<em class="lkl">${tr("lvl")} ${lv}</em><span class="lkbar"><u style="width:${pct}%"></u></span>`;
+      return `<button class="lk${on?" on":""}${has?"":" lock"}" data-look="${id}" aria-pressed="${on}" aria-label="${label}${has?"":" · "+tr("lvl")+" "+lv}">${pic}${lock}<span>${label}</span></button>`;
+    };
+    $("lk-skins").innerHTML=tile("skin","")+LOOK_SKINS.map(k=>tile("skin",k.id)).join("");
+    $("lk-worlds").innerHTML=tile("world","")+LOOK_WORLDS.map(w=>tile("world",w.id)).join("");
+    const n=k=>1+Looks.list(k).filter(e=>Looks.has(k,e.id)).length;
+    $("lk-n1").textContent=`${n("skin")}/${LOOK_SKINS.length+1}`; $("lk-n2").textContent=`${n("world")}/${LOOK_WORLDS.length+1}`;
+  },
+  /* tapping a locked look says how to get it; coins can buy it outright */
+  lookInfo(kind,id){
+    const lv=Looks.lvl(kind,id), go=Looks.toGo(kind,id), price=Looks.price(kind,id), btn=$("lk-buy");
+    $("lk-info-t").textContent=tr("look_how",{name:Looks.name(kind,id),lvl:lv,n:go,c:price});
+    btn.classList.remove("hidden"); btn.textContent=tr("look_buy",{c:price});
+    btn.dataset.kind=kind; btn.dataset.id=id;
+    btn.disabled=S.coins<price; btn.style.opacity=btn.disabled?".5":"";
+  },
+  buyLook(kind,id){
+    const price=Looks.price(kind,id);
+    if(Looks.has(kind,id)||S.coins<price) return;
+    S.coins-=price; Looks.grant(kind,id); save(); Audio2.ui(); Haptics.tap();
+    $("lk-buy").classList.add("hidden"); $("lk-info-t").textContent=tr("look_new",{name:Looks.name(kind,id)});
+    this.renderLooks(); this.pickLook(kind,id);
+  },
+  pickLook(kind,id){
+    if(!(id===""||(kind==="skin"?lookSkin(id):lookWorld(id)))) return;
+    if(!Looks.has(kind,id)){ Audio2.ui(); this.lookInfo(kind,id); return; }
+    $("lk-buy").classList.add("hidden"); $("lk-info-t").textContent=tr("looks_help");
+    Audio2.ui(); Haptics.tap();
+    S.looks[kind]=id; save();
+    this.renderLooks();
+    return Look.setArt(kind,id);      // the current look stays until the new picture is decoded and baked
+  },
+  /* DAILY GIFT: one a local day, a 7-day calendar that never punishes a missed day */
+  renderGift(res){
+    const ready=Looks.giftReady(), cur=S.gift.n%CONFIG.GIFT_CAL.length;
+    $("g-cal").innerHTML=CONFIG.GIFT_CAL.map((r,i)=>{
+      const done=i<cur||(i===cur&&!ready), now=i===cur&&ready, ic=r.look?"star":"coin";
+      return `<div class="gcell${now?" now":""}${done?" done":""}" role="listitem"><div>${tr("gift_day",{n:i+1})}</div><svg class="ico" aria-hidden="true"><use href="#i-${done?"check":ic}"/></svg><div>${r.look?tr("gift_look_short"):"+"+r.coins}</div></div>`;
+    }).join("");
+    let msg=ready?tr("gift_ready"):tr("gift_wait");
+    if(res) msg=(res.coins?tr("gift_got_coins",{n:res.coins}):"")+(res.look?" "+tr("look_new",{name:Looks.name(res.look.kind,res.look.id)}):"");
+    $("g-msg").textContent=msg;
+    $("btn-gift-open").classList.toggle("hidden",!ready);
+    this.refreshHome();
+  },
+  openGift(){
+    const r=Looks.claimGift(); if(!r) return;
+    Audio2.unlock(); Haptics.perfect(); this.renderGift(r);
+  },
+  /* game over: what is next to unlock, with a bar (the one-tap Play Again sits right above) */
+  renderNext(){
+    const nx=Looks.next(), box=$("o-next");
+    box.classList.toggle("hidden",!nx);
+    if(!nx) return;
+    const go=Looks.toGo(nx.kind,nx.id);
+    $("o-next-t").textContent=tr(go===1?"over_next_1":"over_next",{n:go,name:Looks.name(nx.kind,nx.id)});
+    $("o-next-bar").style.width=`${clamp(S.looks.peak/nx.lvl*100,0,100)}%`;
   },
 
   showScreen(name){ // null = none (in game)
-    for(const id of ["start","over","pause","unlocks"])
+    for(const id of ["start","over","pause","unlocks","looks","gift"])
       $(id).classList.toggle("hidden",id!==name);
     if(name!=="over") Crew.close(false);   // a new run / home quietly closes the email card
     if(name==="start"||name==="over") Ads.onSafeScreen(); // a consent form that had to wait
@@ -2460,6 +3851,7 @@ const UI={
   refreshHome(){
     $("s-best").textContent=S.best;
     $("s-coins").textContent=S.coins;
+    $("gift-dot").classList.toggle("hidden",!Looks.giftReady()); $("btn-gift").setAttribute("aria-label",tr("gift_title"));
     $("shop-dot").classList.toggle("hidden",!this.shopHasNew());
     $("s-streak").textContent=S.streak;
     $("s-rebirth").textContent=S.rebirths>0?tr("rebirth_mult",{m:(1+S.rebirths*CONFIG.REBIRTH_MULT_GAIN).toFixed(1)}):tr("xp_mult",{m:xpMult().toFixed(1)});
@@ -2467,13 +3859,14 @@ const UI={
     const need=xpForLevel(S.level);
     $("s-xptext").textContent=`${S.xpInLevel} / ${need} XP`;
     $("s-xpfill").style.width=`${clamp(S.xpInLevel/need*100,0,100)}%`;
-    $("btn-sound").textContent=S.muted?"🔇":"🔊";
-    $("btn-music").textContent=tr(S.musicOn?"music_on":"music_off");
+    $("btn-sound").innerHTML=ic(S.muted?"mute":"sound");
+    setIc($("btn-music"),tr(S.musicOn?"music_on":"music_off"));
     $("btn-music").style.opacity=S.muted?".45":"";
-    $("btn-fx").textContent=tr(S.lowFX?"fx_lo":"fx_hi");
-    $("btn-lang").textContent="🌐 "+Lang.NAMES[Lang.cur];
+    setIc($("btn-fx"),tr(S.lowFX?"fx_lo":"fx_hi"));
+    Look.bodyClass();
+    $("btn-lang").innerHTML=ic("globe")+" "+icHTML(Lang.NAMES[Lang.cur]);
     $("btn-rebirth").classList.toggle("hidden",!Progress.rebirthAvailable());
-    if(!this.rebirthArmed) $("btn-rebirth").textContent=tr("rebirth_btn");
+    if(!this.rebirthArmed) setIc($("btn-rebirth"),tr("rebirth_btn"));
     this.renderMissions();
   },
   renderMissions(id="s-missions",showGain=false){
@@ -2483,7 +3876,7 @@ const UI={
       div.className="mission"+(m.p>=m.n?" done":"");
       const was=Missions.before?.get(Missions.key(m));
       const gain=showGain&&was!==undefined&&m.p>was?`<span class="up">▲${m.p-was}</span>`:"";
-      div.innerHTML=`<span>🎯 ${Missions.text(m)}</span><span class="mprog">${Math.min(m.p,m.n)}/${m.n}${gain} · +${m.xp}xp</span>`;
+      div.innerHTML=`<span>${ic("target")} ${Missions.text(m)}</span><span class="mprog">${Math.min(m.p,m.n)}/${m.n}${gain} · +${m.xp}xp</span>`;
       el.appendChild(div);
     }
   },
@@ -2541,6 +3934,7 @@ const UI={
     // best score and coin payout (score-scaled + a bonus per PERFECT), only
     // for what this run earned since its last payout (revives pay once)
     Game.bankRun();
+    this.renderNext();
     Game.bestBeforeBank=null;   // a revive's next game over compares with this best
     this.showPayout(false);
     $("o-level").textContent=S.level;
@@ -2581,7 +3975,7 @@ const UI={
     const G=Game, more=G.payouts>1;
     $("o-xp").textContent=`+${G.payoutXP} XP`+(doubled?` (${CONFIG.REWARDED_DOUBLE_XP_MULT}×!)`:"")
       +(more?` · ${tr("run_total",{n:G.paidXP})}`:"");
-    $("o-coins").textContent=`+${G.payoutCoins} 🪙`
+    $("o-coins").textContent=`+${G.payoutCoins}`
       +(more?` · ${tr("run_total",{n:runCoins(G.paidScore,G.paidPerfects)})}`:"")+` (${S.coins})`;
   },
 
@@ -2609,7 +4003,7 @@ const UI={
     while(box.children.length>=4) box.firstChild.remove();
     const div=document.createElement("div");
     div.className="toast"+(big?" big":"");
-    div.textContent=txt;
+    setIc(div,txt);
     $("toasts").appendChild(div);
     setTimeout(()=>div.remove(),3200);
   },
@@ -2641,16 +4035,19 @@ const UI={
       cell.className="cell";
       const item=CAT_ITEM[cat](i);
       // cell IS the preview: swatch / gradient / glyph in the item's style
-      if(cat==="trail")      cell.style.background=item.c;
-      else if(cat==="skin"){ cell.style.background="#3a1f9e"; cell.style.color=item.c; cell.style.fontSize="22px"; cell.textContent=SKIN_GLYPH[item.shape]; }
-      else if(cat==="bg")    cell.style.background=`linear-gradient(${item.top},${item.bot})`;
-      else if(cat==="sound"){cell.style.background="#3a1f9e"; cell.style.fontSize="22px"; cell.textContent="♪"; }
-      else{                  cell.style.background="#3a1f9e"; cell.style.fontSize="20px"; cell.textContent="✹"; }
+      // premium look: gems and glowing glyphs on a dark display-case tile
+      // marble display case (CSS) holding a crystal gem / glowing gold icon
+      const gem=(cat==="trail"||cat==="skin")?Look.previewURL(cat==="trail"?"dot":item.shape,item.c):"";
+      if(gem)                cell.innerHTML=`<img class="gem" alt="" src="${gem}">`;
+      else if(cat==="skin"){ cell.style.color=item.c; cell.style.fontSize="22px"; cell.style.textShadow=`0 0 10px ${item.c}`; cell.textContent=SKIN_GLYPH[item.shape]; }
+      else if(cat==="bg")    cell.style.backgroundImage=`radial-gradient(circle at 30% 30%,${item.top} 0,#0000 62%),radial-gradient(circle at 75% 78%,${item.bot} 0,#0000 62%)`;
+      else if(cat==="sound") cell.innerHTML=ic("music");
+      else                   cell.innerHTML=ic("spark");
       cell.title=item.name;
       const owned=S.owned[cat].includes(i);
       if(i>=avail){                     // XP-locked: needs more lifetime XP
         cell.classList.add("lock");
-        cell.innerHTML+=`<div class="cost">⭐${unlockCost(i)}xp</div>`;
+        cell.innerHTML+=`<div class="cost">${ic("star")}${unlockCost(i)}xp</div>`;
         // a dead tap reads as broken — explain the gate instead
         cell.addEventListener("click",()=>{
           Audio2.ui();
@@ -2659,13 +4056,13 @@ const UI={
       }else if(!owned){                 // available: coins buy it (two-tap)
         const armed=this.pendingBuy&&this.pendingBuy.cat===cat&&this.pendingBuy.i===i;
         if(armed) cell.classList.add("arm");
-        cell.innerHTML+=`<div class="cost">${armed?tr("tap_buy_cell"):"🪙"+coinPrice(i)}</div>`;
+        cell.innerHTML+=`<div class="cost">${armed?icHTML(tr("tap_buy_cell")):ic("coin")+coinPrice(i)}</div>`;
         if(i>=seen&&!armed) cell.innerHTML+=`<div class="badge">${tr("new_badge")}</div>`;
         cell.addEventListener("click",()=>this.buy(cat,i));
       }else{                            // owned: tap to equip (+preview)
         if(S.equip[cat]===i) cell.classList.add("eq");
         cell.addEventListener("click",()=>{
-          S.equip[cat]=i; save(); Haptics.tap();
+          S.equip[cat]=i; save(); Haptics.tap(); Look.warm();
           if(cat==="sound") Audio2.preview(i); else Audio2.ui();
           if(cat==="trail") this.applyScheme();
           if(cat==="fx")    // live demo burst behind the translucent panel
@@ -2699,7 +4096,7 @@ const UI={
     }
     clearTimeout(this.pendingBuyT); this.pendingBuy=null;
     S.coins-=price; S.owned[cat].push(i); S.equip[cat]=i;
-    save(); Audio2.unlock(); Haptics.perfect();
+    save(); Look.warm(); Audio2.unlock(); Haptics.perfect();
     this.toast(tr("equipped",{name:item.name}),true);
     if(cat==="trail") this.applyScheme();
     this.renderUnlocks();
@@ -2711,7 +4108,7 @@ const UI={
     CONFIG.IAP_COIN_PACKS.forEach((p,idx)=>{
       const b=document.createElement("button");
       b.className="packrow";
-      b.innerHTML=`<span>💰 ${tr("pack_"+["small","medium","large","mega"][Math.min(idx,3)])}</span><b>${p.coins.toLocaleString()} 🪙</b>`;
+      b.innerHTML=`<span>${ic("coins")} ${icHTML(tr("pack_"+["small","medium","large","mega"][Math.min(idx,3)]))}</span><b>${p.coins.toLocaleString()} ${ic("coin")}</b>`;
       b.addEventListener("click",()=>Billing.buyCoinPack(idx));
       grid.appendChild(b);
     });
@@ -2719,15 +4116,15 @@ const UI={
     ra.className="packrow";
     if(S.removeAds){
       ra.disabled=true;
-      ra.innerHTML=`<span>${tr("ads_removed")}</span><b>${tr("thanks")}</b>`;
+      ra.innerHTML=`<span>${icHTML(tr("ads_removed"))}</span><b>${icHTML(tr("thanks"))}</b>`;
     }else{
-      ra.innerHTML=`<span>${tr("remove_ads")}</span><b>${tr("remove_ads_desc")}<br><small>${tr("remove_ads_note")}</small></b>`;
+      ra.innerHTML=`<span>${icHTML(tr("remove_ads"))}</span><b>${tr("remove_ads_desc")}<br><small>${tr("remove_ads_note")}</small></b>`;
       ra.addEventListener("click",()=>Billing.buyRemoveAds());
     }
     grid.appendChild(ra);
     const rs=document.createElement("button");
     rs.className="packrow"; rs.style.opacity=".7";
-    rs.innerHTML=`<span>${tr("restore")}</span>`;
+    rs.innerHTML=`<span>${icHTML(tr("restore"))}</span>`;
     rs.addEventListener("click",()=>Billing.restore());
     grid.appendChild(rs);
   },
@@ -2738,6 +4135,7 @@ const UI={
   /* equipped colour scheme drives the trail AND the UI accent palette */
   applyScheme(){
     document.documentElement.style.setProperty("--accent",this.trailColor());
+    Look.warm();                           // bake the new colour's sprites now, not on first use
   },
 };
 
@@ -3559,7 +4957,7 @@ function wireLifecycle(){
       if(Game.state==="playing") UI.pause();
       else if(Game.state==="dying") return;
       else if(Game.state==="over"){ Ads.reviveDeclined(); UI.home(); }   // same as the Home button
-      else if(Game.state==="paused"||!$("unlocks").classList.contains("hidden")) UI.home();
+      else if(Game.state==="paused"||!$("unlocks").classList.contains("hidden")||!$("looks").classList.contains("hidden")||!$("gift").classList.contains("hidden")) UI.home();
       else App.exitApp();
     });
   }
@@ -3569,7 +4967,10 @@ function wireLifecycle(){
    BOOT
    ═══════════════════════════════════════════════════════════════════════ */
 Particles.init();
+Look.init();
 Game.init();
+Look.warm();
+Looks.adopt(); Look.applyLooks();            // the saved painted orb/world, if any: loads in the background, swaps once decoded
 Juice.init();
 Lang.init();
 UI.init();

@@ -1,0 +1,109 @@
+{
+ "skins": [
+  {
+   "id": "obsidian_gold",
+   "label": "Obsidian, gold cracks",
+   "file": "skins/obsidian_gold.webp"
+  },
+  {
+   "id": "lava_magma",
+   "label": "Lava magma",
+   "file": "skins/lava_magma.webp"
+  },
+  {
+   "id": "jade_gold_veins",
+   "label": "Jade, gold veins",
+   "file": "skins/jade_gold_veins.webp"
+  },
+  {
+   "id": "amethyst_crystal",
+   "label": "Amethyst crystal",
+   "file": "skins/amethyst_crystal.webp"
+  },
+  {
+   "id": "ruby_fire",
+   "label": "Ruby fire",
+   "file": "skins/ruby_fire.webp"
+  },
+  {
+   "id": "pearl_moonlight",
+   "label": "Pearl moonlight",
+   "file": "skins/pearl_moonlight.webp"
+  },
+  {
+   "id": "galaxy_spiral",
+   "label": "Galaxy spiral",
+   "file": "skins/galaxy_spiral.webp"
+  },
+  {
+   "id": "electric_storm",
+   "label": "Electric storm",
+   "file": "skins/electric_storm.webp"
+  },
+  {
+   "id": "cherry_blossom",
+   "label": "Cherry blossom",
+   "file": "skins/cherry_blossom.webp"
+  },
+  {
+   "id": "toxic_neon",
+   "label": "Toxic neon",
+   "file": "skins/toxic_neon.webp"
+  },
+  {
+   "id": "prism_rainbow",
+   "label": "Prism rainbow",
+   "file": "skins/prism_rainbow.webp"
+  },
+  {
+   "id": "black_hole",
+   "label": "Black hole",
+   "file": "skins/black_hole.webp"
+  },
+  {
+   "id": "aurora",
+   "label": "Aurora",
+   "file": "skins/aurora.webp"
+  },
+  {
+   "id": "copper_clockwork",
+   "label": "Copper clockwork",
+   "file": "skins/copper_clockwork.webp"
+  },
+  {
+   "id": "deep_sea",
+   "label": "Deep sea",
+   "file": "skins/deep_sea.webp"
+  },
+  {
+   "id": "frozen_snowflake",
+   "label": "Frozen snowflake",
+   "file": "skins/frozen_snowflake.webp"
+  },
+  {
+   "id": "platinum_diamond",
+   "label": "Platinum diamond",
+   "file": "skins/platinum_diamond.webp"
+  },
+  {
+   "id": "rose_gold_filigree",
+   "label": "Rose gold filigree",
+   "file": "skins/rose_gold_filigree.webp"
+  },
+  {
+   "id": "starfield",
+   "label": "Starfield",
+   "file": "skins/starfield.webp"
+  },
+  {
+   "id": "sunstone",
+   "label": "Sunstone",
+   "file": "skins/sunstone.webp"
+  },
+  {
+   "id": "tiger_eye",
+   "label": "Tiger eye",
+   "file": "skins/tiger_eye.webp"
+  }
+ ]
+}

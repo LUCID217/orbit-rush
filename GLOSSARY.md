@@ -8,6 +8,7 @@ The shared language for Orbit Rush. Use these exact terms in code, docs, commit 
 | **Dot** | The player: orbits a ring, flies off on tap | `Game.dot` |
 | **Ring** | A target the dot orbits and lands on | `ring`; current `Game.cur`, next `Game.next` |
 | **Release** | The tap that sends the dot off its orbit | |
+| **Look** | The presentation layer: baked glow sprites, backdrop, effect tiers and idle frame cap; never changes play | `Look`, `LOOK_*` |
 | **Release indicator** | The tangent aim line; shrinks with level | `INDICATOR_*` |
 | **Landing / Perfect** | Reaching the next ring / reaching it near its centre | `classifyShot()`, `PERFECT_FRACTION` |
 | **Rings passed** | Rings landed this run; drives difficulty (not score) | `Game.rings` (n) |
@@ -16,6 +17,7 @@ The shared language for Orbit Rush. Use these exact terms in code, docs, commit 
 | **Moving ring** | A target that drifts side to side | `MOVE_*` |
 | **Combo** | Score multiplier built by perfects | `Game.combo`, `COMBO_*` |
 | **Fever** | Visual mode at high combo | `JUICE_FEVER_COMBO` |
+| **SUPER** | Visible streak reward: a few releases home onto the ring, score ×2 (ADR 0008) | `Game.superLeft`, `maybeSuper()`, `SUPER_*` |
 | **Near miss** | A miss within `NEAR_MISS_SHOW_PX`: the "so close" headline, a longer slow-mo and the "N px!" float. (Every game over shows "missed by N px", near or not.) | `NEAR_MISS_*` |
 | **Free save** | The first miss each run bounces back ("SAVED!") | `FREE_SAVES_PER_RUN` |
 | **Revive** | Continue after a miss: once per run by watching a rewarded ad, or paid in coins (price grows per use in a run) | `Game.revive()`, `Game.revived`, `REVIVE_*` |

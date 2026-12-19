@@ -8,6 +8,24 @@ The living state of the project. Each run updates it.
 - Release blockers (from README): real AdMob IDs, real in-app product IDs, launcher icon, privacy policy, Play Console forms.
 - Agent kit added: `GLOSSARY.md`, `CODING_STANDARDS.md`, `REVIEW.md`, `docs/adr/`, `_briefs/`, `_reports/`, `tools/check.sh`, `.claude/settings.json`.
 
+## Last run (2026-12-18, luxe worlds removed + concept-board pass, report 030)
+Eugene 22:54: the 22 luxe material worlds are gone (files deleted; `SHIP_LUXE` in `tools/build-looks-art.py` can rebuild them from the catalog); the default is the classic sky again, and any removed world id falls back to it. Concept-board pass (`_art/concepts/grok-premium-2026-12-18/board.jpg`, commit 3f48a34): hero rings (`Look.heroRing`: dark glass floor, electric inner track = the catch radius, gold bulb band, hot-pink outer tube with gem and star studs; `RING_*`), classic orb = baked crystal sphere (`Look.bakeCrystal`), comet streak behind the flying orb (`LOOK_COMET_*`) with sparkle dust, gold sparks + purple crystal shards burst (`LOOK_BURST_*`, smaller flare `LOOK_FLARE_*`), deep navy-purple classic sky with violet nebulae, default trail Electric blue (`HAND_TRAILS[0]`). Side-by-side: `node tools/shots-concept.mjs` → `_reports/shots/concept-vs-game.jpg`. Hit sizes and VIEW_ZOOM unchanged (1.2 pushed target rings off-screen).
+
+## Earlier run (2026-12-18, brighter + luxe worlds + SUPER, report 029)
+Eugene 22:25 ("way too dark", wants a SUPER streak). 22 luxe worlds + 8 new orbs (23 orbs, 28 worlds; dropped the 3 darkest space worlds). New players start on black marble; saves from before LOOKS keep classic. Worlds are gamma-lifted at build time (`tools/build-looks-art.py`, ≤ ~200 KB each); warm soft spot over painted worlds, lighter ring lenses, brighter classic backdrop (`LOOK_LENS_ALPHA`, `LOOK_FOG_ALPHA`, `LOOK_VIGNETTE_ALPHA`, `LUX_WORLD_SPOT`). Painted orb 1.5× bigger (`ART_SKIN_SCALE` 3, drawing only). SUPER (ADR 0008, `SUPER_*`, `tools/test-super.mjs`): at combo 3 (50%) or 5 (80%), cooldown 25 s, 3–8 landings that home onto the ring (can't fail), score ×2, HUD counter, gold aura/ring glow, rising pitch, settle. www/assets is now ~5 MB (also goes into the Android app).
+
+## Earlier run (2026-12-18, LOOKS picker + luxe juice, report 028)
+Home → Looks: 15 painted orbs and 9 painted worlds (www/assets/, WebP, built by `tools/build-looks-art.py`), all free. Save field `looks:{skin,world}` ("" = classic shop look; old saves load with it). A world sets the backdrop, the three ring colours and the trail colour. Pictures load only when chosen (thumbnails only while the picker is open), decode before the swap, fall back to the procedural look if they fail. Luxe juice (Eugene 21:53, casino feel, no gambling items): gold glitter + warm flash on landings (richer on PERFECT), gold glitter in the trail, gold edge glow + drifting sparkle motes over painted worlds, glossy rim + gold glint sweep on the painted orb, glint on the picked tile; `LUX_*` in CONFIG, pooled, off under reduced motion (screen shake too). `tools/test-looks.mjs`, shots `tools/shots-looks.mjs`.
+Odd: sunstone and tiger_eye look nearly the same; comet_ice and frozen_snowflake too; amethyst_crystal, starfield and platinum_diamond share one design. A painted world overrides the shop's Colors and Worlds while picked.
+
+## Earlier run (2026-12-18, premium look pass 2 + 3/4 camera)
+- Same branch, report `_reports/2026-12-18-027-premium-pass2.md`. Gold bezel rings with gem studs (traffic light = the bezel groove), baked dark marble (CSS panels + board floor baked into the backdrop), title crest, gold-framed PLAY, filigree marble panels, gold SVG icon sprite (no emoji icons; `icHTML()` swaps emoji markers in `STR`), gem shop previews, gold shimmer sweep. 3/4 camera is the default (render-only projection `Look.pj/onFloor/upright`, `CONFIG.VIEW_*`); `?view=top` = flat. Shots `pass2-*` (`node tools/shots-look.mjs _reports/shots pass2-`).
+- Outstanding: S24 feel check of the 3/4 camera (framing numbers in `CONFIG.VIEW_*`). Ideas: real CC0/OFL display font for the title; marble veins could use a proper ridged-noise pass.
+
+## Earlier run (2026-12-18, premium look)
+- Branch `look/premium-2026-12`, report `_reports/2026-12-18-026-premium-look.md`. Look only (navy space, neon rings, crystal orb, glass/gold UI, landing bursts, streak fire); new `Look` layer in `www/index.html` (baked sprites, ETSAO-style tiers `CONFIG.LOOK_*`, idle cap). Tests: `tools/test-look.mjs`, updated `tools/test-render.mjs`; screenshots `tools/shots-look.mjs` → `_reports/shots/`.
+- Outstanding: Eugene plays the preview on the S24. Ideas: decorative orbit rings on the home screen behind the title; tie the combo flames to the music beat.
+
 ## Plan (Eugene)
 - Prime candidate for active users and ad revenue before end of 2026.
 - User acquisition: LATAM and Southeast Asia first, baseline paid-install spend US$100/day.
@@ -130,3 +148,22 @@ Web ads ship switched off. In this order, then set `CONFIG.WEB_ADS_ENABLED: true
 - "Rogue asteroid": after a couple of bad runs, randomly turn a miss into a hit. Not decided; must pass ADR 0006 (fair, never hidden rigging) before it's built.
 
 - 2026-12-13 (Eugene, in chat): review 019 E3 accepted: pause → Home may leave a doomed shot without a death (same coins, no interstitial count). Revisit only if interstitials per session come in well under plan after launch.
+
+## 2026-12-18 5x5 pass (report 031)
+- Camera: `Look.camera` close-up zoom from `VIEW_RING_FRAC`, `Game.camX` pans to the current ring, `Look.swoopT` dolly on landing. Draw only; hit logic untouched.
+- Looks: 24 orbs (+Classic) and 24 code worlds (+Classic). Unlocks by best level (`S.looks.peak`) or coins (level x `LOOK_COIN_PER_LEVEL`) or the daily gift. Old saves: starter peak `LOOK_STARTER_PEAK`, chosen looks kept.
+- Daily gift: `S.gift {day,n}`, calendar advances per claim, never resets.
+- Ideas: painted world art could return as extras later (files still in www/assets/worlds, unused); tune `LOOK_LVL_*` after seeing real level pacing.
+- Headless Chromium p95 frame work 4.2 ms at 390x844 (software renderer); measure on a device.
+
+## 2026-12-19 catalog looks (report 032)
+- LOOKS = `www/assets/catalog`: 21 orbs, 17 painted worlds (ring + trail colours from `worlds.json`), mirrored in `LOOK_SKINS`/`LOOK_WORLDS`; `tools/test-looks.mjs` checks they match. Code worlds retired.
+- New-player default world `violet_magenta_gold`, always open (`LOOK_LVL_WORLD[0]=0`); `Looks.lvl` returns -1 for ids not in the catalog.
+- Thumbs: rerun `python3 -I tools/build-catalog-thumbs.py` after the catalog changes.
+- Old `www/assets/skins` and `www/assets/worlds` are unused now (see report 032 Ideas).
+
+## 2026-12-19 auto zoom (Eugene, S24: "way too zoomed in")
+- `Look.fitZoom(vw,vh)`: closest zoom (≤ ceiling `VIEW_RING_FRAC_MAX` × short side, landscape short side = `VIEW_FIT_ASPECT` × height) that keeps the current ring, the target ring, both move ranges and `VIEW_FIT_PAD` round them inside the screen (side margin, under the HUD `VIEW_FIT_HUD_TOP`, above the level badge). Floor `VIEW_ZOOM_MIN`. Eased at `VIEW_SWOOP_RATE`, so resize/orientation and landings glide. Camera pans to the middle of both rings (`Look.fitMid`). Draw only; `?view=top` unchanged.
+- Target ring fully in view at release (headless, auto-perfect run): S24 412x915 14% → 100%; 360x740 33% → 93%; 768x1024 0% → 95%; 1920x1080 0% → 100%. Current ring width on S24 68% → 41% of the screen. Remaining misses: release before the camera finished easing.
+- `tools/test-look.mjs` idle-cap rule is flaky in a loaded cloud box (rAF at ~15 fps there, so a 30 fps cap has nothing to skip); fails on the commit before this change too.
+- 2026-12-19: `tools/test-super.mjs` "after the cooldown it can start again" failed about 1 run in 15 (the laptop hit it on faee42f): it advanced time by exactly `SUPER_COOLDOWN_S`, and with float time sums that can land a hair short of the cooldown. The test now steps one frame past it; the game is unchanged.

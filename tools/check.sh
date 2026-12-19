@@ -34,5 +34,6 @@ node tools/test-look.mjs
 node tools/test-looks.mjs
 # SUPER (ADR 0008): starts only at the trigger combos, lasts MIN..MAX, can't fail, ×score, cooldown, save untouched.
 node tools/test-super.mjs
+node tools/test-audit.mjs   # audit fixes 2026-12-20: milestones, camera keeps the target on screen, gameplay PRNG, game-over words, Space, Classic tile
 node tools/test-hero.mjs
 node tools/test-performance.mjs

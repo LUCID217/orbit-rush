@@ -53,11 +53,11 @@ function setUp({ lang, screen, bannerH }) {
     $("btn-privacy").classList.remove("hidden");
   } else {
     Game.startRun();
-    Game.score = 0; Game.missMargin = 99;
+    Game.score = 0; Game.missMargin = 99; Game.missEarly = true;   // the longer, wide-miss line
     UI.gameOver();
     for (const id of ["btn-continue", "btn-coinrevive", "btn-doublexp", "btn-privacy"]) $(id).classList.remove("hidden");
     // the longest headline this language has, and the longer payout lines
-    const heads = [tr("head_new_best"), tr("head_first"), tr("head_tied"), tr("head_only", { n: 9999 }),
+    const heads = [tr("head_new_best"), tr("head_first"), tr("head_tied"), tr("head_zero"), tr("head_only", { n: 9999 }),
       tr("so_close"), tr("head_calm", { n: 9999 })];
     $("o-head").textContent = heads.reduce((a, b) => (b.length > a.length ? b : a));
     $("o-head").classList.remove("calm");

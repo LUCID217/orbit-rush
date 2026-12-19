@@ -637,6 +637,7 @@ const CONFIG = {
   FREE_SAVE_PULLBACK_MAX_PX: 260, // a free save starts reeling the dot in from at most this far out
   COMBO_MAX: 8,                 // multiplier cap
   NEAR_MISS_SHOW_PX: 30,        // show "missed by N px" up to this ★ knob
+  MILESTONE_STACK_PX: 30,       // two milestones crossed by one landing stack this far apart
   OVER_ONLY_GAP_MIN: 3,         // game over says "only N from your best" when N ≤ max(this,
   OVER_ONLY_GAP_FRAC: 0.25,     //   this × best)
   DEATH_SLOWMO_S: 0.45,         // brief flight after a miss before game over
@@ -759,6 +760,8 @@ const CONFIG = {
   VIEW_FIT_HUD_TOP: 100,        // …nothing under the score HUD: this far below the safe area top
   VIEW_FIT_HUD_BOTTOM: 70,      // …nor under the level badge at the bottom
   VIEW_SWOOP_RATE: 5,           // camera ease toward the new ring after a jump (1/s)
+  VIEW_KEEP_POINTS: 16,         // target-in-view check: points round the target's outer tube
+  VIEW_KEEP_STEPS: 8,           // …and bisection steps for the smallest faster camera step that shows it all
   VIEW_SWOOP_PULL: 0.07,        // the camera dollies back this much (fraction of zoom) mid-swoop, then settles in
   VIEW_SWOOP_TIME: 0.55,        // seconds the dolly takes
   VIEW_NEAR_MIN: 0.35,          // projection guard (never divide by ~0 far below the screen)
@@ -859,7 +862,7 @@ en:{
   tagline:"tap to release · land in the next ring", best:"BEST", best_lower:"best", streak:"STREAK", coins:"coins", lvl:"LVL",
   title:"ORBIT RUSH", play:"PLAY", shop:"Shop", fx_hi:"✨ FX: HI", fx_lo:"✨ FX: LO", music_on:"🎵 ON", music_off:"🎵 OFF",
   rebirth_btn:"🌀 REBIRTH — permanent XP boost", rebirth_mult:"REBIRTH ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Reset to Lv1, keep unlocks, gain ×{m} XP forever — tap again!",
-  pause_aria:"Pause", near_px:"{n}px!",
+  pause_aria:"Pause",
   privacy:"Privacy & ad options", cont:"CONTINUE", watch_ad_once:"watch ad · once", watch_ad:"watch ad", double_xp:"2× XP",
   play_again:"TAP TO PLAY AGAIN", home:"Home", paused:"PAUSED", resume:"RESUME", restart:"Restart",
   shop_title:"SHOP", lifetime_xp:"lifetime XP", tab_colors:"Colors", tab_skins:"Skins", tab_worlds:"Worlds", tab_sound:"Sound", tab_fx:"FX",
@@ -880,7 +883,7 @@ en:{
   free_save:"🛡 free save used", say_new_best:"NEW BEST!", saved:"SAVED!", so_close:"SO CLOSE!",
   combo:"COMBO ×{n}", next:"next ▸ {n}",
   head_new_best:"★ NEW BEST! ★", head_first:"★ FIRST SCORE! ★", head_tied:"TIED YOUR BEST!", head_only:"Only {n} from your best!",
-  head_calm:"Best {n} — you've got this", missed_by:"missed by {n}px",
+  head_calm:"Best {n} — you've got this", head_zero:"Line up the ring, then tap!", just_early:"Just early!", just_late:"Just late!", too_early:"Too early", too_late:"Too late", tip_green:"tap when the ring glows green", tip_aim:"tap when you point at the ring",
   m_score:"Score {n} in one run", m_perfectRow:"{n} PERFECTs in a row", m_rings:"Pass {n} rings (total)", m_runs:"Play {n} runs",
   m_level:"Reach level {n}", m_rebirth_once:"Rebirth once", m_rebirth_again:"Rebirth again",
   words:["","","GREAT!","AWESOME!","AMAZING!","INCREDIBLE!","UNSTOPPABLE!","LEGENDARY!"],
@@ -895,7 +898,7 @@ es:{
   tagline:"toca para soltar · aterriza en el siguiente anillo", best:"RÉCORD", best_lower:"récord", streak:"RACHA", coins:"monedas", lvl:"NIV",
   title:"ORBIT RUSH", play:"JUGAR", shop:"Tienda", fx_hi:"✨ FX: ALTO", fx_lo:"✨ FX: BAJO", music_on:"🎵 SÍ", music_off:"🎵 NO",
   rebirth_btn:"🌀 RENACER — bonus de XP permanente", rebirth_mult:"RENACER ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Vuelve al Nv1, conserva lo desbloqueado y gana ×{m} XP para siempre — ¡toca otra vez!",
-  pause_aria:"Pausa", near_px:"{n}px!",
+  pause_aria:"Pausa",
   privacy:"Privacidad y anuncios", cont:"CONTINUAR", watch_ad_once:"ver anuncio · 1 vez", watch_ad:"ver anuncio", double_xp:"2× XP",
   play_again:"TOCA PARA JUGAR", home:"Inicio", paused:"PAUSA", resume:"SEGUIR", restart:"Reiniciar",
   shop_title:"TIENDA", lifetime_xp:"XP total", tab_colors:"Colores", tab_skins:"Aspectos", tab_worlds:"Mundos", tab_sound:"Sonido", tab_fx:"FX",
@@ -916,7 +919,7 @@ es:{
   free_save:"🛡 rescate gratis usado", say_new_best:"¡NUEVO RÉCORD!", saved:"¡SALVADO!", so_close:"¡CASI!",
   combo:"COMBO ×{n}", next:"meta ▸ {n}",
   head_new_best:"★ ¡NUEVO RÉCORD! ★", head_first:"★ ¡PRIMERA PUNTUACIÓN! ★", head_tied:"¡IGUALASTE TU RÉCORD!", head_only:"¡A solo {n} de tu récord!",
-  head_calm:"Récord {n} — tú puedes", missed_by:"fallaste por {n}px",
+  head_calm:"Récord {n} — tú puedes", head_zero:"¡Apunta al anillo y toca!", just_early:"¡Un pelín pronto!", just_late:"¡Un pelín tarde!", too_early:"Muy pronto", too_late:"Muy tarde", tip_green:"toca cuando el anillo brille verde", tip_aim:"toca cuando apuntes al anillo",
   m_score:"Haz {n} puntos en una partida", m_perfectRow:"{n} PERFECTOS seguidos", m_rings:"Pasa {n} anillos (en total)", m_runs:"Juega {n} partidas",
   m_level:"Llega al nivel {n}", m_rebirth_once:"Renace una vez", m_rebirth_again:"Renace otra vez",
   words:["","","¡GENIAL!","¡TREMENDO!","¡INCREÍBLE!","¡BRUTAL!","¡IMPARABLE!","¡LEGENDARIO!"],
@@ -931,7 +934,7 @@ es:{
   tagline:"toque para soltar · caia no próximo anel", best:"RECORDE", best_lower:"recorde", streak:"SEQUÊNCIA", coins:"moedas", lvl:"NV",
   title:"ORBIT RUSH", play:"JOGAR", shop:"Loja", fx_hi:"✨ FX: ALTO", fx_lo:"✨ FX: BAIXO", music_on:"🎵 LIGA", music_off:"🎵 DESL",
   rebirth_btn:"🌀 RENASCER — bônus de XP permanente", rebirth_mult:"RENASCER ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Volte ao Nv1, mantenha o que desbloqueou e ganhe ×{m} XP para sempre — toque de novo!",
-  pause_aria:"Pausar", near_px:"{n}px!",
+  pause_aria:"Pausar",
   privacy:"Privacidade e anúncios", cont:"CONTINUAR", watch_ad_once:"ver anúncio · 1 vez", watch_ad:"ver anúncio", double_xp:"2× XP",
   play_again:"TOQUE PARA JOGAR", home:"Início", paused:"PAUSADO", resume:"VOLTAR", restart:"Reiniciar",
   shop_title:"LOJA", lifetime_xp:"XP total", tab_colors:"Cores", tab_skins:"Visuais", tab_worlds:"Mundos", tab_sound:"Som", tab_fx:"FX",
@@ -952,7 +955,7 @@ es:{
   free_save:"🛡 salvamento grátis usado", say_new_best:"NOVO RECORDE!", saved:"SALVO!", so_close:"QUASE!",
   combo:"COMBO ×{n}", next:"meta ▸ {n}",
   head_new_best:"★ NOVO RECORDE! ★", head_first:"★ PRIMEIRA PONTUAÇÃO! ★", head_tied:"EMPATOU SEU RECORDE!", head_only:"Só {n} do seu recorde!",
-  head_calm:"Recorde {n} — você consegue", missed_by:"errou por {n}px",
+  head_calm:"Recorde {n} — você consegue", head_zero:"Mire no anel e toque!", just_early:"Um pouquinho cedo!", just_late:"Um pouquinho tarde!", too_early:"Cedo demais", too_late:"Tarde demais", tip_green:"toque quando o anel brilhar verde", tip_aim:"toque quando apontar para o anel",
   m_score:"Faça {n} pontos numa partida", m_perfectRow:"{n} PERFEITOS seguidos", m_rings:"Passe {n} anéis (no total)", m_runs:"Jogue {n} partidas",
   m_level:"Chegue ao nível {n}", m_rebirth_once:"Renasça uma vez", m_rebirth_again:"Renasça de novo",
   words:["","","ÓTIMO!","DEMAIS!","INCRÍVEL!","SENSACIONAL!","IMPARÁVEL!","LENDÁRIO!"],
@@ -967,7 +970,7 @@ id:{
   tagline:"ketuk untuk melepas · mendarat di cincin berikutnya", best:"TERBAIK", best_lower:"terbaik", streak:"BERUNTUN", coins:"koin", lvl:"LV",
   title:"ORBIT RUSH", play:"MAIN", shop:"Toko", fx_hi:"✨ FX: TINGGI", fx_lo:"✨ FX: RENDAH", music_on:"🎵 NYALA", music_off:"🎵 MATI",
   rebirth_btn:"🌀 LAHIR ULANG — bonus XP permanen", rebirth_mult:"LAHIR ULANG ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Kembali ke Lv1, item tetap tersimpan, dapat ×{m} XP selamanya — ketuk lagi!",
-  pause_aria:"Jeda", near_px:"{n}px!",
+  pause_aria:"Jeda",
   privacy:"Privasi & iklan", cont:"LANJUT", watch_ad_once:"tonton iklan · 1x", watch_ad:"tonton iklan", double_xp:"2× XP",
   play_again:"KETUK UNTUK MAIN LAGI", home:"Beranda", paused:"JEDA", resume:"LANJUT", restart:"Ulang",
   shop_title:"TOKO", lifetime_xp:"total XP", tab_colors:"Warna", tab_skins:"Skin", tab_worlds:"Dunia", tab_sound:"Suara", tab_fx:"FX",
@@ -988,7 +991,7 @@ id:{
   free_save:"🛡 penyelamat gratis terpakai", say_new_best:"REKOR BARU!", saved:"SELAMAT!", so_close:"DIKIT LAGI!",
   combo:"KOMBO ×{n}", next:"target ▸ {n}",
   head_new_best:"★ REKOR BARU! ★", head_first:"★ SKOR PERTAMA! ★", head_tied:"SAMA DENGAN REKORMU!", head_only:"Tinggal {n} lagi ke rekormu!",
-  head_calm:"Terbaik {n} — kamu pasti bisa", missed_by:"meleset {n}px",
+  head_calm:"Terbaik {n} — kamu pasti bisa", head_zero:"Bidik cincinnya, lalu ketuk!", just_early:"Sedikit kecepatan!", just_late:"Sedikit telat!", too_early:"Terlalu cepat", too_late:"Terlalu telat", tip_green:"ketuk saat cincin menyala hijau", tip_aim:"ketuk saat mengarah ke cincin",
   m_score:"Raih {n} poin dalam satu main", m_perfectRow:"{n} SEMPURNA beruntun", m_rings:"Lewati {n} cincin (total)", m_runs:"Main {n} kali",
   m_level:"Capai level {n}", m_rebirth_once:"Lahir ulang sekali", m_rebirth_again:"Lahir ulang lagi",
   words:["","","MANTAP!","KEREN!","LUAR BIASA!","GOKIL!","TAK TERBENDUNG!","LEGENDARIS!"],
@@ -1003,7 +1006,7 @@ fil:{
   tagline:"i-tap para bitawan · lumapag sa susunod na singsing", best:"RECORD", best_lower:"record", streak:"SUNOD-SUNOD", coins:"barya", lvl:"LVL",
   title:"ORBIT RUSH", play:"LARO", shop:"Tindahan", fx_hi:"✨ FX: MATAAS", fx_lo:"✨ FX: MABABA", music_on:"🎵 BUKAS", music_off:"🎵 SARADO",
   rebirth_btn:"🌀 ISILANG MULI — permanenteng dagdag XP", rebirth_mult:"ISILANG MULI ×{m}", xp_mult:"XP ×{m}", rebirth_confirm:"🌀 Balik sa Lv1, maiiwan ang mga na-unlock, ×{m} XP habambuhay — i-tap ulit!",
-  pause_aria:"I-pause", near_px:"{n}px!",
+  pause_aria:"I-pause",
   privacy:"Privacy at mga ad", cont:"ITULOY", watch_ad_once:"manood ng ad · 1 beses", watch_ad:"manood ng ad", double_xp:"2× XP",
   play_again:"I-TAP PARA MAGLARO ULIT", home:"Home", paused:"NAKA-PAUSE", resume:"ITULOY", restart:"Ulitin",
   shop_title:"TINDAHAN", lifetime_xp:"kabuuang XP", tab_colors:"Kulay", tab_skins:"Skin", tab_worlds:"Mundo", tab_sound:"Tunog", tab_fx:"FX",
@@ -1024,7 +1027,7 @@ fil:{
   free_save:"🛡 nagamit ang libreng sagip", say_new_best:"BAGONG RECORD!", saved:"NASAGIP!", so_close:"MUNTIK NA!",
   combo:"COMBO ×{n}", next:"susunod ▸ {n}",
   head_new_best:"★ BAGONG RECORD! ★", head_first:"★ UNANG ISKOR! ★", head_tied:"KAPANTAY NG RECORD MO!", head_only:"{n} na lang sa record mo!",
-  head_calm:"Record {n} — kaya mo 'yan", missed_by:"sablay ng {n}px",
+  head_calm:"Record {n} — kaya mo 'yan", head_zero:"Itutok sa singsing, saka i-tap!", just_early:"Medyo maaga!", just_late:"Medyo huli!", too_early:"Masyadong maaga", too_late:"Masyadong huli", tip_green:"i-tap kapag berde na ang singsing", tip_aim:"i-tap kapag nakatutok ka sa singsing",
   m_score:"Makakuha ng {n} puntos sa isang laro", m_perfectRow:"{n} PERPEKTO nang sunod-sunod", m_rings:"Lampasan ang {n} singsing (kabuuan)", m_runs:"Maglaro nang {n} beses",
   m_level:"Umabot sa level {n}", m_rebirth_once:"Isilang muli nang isang beses", m_rebirth_again:"Isilang muli ulit",
   words:["","","GALING!","ASTIG!","ANG LUPET!","GRABE!","DI MAPIGILAN!","ALAMAT!"],
@@ -1084,7 +1087,29 @@ function tr(key,vars){
    ═══════════════════════════════════════════════════════════════════════ */
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
-const rand=(a,b)=>a+Math.random()*(b-a);
+const rand=(a,b)=>a+Math.random()*(b-a);   // presentation only (particles, stars, shake, audio)
+/* GAMEPLAY PRNG (mulberry32): every roll that changes a run (ring spawns,
+   moving-ring phases, direction flips, SUPER, revive angle) comes from this
+   stream and nothing else does, so FX level, reduced motion and particles
+   can never change what a run deals. Seeded per run (Game.startRun). */
+/* Space belongs to a focused control that is on screen (button, field,
+   select, link, contenteditable), not to the game */
+function keyOwnsSpace(t){
+  if(!t||!t.closest) return false;
+  const el=t.closest("button,input,select,textarea,a[href],[contenteditable=''],[contenteditable='true'],[role='button']");
+  return !!el&&!el.disabled&&!!(el.getClientRects&&el.getClientRects().length);
+}
+/* drop focus left on a menu button, so Space in play is the game's again */
+function dropFocus(){
+  const a=document.activeElement;
+  if(a&&a!==document.body&&a.blur&&a.closest&&a.closest("button,a[href],[role='button']")) a.blur();
+}
+const GRng={
+  s:1,
+  seed(n){ this.s=(n>>>0)||1; },
+  next(){ let t=(this.s=(this.s+0x6D2B79F5)>>>0); t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; },
+  range(a,b){ return a+this.next()*(b-a); },
+};
 const TAU=Math.PI*2;
 /* Deterministic hash → [0,1). Used to procedurally generate unlock styles,
    milestone titles etc. so they're stable across sessions with no data. */
@@ -1989,7 +2014,7 @@ const Game={
   // run state
   score:0, combo:1, perfectRow:0, revived:false,  // revived = ad-continue used
   coinRevives:0, runPerfects:0,
-  runXPGained:0, missMargin:null, flipsSeen:0,   // runXPGained = landing XP only
+  runXPGained:0, missMargin:null, missEarly:null, flipsSeen:0, runSeed:null, seedUsed:0, milestonesFired:0,   // runXPGained = landing XP only
   // payout bookkeeping: what earlier game overs of this run already paid
   paidScore:0, paidPerfects:0, paidXP:0, payouts:0,
   payoutCoins:0, payoutXP:0,           // what the latest game over added
@@ -2033,6 +2058,8 @@ const Game={
     this.canvas.addEventListener("pointerdown",e=>{e.preventDefault();this.onTap(e.timeStamp);},{passive:false});
     window.addEventListener("keydown",e=>{
       if(e.target&&e.target.closest&&e.target.closest("#crew")) return; // typing an email, not playing
+      // a focused button / field gets its own Space (activate, type); a held key never repeats a release
+      if(e.code==="Space"&&(e.repeat||keyOwnsSpace(e.target))){ if(e.repeat&&!keyOwnsSpace(e.target)) e.preventDefault(); return; }
       if(e.code==="Space"){e.preventDefault();
         if(this.state==="over"&&performance.now()-(UI.overShownAt||0)>450){ Ads.reviveDeclined(); this.startRun(); }
         else this.onTap(e.timeStamp);}
@@ -2100,14 +2127,14 @@ const Game={
 
   makeRing(x,y,r,n){
     return {x,y,baseX:x,r,pf:this.perfectFrac(n),
-      moveAmp:this.moveAmp(n),moveSpeed:this.moveSpeed(n),movePhase:rand(0,TAU),
+      moveAmp:this.moveAmp(n),moveSpeed:this.moveSpeed(n),movePhase:GRng.range(0,TAU),
       pulse:0};
   },
   spawnNext(){
     const n=this.rings;
-    const dist=rand(CONFIG.TARGET_DIST_MIN,CONFIG.TARGET_DIST_MAX);
+    const dist=GRng.range(CONFIG.TARGET_DIST_MIN,CONFIG.TARGET_DIST_MAX);
     const cone=CONFIG.TARGET_CONE_DEG*Math.PI/180;
-    let a=rand(-cone,cone);
+    let a=GRng.range(-cone,cone);
     let x=this.cur.x+Math.sin(a)*dist;
     const margin=CONFIG.SPAWN_MARGIN_PX;
     if(x<margin||x>this.playW-margin) { a=-a; x=this.cur.x+Math.sin(a)*dist; }
@@ -2118,7 +2145,7 @@ const Game={
 
   startRun(){
     Look.loadHero();
-    this.state="playing";
+    this.state="playing"; dropFocus();
     this.fx.hitstop=0;
     if(Perf.enabled) Perf.reset();
     // a new run takes the play area's width from the screen as it is now
@@ -2134,6 +2161,9 @@ const Game={
     this.runXPBonus=0; this.doubleXPUsed=false;
     this.bestBeforeBank=null;
     this.superLeft=0; this.superHits=0; this.superEndT=-1e9;
+    // this run's gameplay stream: a fixed seed (tests, Game.runSeed) or a fresh one
+    this.seedUsed=this.runSeed!=null?this.runSeed>>>0:(Math.random()*4294967296)>>>0;
+    GRng.seed(this.seedUsed);
     // a run counts once, here: a revive continues it, it doesn't start one
     S.runsPlayed++;
     Missions.snapshot();
@@ -2183,10 +2213,30 @@ const Game={
     if(Perf.enabled) Perf.tap(stamp);
     // Release: fly along the orbit tangent, in fixed steps from now.
     this.launch(d);
+    this.missEarly=this.releasedEarly();
     d.mode="fly"; d.simT=this.time; d.acc=0; d.trail.length=0;   // a fresh comet trail per shot
     Audio2.release(); Haptics.tap();
   },
 
+  /* was this release early? The tangent keeps turning the way the orb
+     orbits; if the target lies less than half a turn ahead of it that way,
+     waiting would have lined it up (early), else it had already gone by (late).
+     Feedback only: scoring never reads it. */
+  releasedEarly(){
+    const d=this.dot, n=this.next;
+    if(!n) return null;
+    const va=Math.atan2(d.vy,d.vx), ta=Math.atan2(n.y-d.y,ringXAt(n,this.time)-d.x);
+    let a=((ta-va)*(d.dir<0?-1:1))%TAU; if(a<0) a+=TAU;
+    return a<Math.PI;
+  },
+  /* the miss line under the score: just early / late for a near miss,
+     early / late plus how to line it up for a wide one (no raw pixels) */
+  missText(){
+    const m=this.missMargin, e=this.missEarly;
+    if(m===null||e===null) return "";
+    if(m<=CONFIG.NEAR_MISS_SHOW_PX) return tr(e?"just_early":"just_late");
+    return tr(e?"too_early":"too_late")+" · "+tr(CONFIG.TRAFFIC_LIGHT_ASSIST?"tip_green":"tip_aim");
+  },
   /* set flight f (the dot or the light's copy) off from the dot, with the
      off-screen bounds of this view: the play width and the camera's resting
      place for the current ring. Fixed for the flight, so the light sees the
@@ -2229,6 +2279,7 @@ const Game={
       const edgePx=Math.round(ring.r-perp);
       this.float(ring.x,ring.y+ring.r+30,edgePx<8?tr("clipped"):this.combo>1?tr("combo_kept",{n:this.combo}):`+1`,"#ffffff",16);
     }
+    const scoreBefore=this.score;
     this.score+=points;
     this.fx.scorePop=1;
     if(inSuper) this.superStep(ring);
@@ -2238,7 +2289,7 @@ const Game={
     // live XP so level-ups can pop mid-run
     this.runXPGained+=Progress.gainXP(points*CONFIG.XP_PER_POINT);
     Missions.progress({ring:true,score:this.score,perfectRow:this.perfectRow});
-    this.checkScoreMilestone();
+    this.checkScoreMilestone(scoreBefore);
 
     // promote rings
     ring.pulse=1;
@@ -2254,7 +2305,7 @@ const Game={
     d.orbRT=ring.r+CONFIG.ORBIT_GAP;
     d.omega=this.orbitSpeed(this.rings);
     // random rotation flip — the trap that keeps veterans honest
-    if(Math.random()<this.flipChance(this.rings)){
+    if(GRng.next()<this.flipChance(this.rings)){
       d.dir*=-1; this.flipsSeen++;
       this.float(ring.x,ring.y,(d.dir>0?"⟳ ":"⟲ ")+tr("flip"),"#ffc94d",17);
       Audio2.blip(500,300,0.12,"square",0.2);
@@ -2267,8 +2318,8 @@ const Game={
   maybeSuper(ring){
     const i=CONFIG.SUPER_TRIGGER_COMBOS.indexOf(this.combo);
     if(i<0||this.time-this.superEndT<CONFIG.SUPER_COOLDOWN_S) return false;
-    if(Math.random()>=CONFIG.SUPER_CHANCE[i]) return false;
-    this.superLeft=CONFIG.SUPER_HITS_MIN+Math.floor(Math.random()*(CONFIG.SUPER_HITS_MAX-CONFIG.SUPER_HITS_MIN+1));
+    if(GRng.next()>=CONFIG.SUPER_CHANCE[i]) return false;
+    this.superLeft=CONFIG.SUPER_HITS_MIN+Math.floor(GRng.next()*(CONFIG.SUPER_HITS_MAX-CONFIG.SUPER_HITS_MIN+1));
     this.superHits=0;
     Juice.superStart(ring);
     return true;
@@ -2286,10 +2337,21 @@ const Game={
     for(const m of seq) if(s<m) return m;
     return (Math.floor(s/50)+1)*50;
   },
-  checkScoreMilestone(){
-    const before=this.nextMilestone(this.score-1), after=this.nextMilestone(this.score);
-    if(after!==before){ // crossed `before`
-      this.float(this.cur.x,this.cur.y+this.cur.r+58,`— ${before} —`,"#ffd23f",24);
+  /* every milestone m with prev < m <= score, in order (one landing can add
+     several points and cross more than one) */
+  milestonesCrossed(prev,score){
+    const out=[];
+    for(let m=this.nextMilestone(prev); m<=score; m=this.nextMilestone(m)) out.push(m);
+    return out;
+  },
+  /* prev = the score before this landing: each threshold crossed fires once */
+  checkScoreMilestone(prev=this.score){
+    const hit=this.milestonesCrossed(prev,this.score);
+    for(let i=0;i<hit.length;i++){
+      this.float(this.cur.x,this.cur.y+this.cur.r+58+i*CONFIG.MILESTONE_STACK_PX,`— ${hit[i]} —`,"#ffd23f",24);
+      this.milestonesFired++;
+    }
+    if(hit.length){
       Particles.burst(this.cur.x,this.cur.y,"#ffd23f",16,200);
       Audio2.blip(660,990,0.15,"triangle",0.3);
     }
@@ -2377,9 +2439,9 @@ const Game={
     if(fromAd) this.revived=true;
     const d=this.dot, ring=this.cur;
     d.mode="orbit";
-    d.angle=rand(0,TAU); d.orbR=d.orbRT=ring.r+CONFIG.ORBIT_GAP;
+    d.angle=GRng.range(0,TAU); d.orbR=d.orbRT=ring.r+CONFIG.ORBIT_GAP;
     d.minDist=1e9; d.trail.length=0;
-    this.state="playing";
+    this.state="playing"; dropFocus();
     UI.showScreen(null);
     $("btn-pause").style.display="block";
     Awake.on();
@@ -2421,8 +2483,8 @@ const Game={
     for(const f of this.floats){ if(f.on){ f.life-=dt; f.y-=26*dt; if(f.life<=0) f.on=false; } }
     if(this.prevRing&&this.prevRingFade>0) this.prevRingFade=Math.max(0,this.prevRingFade-dt*1.4);
     // auto zoom eases toward this screen's fit for the current and target ring (resize, orientation, each landing)
-    const kz=1-Math.exp(-dt*CONFIG.VIEW_SWOOP_RATE);
-    Look.zoom=Look.view3?lerp(Look.zoom||1,Look.fitZoom(this.vw,this.vh),kz):1;
+    const kz=1-Math.exp(-dt*CONFIG.VIEW_SWOOP_RATE), zoom0=Look.zoom||1, camX0=this.camX, camY0=this.camY;
+    Look.zoom=Look.view3?lerp(zoom0,Look.fitZoom(this.vw,this.vh),kz):1;
     if(!playing){
       // menu: idle world drift so the background feels alive
       this.camY-=dt*6;
@@ -2476,6 +2538,33 @@ const Game={
     this.camY=lerp(this.camY,targetCam,ke);
     this.camX=lerp(this.camX,Look.view3?Look.fitMid-this.playW/2:0,ke);   // centred between the current and target ring
     Look.swoopT+=dt;
+    // a release can come the very next frame: if the eased camera would leave the target
+    // even partly off screen, take a bigger step toward the resting framing this frame
+    if(this.state==="playing"&&!this.targetInView()){
+      const zT=Look.view3?Look.fitZoom(this.vw,this.vh):1, xT=Look.view3?Look.fitMid-this.playW/2:0;
+      let lo=ke, hi=1;
+      const at=k=>{ Look.zoom=lerp(zoom0,zT,k); this.camX=lerp(camX0,xT,k); this.camY=lerp(camY0,targetCam,k); };
+      at(hi);
+      if(this.targetInView()){
+        for(let i=0;i<CONFIG.VIEW_KEEP_STEPS;i++){ const m=(lo+hi)/2; at(m); if(this.targetInView()) hi=m; else lo=m; }
+        at(hi);
+      }
+    }
+  },
+  /* is the whole target ring (its outer tube, where it is now) on screen with the
+     camera as it stands (zoom, pan, dolly and the PERFECT punch)? Draw maths only. */
+  targetInView(){
+    const n=this.next; if(!n) return true;
+    const L=Look, vw=this.vw, vh=this.vh, R=n.r+CONFIG.ORBIT_GAP+CONFIG.RING_PINK_GAP, x=ringXAt(n,this.time), y=n.y-this.camY;
+    L.camera(vw,vh);
+    const z=1+this.fx.punch*CONFIG.JUICE_PUNCH_ZOOM, zx=vw/2, zy=L.view3?L.camSY:vh*CONFIG.VIEW_PIVOT_Y;
+    for(let i=0;i<CONFIG.VIEW_KEEP_POINTS;i++){
+      const a=i/CONFIG.VIEW_KEEP_POINTS*TAU;
+      L.pj(x+Math.cos(a)*R,y+Math.sin(a)*R);
+      const sx=zx+(L.px-zx)*z, sy=zy+(L.py-zy)*z;
+      if(sx<0||sx>vw||sy<0||sy>vh) return false;
+    }
+    return true;
   },
 };
 /* ── SHOT RESOLUTION — single source of truth ─────────────────────────
@@ -3787,7 +3876,7 @@ const Juice={
     if(margin!==null&&margin<=CONFIG.NEAR_MISS_SHOW_PX){
       this.say(tr("so_close"),"#ff5e8a",46);
       Audio2.soClose();
-      Game.float(Game.dot.x,Game.dot.y-24,tr("near_px",{n:Math.max(1,Math.round(margin))}),"#ff5e8a",22);
+      if(Game.missEarly!==null) Game.float(Game.dot.x,Game.dot.y-24,tr(Game.missEarly?"just_early":"just_late"),"#ff5e8a",22);
     }
   },
 
@@ -3963,12 +4052,20 @@ const UI={
     if(!$("looks").classList.contains("hidden")) this.renderLooks();
   },
 
+  /* the Classic orb tile shows the orb the game draws: the rendered Classic
+     orb for the default skin (Look.heroOrb, loaded now so play matches),
+     else the equipped shop skin's own gem */
+  classicOrbPic(){
+    if(S.equip.skin===0){ Look.loadHero(); return '<img src="assets/hero/orb.webp" alt="">'; }
+    const sk=skinItem(S.equip.skin), u=Look.previewURL(sk.shape,sk.c);
+    return u?`<img src="${u}" alt="">`:"<i></i>";
+  },
   /* LOOKS picker: "" = the classic (shop) look. Pictures load only while
      the picker is open (thumbnails) or once chosen (the full picture). */
   renderLooks(){
     const tile=(kind,id)=>{
       const on=S.looks[kind]===id, has=Looks.has(kind,id), label=id?Looks.name(kind,id):tr("looks_default");
-      const pic=!id&&kind==="skin"&&Look.heroOrb&&S.equip.skin===0?'<img src="assets/hero/orb.webp" alt="">':id?`<img${kind==="world"?' class="wsw"':""} src="${Look.thumbURL(kind,id)}" alt="" loading="lazy" decoding="async">`
+      const pic=!id&&kind==="skin"?this.classicOrbPic():id?`<img${kind==="world"?' class="wsw"':""} src="${Look.thumbURL(kind,id)}" alt="" loading="lazy" decoding="async">`
         :kind==="skin"?"<i></i>":`<i class="wsw" style="background:radial-gradient(circle at 25% 20%,#8a3cffcc,#0000 60%),radial-gradient(circle at 80% 85%,#ff2bd6aa,#0000 60%),#160f48"></i>`;
       const lv=id?Looks.lvl(kind,id):0, pct=lv>0?clamp(S.looks.peak/lv*100,0,100):100;
       const lock=has?"":`<em class="lkl">${tr("lvl")} ${lv}</em><span class="lkbar"><u style="width:${pct}%"></u></span>`;
@@ -4099,7 +4196,7 @@ const UI={
     this.showScreen(null);
     $("btn-pause").style.display="block";
     Audio2.ensure(); Awake.on();
-    Game.state="playing";
+    Game.state="playing"; dropFocus();
     Ads.onRunStart();
   },
 
@@ -4111,12 +4208,13 @@ const UI={
     const prevBest=Game.bestBeforeBank??S.best, wasBest=score>prevBest;
     // near-miss feedback: the "one more run" hook
     const m=Game.missMargin;
-    $("o-miss").textContent = m!==null ? tr("missed_by",{n:Math.max(1,Math.round(m))}) : "";
+    $("o-miss").textContent = Game.missText();
     // headline = the "so close, again!" hook, shown first and biggest
     const gap=prevBest-score, head=$("o-head");
     head.classList.remove("calm");
     if(wasBest&&prevBest>0)                 head.textContent=tr("head_new_best");
     else if(wasBest)                        head.textContent=tr("head_first");
+    else if(score===0&&prevBest===0)        head.textContent=tr("head_zero");   // a first run that scored nothing: no praise
     else if(gap===0)                        head.textContent=tr("head_tied");
     else if(gap<=Math.max(CONFIG.OVER_ONLY_GAP_MIN,Math.ceil(prevBest*CONFIG.OVER_ONLY_GAP_FRAC))) head.textContent=tr("head_only",{n:gap});
     else if(m!==null&&m<=CONFIG.NEAR_MISS_SHOW_PX)    head.textContent=tr("so_close");

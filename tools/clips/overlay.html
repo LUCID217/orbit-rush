@@ -18,22 +18,48 @@
   #pill{top:1712px;height:128px}   /* below the praise words (82% down), clear of the HUD */
   #pill span{display:inline-block;padding:26px 64px;border-radius:40px;font-weight:900;font-size:58px;letter-spacing:.03em;
     color:#5a2a00;background:linear-gradient(180deg,#ffe86b,#ffb01f);box-shadow:0 10px 0 #c96a00,0 16px 40px #00000055;white-space:nowrap}
-  /* end card: the game's menu gradient over the last 1.5 s */
-  #end{inset:0;height:1920px;flex-direction:column;gap:0;
-    background:linear-gradient(165deg,#3d74ffee 0%,#7b3cffee 55%,#ff4fa0ee 100%)}
-  #end h1{margin:0;font-size:150px;font-weight:900;letter-spacing:.04em;line-height:1;text-shadow:0 12px 0 #24107a,0 0 60px #ffffff99}
-  #end .by{margin-top:34px;font-size:46px;font-weight:700;opacity:.95}
-  #end .pill{margin-top:120px}
-  #end .bio{margin-top:70px;font-size:64px;font-weight:900;text-shadow:0 5px 0 #24107a}
-  #end .sub{margin-top:22px;font-size:42px;font-weight:600;opacity:.92}
+  /* end card (job 261220-1925): the new look. The game's own home screen: deep navy starfield over the painted
+     violet-magenta-gold world, the gold bevelled crest, the rendered ring with the Classic crystal orb, the game's PLAY button. */
+  #end{inset:0;height:1920px;flex-direction:column;justify-content:center;padding-top:20px;box-sizing:border-box;overflow:hidden;
+    background:
+      radial-gradient(2px 2px at 12% 8%,#fff 50%,#0000 52%),radial-gradient(2px 2px at 83% 12%,#fff 50%,#0000 52%),
+      radial-gradient(3px 3px at 64% 5%,#ffe9a8 50%,#0000 52%),radial-gradient(2px 2px at 30% 22%,#cfe3ff 50%,#0000 52%),
+      radial-gradient(2px 2px at 92% 33%,#fff 50%,#0000 52%),radial-gradient(3px 3px at 6% 41%,#ffe9a8 50%,#0000 52%),
+      radial-gradient(2px 2px at 76% 47%,#cfe3ff 50%,#0000 52%),radial-gradient(2px 2px at 18% 63%,#fff 50%,#0000 52%),
+      radial-gradient(3px 3px at 88% 70%,#ffe9a8 50%,#0000 52%),radial-gradient(2px 2px at 44% 78%,#fff 50%,#0000 52%),
+      radial-gradient(2px 2px at 8% 88%,#cfe3ff 50%,#0000 52%),radial-gradient(2px 2px at 70% 92%,#fff 50%,#0000 52%),
+      radial-gradient(2px 2px at 52% 15%,#fff 50%,#0000 52%),radial-gradient(2px 2px at 37% 55%,#cfe3ff 50%,#0000 52%),
+      linear-gradient(180deg,#050818e6,#0b1033cc 45%,#050818f0),url("_endart/world.webp") center/cover,#050818}
+  #end .crest{position:relative;width:760px;height:436px;display:flex;align-items:flex-start;justify-content:center;padding-top:5.5%;
+    filter:drop-shadow(0 20px 40px #000c) drop-shadow(0 0 50px #ffc94a44)}
+  #end .crest-bg{position:absolute;inset:0;width:100%;height:100%}
+  #end h1.logo{position:relative;margin:0;font-size:130px;font-weight:900;line-height:.98;max-width:5.2em;text-align:center;letter-spacing:.04em;
+    background:linear-gradient(180deg,#fff8dc 0%,#ffe08a 34%,#f0b232 56%,#c9861a 74%,#ffe9a8 100%);-webkit-background-clip:text;background-clip:text;
+    color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 6px 0 #4a2c00) drop-shadow(0 0 30px #ffc94a59)}
+  #end .by{margin-top:26px;font-size:46px;font-weight:700;letter-spacing:.06em;color:#fff3c4;text-shadow:0 0 18px #ffc94a66,0 3px 0 #02030c}
+  #end .hero{position:relative;width:640px;height:640px;margin-top:6px}
+  #end .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  #end .h-frame{filter:drop-shadow(0 20px 40px #000c)}
+  #end .h-rail{filter:drop-shadow(0 0 24px #2a86ffaa)}
+  #end .h-float{position:absolute;left:50%;top:50%;width:256px;height:256px;margin:-128px 0 0 -128px}
+  #end .h-float img{filter:drop-shadow(0 0 28px #8a5cffaa) drop-shadow(0 0 60px #22e6ff55)}
+  #end .pill{margin-top:14px}
+  #end .pill span{display:inline-block;white-space:nowrap;position:relative;font-size:58px;font-weight:900;letter-spacing:.08em;padding:30px 56px;border-radius:999px;border:8px solid transparent;color:#fff;
+    background:radial-gradient(120% 90% at 50% 110%,#ff2bd659,#0000 60%) padding-box,linear-gradient(180deg,#2c1b78 0%,#140c44 55%,#0b0730 100%) padding-box,
+      linear-gradient(180deg,#fff6d0,#ffd76a 22%,#c9861a 45%,#6b3f0c 55%,#e0a12a 75%,#fff1b8) border-box;
+    text-shadow:0 0 28px #22e6ffcc,0 6px 0 #1a0f3a,0 8px 12px #000;
+    box-shadow:0 0 0 2px #3a2200,0 0 50px #22e6ff66,0 0 90px #ff2bd655,0 16px 40px #000a,inset 0 0 0 4px #22e6ffcc,inset 0 0 32px #22e6ff99,inset 0 -20px 44px #ff2bd666}
+  #end .bio{margin-top:50px;font-size:64px;font-weight:900;color:#fff;text-shadow:0 5px 0 #120847,0 0 30px #22e6ff66}
+  #end .sub{margin-top:18px;font-size:42px;font-weight:600;color:#c9d6ff;opacity:.95}
   .hidden{display:none !important}
 </style></head>
 <body>
   <div class="box hidden" id="hook"><p></p></div>
   <div class="box hidden" id="pill"><span></span></div>
   <div class="box hidden" id="end">
-    <h1></h1><div class="by"></div>
-    <div class="pill" id="endpill"><span style="display:inline-block;padding:26px 64px;border-radius:40px;font-weight:900;font-size:58px;letter-spacing:.03em;color:#5a2a00;background:linear-gradient(180deg,#ffe86b,#ffb01f);box-shadow:0 10px 0 #c96a00,0 16px 40px #00000055;white-space:nowrap"></span></div>
+    <div class="crest"><svg class="crest-bg" viewBox="0 0 300 172" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d0"/><stop offset=".3" stop-color="#e0a12a"/><stop offset=".55" stop-color="#7a4a10"/><stop offset=".8" stop-color="#ffd76a"/><stop offset="1" stop-color="#8a5a14"/></linearGradient><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1238"/><stop offset="1" stop-color="#05060f"/></linearGradient></defs><path d="M14 8H286L272 42Q266 92 232 114L150 166 68 114Q34 92 28 42Z" fill="url(#cf)" stroke="url(#cg)" stroke-width="6"/><path d="M30 18H270L260 44Q255 86 226 105L150 153 74 105Q45 86 40 44Z" fill="none" stroke="#f2c75c" stroke-opacity=".55" stroke-width="1.4"/><path d="M118 146q32 -26 64 0" fill="none" stroke="url(#cg)" stroke-width="3"/><path d="M178 132l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z" fill="url(#cg)"/></svg><h1 class="logo"></h1></div><div class="by"></div>
+    <div class="hero"><img class="h-frame" src="_endart/frame.webp" alt=""><img class="h-rail" src="_endart/rail.webp" alt=""><div class="h-float"><img src="_endart/orb.webp" alt=""></div></div>
+    <div class="pill" id="endpill"><span></span></div>
     <div class="bio"></div><div class="sub"></div>
   </div>
 <script>
@@ -50,7 +76,7 @@ window.show = (kind, t) => {
   }
   if (kind === "pill") el.querySelector("span").textContent = t.pill;
   if (kind === "end") {
-    el.querySelector("h1").textContent = t.title; el.querySelector(".by").textContent = t.studio;
+    el.querySelector("h1.logo").textContent = t.title; el.querySelector(".by").textContent = t.studio;
     el.querySelector("#endpill span").textContent = t.pill;
     el.querySelector(".bio").textContent = t.bio; el.querySelector(".sub").textContent = t.sub;
   }

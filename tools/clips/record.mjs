@@ -98,6 +98,8 @@ export function testSave(clip) {
     // not named here (loadSave merges onto DEFAULT_SAVE). A beginner who has already played a few runs.
     return { v: 1, level: 6, xpInLevel: 0, lifetimeXP: 2539, best: clip.best, lastRun: Math.max(1, Math.round(clip.best * 0.6)),
       runsPlayed: 6, ringsTotal: 40, perfectsTotal: 12, deaths: 6, streak: 1, lastDay: today, missions: [], coins: 0,
+      // job 261220-1925: a save without "looks" counts as an old save (classic sky): name the painted world and Classic orb
+      looks: { skin: "", world: "violet_magenta_gold", have: [], peak: 6, ownTrail: false }, equip: { trail: 0, skin: 0, bg: 0, sound: 0, fx: 0 },
       crew: { sess: 0, last: -99, closes: 2, done: true } };
   }
   if (CALM) {

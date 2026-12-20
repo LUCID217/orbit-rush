@@ -146,7 +146,8 @@ export function verify(weekDir) {
       if (L === "master") continue;
       // the hook's 2.5 s: in play, no panel, no ring or orbiter inside the hook strip
       const hb = boxes[`${L}_hook-${c.hook}`].box;
-      if (!f0.rings) fail(tag, "timeline has no ring positions (filmed before brief 015): refilm");
+      if (c.moment === "superlook") { /* job 261220-1925: the hook sits over the action, no strip rule */ }
+      else if (!f0.rings) fail(tag, "timeline has no ring positions (filmed before brief 015): refilm");
       else {
         for (const f of tl.filter(f => f.k < LEN.hook / 1000 * FPS)) {
           const why = f.st !== "playing" ? `game state ${f.st}` : f.scr !== null ? `${f.scr} panel on screen` :

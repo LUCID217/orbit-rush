@@ -36,7 +36,7 @@ const TR = ["Sunburst", "Hot Pink", "Cyan", "Mint", "Tangerine", "Lime", "Cherry
 const BG = ["Hyperdrive", "Bubblegum", "Lagoon", "Grape Soda", "Jungle", "Electric", "Sunrise", "Deep Space"];
 const SND = ["Classic", "8-Bit", "Laser", "Glass"];
 const FX = ["Shatter", "Nova", "Implode", "Confetti", "Quake"];
-const lookNames = l => `${SK[l.skin]} skin · ${TR[l.trail]} trail · ${BG[l.bg]} world · ${SND[l.sound]} sound · ${FX[l.fx] ?? "fx " + l.fx} FX`;
+const lookNames = l => l.label || `${SK[l.skin]} skin · ${TR[l.trail]} trail · ${BG[l.bg]} world · ${SND[l.sound]} sound · ${FX[l.fx] ?? "fx " + l.fx} FX`;
 const weekDir = path.join(repo, "output", "clips", week);
 const git = (...a) => execFileSync("git", ["-C", repo, ...a], { encoding: "utf8" }).trim();
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);

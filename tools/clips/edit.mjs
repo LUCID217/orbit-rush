@@ -217,8 +217,15 @@ function planSuperlook(log, ev, startOK, of, all, lastFrameT, caps) {
   const k = caps.findIndex(c => Math.abs(sup.t - c.t) <= 120);
   if (k < 1 || k > 4) return { ok: false, reason: "SUPER did not start on landing 2 to 5" };
   if (caps.length < k + 2) return { ok: false, reason: "no SUPER landing after the SUPER start" };
-  const s = startOK(caps[0]);
-  if (s === null) return { ok: false, reason: "no clean opening at the start of the run" };
+  // job 261220-1925: the clip opens 0.25 s before the first release (no static orbiting); the hook sits over the action
+  const tap1 = ev.find(x => x.type === "tap" && x.t < caps[0].t);
+  if (!tap1) return { ok: false, reason: "no release before the first landing" };
+  const s = tap1.t - 250;
+  if (!caps[0].perfect) return { ok: false, reason: "first landing is not PERFECT" };
+  if (caps[0].t - s > 1000) return { ok: false, reason: "first landing later than 1 s after the start" };
+  const f0 = log.frames.filter(f => f.t <= s).pop();
+  if (!f0 || f0.st !== "playing" || f0.scr !== null) return { ok: false, reason: "frame 0 is not play" };
+  if (f0.texts.some(([x, y, w, h]) => x - w / 2 < 0 || x + w / 2 > W / PX || y - h / 2 < 0 || y + h / 2 > H / PX)) return { ok: false, reason: "frame 0: game text cut by the edge" };
   const pay = caps[k + 1];
   if (!pay.sup) return { ok: false, reason: "next landing is not a SUPER landing" };
   const wd = all("word", s, pay.t);
@@ -377,7 +384,7 @@ export function burn(master, ov, outFile, plan) {
   ff(["-y", "-i", master, "-loop", "1", "-i", ov.hook, "-loop", "1", "-i", ov.pill, "-loop", "1", "-i", endStill,
     "-filter_complex",
     `[1]format=rgba,fade=out:st=${hookEnd - 0.2}:d=0.2:alpha=1[h];[2]format=rgba,fade=in:st=${pillFrom}:d=0.15:alpha=1[p];` +
-    `[3]format=rgba,fade=in:st=${E}:d=0.15:alpha=1[e];` +
+    `[3]format=rgba,fade=in:st=${E}:d=0.4:alpha=1[e];` +
     `[0][h]overlay=enable='lt(t,${hookEnd})'[a];[a][p]overlay=enable='between(t,${pillFrom},${E})'[b];[b][e]overlay=enable='gte(t,${E})',format=yuv420p[v]`,
     "-map", "[v]", "-map", "0:a", "-c:v", "libx264", "-preset", "slow", "-crf", CRF, "-profile:v", "high", "-r", String(FPS),
     ...(CALM ? ["-x264-params", "aq-mode=3", "-g", String(FPS * 2)] : []), "-c:a", "copy", "-t", dur, "-movflags", "+faststart", outFile]);

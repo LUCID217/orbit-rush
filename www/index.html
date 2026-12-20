@@ -1052,6 +1052,7 @@ const CONFIG = {
   HERO_RUN_MOTES: 0.4,          // motes and stars during a run × this (the orb and target own the light)
   /* PLANETS + SHOOTERS (2026-12-21, Eugene): every ring holds a painted PLANET at its centre; the player's
      orb is a painted SHOOTER about a third of the planet's size. Draw only: hit zones, DOT_R and scoring unchanged. */
+  PLANET_DEFAULT: "obsidian_gold", // a new save's PLANET (always open, LOOK_LVL_SKIN[0] = 0); the default SHOOTER stays Classic, so the two contrast
   SHOOTER_R: 17,                // shooter radius drawn in play (world units; the hit radius is still DOT_R)
   PLANET_R: 51,                 // planet radius on a full-size ring (3 × SHOOTER_R)…
   PLANET_RING_FRAC: 0.9,        // …never more than this × the ring's catch radius, so a small ring keeps a clear rail and no two rings' art overlap
@@ -1111,7 +1112,8 @@ const CONFIG = {
   SAVE_BACKUP_KEY: "orbitRush.save.v1.bak", // raw copy of an unreadable save, kept before resetting (never overwritten)
   /* 5x5 LOOKS: unlocks and the daily gift (fair and visible, ADR 0006). Level = the player's best level
      (rebirth never takes a look away). Orbs [i] and worlds [i] follow the catalog order; Classic is free. */
-  LOOK_LVL_SKIN:  [2,3,5,6,8,9,11,13,15,17,19,22,25,28,31,34,38,42,46,50,55],
+  LOOK_LVL_SKIN:  [0,3,5,6,8,9,11,13,15,17,19,22,25,28,31,34,38,42,46,50,55],
+  /* LOOK_LVL_SKIN[0] = 0 (2026-12-21, Eugene): the first painted orb is open from the start: a new player's planet */
   LOOK_LVL_WORLD: [0,3,4,6,7,9,10,12,14,16,18,21,23,26,29,32,36],   // 0 = always open (the default world)
   LOOK_COIN_PER_LEVEL: 150,     // or buy a look early: its level × this many coins (45 → 150, balance sim 2026-12-20; tiers too, see coinPrice)
   LOOK_STARTER_PEAK: 4,         // a save from before 5x5 starts here at least (a few starter looks)
@@ -1462,7 +1464,7 @@ const DEFAULT_SAVE={
   owned:{trail:[0],skin:[0],bg:[0],sound:[0],fx:[0]},
   equip:{trail:0,skin:0,bg:0,sound:0,fx:0},
   shopSeen:{trail:1,skin:1,bg:1,sound:1,fx:1}, // per-category count seen → NEW badges
-  looks:{skin:"",world:"violet_magenta_gold",planet:"",have:[],peak:1,ownTrail:false},    // LOOKS picker (have = bought/gifted ids "s:id"/"w:id", peak = best level reached): painted orb skin / world id ("" = the shop's procedural look, the bright classic sky; also what an id no longer in the catalog draws)
+  looks:{skin:"",world:"violet_magenta_gold",planet:CONFIG.PLANET_DEFAULT,have:[],peak:1,ownTrail:false},    // LOOKS picker (have = bought/gifted ids "s:id"/"w:id", peak = best level reached): painted orb skin / world id ("" = the shop's procedural look, the bright classic sky; also what an id no longer in the catalog draws)
   gift:{day:"",n:0,dn:-1,t:0}, // daily gift: last local day claimed, gifts claimed so far (the calendar position); dn/t = local day number and time (ms) of the last claim (clock guard)
   muted:false, lowFX:false, musicOn:true,
   lang:"",                     // "" = follow ?lang= link / ETS site / device

@@ -91,7 +91,15 @@ const v1 = (skin, eq, extra = {}) => ({
 {
   const local = new Map();
   const r = boot(local);
-  ok(r.S.v === 2 && r.S.refund === null && r.S.coins === 0 && r.S.looks.planet === "" && r.S.looks.skin === "", "(d) a new player: schema 2, Classic planet and shooter, nothing to refund");
+  ok(r.S.v === 2 && r.S.refund === null && r.S.coins === 0 && r.S.looks.planet === r.CONFIG.PLANET_DEFAULT && r.S.looks.skin === "", "(d) a new player: schema 2, the default painted planet with the Classic shooter, nothing to refund");
+  ok(r.run("Looks.has('planet',CONFIG.PLANET_DEFAULT) && Looks.lvl('skin',CONFIG.PLANET_DEFAULT)===0 && LOOK_SKINS[0].id===CONFIG.PLANET_DEFAULT"), "(d) the default planet is the first painted orb, open from the start");
+  ok(r.run("CONFIG.LOOK_LVL_SKIN.slice(1).every((l,i,a)=>l>0&&(i===0||l>=a[i-1]))"), "every other orb keeps its unlock level order");
+}
+
+// a save that never chose a planet (v1, or from before LOOKS) gets the default painted planet
+{
+  ok(boot(new Map([[KEY, JSON.stringify(v1([0], 0))]])).S.looks.planet === g0.CONFIG.PLANET_DEFAULT, "a v1 save gets the default painted planet");
+  ok(boot(new Map([[KEY, JSON.stringify({ v: 1, level: 3, coins: 5 })]])).S.looks.planet === g0.CONFIG.PLANET_DEFAULT, "…so does one from before LOOKS");
 }
 
 // two tabs open on the same v1 save before either writes: one refund in the shared save

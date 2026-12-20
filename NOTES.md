@@ -230,3 +230,4 @@ Rendered ring on every world (tinted), hollow precision zone, ring footprint tes
 - Replay determinism: `tools/test-replay.mjs` + `tools/replay-golden.json` (recorded on main 46d4348). Re-record only for an intended gameplay change, and say so in the report.
 - Shots: `node tools/shots-planets.mjs` → `_reports/shots/planets-shooters/`.
 - Ideas: the home hero could show the planet with the shooter orbiting it; a planet "Saturn" pass (near rail drawn over the planet) would need the ring art split in two layers.
+- Follow-up (Eugene, 21 Dec): `LOOK_LVL_SKIN[0]` = 0, `PLANET_DEFAULT` obsidian_gold is every new save's planet (Classic shooter). 17-world readability sheet: `node tools/shots-planets-worlds.mjs`; no world needed a fix.

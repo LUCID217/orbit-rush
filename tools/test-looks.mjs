@@ -59,9 +59,13 @@ const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem("orbitRu
 
 await page.waitForTimeout(300);
 await page.waitForFunction(() => Look.worldArtId === "violet_magenta_gold", null, { timeout: 5000 }).catch(() => {});
+await page.waitForFunction(() => Look.planetArtId === "obsidian_gold", null, { timeout: 5000 }).catch(() => {});
 ok(await page.evaluate(() => S.looks.world === "violet_magenta_gold" && Look.worldArtId === "violet_magenta_gold" && Look.worldArt.complete && S.looks.skin === "" && S.looks.peak === 1),
-  "a new player starts on the default catalog world (decoded) with the Classic orb, level 1");
-ok(JSON.stringify(fetched) === JSON.stringify(["catalog/worlds/violet_magenta_gold.webp"]), `first load fetches only the chosen world (${fetched.join(", ")})`);
+  "a new player starts on the default catalog world (decoded) with the Classic shooter, level 1");
+// 2026-12-21 (Eugene): a new player's first ring already holds a painted planet (the first orb, open from the start)
+ok(await page.evaluate(() => S.looks.planet === CONFIG.PLANET_DEFAULT && Look.planetArtId === CONFIG.PLANET_DEFAULT && Looks.has("skin", CONFIG.PLANET_DEFAULT) && Looks.lvl("skin", CONFIG.PLANET_DEFAULT) === 0),
+  "…and a painted planet (open from level 1), decoded before the first run");
+ok(JSON.stringify(fetched.slice().sort()) === JSON.stringify(["catalog/skins/obsidian_gold.webp", "catalog/worlds/violet_magenta_gold.webp"]), `first load fetches only the chosen world and planet (${fetched.join(", ")})`);
 ok(await page.evaluate(() => UI.trailColor() === "#FFE58A" && Look.ringCol("outer", "x") === "#FF4FD8" && Look.ringCol("middle", "x") === "#FFD34D" && Look.ringCol("inner", "x") === "#3FA9FF"), "default world's ring and trail colours in use");
 await page.evaluate(() => Look.setArt("world", "black_marble_gold"));
 ok(await page.evaluate(() => !Look.worldCol && !Look.worldArt), "a removed world id falls back to the classic sky");
@@ -70,10 +74,10 @@ ok(await page.isVisible("#looks"), "Home → Looks opens the picker");
 // 2026-12-20 (or/looks-unify): one Looks screen, five tabs, one unlock rule (level, or coins early). The Shop sells only real-money things.
 // 2026-12-21 (planets + shooters): six tabs, Planets and Shooters pick from the same painted orbs, separately
 ok(JSON.stringify(await page.evaluate(() => [...document.querySelectorAll("#looks .tabs button")].map(b => b.dataset.lk))) === JSON.stringify(["planet", "skin", "world", "trail", "sound", "fx"]), "Looks has six tabs: Planets, Shooters, Worlds, Trails, Sounds, Effects");
-ok(await page.locator("#lk-planets button[data-look]").count() === 22 && await page.locator("#lk-planets button[data-look].lock").count() === 21 && await page.locator("#lk-planets button[data-shop]").count() === 0, "Planets: Classic + 21 painted orbs, no shape orbs");
+ok(await page.locator("#lk-planets button[data-look]").count() === 22 && await page.locator("#lk-planets button[data-look].lock").count() === 20 && await page.locator("#lk-planets button[data-shop]").count() === 0, "Planets: Classic + 21 painted orbs (the first open from the start), no shape orbs");
 await tab(page, "skin");
 ok(await page.evaluate(() => !document.querySelector("#unlocks .tabs")), "the Shop has no look tabs left");
-ok(await page.locator("#lk-skins button[data-look]").count() === 22 && await page.locator("#lk-skins button[data-look].lock").count() === 21 && await page.locator("#lk-skins button[data-shop]").count() === 0, "Shooters: Classic + 21 orbs, all but Classic locked with a level and a bar, no shape orbs");
+ok(await page.locator("#lk-skins button[data-look]").count() === 22 && await page.locator("#lk-skins button[data-look].lock").count() === 20 && await page.locator("#lk-skins button[data-shop]").count() === 0, "Shooters: Classic + 21 orbs, all but Classic and the first locked with a level and a bar, no shape orbs");
 const grp = await page.evaluate(() => [...document.querySelectorAll("#lk-skins .lksub")].map(e => e.textContent));
 ok(JSON.stringify(grp) === JSON.stringify(await page.evaluate(() => [tr("looks_owned"), tr("looks_locked")])), `a new player's orbs: Owned, then Locked (${grp.join(" / ")})`);
 ok(await page.locator("#lk-skins button.on").count() === 1, "exactly one orb marked worn");
@@ -95,11 +99,11 @@ ok(/3/.test(await page.textContent("#lk-info-t")) && await page.isVisible("#lk-b
 await tab(page, "skin");
 await page.waitForTimeout(400);
 const thumbs = fetched.filter(f => f.startsWith("catalog/thumbs/"));
-ok(thumbs.length > 0 && fetched.filter(f => !f.startsWith("catalog/thumbs/")).length === 1, `opening the picker loads thumbnails only (${thumbs.length}), no full pictures`);
+ok(thumbs.length > 0 && fetched.filter(f => !f.startsWith("catalog/thumbs/")).length === 2, `opening the picker loads thumbnails only (${thumbs.length}), no full pictures`);
 
 // a locked tile does not equip: it says how to get it
-await page.click('#lk-skins button[data-look="obsidian_gold"]');
-ok(await page.evaluate(() => S.looks.skin === "") && /2/.test(await page.textContent("#lk-info-t")), "tapping a locked orb says what it needs and equips nothing");
+await page.click('#lk-skins button[data-look="lava_magma"]');
+ok(await page.evaluate(() => S.looks.skin === "") && /3/.test(await page.textContent("#lk-info-t")), "tapping a locked orb says what it needs and equips nothing");
 ok(await page.isVisible("#lk-buy") && await page.isDisabled("#lk-buy"), "buy is offered, disabled while the coins are short");
 
 // unlock by level: the right look opens at the right level, with a toast
@@ -218,7 +222,7 @@ ok(refund.shown && /Halo/.test(refund.text) && /Comet/.test(refund.text) && refu
 ok(refund.coins === refund.want && refund.stored.coins === refund.want && refund.stored.v === 2 && refund.stored.refund.seen === false, `…coins refunded once and written at boot (${refund.coins})`);
 await pg3.click("#sh-refund .sheetclose");
 ok(await pg3.evaluate(() => document.getElementById("sh-refund").classList.contains("hidden") && S.refund.seen === true), "OK closes it and marks it seen");
-await pg3.reload(); await pg3.waitForFunction(() => typeof UI === "object");
+await pg3.reload(); await pg3.waitForFunction(() => typeof UI === "object" && typeof Session === "object" && Session.owner, null, { timeout: 10000 }).catch(() => {});   // the reloaded tab takes the game back (a loaded box can be slow)
 ok(await pg3.evaluate(t => document.getElementById("sh-refund").classList.contains("hidden") && S.coins === t, refund.want), "after a reload: no second notice, no second refund");
 await pg3.click("#btn-looks");
 const on = () => pg3.evaluate(() => { UI.lkTab = "skin"; UI.renderLooks(); const a = [...document.querySelectorAll("#lk-skins .on")]; UI.lkTab = "world"; UI.renderLooks();

@@ -49,3 +49,17 @@ https://deploy-preview-11--ets-orbit-rush.netlify.app (draft PR #11, https://git
 ## Playbook
 - A golden replay trace (seed + scripted taps → landings, scores, SUPER) recorded on main before a visual change. It proves "look only" changes never move gameplay, and it protects scripted clip takes. Worth adding to every ETS game that films from seeds.
 - Save steps that need tables defined later in the file must run after them. At boot, `let S=loadSave()` ran before `const` look tables existed, so loading would have thrown and reset the save. The fix is `migrationsReady` + `migrateSave(S)` after the tables. Any one-file game that loads its save early should test a migration through a real boot, not only through `loadSave()`.
+
+## Follow-up 21 Dec
+STATUS: done (all green, pushed to the same branch; draft PR #11 preview updates, not merged)
+- A new player's first ring has a painted planet. The first painted orb (Obsidian Gold) is now open from the start (`LOOK_LVL_SKIN[0]` 2 → 0). It is the default planet (`PLANET_DEFAULT`) for new saves and for any save that never chose a planet. The default shooter stays Classic, so the two contrast. Every other orb keeps its unlock level and order.
+- E1 is off and E3 is unchanged, as you said.
+- Readability on all 17 worlds: `/home/claude/reports/shots/or-planets/worlds-17.jpg` (also in `_reports/shots/planets-shooters/`). Each world has a dark planet (Obsidian Gold) and a light planet (Pearl Moonlight). No world needed a fix: on every one, the planet and the PERFECT zone (dark outline plus white tick marks) read clearly. The weakest is the light planet on Violet Rose Gold and Magenta Gold, where the zone's rim colour is close to the planet, but the outline and ticks still carry it.
+- Tests:
+  - test-looks: a new player gets a painted planet, the first load fetches the world and the planet, 20 orbs locked instead of 21, and the locked-orb example is now Lava Magma at level 3.
+  - test-looks: the reload step now waits until the reloaded tab has taken the game back. It timed out once on the busy machine.
+  - test-planets: new cases for the default planet.
+  - Replay is still identical to main.
+- Full `tools/check.sh` under the flock: EXIT 0, frame time p95 3.2 ms (limit 8 ms).
+- New tool: `tools/shots-planets-worlds.mjs` (the 17-world sheet).
+- The follow-up ran about 40 minutes, mostly queued behind the other helpers' heavy runs on the shared lock.

@@ -8,7 +8,7 @@ import path from "node:path";
 import http from "node:http";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { recordTake } from "./record.mjs";
+import { recordTake, clipScript } from "./record.mjs";
 import { renderOverlays } from "./overlays.mjs";
 import { verify } from "./verify.mjs";
 
@@ -98,10 +98,27 @@ for (const c of plan.clips) {
   if (runLangs && prevEntry) for (const L of prevEntry.langs) if (!runLangs.includes(L)) {
     entry.langs.push(L); entry.takes[L] = prevEntry.takes[L]; entry.files[L] = prevEntry.files[L];
   }
+  // SCRIPTED take (job 261220-2015): the moment has a script, so the take plays the same every time.
+  // Film ONE master (first language of the run, one try: a drifting take fails loudly, no retry) and
+  // burn every other language's text onto that same master.
+  const scripted = clipScript(c);
+  let masterL = null;
   for (const L of LANGS) {
     if (runLangs && !runLangs.includes(L)) continue;
     let done = false;
-    for (let t = 1; t <= tries && !done; t++) {
+    if (scripted && !masterL && fs.existsSync(path.join(work, "EN.master.mp4")) && fs.existsSync(path.join(work, "EN.plan.json")) && entry.langs.includes("EN")) masterL = "EN";
+    if (scripted && masterL) {
+      const p = JSON.parse(fs.readFileSync(path.join(work, `${masterL}.plan.json`)));
+      if (L !== masterL) for (const x of ["master.mp4", "plan.json", "timeline.json"]) fs.copyFileSync(path.join(work, `${masterL}.${x}`), path.join(work, `${L}.${x}`));
+      const out = path.join(dir, `${id}_${L}.mp4`);
+      burn(path.join(work, `${L}.master.mp4`), { hook: path.join(ovDir, `${L}_hook-${c.hook}.png`), pill: path.join(ovDir, `${L}_pill.png`), end: path.join(ovDir, `${L}_end.png`) }, out, p);
+      if (!entry.langs.includes(L)) entry.langs.push(L);
+      entry.takes[L] = { ...entry.takes[masterL], master: masterL };
+      entry.files[L] = path.relative(weekDir, out);
+      log(`${id} ${L}: text burnt onto the ${masterL} master (scripted take, not refilmed)`);
+      continue;
+    }
+    for (let t = 1; t <= (scripted ? 1 : tries) && !done; t++) {
       const takeDir = path.join(work, `take-${L}`);
       const rec = await recordTake({ url: `${base}?lang=${strings.langs[L]}`, clip: c, outDir: takeDir, log: m => log(`${id} ${L} try ${t}: ${m}`) });
       if (rec.errors.length) log(`${id} ${L}: page errors: ${rec.errors.join(" | ")}`);
@@ -120,6 +137,7 @@ for (const c of plan.clips) {
       entry.files[L] = path.relative(weekDir, out);
       log(`${id} ${L}: ${(p.len / 1000).toFixed(1)} s, ${p.cuts} cut(s), ${p.note}`);
       done = true;
+      if (scripted) masterL = L;
     }
     if (!done) log(`${id} ${L}: NOT MADE after ${tries} tries`);
   }

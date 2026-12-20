@@ -336,10 +336,15 @@ async function recordTakeOnce({ url, clip, outDir, timeoutMs = 75000, log = () =
     let state, ok = false, reason = "timeout";
     for (let k = 0; k < maxSteps; k++) {
       await grab(await step());
-      if (SCRIPT && k + 1 >= SCRIPT.endFrame) {   // SCRIPTED TAKES hook: the take ends at the script's end frame
+      // SCRIPTED TAKES hook: the take runs 0.5 s past the script's end frame (the cut needs frames up to
+      // endFrame itself); the events up to endFrame must be the script's, else fail loudly (no retry)
+      if (SCRIPT && k + 1 >= SCRIPT.endFrame + 30) {
         const evs = await page.evaluate(() => window.__script.events);
-        const strip = a => JSON.stringify(a.filter(e => e.type !== "toast"));
-        ok = strip(evs) === strip(SCRIPT.expect); reason = ok ? "ok" : "script diverged from its expected events (wrong game build or save?)";
+        const keep = a => a.filter(e => e.type !== "toast" && e.f < SCRIPT.endFrame).map(e => JSON.stringify(e));
+        const got = keep(evs), want = keep(SCRIPT.expect);
+        const i = got.findIndex((e, j) => e !== want[j]), at = i < 0 ? (got.length === want.length ? -1 : Math.min(got.length, want.length)) : i;
+        ok = at < 0;
+        reason = ok ? "ok" : `NOT DETERMINISTIC: take drifts from the script at event ${at}: got ${got[at] || "(none)"}, script has ${want[at] || "(none)"} (wrong game build or save?)`;
         break;
       }
       if (k % 15 !== 14) continue;
@@ -367,7 +372,7 @@ async function recordTakeOnce({ url, clip, outDir, timeoutMs = 75000, log = () =
     const acOffsetPerf = offs[Math.floor(offs.length / 2)];
     const toEpoch = t => dump.timeOrigin + t;
     const logOut = {
-      clip, ok, reason, errors, ...(SCRIPT ? { script: { seed: SCRIPT.seed, taps: SCRIPT.taps, events: dump.script } } : {}),
+      clip, ok, reason, errors, ...(SCRIPT ? { script: { seed: SCRIPT.seed, taps: SCRIPT.taps, events: dump.script }, scriptClip: SCRIPT.clip } : {}),
       frames: dump.frames.map(f => ({ ...f, t: toEpoch(f.t) })),
       events: dump.events.map(e => ({ ...e, t: toEpoch(e.t) })),
     };

@@ -214,6 +214,7 @@ function planSuperlook(log, ev, startOK, of, all, lastFrameT, caps) {
   // job 261220-1830: SUPER may start on any landing 2–5 (index k); the next landing is the SUPER landing, held 1.5 s
   const sup = of("super");
   if (!sup) return { ok: false, reason: "no SUPER in the take" };
+  if (log.script && log.scriptClip) return planScripted(log, ev, of, all, lastFrameT, caps, sup);
   const k = caps.findIndex(c => Math.abs(sup.t - c.t) <= 120);
   if (k < 1 || k > 4) return { ok: false, reason: "SUPER did not start on landing 2 to 5" };
   if (caps.length < k + 2) return { ok: false, reason: "no SUPER landing after the SUPER start" };
@@ -241,6 +242,34 @@ function planSuperlook(log, ev, startOK, of, all, lastFrameT, caps) {
   const outOf = t => (t >= s && t <= end ? t - s : null), len = end - s;
   return { ok: true, segs: [[s, end]], len, payoffOut: outOf(pay.t), endCardAt: len - LEN.endCard, cuts: 0,
     note: `landings at ${caps.slice(0, k + 2).map(c => ((c.t - s) / 1000).toFixed(1)).join(", ")} s; words ${names.join(" → ")}; SUPER starts on landing ${k + 1}, landing ${k + 2} homes, held 1.5 s`,
+    events: ev.map(e => ({ ...e, out: outOf(e.t) })).filter(e => e.out !== null) };
+}
+
+/* superlook, SCRIPTED take (job 261220-2015): the clip window is the script's own (clip.startFrame to
+   clip.endFrame, stepped-clock frames at 60 fps), anchored on the first scripted release. The script
+   was chosen to meet the moment's rule once (find-script.mjs), so the dice-era length, word-count and
+   landing-gap guards don't apply; frame 0, PERFECT first landing, SUPER landing after the start and
+   "nothing covers the play" are still checked. */
+function planScripted(log, ev, of, all, lastFrameT, caps, sup) {
+  const sc = log.scriptClip, fms = 1000 / 60;
+  const tap1 = ev.find(x => x.type === "tap");
+  if (!tap1) return { ok: false, reason: "scripted take has no tap" };
+  const s = tap1.t - (sc.firstRelease - sc.startFrame) * fms, end = s + (sc.endFrame - sc.startFrame) * fms;
+  if (!caps[0] || !caps[0].perfect) return { ok: false, reason: "first landing is not PERFECT" };
+  const k = caps.findIndex(c => Math.abs(sup.t - c.t) <= 120);
+  const pay = caps[k + 1];
+  if (k < 0 || !pay || !pay.sup) return { ok: false, reason: "no SUPER landing after the SUPER start" };
+  if (pay.t + HOLD > end - LEN.endCard + 1) return { ok: false, reason: "SUPER landing not held 1.5 s before the end card" };
+  if (end - s < LEN.min - 100 || end - s > LEN.max) return { ok: false, reason: `script window ${((end - s) / 1000).toFixed(2)} s is outside ${LEN.min / 1000}-${LEN.max / 1000} s` };
+  if (end > lastFrameT + fms) return { ok: false, reason: "take ends too early" };
+  const f0 = log.frames.filter(f => f.t <= s).pop();
+  if (!f0 || f0.st !== "playing" || f0.scr !== null) return { ok: false, reason: "frame 0 is not play" };
+  if (f0.texts.some(([x, y, w, h]) => x - w / 2 < 0 || x + w / 2 > W / PX || y - h / 2 < 0 || y + h / 2 > H / PX)) return { ok: false, reason: "frame 0: game text cut by the edge" };
+  if (log.frames.some(f => f.t >= s && f.t <= end && (f.lvl || f.toast || f.st === "dying" || f.st === "over"))) return { ok: false, reason: "a toast, level-up or death in the clip" };
+  const names = all("word", s, pay.t).map(w => w.txt);
+  const outOf = t => (t >= s && t <= end ? t - s : null), len = end - s;
+  return { ok: true, segs: [[s, end]], len, payoffOut: outOf(pay.t), endCardAt: len - LEN.endCard, cuts: 0,
+    note: `scripted (seed ${log.script.seed}, ${log.script.taps.length} taps); landings at ${caps.filter(c => c.t <= end).map(c => ((c.t - s) / 1000).toFixed(1)).join(", ")} s; words ${names.join(" → ")}; SUPER starts on landing ${k + 1}, landing ${k + 2} homes`,
     events: ev.map(e => ({ ...e, out: outOf(e.t) })).filter(e => e.out !== null) };
 }
 

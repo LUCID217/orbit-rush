@@ -18,6 +18,18 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 const { chromium } = createRequire(import.meta.url)("playwright");
 const here = path.dirname(fileURLToPath(import.meta.url));
+// ── SCRIPTED TAKES hook (2026-12-20; scripted.js, find-script.mjs) ──────────────────────────
+// CLIP_SCRIPT=<path to a script JSON> films that script: { seed, taps: [frames] }, the same
+// play every take. Without it, a moment that has tools/clips/scripts/<moment>.json (superlook)
+// uses that script by default. Dice (bot.js aim, luck decides the take) only with CLIP_DICE=1.
+import { FREEZE_EARLY, bootSteps, startScripted, freshSave } from "./find-script.mjs";
+export function clipScript(clip) {
+  if (process.env.CLIP_DICE === "1") return null;
+  const p = process.env.CLIP_SCRIPT || path.join(here, "scripts", `${clip.moment}.json`);
+  if (!fs.existsSync(p)) { if (process.env.CLIP_SCRIPT) throw new Error("CLIP_SCRIPT not found: " + p); return null; }
+  return JSON.parse(fs.readFileSync(p, "utf8"));
+}
+// ── end SCRIPTED TAKES hook ────────────────────────────────────────────────────────────────
 
 export const VIEW = { width: 390, height: 693, scale: 1080 / 390 };   // 1080 × 1920 device px
 // CLIP_PROFILE=calm-hd: beginner save, natural pace, no FEVER,
@@ -165,7 +177,8 @@ export async function recordTake(opts) {
 async function recordTakeOnce({ url, clip, outDir, timeoutMs = 75000, log = () => {} }) {
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(path.join(outDir, "frames"), { recursive: true });
-  const moment = MOMENTS[clip.moment];
+  const SCRIPT = clipScript(clip);   // SCRIPTED TAKES hook
+  const moment = MOMENTS[clip.moment] || (SCRIPT ? { intents: [], done: () => false } : undefined);
   const origin = new URL(url).origin;
   // device scale via the browser flag, not page emulation, so screenshots are device pixels
   const browser = await chromium.launch(launchOpts(["--autoplay-policy=no-user-gesture-required",
@@ -176,8 +189,10 @@ async function recordTakeOnce({ url, clip, outDir, timeoutMs = 75000, log = () =
     // nothing leaves the machine: no stats hits, no fonts, no ads
     await ctx.route(u => !u.href.startsWith(origin), r => r.abort());
     await ctx.addInitScript({ path: path.join(here, "clock.js") });   // first: the stepped clock
-    await ctx.addInitScript(save => { localStorage.setItem("orbitRush.save.v1", JSON.stringify(save)); }, testSave(clip));
+    if (SCRIPT) await ctx.addInitScript(FREEZE_EARLY);                 // SCRIPTED TAKES hook: frozen from the first line
+    await ctx.addInitScript(save => { localStorage.setItem("orbitRush.save.v1", JSON.stringify(save)); }, SCRIPT ? freshSave(SCRIPT.save) : testSave(clip));
     await ctx.addInitScript({ path: path.join(here, "bot.js") });
+    if (SCRIPT) await ctx.addInitScript({ path: path.join(here, "scripted.js") });
     const page = await ctx.newPage();
     const errors = [];
     page.on("pageerror", e => errors.push(String(e)));
@@ -194,8 +209,11 @@ async function recordTakeOnce({ url, clip, outDir, timeoutMs = 75000, log = () =
     });
 
     await page.goto(url);
-    await page.waitForFunction(() => typeof Game !== "undefined" && Game.state === "menu");
-    await page.waitForTimeout(400);
+    if (SCRIPT) await bootSteps(page);   // SCRIPTED TAKES hook: a fixed number of boot steps
+    else {
+      await page.waitForFunction(() => typeof Game !== "undefined" && Game.state === "menu");
+      await page.waitForTimeout(400);
+    }
     const env = await page.evaluate(() => ({ w: innerWidth, h: innerHeight, dpr: devicePixelRatio }));
     if (env.w !== VIEW.width || env.h !== VIEW.height || Math.abs(env.dpr - VIEW.scale) > 0.01) throw new Error("viewport is not 390×693 @1080 px: " + JSON.stringify(env));
 
@@ -282,9 +300,12 @@ async function recordTakeOnce({ url, clip, outDir, timeoutMs = 75000, log = () =
     };
 
     // the player taps PLAY (a real touch: that is the gesture that starts the game's audio)
+    if (SCRIPT) await startScripted(page, SCRIPT.seed, step);   // SCRIPTED TAKES hook: seed, line up, PLAY
+    else {
     const b = await page.locator("#btn-play").boundingBox();
     await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
     for (let i = 0; i < 30; i++) { await step(); if (await page.evaluate(() => Game.state === "playing" && !!Audio2.ctx)) break; }
+    }
     if (!(await page.evaluate(() => Game.state === "playing" && !!Audio2.ctx))) throw new Error("PLAY did not start a run with sound");
     // tap the game's master bus (adds a listener node; the game's own graph is unchanged)
     audioMeta.sr = await page.evaluate(async code => {
@@ -302,6 +323,12 @@ async function recordTakeOnce({ url, clip, outDir, timeoutMs = 75000, log = () =
       };
       return ac.sampleRate;
     }, WORKLET);
+    if (SCRIPT) {
+      // SCRIPTED TAKES hook: bot.js only logs (a UI intent that never comes due, so it never taps);
+      // scripted.js fires the script's taps and pushes them into the bot's events for edit.mjs
+      await page.evaluate(() => window.__clipBot([{ ui: "#clip-script-never", after: 1e12 }], {}));
+      await page.evaluate(taps => { window.__clipScript({ mode: "play", taps }); }, SCRIPT.taps);
+    } else
     await page.evaluate(([intents, minGapMs]) => window.__clipBot(intents, { firstTapDelayMs: 300, restartDelayMs: 600, holdMs: 3200, ...(minGapMs ? { minGapMs } : {}) }), [typeof moment.intents === "function" ? moment.intents(clip) : moment.intents, moment.minGapMs || 0]);
 
     // film: one step, one picture, until the take has its moment (limit in game time)
@@ -309,6 +336,12 @@ async function recordTakeOnce({ url, clip, outDir, timeoutMs = 75000, log = () =
     let state, ok = false, reason = "timeout";
     for (let k = 0; k < maxSteps; k++) {
       await grab(await step());
+      if (SCRIPT && k + 1 >= SCRIPT.endFrame) {   // SCRIPTED TAKES hook: the take ends at the script's end frame
+        const evs = await page.evaluate(() => window.__script.events);
+        const strip = a => JSON.stringify(a.filter(e => e.type !== "toast"));
+        ok = strip(evs) === strip(SCRIPT.expect); reason = ok ? "ok" : "script diverged from its expected events (wrong game build or save?)";
+        break;
+      }
       if (k % 15 !== 14) continue;
       state = await page.evaluate(() => ({ events: window.__bot.events, now: performance.now(), level: S.level,
         toasts: [...document.querySelectorAll("#toasts > *")].map(e => e.textContent), lvlfx: document.getElementById("lvlfx").classList.contains("on") }));
@@ -316,14 +349,15 @@ async function recordTakeOnce({ url, clip, outDir, timeoutMs = 75000, log = () =
       const s = summarize(state.events, state.now);
       // calm: nothing may cover the play (toasts live 3.2 s, so a look every 0.25 s sees each one)
       if (CALM && !moment.banners && (state.toasts.length || state.lvlfx)) { reason = "banner on screen: " + (state.toasts[0] || "level-up flash"); break; }
-      if (moment.fail && moment.fail(s)) { reason = "moment failed: " + JSON.stringify({ deaths: s.deaths, maxCombo: s.maxCombo, superLanding: s.superLanding, wordsBeforeSuper: s.wordsBeforeSuper, captures: s.captures, other: state.events.filter(e => ["toast", "uifail", "levelup", "banner"].includes(e.type)).map(e => e.type + " " + (e.txt || e.sel || e.level)) }); break; }
-      if (moment.done(s, clip)) { ok = true; reason = "ok"; break; }
+      if (!SCRIPT && moment.fail && moment.fail(s)) { reason = "moment failed: " + JSON.stringify({ deaths: s.deaths, maxCombo: s.maxCombo, superLanding: s.superLanding, wordsBeforeSuper: s.wordsBeforeSuper, captures: s.captures, other: state.events.filter(e => ["toast", "uifail", "levelup", "banner"].includes(e.type)).map(e => e.type + " " + (e.txt || e.sel || e.level)) }); break; }
+      if (!SCRIPT && moment.done(s, clip)) { ok = true; reason = "ok"; break; }
     }
     const msPerFrame = Math.round((Date.now() - realT0) / Math.max(1, frames.length));
     for (let i = 0; i < 20; i++) await step();      // flush the last sound blocks out of the tap
     await new Promise(r => setTimeout(r, 300));
     const dump = await page.evaluate(() => ({
       frames: window.__bot.frames, events: window.__bot.events, timeOrigin: performance.timeOrigin, audio: window.__clock.audio(),
+      script: window.__script ? window.__script.events : null,
     }));
     await writing;
     fs.closeSync(audio);
@@ -333,7 +367,7 @@ async function recordTakeOnce({ url, clip, outDir, timeoutMs = 75000, log = () =
     const acOffsetPerf = offs[Math.floor(offs.length / 2)];
     const toEpoch = t => dump.timeOrigin + t;
     const logOut = {
-      clip, ok, reason, errors,
+      clip, ok, reason, errors, ...(SCRIPT ? { script: { seed: SCRIPT.seed, taps: SCRIPT.taps, events: dump.script } } : {}),
       frames: dump.frames.map(f => ({ ...f, t: toEpoch(f.t) })),
       events: dump.events.map(e => ({ ...e, t: toEpoch(e.t) })),
     };

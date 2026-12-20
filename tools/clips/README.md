@@ -142,3 +142,19 @@ Eugene's content standard of 15 Dec: 10–14 s (aim 12), calm, the payoff held 1
 - Two `make.mjs` runs on different clips of one week can film at the same time (the manifest is read again before each write). Finish with `run-batch.sh <week>`, which then only checks and copies.
 - Smoothness: menu and shop seconds of `newlook` and the game-over hold of `nearmiss` read under 58 in `smooth.mjs` (little moves there); a low-contrast look (pink Comet on Jungle) needs `--diff 12`. The takes' `repeats` must still be 0.
 - The skin + world check in `verify.mjs` also counts the skin a `newlook` clip buys.
+
+## Scripted takes (2026-12-20: no more lucky bot runs)
+A take is a script, `{ seed, taps: [stepped-clock frames] }`, that plays out identically every time.
+`scripts/<moment>.json` holds it with the test save it assumes, the game commit, the clip window and the
+expected event log (landings, words, SUPER, deaths, each with its frame).
+```
+node tools/clips/find-script.mjs --www output/live-main/www                 # search seeds headless (no screenshots), write scripts/superlook.json
+node tools/clips/find-script.mjs --www output/live-main/www --replay tools/clips/scripts/superlook.json --n 3   # must print REPLAY: IDENTICAL
+```
+- `record.mjs` films `CLIP_SCRIPT=<path>`; without it a moment with `scripts/<moment>.json` (superlook) uses that
+  script. Dice takes (bot.js aim) only with `CLIP_DICE=1`. A scripted take ends at the script's `endFrame` and is
+  refused if its events differ from `expect` (another game build or save).
+- Determinism: the clock is frozen from the page's first line and the menu gets exactly 60 boot steps, because the
+  game never resets `Game.time` and flights sub-step from an accumulator whose last bits depend on the step count
+  (a real-time boot moved one SUPER landing by a frame). The run seed is `Game.runSeed`, set before PLAY.
+- A script is tied to the game build it was found on (`game.commit`): refind after a gameplay change.

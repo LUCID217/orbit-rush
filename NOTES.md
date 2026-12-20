@@ -8,6 +8,9 @@ The living state of the project. Each run updates it.
 - Release blockers (from README): real AdMob IDs, real in-app product IDs, launcher icon, privacy policy, Play Console forms.
 - Agent kit added: `GLOSSARY.md`, `CODING_STANDARDS.md`, `REVIEW.md`, `docs/adr/`, `_briefs/`, `_reports/`, `tools/check.sh`, `.claude/settings.json`.
 
+## Celebrations (2026-12-20, or/celebrate, report _reports/2026-12-20-celebrations.md)
+Baked bevel lettering for every praise word (`Cele`), ×2 PERFECT … ×8 LEGENDARY hierarchy with rising stingers, LEGENDARY payoff, celebration queue so SUPER / NEW BEST / combo words no longer overwrite each other. Presentation only, no save change. Outstanding: hear the tier sounds on a phone; full check.sh at integration.
+
 ## Looks is the one picker (2026-12-20, or/looks-one, report _reports/2026-12-20-looks-one.md)
 Orbs and worlds (painted catalog + the older shop skins/backgrounds) are seen, bought and worn only in Looks, grouped Owned / Buy with coins / Locked; the Shop keeps Colours, Sound, FX and Coins. One orb and one world worn: `Looks.worn(kind)` / `Looks.wear(kind,key)` ("p:<id>" painted, "s:<i>" shop). No schema change: one additive flag `looks.ownTrail` (a shop colour beats a painted world's trail once picked; a painted world picked later brings its trail back). Rollback to main tested in `tools/test-save.mjs` (10).
 ## Follow-up run (2026-12-20, release review F1/F2/F4/F5 + tabs + gestures, branch or/followup, report _reports/2026-12-20-followup-fixes.md)

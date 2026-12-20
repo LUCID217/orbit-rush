@@ -796,6 +796,33 @@ const CONFIG = {
   JUICE_MISS_FREEZE_S: 0.09,    // miss: the orb fractures and the scene freezes this long
   JUICE_MISS_SHARDS: 12,        // crystal fragments when the orb fractures
   // praise words (GREAT! … LEGENDARY!) are per-language: see STR.*.words
+  /* Celebrations (2026-12-20): praise lettering, the reward hierarchy and
+     the celebration queue (Cele). Presentation only. ×2 PERFECT … ×8
+     LEGENDARY; LEGENDARY is reserved for COMBO_MAX. Every word clears in
+     about a second; SUPER and NEW BEST are never dropped. */
+  CELE_SIZE_BASE: 40,           // praise word size at ×2 (virtual px)…
+  CELE_SIZE_STEP: 3.5,          // …plus this per combo step
+  CELE_FIT_W: 0.86,             // a word never gets wider than this share of the view
+  CELE_Y: 0.8,                  // word centre, share of the view height (below the ring you aim at)
+  CELE_IN_S: 0.13,              // punchy entrance: scale-overshoot…
+  CELE_SETTLE_S: 0.11,          // …and settle
+  CELE_OVERSHOOT: 1.22,         // peak entrance scale at ×2 (+ CELE_OVERSHOOT_STEP per tier)
+  CELE_OVERSHOOT_STEP: 0.025,
+  CELE_LIFE_S: 0.95,            // a word's whole life (enter, hold, exit)
+  CELE_LEGEND_S: 0.7,           // LEGENDARY clears faster: spectacular but readable
+  CELE_OUT_S: 0.2,              // clean exit: fade, lift and a slight grow
+  CELE_MIN_SHOW_S: 0.4,         // a word cut short by a queued SUPER / NEW BEST still shows this long
+  CELE_STACK_S: 0.38,           // the cut-short word slides up, shrinks and fades over this (the stack)
+  CELE_MINOR_WAIT_S: 0.5,       // a minor word waiting behind a major is dropped after this (merged)
+  CELE_QUEUE_MAX: 4,            // major celebrations waiting (pooled)
+  CELE_CACHE_MAX: 24,           // baked word sprites kept (≈ one language's set ×2)
+  CELE_BAKE_OVERSCALE: 1.25,    // sprites are baked this much larger than rest size: sharp at the overshoot peak
+  CELE_SKEW: 0.12,              // arcade italic
+  CELE_SWEEP_S: 0.5,            // travelling reflection: one pass takes this long…
+  CELE_SWEEP_DELAY_S: 0.1,      // …starting this long after the word lands
+  CELE_LEGEND_EDGE_S: 0.6,      // LEGENDARY screen-edge energy fades over this
+  CELE_LEGEND_RAYS: 12,         // LEGENDARY starburst stars
+  CELE_TAG_S: 0.9,              // FEVER tag under the word lives this long
 
   /* ── COINS / SHOP ─────────────────────────────────────────────────── */
   COINS_PER_SCORE: 1,           // coins per score point at run end ★ tune this first
@@ -1057,7 +1084,7 @@ en:{
   head_calm:"Best {n} — you've got this", head_zero:"Line up the ring, then tap!", just_early:"Just early!", just_late:"Just late!", too_early:"Too early", too_late:"Too late", tip_green:"tap when the ring glows green", tip_aim:"tap when you point at the ring",
   m_score:"Score {n} in one run", m_perfectRow:"{n} PERFECTs in a row", m_rings:"Pass {n} rings (total)", m_runs:"Play {n} runs",
   m_level:"Reach level {n}", m_rebirth_once:"Rebirth once", m_rebirth_again:"Rebirth again",
-  words:["","","GREAT!","AWESOME!","AMAZING!","INCREDIBLE!","UNSTOPPABLE!","LEGENDARY!"],
+  words:["","PERFECT!","GREAT!","AWESOME!","AMAZING!","INCREDIBLE!","UNSTOPPABLE!","LEGENDARY!"],
   crew_title:"Get Orbit Rush on Google Play first", crew_text:"Plus early access to our next games. Only launch and game news, and you can unsubscribe any time.", crew_ph:"you@email.com", crew_go:"Count me in", crew_skip:"No thanks", crew_fine:"Optional. The game stays free either way.", privacy_link:"Privacy", crew_bad:"That email doesn't look right. Check it and try again.", crew_err:"Couldn't send. Check your connection and try again.", crew_done:"✔ You're on the crew list!", crew_done_text:"We'll email you when Orbit Rush lands on Google Play.",
 },
 es:{
@@ -1096,7 +1123,7 @@ es:{
   head_calm:"Récord {n} — tú puedes", head_zero:"¡Apunta al anillo y toca!", just_early:"¡Un pelín pronto!", just_late:"¡Un pelín tarde!", too_early:"Muy pronto", too_late:"Muy tarde", tip_green:"toca cuando el anillo brille verde", tip_aim:"toca cuando apuntes al anillo",
   m_score:"Haz {n} puntos en una partida", m_perfectRow:"{n} PERFECTOS seguidos", m_rings:"Pasa {n} anillos (en total)", m_runs:"Juega {n} partidas",
   m_level:"Llega al nivel {n}", m_rebirth_once:"Renace una vez", m_rebirth_again:"Renace otra vez",
-  words:["","","¡GENIAL!","¡TREMENDO!","¡INCREÍBLE!","¡BRUTAL!","¡IMPARABLE!","¡LEGENDARIO!"],
+  words:["","¡PERFECTO!","¡GENIAL!","¡TREMENDO!","¡INCREÍBLE!","¡BRUTAL!","¡IMPARABLE!","¡LEGENDARIO!"],
   crew_title:"Consigue Orbit Rush en Google Play antes que nadie", crew_text:"Y acceso anticipado a nuestros próximos juegos. Solo novedades de lanzamientos y juegos, y puedes darte de baja cuando quieras.", crew_ph:"tu@correo.com", crew_go:"¡Me apunto!", crew_skip:"No, gracias", crew_fine:"Opcional. El juego sigue siendo gratis igual.", privacy_link:"Privacidad", crew_bad:"Ese correo no parece correcto. Revísalo e inténtalo de nuevo.", crew_err:"No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.", crew_done:"✔ ¡Ya estás en la tripulación!", crew_done_text:"Te avisaremos por correo cuando Orbit Rush llegue a Google Play.",
 },
 "pt-BR":{
@@ -1135,7 +1162,7 @@ es:{
   head_calm:"Recorde {n} — você consegue", head_zero:"Mire no anel e toque!", just_early:"Um pouquinho cedo!", just_late:"Um pouquinho tarde!", too_early:"Cedo demais", too_late:"Tarde demais", tip_green:"toque quando o anel brilhar verde", tip_aim:"toque quando apontar para o anel",
   m_score:"Faça {n} pontos numa partida", m_perfectRow:"{n} PERFEITOS seguidos", m_rings:"Passe {n} anéis (no total)", m_runs:"Jogue {n} partidas",
   m_level:"Chegue ao nível {n}", m_rebirth_once:"Renasça uma vez", m_rebirth_again:"Renasça de novo",
-  words:["","","ÓTIMO!","DEMAIS!","INCRÍVEL!","SENSACIONAL!","IMPARÁVEL!","LENDÁRIO!"],
+  words:["","PERFEITO!","ÓTIMO!","DEMAIS!","INCRÍVEL!","SENSACIONAL!","IMPARÁVEL!","LENDÁRIO!"],
   crew_title:"Tenha Orbit Rush no Google Play antes de todo mundo", crew_text:"E acesso antecipado aos nossos próximos jogos. Só novidades de lançamentos e jogos, e você pode cancelar quando quiser.", crew_ph:"voce@email.com", crew_go:"Quero!", crew_skip:"Agora não", crew_fine:"Opcional. O jogo continua grátis de qualquer jeito.", privacy_link:"Privacidade", crew_bad:"Esse e-mail não parece certo. Confira e tente de novo.", crew_err:"Não deu para enviar. Confira sua conexão e tente de novo.", crew_done:"✔ Você está na tripulação!", crew_done_text:"Vamos te avisar por e-mail quando Orbit Rush chegar ao Google Play.",
 },
 id:{
@@ -1174,7 +1201,7 @@ id:{
   head_calm:"Terbaik {n} — kamu pasti bisa", head_zero:"Bidik cincinnya, lalu ketuk!", just_early:"Sedikit kecepatan!", just_late:"Sedikit telat!", too_early:"Terlalu cepat", too_late:"Terlalu telat", tip_green:"ketuk saat cincin menyala hijau", tip_aim:"ketuk saat mengarah ke cincin",
   m_score:"Raih {n} poin dalam satu main", m_perfectRow:"{n} SEMPURNA beruntun", m_rings:"Lewati {n} cincin (total)", m_runs:"Main {n} kali",
   m_level:"Capai level {n}", m_rebirth_once:"Lahir ulang sekali", m_rebirth_again:"Lahir ulang lagi",
-  words:["","","MANTAP!","KEREN!","LUAR BIASA!","GOKIL!","TAK TERBENDUNG!","LEGENDARIS!"],
+  words:["","SEMPURNA!","MANTAP!","KEREN!","LUAR BIASA!","GOKIL!","TAK TERBENDUNG!","LEGENDARIS!"],
   crew_title:"Dapatkan Orbit Rush di Google Play lebih dulu", crew_text:"Plus akses awal ke game kami berikutnya. Hanya kabar rilis dan game, dan kamu bisa berhenti berlangganan kapan saja.", crew_ph:"kamu@email.com", crew_go:"Ikut dong", crew_skip:"Nggak dulu", crew_fine:"Opsional. Game-nya tetap gratis.", privacy_link:"Privasi", crew_bad:"Email itu sepertinya salah. Cek lagi lalu coba lagi.", crew_err:"Gagal mengirim. Cek koneksimu lalu coba lagi.", crew_done:"✔ Kamu sudah masuk daftar kru!", crew_done_text:"Kami akan kirim email saat Orbit Rush rilis di Google Play.",
 },
 fil:{
@@ -1213,7 +1240,7 @@ fil:{
   head_calm:"Record {n} — kaya mo 'yan", head_zero:"Itutok sa singsing, saka i-tap!", just_early:"Medyo maaga!", just_late:"Medyo huli!", too_early:"Masyadong maaga", too_late:"Masyadong huli", tip_green:"i-tap kapag berde na ang singsing", tip_aim:"i-tap kapag nakatutok ka sa singsing",
   m_score:"Makakuha ng {n} puntos sa isang laro", m_perfectRow:"{n} PERPEKTO nang sunod-sunod", m_rings:"Lampasan ang {n} singsing (kabuuan)", m_runs:"Maglaro nang {n} beses",
   m_level:"Umabot sa level {n}", m_rebirth_once:"Isilang muli nang isang beses", m_rebirth_again:"Isilang muli ulit",
-  words:["","","GALING!","ASTIG!","ANG LUPET!","GRABE!","DI MAPIGILAN!","ALAMAT!"],
+  words:["","PERPEKTO!","GALING!","ASTIG!","ANG LUPET!","GRABE!","DI MAPIGILAN!","ALAMAT!"],
   crew_title:"Makuha muna ang Orbit Rush sa Google Play", crew_text:"Kasama ang maagang access sa mga susunod naming laro. Balita lang tungkol sa launch at mga laro, at puwede kang mag-unsubscribe kahit kailan.", crew_ph:"ikaw@email.com", crew_go:"Sali ako!", crew_skip:"Hindi muna", crew_fine:"Opsyonal. Libre pa rin ang laro kahit ano ang piliin mo.", privacy_link:"Privacy", crew_bad:"Mukhang mali ang email na iyan. Pakicheck at subukan ulit.", crew_err:"Hindi naipadala. Pakicheck ang connection mo at subukan ulit.", crew_done:"✔ Kasama ka na sa crew list!", crew_done_text:"Ie-email ka namin kapag nasa Google Play na ang Orbit Rush.",
 },
 };
@@ -1243,7 +1270,7 @@ const Lang={
     this.cur=fromUrl||this.norm(S.lang)||site||dev||"en";
     document.documentElement.lang=this.cur;
   },
-  set(code){ this.cur=code; S.lang=code; save(); document.documentElement.lang=code; UI.applyLang(); },
+  set(code){ this.cur=code; S.lang=code; save(); document.documentElement.lang=code; UI.applyLang(); Cele.warm(); },
   next(){ const i=this.LIST.indexOf(this.cur); this.set(this.LIST[(i+1)%this.LIST.length]); },
 };
 /* Gold inline-SVG icons (sprite at the top of <body>). Player strings keep
@@ -1652,7 +1679,29 @@ const Audio2={
   /* sub-bass "boom" under PERFECTs — heavier as the combo climbs */
   boom(combo){ this.blip(120,38,0.28,"sine",Math.min(0.75,0.35+combo*0.05)); this.noise(0.06,0.25+combo*0.03,2400); },
   /* praise-word stinger: a bright major chord, pitched up per tier */
-  stinger(tier,delay=0){ const b=392*Math.pow(2,tier/12); [0,4,7,12].forEach((st,i)=>this.blip(b*Math.pow(2,st/12),b*Math.pow(2,st/12),0.32,"triangle",0.22,delay+i*0.025)); },
+  /* Reward hierarchy (2026-12-20): every tier rises 2 semitones and adds a layer,
+     so the streak can be heard with eyes closed. ×2 chord · ×3 silver ping ·
+     ×4 electric arp · ×5 crystal shimmer · ×6 warm body · ×7 molten riser + sizzle */
+  stinger(tier,delay=0){
+    const t=Math.max(2,Math.min(7,tier)), b=392*Math.pow(2,(t-2)*2/12), v=0.17+t*0.01;
+    for(let i=0;i<4;i++){ const f=b*Math.pow(2,STING_CHORD[i]/12); this.blip(f,f,0.28+t*0.02,"triangle",v,delay+i*0.025); }
+    if(t>=3) this.blip(b*4,b*4,0.2,"sine",0.11,delay+0.06);
+    if(t>=4) for(let i=0;i<3;i++){ const f=b*2*Math.pow(2,STING_CHORD[i+1]/12); this.blip(f,f,0.1,"square",0.05,delay+0.08+i*0.045); }
+    if(t>=5){ this.blip(b*3,b*3.03,0.45,"sine",0.09,delay+0.03); this.blip(b*3.03,b*3,0.45,"sine",0.07,delay+0.05); }
+    if(t>=6) this.blip(b/2,b/2,0.42,"sawtooth",0.06,delay);
+    if(t>=7){ this.blip(b,b*2,0.24,"sawtooth",0.07,delay); this.noise(0.32,0.1,7000,delay+0.02); }
+  },
+  /* ×8 LEGENDARY: the full stack an octave up, a bell cluster, double boom and a long tail
+     (lighter while the max combo is held, full on reaching it) */
+  legendary(delay=0,full=true){
+    const b=784;
+    for(let i=0;i<4;i++){ const f=b*Math.pow(2,STING_CHORD[i]/12); this.blip(f,f,0.5,"triangle",0.2,delay+i*0.03); this.blip(f/2,f/2,0.55,"sawtooth",0.05,delay+i*0.03); }
+    for(let i=0;i<5;i++){ const f=b*2*Math.pow(2,LEGEND_BELLS[i]/12); this.blip(f,f*1.002,0.7,"sine",full?0.08:0.05,delay+0.06+i*0.05); }
+    if(!full) return;
+    this.blip(b*0.5,b*2,0.3,"sawtooth",0.08,delay);
+    this.boom(8); this.blip(110,36,0.4,"sine",0.6,delay+0.14);
+    this.noise(0.6,0.12,8000,delay+0.05);
+  },
   /* mid-run NEW BEST fanfare */
   superRiser(){ this.blip(180,1400,0.55,"sawtooth",0.14); this.noise(0.5,0.1,3200); this.fanfare(); },
   superHit(n){ const f=523*Math.pow(2,n*CONFIG.SUPER_PITCH_STEP/12); this.blip(f,f*1.5,0.16,"triangle",0.3); this.blip(f*2,f*2,0.12,"sine",0.15,0.05); },
@@ -1805,6 +1854,7 @@ const Music={
    HAPTICS — Capacitor Haptics when native, navigator.vibrate fallback,
    silent no-op in a desktop browser.
    ═══════════════════════════════════════════════════════════════════════ */
+const STING_CHORD=[0,4,7,12], LEGEND_BELLS=[0,7,12,16,19];
 const Haptics={
   plugin(){ return window.Capacitor?.Plugins?.Haptics || null; },
   tap(){    const p=this.plugin(); if(p) p.impact({style:"LIGHT"}).catch(()=>{}); else navigator.vibrate?.(10); },
@@ -2430,6 +2480,7 @@ const Game={
     // widens instead, so the next ring can't spawn off the top edge.
     this.fit(cssW,cssH);
     this.buildStars();
+    if(typeof Cele!=="undefined") Cele.warm();      // lettering baked for the new screen scale now, not mid-run
   },
   /* fit the view again for the current state (no new canvas); new stars only if the width changed */
   refit(){
@@ -2495,7 +2546,7 @@ const Game={
     this.playW=0; this.refit();
     this.playW=this.vw;
     this.score=0; this.combo=1; this.peakCombo=1; this.perfectRow=0; this.revived=false;
-    this.beatBestThisRun=false; this.word.age=9;
+    this.beatBestThisRun=false; this.word.age=9; Cele.reset();
     this.rings=0; this.savesLeft=CONFIG.FREE_SAVES_PER_RUN;
     this.coinRevives=0; this.runPerfects=0;
     this.runXPGained=0; this.missMargin=null;
@@ -3048,6 +3099,7 @@ const Look={
     this.star(PAL.gold); this.bakeCrystal(); this.inner(PAL.electric); this.inner(PAL.magenta);
     if(Game.vw>0) this.background(Game.vw,Game.vh);
     this.prime(Game.ctx);
+    Cele.warm();
     return g;
   },
   /* first-use warm-up on the game canvas: stamp every baked sprite and draw
@@ -4239,13 +4291,270 @@ Game.drawHUD=function(ctx){
 <script>
 "use strict";
 /* ═══════════════════════════════════════════════════════════════════════
+   CELE — celebration lettering, the reward hierarchy and the celebration
+   queue (2026-12-20). Presentation only: never touches hits or scores.
+   · Lettering: each praise word is baked once per language and screen
+     scale into a sprite (glow, extrusion, outline, bevel rim, two-tone
+     metal, gloss) plus a half-size white mask for the travelling
+     reflection. Frames only drawImage it: no text layout, no gradients.
+     The bevel is a styled heavy font, so every STR language (all Latin
+     script, accents included) is covered with the same treatment.
+   · Hierarchy: CELE_TIER_KEYS[combo] = ×2 PERFECT … ×8 LEGENDARY.
+   · Queue: one word on screen, the one before it sliding up and away
+     (the stack), up to CELE_QUEUE_MAX majors waiting. SUPER and NEW BEST
+     are never dropped; minor praise merges (newest wins).
+   ═══════════════════════════════════════════════════════════════════════ */
+const CELE_GOLD={fill:["#ffffff","#ffe9a0","#b87412","#ffd659","#7a4206"],rim:["#fffbe6","#5a2e04"],ext:"#3a1c02"};
+/* fill: highlight, upper metal, horizon, lower metal, base · rim: bevel light→dark · ext: extrusion · prio: 1 minor (merges), 2 major, 3 never dropped */
+const CELE_STYLES={
+  t2:{fill:["#ffffff","#c4faff","#168fb0","#6ff0ff","#0b5c76"],rim:["#ffffff","#073f52"],ext:"#042a38",glow:"#22e6ff",size:0,prio:1,glints:1},       // PERFECT: cyan flash
+  t3:{fill:["#ffffff","#f1f5fa","#6f7c8c","#e3e9f0","#4b5563"],rim:["#ffffff","#2c333d"],ext:"#1a1f27",glow:"#d6e6ff",size:0,prio:1,glints:1},       // GREAT: polished silver
+  t4:{fill:["#f6fcff","#9ad6ff","#0f43b8","#5fb4ff","#0a2a7c"],rim:["#e8f7ff","#081f66"],ext:"#051540",glow:"#2f9bff",size:0,prio:1,glints:2},       // AWESOME: electric-blue chrome
+  t5:{fill:["#fdf3ff","#dcb6ff","#5d22c4","#c494ff","#34107c"],rim:["#ffeeff","#280a60"],ext:"#18063c",glow:"#b45cff",size:0,prio:1,glints:2},       // AMAZING: purple crystal
+  t6:{fill:["#fff6f2","#ffcfc2","#a9475e","#ffb6a6","#6e2638"],rim:["#fff3ee","#521a28"],ext:"#341019",glow:"#ff8fa8",size:0,prio:1,glints:3},       // INCREDIBLE: rose gold
+  t7:{fill:["#fffbe2","#ffd45c","#c4460a","#ffb12c","#7c2603"],rim:["#fff6cc","#5e2002"],ext:"#3a1202",glow:"#ff7a1f",size:0,prio:1,glints:3},       // UNSTOPPABLE: molten gold
+  t8:{fill:["#ffffff","#fff2a8","#d9960f","#ffe47e","#9a5408"],rim:["#ffffff","#6e3205"],ext:"#5a0a4a",glow:"#ff2bd6",size:0,prio:2,glints:5,legend:true}, // LEGENDARY: radiant gold + magenta
+  super:{...CELE_GOLD,glow:"#ffcf4a",size:62,prio:3,glints:4},
+  best:{...CELE_GOLD,glow:"#ff2bd6",size:54,prio:3,glints:4},
+  end:{...CELE_GOLD,glow:"#fff3c4",size:46,prio:1,glints:2},
+  saved:{fill:["#ffffff","#c8ffe8","#13a06a","#7dffc8","#0b5e3e"],rim:["#ffffff","#06402a"],ext:"#032a1b",glow:"#3dffb4",size:46,prio:2,glints:0},
+  close:{fill:["#ffffff","#ffd0dd","#c2244f","#ff9ab4","#7a0f2d"],rim:["#ffffff","#560a20"],ext:"#3a0615",glow:"#ff5e8a",size:44,prio:2,glints:0},
+  fever:{fill:["#ffffff","#ffd0f6","#c0149c","#ff8ae6","#70085a"],rim:["#fff0fb","#4a0538"],ext:"#2e0224",glow:"#ffcf4a",size:22,prio:1,glints:0},
+};
+const CELE_TIER_KEYS=["","","t2","t3","t4","t5","t6","t7","t8"];   // by combo
+for(let c=2;c<CELE_TIER_KEYS.length;c++) CELE_STYLES[CELE_TIER_KEYS[c]].size=CONFIG.CELE_SIZE_BASE+(c-2)*CONFIG.CELE_SIZE_STEP;
+const CELE_GLINT_X=[0.22,0.74,0.46,0.9,0.08], CELE_GLINT_Y=[-0.24,-0.2,-0.3,-0.12,-0.06];   // glint spots on the letters (share of the sprite)
+
+const Cele={
+  cache:new Map(), k:0, lang:"", glint:null, meas:null, feverTxt:"",
+  cur:null, prev:null, minor:null, tmp:null, q:[], qn:0, t:0,
+  tagAge:9, legend:0, legendAge:9, legendFull:false, lastCombo:0,
+  slot(){ return {on:false,txt:"",st:"",age:0,life:1,prio:0,born:0}; },
+  init(){
+    this.cur=this.slot(); this.prev=this.slot(); this.minor=this.slot(); this.tmp=this.slot();
+    for(let i=0;i<CONFIG.CELE_QUEUE_MAX;i++) this.q.push(this.slot());
+  },
+  reset(){ this.cur.on=this.prev.on=this.minor.on=false; this.qn=0; this.tagAge=9; this.legend=0; this.legendAge=9; this.lastCombo=0; },
+  copy(d,o){ d.on=o.on; d.txt=o.txt; d.st=o.st; d.age=o.age; d.life=o.life; d.prio=o.prio; d.born=o.born; },
+  /* the word on screen moves to the stack slot: it slides up and fades while the next one enters */
+  stack(){ if(this.cur.on&&this.cur.age>0){ this.copy(this.prev,this.cur); this.prev.age=0; } this.cur.on=false; },
+  /* queue a celebration. st = CELE_STYLES key; delay = seconds before it shows */
+  push(txt,st,delay=0){
+    if(!txt||!CELE_STYLES[st]) return;
+    const e=this.tmp, c=this.cur;
+    e.on=true; e.txt=txt; e.st=st; e.age=-delay; e.prio=CELE_STYLES[st].prio; e.born=this.t;
+    e.life=st==="t8"?CONFIG.CELE_LEGEND_S:CONFIG.CELE_LIFE_S;
+    if(e.prio===1){                                    // minor praise
+      if(!c.on||c.prio===1) this.copy(c,e);            // merge: the newest minor wins
+      else this.copy(this.minor,e);                    // waits behind the major (dropped if stale)
+      return;
+    }
+    if(!c.on||c.prio===1){ this.stack(); this.copy(c,e); return; }   // a major replaces minor praise (shown or not yet)
+    if(this.qn<CONFIG.CELE_QUEUE_MAX) this.copy(this.q[this.qn++],e);
+    else{                                              // full (never in play): drop the lowest-priority waiting one
+      let lo=0; for(let i=1;i<this.qn;i++) if(this.q[i].prio<this.q[lo].prio) lo=i;
+      if(this.q[lo].prio<=e.prio) this.copy(this.q[lo],e);
+    }
+  },
+  /* FEVER tag under the word */
+  tag(delay=0){ this.tagAge=-delay; },
+  /* LEGENDARY payoff: screen-edge energy + starburst (full on reaching the max combo) */
+  legendary(full,delay=0){ this.legendFull=full; this.legendAge=-delay; this.legend=full?1:0.45; },
+  update(dt){
+    this.t+=dt; this.tagAge+=dt; this.legendAge+=dt;
+    const c=this.cur;
+    if(c.on){ c.age+=dt; if(c.age>=c.life) c.on=false; }
+    if(this.prev.on){ this.prev.age+=dt; if(this.prev.age>=CONFIG.CELE_STACK_S) this.prev.on=false; }
+    if(this.qn>0&&(!c.on||c.age>=CONFIG.CELE_MIN_SHOW_S)){
+      this.stack(); this.copy(c,this.q[0]); c.age=0;
+      for(let i=0;i<this.qn-1;i++) this.copy(this.q[i],this.q[i+1]);
+      this.qn--;
+    }
+    if(!c.on&&this.qn===0&&this.minor.on){
+      if(this.t-this.minor.born<=CONFIG.CELE_MINOR_WAIT_S){ this.copy(c,this.minor); c.age=Math.max(0,c.age); }
+      this.minor.on=false;
+    }
+    if(this.legendAge>=0&&this.legend>0) this.legend=Math.max(0,this.legend-dt/CONFIG.CELE_LEGEND_EDGE_S);
+  },
+
+  /* ── baking ─────────────────────────────────────────────────────────── */
+  key(txt,st){ return st+"\u0001"+txt; },
+  sprite(txt,st){
+    const key=this.key(txt,st); let s=this.cache.get(key); if(s) return s;
+    if(!(this.k>0)) return null;
+    if(this.cache.size>=CONFIG.CELE_CACHE_MAX) this.cache.delete(this.cache.keys().next().value);   // bounded: oldest out
+    s=this.bake(txt,st); this.cache.set(key,s); return s;
+  },
+  bake(txt,st){
+    const S0=CELE_STYLES[st], ov=this.k*CONFIG.CELE_BAKE_OVERSCALE, font=b=>"900 "+b+"px "+LOOK_FONT;
+    let B=Math.max(8,Math.round(S0.size*ov));
+    const m=this.meas; m.font=font(B);
+    const maxW=Game.vw*CONFIG.CELE_FIT_W*ov;           // never bake wider than the word can be shown
+    const tw0=m.measureText(txt).width||B;
+    if(tw0>maxW){ B=Math.max(8,Math.floor(B*maxW/tw0)); m.font=font(B); }
+    const tw=m.measureText(txt).width||B, pad=Math.ceil(B*0.42);
+    const W=Math.ceil(tw+pad*2), H=Math.ceil(B*1.5+pad), c=Look.canvas(W,H), x=c.getContext("2d");
+    const top=-B*0.44, bot=B*0.44, sk=CONFIG.CELE_SKEW;
+    x.font=font(B); x.textAlign="center"; x.textBaseline="middle"; x.lineJoin="round";
+    x.setTransform(1,0,-sk,1,W/2,H/2-B*0.05);       // arcade italic around the word's centre line
+    // 1 glow
+    x.shadowColor=S0.glow; x.shadowBlur=B*0.3; x.fillStyle=S0.glow; x.globalAlpha=0.8;
+    x.fillText(txt,0,0); x.fillText(txt,0,0);
+    x.shadowBlur=0; x.shadowColor="rgba(0,0,0,0)"; x.globalAlpha=1;
+    // 2 extrusion (chunky depth below the face)
+    const depth=Math.max(2,Math.round(B*0.075));
+    x.fillStyle=S0.ext; x.strokeStyle=S0.ext; x.lineWidth=B*0.15;
+    for(let i=depth;i>=1;i--){ x.strokeText(txt,0,i); x.fillText(txt,0,i); }
+    // 3 dark outline
+    x.lineWidth=B*0.14; x.strokeStyle="#0a0614"; x.strokeText(txt,0,0);
+    // 4 bevel rim: light from above, dark below
+    let g=x.createLinearGradient(0,top,0,bot);
+    g.addColorStop(0,S0.rim[0]); g.addColorStop(0.55,S0.fill[3]); g.addColorStop(1,S0.rim[1]);
+    x.lineWidth=B*0.07; x.strokeStyle=g; x.strokeText(txt,0,0);
+    // 5 two-tone metal face with a hard horizon
+    g=x.createLinearGradient(0,top,0,bot);
+    g.addColorStop(0,S0.fill[0]); g.addColorStop(0.3,S0.fill[1]); g.addColorStop(0.5,S0.fill[2]);
+    g.addColorStop(0.54,S0.fill[3]); g.addColorStop(1,S0.fill[4]);
+    x.fillStyle=g; x.fillText(txt,0,0);
+    // 6 inner bevel line + gloss on the upper half
+    g=x.createLinearGradient(0,top,0,bot*0.2);
+    g.addColorStop(0,"rgba(255,255,255,0.85)"); g.addColorStop(1,"rgba(255,255,255,0)");
+    x.lineWidth=Math.max(1,B*0.022); x.strokeStyle=g; x.strokeText(txt,0,0);
+    g=x.createLinearGradient(0,top,0,0);
+    g.addColorStop(0,"rgba(255,255,255,0.5)"); g.addColorStop(1,"rgba(255,255,255,0)");
+    x.fillStyle=g; x.fillText(txt,0,0);
+    // reflection mask: the letter faces only, half size
+    const mc=Look.canvas(Math.ceil(W/2),Math.ceil(H/2)), mx=mc.getContext("2d");
+    mx.font=font(B); mx.textAlign="center"; mx.textBaseline="middle";
+    mx.setTransform(0.5,0,-sk*0.5,0.5,W/4,(H/2-B*0.05)/2); mx.fillStyle="#ffffff"; mx.fillText(txt,0,0);
+    return {c, m:mc, w:W/ov, h:H/ov};
+  },
+  /* four-point glint, baked once */
+  bakeGlint(){
+    const n=64, h=n/2, c=Look.canvas(n,n), x=c.getContext("2d");
+    const g=x.createRadialGradient(h,h,0,h,h,h); g.addColorStop(0,"rgba(255,255,255,1)"); g.addColorStop(0.25,"rgba(255,246,200,0.55)"); g.addColorStop(1,"rgba(255,220,120,0)");
+    x.fillStyle=g; x.beginPath();
+    x.moveTo(h,0); x.lineTo(h+n*0.07,h-n*0.07); x.lineTo(n,h); x.lineTo(h+n*0.07,h+n*0.07);
+    x.lineTo(h,n); x.lineTo(h-n*0.07,h+n*0.07); x.lineTo(0,h); x.lineTo(h-n*0.07,h-n*0.07); x.closePath(); x.fill();
+    x.beginPath(); x.arc(h,h,n*0.12,0,TAU); x.fill();
+    return c;
+  },
+  /* bake the whole set for this language and screen scale (boot, resize, language, equip) */
+  warm(){
+    const k=(Game.scale||0)*(Game.dpr||0), lang=typeof Lang!=="undefined"?Lang.cur:"";
+    if(!(k>0)) return;
+    if(!this.glint) this.glint=this.bakeGlint();
+    if(!this.meas) this.meas=Look.canvas(4,4).getContext("2d");
+    if(k===this.k&&lang===this.lang&&this.cache.size) return;
+    this.k=k; this.lang=lang; this.cache.clear();
+    this.feverTxt=String(tr("fever")).replace(/^[^\p{L}]+/u,"");     // the word without its emoji
+    const W=tr("words");
+    for(let c=2;c<CELE_TIER_KEYS.length;c++) if(W[c-1]) this.sprite(W[c-1],CELE_TIER_KEYS[c]);
+    this.sprite(tr("super"),"super"); this.sprite(tr("say_new_best"),"best"); this.sprite(tr("super_end"),"end");
+    this.sprite(tr("saved"),"saved"); this.sprite(tr("so_close"),"close"); this.sprite(this.feverTxt,"fever");
+    this.prime(Game.ctx);
+  },
+  /* stamp every sprite once, nearly invisible: GPU upload at warm time, not on first use */
+  prime(ctx){
+    if(!ctx||!ctx.drawImage) return;
+    ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=0.004;
+    for(const s of this.cache.values()){ ctx.drawImage(s.c,0,0,2,2); ctx.drawImage(s.m,0,0,2,2); }
+    if(this.glint) ctx.drawImage(this.glint,0,0,2,2);
+    ctx.restore();
+  },
+
+  /* ── drawing (screen space, virtual units) ─────────────────────────── */
+  /* entrance scale: overshoot then settle (none under reduced motion) */
+  pop(e){
+    if(Look.still) return 1;
+    const tier=Math.max(0,CELE_TIER_KEYS.indexOf(e.st)-2), peak=CONFIG.CELE_OVERSHOOT+tier*CONFIG.CELE_OVERSHOOT_STEP;
+    const a=e.age, i=CONFIG.CELE_IN_S, s=CONFIG.CELE_SETTLE_S;
+    if(a<i){ const p=a/i; return 0.35+(peak-0.35)*(1-(1-p)*(1-p)); }
+    if(a<i+s){ const p=(a-i)/s; return peak+(1-peak)*p*p*(3-2*p); }
+    return 1;
+  },
+  word(ctx,e,x,y,scale,alpha,fx){
+    const sp=this.sprite(e.txt,e.st); if(!sp||alpha<=0.003) return;
+    const fit=Math.min(1,Game.vw*CONFIG.CELE_FIT_W/sp.w), dw=sp.w*scale*fit, dh=sp.h*scale*fit;
+    const x0=x-dw/2, y0=y-dh/2;
+    ctx.globalAlpha=alpha; ctx.drawImage(sp.c,x0,y0,dw,dh);
+    if(!fx) return;
+    ctx.globalCompositeOperation="lighter";
+    // travelling reflection: a slanted band clipped to the letter faces
+    const sw=(e.age-CONFIG.CELE_SWEEP_DELAY_S)/CONFIG.CELE_SWEEP_S;
+    if(sw>0&&sw<1){
+      const bw=dh*0.45, bx=x0-bw+sw*(dw+bw*2), sl=dh*0.35;
+      ctx.save(); ctx.beginPath();
+      ctx.moveTo(bx+sl,y0); ctx.lineTo(bx+sl+bw,y0); ctx.lineTo(bx-sl+bw,y0+dh); ctx.lineTo(bx-sl,y0+dh); ctx.closePath();
+      ctx.clip(); ctx.globalAlpha=alpha*0.75; ctx.drawImage(sp.m,x0,y0,dw,dh); ctx.restore();
+      ctx.globalCompositeOperation="lighter";
+    }
+    // animated glints that twinkle across the top of the letters
+    const n=CELE_STYLES[e.st].glints;
+    for(let i=0;i<n;i++){
+      const p=e.age*2.6-i*0.21-0.15; if(p<=0||p>=1) continue;
+      const tw=Math.sin(p*Math.PI), gs=dh*0.62*tw;
+      ctx.globalAlpha=alpha*tw;
+      ctx.drawImage(this.glint,x0+dw*CELE_GLINT_X[i]-gs/2,y+dh*CELE_GLINT_Y[i]-gs/2,gs,gs);
+    }
+    ctx.globalCompositeOperation="source-over";
+  },
+  draw(ctx,vw,vh){
+    const fx=Look.rich(), by=vh*CONFIG.CELE_Y;
+    // LEGENDARY: magenta/gold energy at the screen edges + a starburst around the word
+    if(this.legend>0&&this.legendAge>=0&&fx){
+      const a=this.legend*(Look.still?0.4:1);
+      ctx.globalCompositeOperation="lighter";
+      ctx.globalAlpha=a*0.85;
+      ctx.drawImage(Look.haze(PAL.magenta),-vw*0.45,-vh*0.1,vw*0.7,vh*1.2);
+      ctx.drawImage(Look.haze(PAL.magenta),vw*0.75,-vh*0.1,vw*0.7,vh*1.2);
+      ctx.globalAlpha=a*0.6;
+      ctx.drawImage(Look.haze(PAL.gold),-vw*0.1,-vh*0.3,vw*1.2,vh*0.5);
+      ctx.drawImage(Look.haze(PAL.gold),-vw*0.1,vh*0.8,vw*1.2,vh*0.5);
+      if(!Look.still&&this.legendFull){
+        const p=Math.min(1,this.legendAge/CONFIG.CELE_LEGEND_EDGE_S), r=vw*(0.12+0.42*(1-(1-p)*(1-p))), n=CONFIG.CELE_LEGEND_RAYS;
+        const sz=(1-p)*26+6, rot=this.legendAge*1.4;
+        ctx.globalAlpha=(1-p)*0.9;
+        ctx.drawImage(Look.glow(PAL.magenta),vw/2-r*0.9,by-r*0.9,r*1.8,r*1.8);
+        for(let i=0;i<n;i++){
+          const ang=rot+i/n*TAU, rr=r*(i%2?0.78:1);
+          ctx.drawImage(i%2?Look.glow(PAL.magenta):Look.star(PAL.gold),vw/2+Math.cos(ang)*rr-sz/2,by+Math.sin(ang)*rr*0.55-sz/2,sz,sz);
+        }
+      }
+      ctx.globalCompositeOperation="source-over";
+    }
+    // the stack: the word before slides up, shrinks and fades
+    const pv=this.prev;
+    if(pv.on){
+      const p=pv.age/CONFIG.CELE_STACK_S, sp=this.sprite(pv.txt,pv.st), h=sp?sp.h:40;
+      this.word(ctx,pv,vw/2,by-h*(0.35+0.75*(1-(1-p)*(1-p))),0.85-0.3*p,(1-p)*0.95,false);
+    }
+    const c=this.cur;
+    if(c.on&&c.age>=0){
+      const out=c.life-CONFIG.CELE_OUT_S, q=c.age>out?(c.age-out)/CONFIG.CELE_OUT_S:0;
+      const a=Look.still&&c.age<CONFIG.CELE_IN_S?c.age/CONFIG.CELE_IN_S:1-q;
+      this.word(ctx,c,vw/2,by-q*14,this.pop(c)*(1+q*0.08),clamp(a,0,1),fx&&!Game.lowFX());
+    }
+    // FEVER tag under the word
+    if(this.tagAge>=0&&this.tagAge<CONFIG.CELE_TAG_S&&this.feverTxt){
+      const p=this.tagAge/CONFIG.CELE_TAG_S, a=p>0.75?(1-p)/0.25:1;
+      const s=Look.still?1:this.tagAge<0.1?0.5+this.tagAge*7:1;
+      const e=this.tmp; e.txt=this.feverTxt; e.st="fever"; e.age=this.tagAge;
+      this.word(ctx,e,vw/2,by+40,s,a,false);
+    }
+    ctx.globalAlpha=1;
+  },
+};
+Cele.init();
+
+/* ═══════════════════════════════════════════════════════════════════════
    JUICE — the "loud" layer: hit-stop, zoom punch, shockwaves, praise
    words, FEVER, live NEW BEST, near-miss drama. Presentation only —
    it reads game state but never changes hits, scores or difficulty,
    so the challenge stays 100% skill-driven.
    ═══════════════════════════════════════════════════════════════════════ */
 const Juice={
-  feverGrad:null, feverGradCol:"", feverGradW:0, feverGradH:0, // cached FEVER glow (drawScreen)
+  feverGrad:null, feverGradCol:null, feverGradW:0, feverGradH:0, // cached FEVER (magenta) and SUPER (gold, feverGradCol) glows (drawScreen)
   init(){
     for(let i=0;i<8;i++) Game.waves.push({on:false,x:0,y:0,r:0,maxR:0,life:0,maxLife:1,color:"#fff",w:4});
   },
@@ -4254,9 +4563,8 @@ const Juice={
       if(!v.on){ v.on=true;v.x=x;v.y=y;v.r=r0;v.r0=r0;v.maxR=r1;v.life=v.maxLife=life;v.color=color;v.w=w; return; }
     }
   },
-  say(txt,color,size=44,gold=false){
-    const w=Game.word; w.txt=txt; w.color=color; w.size=size; w.age=0; w.gold=gold;
-  },
+  /* every big word goes through the celebration queue (Cele) */
+  say(txt,st,delay=0){ Cele.push(txt,st,delay); },
   fever(){ return Game.combo>=CONFIG.JUICE_FEVER_COMBO; },
 
   perfect(ring,combo){
@@ -4269,24 +4577,30 @@ const Juice={
     this.wave(ring.x,ring.y,ring.r,ring.r*2,0.36,PAL.gold,6);
     if(combo>=3) this.wave(ring.x,ring.y,ring.r*0.5,ring.r*2.4,0.42,"#ffffff",3);
     Audio2.boom(combo);
-    const W=tr("words"), word=W[Math.min(combo-1,W.length-1)];
-    if(word){ this.say(word,fev?PAL.magenta:c,38+combo*3,true); Game.word.age=-CONFIG.JUICE_WORD_DELAY_S; Audio2.stinger(combo,CONFIG.JUICE_WORD_DELAY_S); }
+    // reward hierarchy: ×2 PERFECT … ×8 LEGENDARY (lettering, sound and payoff richer each tier)
+    const W=tr("words"), word=W[Math.min(combo-1,W.length-1)], dl=CONFIG.JUICE_WORD_DELAY_S;
+    const max=combo>=CONFIG.COMBO_MAX, reached=max&&Cele.lastCombo<CONFIG.COMBO_MAX;
+    Cele.lastCombo=combo;
+    if(word) this.say(word,CELE_TIER_KEYS[Math.min(combo,CONFIG.COMBO_MAX)],dl);
+    if(max){ Cele.legendary(reached,dl); Audio2.legendary(dl,reached); }
+    else if(word) Audio2.stinger(combo,dl);
     Look.landing(ring,combo,true);
     if(combo%CONFIG.LOOK_SHIMMER_EVERY===0) Look.shimmer();   // gold sweep on combo milestones
     if(combo===CONFIG.JUICE_FEVER_COMBO){
-      Game.float(ring.x,ring.y+ring.r+34,tr("fever"),"#ffc94d",22);
+      Cele.tag(dl);                                    // FEVER lettering under the word
       Particles.burst(ring.x,ring.y,"#ffc94d",24,300);
     }
-    if(combo>=CONFIG.COMBO_MAX){                       // max combo: everything
+    if(reached){                                       // reaching the max combo: everything
       Particles.burst(ring.x,ring.y,"#ffffff",20,320);
-      Game.fx.shake=Math.max(Game.fx.shake,1);
+      Particles.burst(ring.x,ring.y,PAL.magenta,16,280);
+      if(!Look.still) Game.fx.shake=Math.max(Game.fx.shake,1);
     }
     const h=window.Capacitor?.Plugins?.Haptics;
     if(fev&&h) h.impact({style:"HEAVY"}).catch(()=>{});
   },
   /* SUPER: big gold announcement; each SUPER landing rises in pitch; a settle at the end */
   superStart(ring){
-    this.say(tr("super"),PAL.gold,64,true);
+    this.say(tr("super"),"super");
     Game.fx.flash=Math.max(Game.fx.flash,Look.still?CONFIG.SUPER_FLASH_CALM:1);
     if(!Look.still){ Game.fx.shake=Math.max(Game.fx.shake,0.8); Game.fx.chroma=1; Look.shimmer(); }
     this.wave(ring.x,ring.y,ring.r,ring.r*3.2,0.6,PAL.gold,9);
@@ -4299,24 +4613,25 @@ const Juice={
     Audio2.superHit(n);
   },
   superEnd(ring){
-    this.say(tr("super_end"),PAL.gold,48,true);
+    this.say(tr("super_end"),"end");
     if(!Look.still) Look.shimmer();
     this.wave(ring.x,ring.y,ring.r*0.6,ring.r*2.4,0.7,"#fff3c4",4);
     Audio2.fanfare();
   },
   hit(ring){                                            // a plain landing: a brief local ripple
+    Cele.lastCombo=Game.combo;
     this.wave(ring.x,ring.y,ring.r,ring.r*1.35,0.25,"#ffffff",2);
     Game.fx.punch=Math.max(Game.fx.punch,0.2);
     Look.landing(ring,1,false);
   },
   newBest(ring){
-    this.say(tr("say_new_best"),PAL.magenta,50,true);
+    this.say(tr("say_new_best"),"best");
     Audio2.fanfare(); Haptics.perfect();
     for(let i=0;i<3;i++) Particles.perfectFX(ring.x,ring.y,ring.r,UI.trailColor(),{style:"confetti"});
     Game.fx.flash=1; Look.shimmer();
   },
   saved(ring,margin){
-    this.say(tr("saved"),"#3dffb4",48);
+    this.say(tr("saved"),"saved");
     this.wave(ring.x,ring.y,ring.r,ring.r*2.4,0.5,"#3dffb4",7);
     Audio2.blip(330,880,0.25,"triangle",0.35); Audio2.blip(660,1320,0.2,"sine",0.2,0.08);
     Haptics.hit(); Game.fx.shake=Math.max(Game.fx.shake,0.5);
@@ -4338,7 +4653,7 @@ const Juice={
   },
   death(margin){
     if(margin!==null&&margin<=CONFIG.NEAR_MISS_SHOW_PX){
-      this.say(tr("so_close"),"#ff5e8a",46);
+      this.say(tr("so_close"),"close");
       Audio2.soClose();
       if(Game.missEarly!==null) Game.float(Game.dot.x,Game.dot.y-24,tr(Game.missEarly?"just_early":"just_late"),"#ff5e8a",22);
     }
@@ -4349,7 +4664,7 @@ const Juice={
     if(f.punch>0) f.punch=Math.max(0,f.punch-dt*5);
     if(f.scorePop>0) f.scorePop=Math.max(0,f.scorePop-dt*5);
     if(f.flash>0) f.flash=Math.max(0,f.flash-dt*3);
-    Game.word.age+=dt;
+    Cele.update(dt);
     for(const v of Game.waves){
       if(!v.on) continue;
       v.life-=dt; if(v.life<=0){ v.on=false; continue; }
@@ -4379,14 +4694,12 @@ const Juice={
     const sup=Game.superLeft>0;
     if(inRun&&(sup||this.fever())&&Look.rich()){
       const pulse=sup?0.09+0.03*Math.sin(Game.time*5):0.07+0.04*Math.sin(Game.time*10);
-      // cached: rebuilt only when the colour or the screen size changes
-      const col=sup?PAL.gold:PAL.magenta;
-      if(this.feverGrad===null||this.feverGradCol!==col||this.feverGradW!==vw||this.feverGradH!==vh){
-        this.feverGrad=ctx.createRadialGradient(vw/2,vh/2,vh*0.3,vw/2,vh/2,vh*0.75);
-        this.feverGrad.addColorStop(0,"rgba(0,0,0,0)"); this.feverGrad.addColorStop(1,col);
-        this.feverGradCol=col; this.feverGradW=vw; this.feverGradH=vh;
+      // cached, one per colour: rebuilt only when the screen size changes (SUPER ↔ FEVER switches build nothing)
+      if(this.feverGrad===null||this.feverGradW!==vw||this.feverGradH!==vh){
+        const mk=col=>{ const g=ctx.createRadialGradient(vw/2,vh/2,vh*0.3,vw/2,vh/2,vh*0.75); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,col); return g; };
+        this.feverGrad=mk(PAL.magenta); this.feverGradCol=mk(PAL.gold); this.feverGradW=vw; this.feverGradH=vh;
       }
-      ctx.globalAlpha=pulse; ctx.fillStyle=this.feverGrad; ctx.fillRect(-20,-20,vw+40,vh+40);
+      ctx.globalAlpha=pulse; ctx.fillStyle=sup?this.feverGradCol:this.feverGrad; ctx.fillRect(-20,-20,vw+40,vh+40);
       ctx.globalAlpha=1;
     }
     // full-screen flash on PERFECT / NEW BEST
@@ -4394,17 +4707,9 @@ const Juice={
       ctx.globalAlpha=Game.fx.flash*0.12; ctx.fillStyle="#fff3c4";
       ctx.fillRect(-20,-20,vw+40,vh+40); ctx.globalAlpha=1;
     }
-    // praise word: overshoot pop-in, hold, float up and fade
-    const w=Game.word;
-    if(w.age>=0&&w.age<1.1&&w.txt){
-      const pop=w.age<0.12?w.age/0.12*1.35:w.age<0.22?1.35-(w.age-0.12)/0.1*0.35:1;
-      const a=w.age>0.8?1-(w.age-0.8)/0.3:1;
-      // below the orbit ring: never covers the ring you're aiming at
-      ctx.font=Look.F40;
-      const fit=Math.min(1,vw*0.86/(ctx.measureText(w.txt).width*w.size/40));
-      Look.goldText(ctx,w.txt,vw/2,vh*0.82-w.age*18,w.size*pop*fit,clamp(a,0,1),w.color,w.gold?null:w.color);
-      ctx.textBaseline="alphabetic";
-    }
+    // praise words, SUPER, NEW BEST: baked lettering through the celebration queue
+    // (below the orbit ring: never covers the ring you're aiming at)
+    Cele.draw(ctx,vw,vh);
   },
 };
 </script>

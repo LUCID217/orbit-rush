@@ -75,12 +75,27 @@ try {
     ok(r.d.l >= 0 && r.d.r <= r.vw && r.d.b <= r.vh && r.d.w >= 60 && r.m.w >= 120 && r.over <= 0, `${w}x${h}: Daily chip on screen, ${Math.round(r.d.w)} px wide (missions chip keeps room), row doesn't overflow`);
     ok(r.d.l >= r.g.r - 0.5 && (r.m.l >= r.d.r - 0.5 || r.m.t >= r.d.b - 0.5) && r.m.b <= r.play.t && r.d.b <= r.play.t, `${w}x${h}: chip after gift, missions beside or below it, all above PLAY`);
     ok(r.txt === "Daily" && r.ready, `${w}x${h}: chip reads "${r.txt}" and glows (today's try open)`);
+    // review 2 F4: the first-open toasts (Day-1 streak) sit over the hero, never over the ORBIT RUSH crest
+    const t = await page.evaluate(() => { const c = document.querySelector("#start .crest").getBoundingClientRect();
+      const ts = [...document.querySelectorAll("#toasts .toast")].map(e => e.getBoundingClientRect());
+      return { n: ts.length, hit: ts.some(b => b.top < c.bottom && b.bottom > c.top && b.left < c.right && b.right > c.left) }; });
+    ok(t.n > 0 && !t.hit, `${w}x${h}: ${t.n} first-open toast(s), none over the crest`);
     if (w < 1000) await shot(page, `home-${w}`, { x: 0, y: 0, width: w, height: h });
     await ctx.close();
   }
 
   // 2. sheet → counted try → miss → ghost → breakdown → skip → replay
   const { page, ctx } = await open(412, 915);
+  // review 2 F1: keyboard can't spend the counted try by accident: open → Esc → Space (reopens) → Space (Close), held Enter on PLAY DAILY
+  await page.click("#btn-daily");
+  ok(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains("sheetclose")), "the Daily sheet opens with Close focused, not PLAY DAILY");
+  await page.keyboard.press("Escape"); await page.keyboard.press(" "); await page.waitForTimeout(150); await page.keyboard.press(" "); await page.waitForTimeout(150);
+  ok(await page.evaluate(() => Game.state === "menu" && S.daily.day === -1), "Esc, Space, Space: no run started, today's try still open");
+  await page.click("#btn-daily"); await page.focus("#btn-d-play");
+  const blocked = await page.evaluate(() => ["Enter", " "].every(key => { const e = new KeyboardEvent("keydown", { key, repeat: true, bubbles: true, cancelable: true }); $("btn-d-play").dispatchEvent(e); return e.defaultPrevented; }));
+  await page.waitForTimeout(150);
+  ok(blocked && await page.evaluate(() => Game.state === "menu" && S.daily.day === -1), "a key-repeat (Enter/Space) on PLAY DAILY is swallowed: no try started");
+  await page.keyboard.press("Escape"); await page.waitForTimeout(100);
   await page.click("#btn-daily");
   ok(await page.isVisible("#sh-daily"), "chip opens the Daily Orbit sheet");
   ok((await page.textContent("#btn-d-play")).trim() === "PLAY DAILY", "today: PLAY DAILY");

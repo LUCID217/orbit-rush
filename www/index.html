@@ -5010,6 +5010,7 @@ const UI={
     });
     $("btn-share").addEventListener("click",()=>this.share(this.lastResult));
     $("btn-daily").addEventListener("click",e=>this.openDaily(null,e.currentTarget));
+    $("btn-d-play").addEventListener("keydown",e=>{ if(e.repeat&&(e.key===" "||e.key==="Enter")) e.preventDefault(); });   // a held key never starts the counted try
     $("btn-d-play").addEventListener("click",()=>{
       const day=this.dailyShown; if(day==null) return;
       Audio2.ensure(); Audio2.ui(); this.closeSheet(true); Game.startDaily(day);
@@ -5294,7 +5295,8 @@ const UI={
     if(id==="sh-missions") this.renderMissions();
     if(id==="sh-daily") this.renderDaily();
     const sh=$(id); sh.classList.remove("hidden"); this.sheet=id; this.sheetFrom=from||null;
-    const first=sh.querySelector("button:not(.hidden)"); if(first) first.focus({preventScroll:true});
+    // first control gets focus, except the Daily sheet: Close, so Space/Enter can't spend the day's one counted try (review 2 F1)
+    const first=id==="sh-daily"?sh.querySelector(".sheetclose"):sh.querySelector("button:not(.hidden)"); if(first) first.focus({preventScroll:true});
   },
   closeSheet(quiet){
     const sh=this.openSheetEl(); if(!sh) return false;
@@ -5616,6 +5618,9 @@ const UI={
   toast(txt,big=false){
     const box=$("toasts");   // cap the stack: a burst of unlocks/level-ups
     while(box.children.length>=4) box.firstChild.remove();
+    // on the home lobby the stack sits over the hero showcase, not over the ORBIT RUSH crest (review 2 F4)
+    const st=$("start"), hero=$("s-hero"), hr=(!st.classList.contains("hidden")&&hero)?hero.getBoundingClientRect():null;
+    box.style.top=hr&&hr.height>0?`${Math.round(hr.top)}px`:"";
     const div=document.createElement("div");
     div.className="toast"+(big?" big":"");
     setIc(div,txt);

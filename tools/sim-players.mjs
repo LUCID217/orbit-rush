@@ -129,10 +129,10 @@ function playRing(P, stats) {
   G.time = d.simT;
   const dirBefore = d.dir;
   if (res === FL_CAP) {
-    const combo0 = G.combo;
+    const rp0 = G.runPerfects;   // the game's own PERFECT counter (SUPER landings hold the combo, review 2 F2)
     G.capture(d.perp); G.fx.hitstop = 0;
     stats.flipPending = d.dir !== dirBefore;
-    shot.out = G.combo > combo0 || (combo0 === CONFIG.COMBO_MAX && G.perfectRow > 0) ? "perfect" : "hit";
+    shot.out = G.runPerfects > rp0 ? "perfect" : "hit";
     return shot;
   }
   const margin = Math.max(0, d.minDist - ring.r);

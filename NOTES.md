@@ -11,6 +11,9 @@ The living state of the project. Each run updates it.
 ## Last run (2026-12-20, integration on release/or-2026-12-20, PR #10)
 Merged or/celebrate, or/looks-unify and or/gameover-daily (sections below). Seams: CLAUDE.md milestone and NOTES only (index.html auto-merged). Share text and breakdown read the tier from celebrate's `STR.words` (×2 PERFECT … ×8 LEGENDARY); `tools/test-daily.mjs` now expects "×2 PERFECT". Web home: rewards row = gift · Daily · missions chips; nav = Looks · Missions · Settings (Shop app-only); Looks NEW dot sits on the nav button, the Daily chip in the row above. Shots `_reports/shots/or-integrated-2026-12-20.jpg`.
 
+### Review 2 fixes (2026-12-20, _reports/2026-12-20-release-review-2.md)
+F1 the Daily sheet opens with Close focused and a key-repeat on PLAY DAILY is swallowed; F2 the sim counts PERFECT by `Game.runPerfects`; F4 home-screen toasts sit over the hero, not the crest. Tests in `tools/test-gameover-daily.mjs`.
+
 ### Balance applied (2026-12-20, Eugene 15:27, report _reports/2026-12-20-balance-applied.md)
 Merged or/balance-sim (tools only). Level-free difficulty (`*_LEVEL` knobs 0), SUPER landings hold the combo (tiers/peak/breakdown/share = real PERFECTs), `XP_PER_POINT` 5, one early-buy price level × `LOOK_COIN_PER_LEVEL` 150 for painted looks and tiers (`coinPrice`). No save change. `tools/test-balance.mjs`. Open: casual LEGENDARY still 52% (target <10%), E1 in the report.
 

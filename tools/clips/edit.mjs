@@ -211,24 +211,29 @@ function planCalm(log, ev, startOK, of, all, lastFrameT) {
    each held until the next landing, about 1.5 s or more), SUPER starts on the third, and the first SUPER
    landing (homing line, gold glow, comet) is the payoff, held 1.5 s before the end card. One uncut range. */
 function planSuperlook(log, ev, startOK, of, all, lastFrameT, caps) {
-  if (caps.length < 5) return { ok: false, reason: "fewer than 5 landings" };
+  // job 261220-1830: SUPER may start on any landing 2–5 (index k); the next landing is the SUPER landing, held 1.5 s
   const sup = of("super");
-  if (!sup || Math.abs(sup.t - caps[3].t) > 120) return { ok: false, reason: "SUPER did not start on the fourth landing" };
+  if (!sup) return { ok: false, reason: "no SUPER in the take" };
+  const k = caps.findIndex(c => Math.abs(sup.t - c.t) <= 120);
+  if (k < 1 || k > 4) return { ok: false, reason: "SUPER did not start on landing 2 to 5" };
+  if (caps.length < k + 2) return { ok: false, reason: "no SUPER landing after the SUPER start" };
   const s = startOK(caps[0]);
   if (s === null) return { ok: false, reason: "no clean opening at the start of the run" };
-  if (!caps[4].sup) return { ok: false, reason: "fifth landing is not a SUPER landing" };
-  const wd = all("word", s, caps[4].t);
+  const pay = caps[k + 1];
+  if (!pay.sup) return { ok: false, reason: "next landing is not a SUPER landing" };
+  const wd = all("word", s, pay.t);
   const names = wd.map(w => w.txt);
-  const gaps = [1, 2, 3, 4].map(i => caps[i].t - caps[i - 1].t);
+  if (wd.filter(w => w.t < sup.t - 100).length < 2) return { ok: false, reason: "fewer than two tier words before SUPER: " + names.join(" → ") };
+  const gaps = []; for (let i = 1; i <= k + 1; i++) gaps.push(caps[i].t - caps[i - 1].t);
   if (gaps.some(g => g < 1400)) return { ok: false, reason: "landings too close for each word to read 1.4 s: " + gaps.map(g => Math.round(g)).join("/") };
-  const end = caps[4].t + HOLD + LEN.endCard;
+  const end = pay.t + HOLD + LEN.endCard;
   if (end - s < LEN.min + 200) return { ok: false, reason: `too short (${((end - s) / 1000).toFixed(1)} s)` };
   if (end - s > LEN.max - 100) return { ok: false, reason: `too long (${((end - s) / 1000).toFixed(1)} s)` };
   if (end > lastFrameT) return { ok: false, reason: "take ends too early" };
   if (log.frames.some(f => f.t >= s && f.t <= end && (f.lvl || f.toast || f.st === "dying" || f.st === "over"))) return { ok: false, reason: "a toast, level-up or death in the clip" };
   const outOf = t => (t >= s && t <= end ? t - s : null), len = end - s;
-  return { ok: true, segs: [[s, end]], len, payoffOut: outOf(caps[4].t), endCardAt: len - LEN.endCard, cuts: 0,
-    note: `landings at ${caps.slice(0, 5).map(c => ((c.t - s) / 1000).toFixed(1)).join(", ")} s; words ${names.join(" → ")}; SUPER starts on landing 4, landing 5 homes, held 1.5 s`,
+  return { ok: true, segs: [[s, end]], len, payoffOut: outOf(pay.t), endCardAt: len - LEN.endCard, cuts: 0,
+    note: `landings at ${caps.slice(0, k + 2).map(c => ((c.t - s) / 1000).toFixed(1)).join(", ")} s; words ${names.join(" → ")}; SUPER starts on landing ${k + 1}, landing ${k + 2} homes, held 1.5 s`,
     events: ev.map(e => ({ ...e, out: outOf(e.t) })).filter(e => e.out !== null) };
 }
 

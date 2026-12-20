@@ -70,9 +70,10 @@ if (CALM) {
   // ring, so the tier lettering climbs PERFECT (combo 2) → GREAT (3) → AWESOME (4) → AMAZING (5). The game rolls
   // SUPER at combo 3 (landing 2, 50 %) and combo 5 (landing 4, 80 %): only takes where it starts on landing 4 are
   // kept (the others are thrown away), then the first SUPER landing (5) is held 1.5 s.
+  // Job 261220-1830 (relaxed): SUPER may start on ANY landing 2–5 if at least two tier words showed before it.
   MOMENTS.superlook = { minGapMs: 1550, intents: ["hold", ...Array(14).fill("p")], banners: true,
     done: s => s.superLandings >= 1 && s.since("superland") > 3300,
-    fail: s => s.deaths.length > 0 || s.has("levelup") || s.has("toast") || (s.captures < 4 && s.has("super")) || (s.captures >= 4 && !s.has("super")) };
+    fail: s => s.deaths.length > 0 || s.has("levelup") || s.has("toast") || (s.has("super") && (s.superLanding < 2 || s.superLanding > 5 || s.wordsBeforeSuper < 2)) || (s.captures >= 5 && !s.has("super") && s.since("lastCapture") > 400) };
   // newlook: one landing with the old skin, pause → Home, Shop → Skins → the new skin twice (the
   // game's two-tap buy, which also equips) → Back → PLAY, then calm perfects with the new skin.
   // 12 s standard: the shop taps a little closer together (the buy toast still reads for 1.3 s)
@@ -409,6 +410,8 @@ function summarize(events, now) {
     movingCaptures: caps.filter(e => e.moving && e.perfect).length,
     captures: caps.length,
     superLandings: caps.filter(e => e.sup).length,
+    superLanding: (() => { const su = events.find(e => e.type === "super"); return su ? caps.filter(e => e.t <= su.t + 120).length : 0; })(),
+    wordsBeforeSuper: (() => { const su = events.find(e => e.type === "super"); return su ? events.filter(e => e.type === "word" && e.t < su.t - 100).length : 0; })(),
     runCaptures: k => starts.length >= k ? events.slice(starts[k - 1]).filter(e => e.type === "capture").length : 0,
     // time since the i-th landing of run k
     sinceRunCapture: (k, i) => { const c = starts.length >= k ? events.slice(starts[k - 1]).filter(e => e.type === "capture")[i - 1] : null; return c ? now - c.t : -1; },

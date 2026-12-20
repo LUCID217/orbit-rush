@@ -27,6 +27,7 @@ const shotsDir = shotsAt > 0 ? path.resolve(process.argv[shotsAt + 1]) : null;
 if (shotsDir) fs.mkdirSync(shotsDir, { recursive: true });
 
 const BANNER_H = 60;
+const CONFIG_PACKS = 4;   // coin packs in CONFIG.IAP_COIN_PACKS
 const SIZES = [[360, 640], [320, 568], [412, 915], [768, 1024]];  // 16:9 small phones (the brief), 20:9, 4:3 tablet
 const LANGS = ["en", "es", "pt-BR", "id", "fil"];
 const url = pathToFileURL(path.join(root, "www/index.html")).href;
@@ -87,7 +88,8 @@ for (const [w, h] of SIZES) {
       const line = h - BANNER_H;
       const tag = `${w}×${h} ${lang} ${screen}`;
       ok(errors.length === 0, `${tag}: page error ${errors[0]}`);
-      ok(items.length >= (screen === "home" ? 8 : screen === "settings" ? 7 : 6), `${tag}: expected buttons not found (${items.length})`);
+      // home: 7 on the web since 2026-12-20 (the Shop button is app-only)
+      ok(items.length >= (screen === "home" ? 7 : screen === "settings" ? 7 : 6), `${tag}: expected buttons not found (${items.length})`);
       let bad = 0;
       for (const it of items) {
         const inside = it.top >= 0 && it.left >= 0 && it.right <= w && it.bottom <= line;
@@ -120,7 +122,7 @@ for (const [w, h] of SIZES) {
   await page.evaluate(() => { /* global UI */ UI.home(); });
   const order = [];
   for (let i = 0; i < 12; i++) { await page.keyboard.press("Tab"); order.push(await page.evaluate(() => document.activeElement.id)); }
-  for (const id of ["btn-gift", "btn-mchip", "btn-play", "btn-looks", "btn-unlocks", "btn-missions", "btn-settings"])
+  for (const id of ["btn-gift", "btn-mchip", "btn-play", "btn-looks", "btn-missions", "btn-settings"])
     ok(order.includes(id), `keyboard: Tab reaches #${id} (${order.join(",")})`);
   ok(order.indexOf("btn-play") < order.indexOf("btn-looks"), "keyboard: PLAY comes before the nav row");
   await page.focus("#btn-settings"); await page.keyboard.press("Space");
@@ -141,6 +143,64 @@ for (const [w, h] of SIZES) {
   console.log("ok:   home lobby keyboard checks ran");
   await page.close();
 }
+// One Looks screen, real-money Shop (2026-12-20, or/looks-unify): on the web the nav is Looks, Missions,
+// Settings (no Shop: nothing to buy there); the app build keeps a Shop with coin packs, Remove Ads and Restore.
+// Nav and Looks fit 360 / 412 / 1366 in every language, tabs and tiles at least 44 px, no sideways scroll.
+const fakeNative = () => {
+  const fn = async () => ({ products: [], purchases: [] });
+  window.Capacitor = { isNativePlatform: () => true, Plugins: { NativePurchases: new Proxy({}, { get: (t, k) => k === "then" ? undefined : fn }) } };
+};
+for (const native of [false, true]) {
+  for (const [w, h] of [[360, 640], [412, 915], [1366, 768]]) {
+    for (const lang of LANGS) {
+      const page = await browser.newPage({ viewport: { width: w, height: h } });
+      const errors = [];
+      page.on("pageerror", e => errors.push(e.message));
+      if (native) await page.addInitScript(fakeNative);
+      await page.goto(url);
+      const tag = `${native ? "app" : "web"} ${w}×${h} ${lang}`;
+      const r = await page.evaluate(lang => {
+        Lang.set(lang); UI.home();
+        const vis = e => e.offsetParent !== null;
+        const nav = [...document.querySelectorAll(".homenav .navbtn")].filter(vis).map(b => { const q = b.getBoundingClientRect(); return { id: b.id, l: q.left, r: q.right, w: q.width, h: q.height }; });
+        UI.showScreen("looks"); UI.lookTab("skin");
+        const out = { nav, tabs: [], small: [], wide: document.documentElement.scrollWidth > innerWidth };
+        for (const k of LOOK_TABS) {
+          UI.lookTab(k);
+          for (const b of document.querySelectorAll("#looks .tabs button, #" + LOOK_PANEL[k] + " button, #btn-lk-back")) {
+            const q = b.getBoundingClientRect();
+            if (q.width < 44 || q.height < 44) out.small.push(k + ":" + (b.dataset.lk || b.dataset.shop || b.dataset.look || b.id) + " " + Math.round(q.width) + "x" + Math.round(q.height));
+            if (q.left < 0 || q.right > innerWidth + 0.5) out.small.push(k + ": off screen " + (b.dataset.lk || b.dataset.shop || b.dataset.look || b.id));
+          }
+          out.wide = out.wide || document.documentElement.scrollWidth > innerWidth || document.getElementById("looks").scrollWidth > innerWidth;
+          out.tabs.push(k);
+        }
+        UI.home();
+        return out;
+      }, lang);
+      const ids = r.nav.map(n => n.id).join(",");
+      ok(errors.length === 0, `${tag}: page error ${errors[0]}`);
+      ok(ids === (native ? "btn-looks,btn-unlocks,btn-missions,btn-settings" : "btn-looks,btn-missions,btn-settings"), `${tag}: nav is ${ids}`);
+      ok(r.nav.every(n => n.h >= 44 && n.w >= 44 && n.l >= 0 && n.r <= w) && r.nav.every((n, i) => i === 0 || n.l >= r.nav[i - 1].r - 0.5), `${tag}: nav buttons ≥44 px, in a row, on screen`);
+      ok(r.small.length === 0, `${tag}: Looks tabs and tiles ≥44 px and on screen (${r.small.slice(0, 4).join("; ")})`);
+      ok(!r.wide, `${tag}: Looks has no sideways scroll`);
+      if (lang === "en" && w === 412) {
+        if (native) {
+          await page.click("#btn-unlocks");
+          const shop = await page.evaluate(() => ({ open: !document.getElementById("unlocks").classList.contains("hidden"), rows: document.querySelectorAll("#u-grid .packrow").length }));
+          ok(shop.open && shop.rows === CONFIG_PACKS + 2, `${tag}: the app's Shop shows coin packs + Remove Ads + Restore (${shop.rows} rows)`);
+          await page.keyboard.press("Escape");
+          ok(await page.evaluate(() => !document.getElementById("start").classList.contains("hidden")), `${tag}: Escape leaves the Shop`);
+        } else {
+          ok(await page.evaluate(() => { document.getElementById("btn-unlocks").click(); return document.getElementById("unlocks").classList.contains("hidden"); }), `${tag}: no path opens an empty Shop on the web`);
+        }
+      }
+      await page.close();
+    }
+  }
+}
+console.log("ok:   web/app nav and Looks layout checks ran");
+
 await browser.close();
 console.log(fails ? "LAYOUT TEST: FAIL" : "LAYOUT TEST: OK");
 process.exit(fails ? 1 : 0);

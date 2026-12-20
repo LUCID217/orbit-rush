@@ -2,7 +2,7 @@
 // Follow-up to the 2026-12-20 release review, in real Chromium (Playwright; skipped without it, like test-layout):
 //   · two tabs on one save: the second shows "open in another tab"; PLAY HERE moves the game across
 //     and pauses a run in the other tab (real storage events between two pages of one browser)
-//   · Escape on a desktop keyboard leaves Looks, the gift and the shop for home (F5)
+//   · Escape on a desktop keyboard leaves Looks and the gift for home (F5; the app-only Shop: test-layout)
 //   · phone emulation: menus allow pinch-zoom (no user-scalable=no; touch-action keeps pinch-zoom),
 //     a run turns every browser gesture off and a tap on the playfield still plays at once
 // Usage: node tools/test-tabs.mjs   (exit 1 on failure)
@@ -51,7 +51,7 @@ const shown = (p, id) => p.evaluate(i => !document.getElementById(i).classList.c
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
   const p = await ctx.newPage(); p.on("pageerror", e => errors.push(e.message));
   await p.goto(url); await ready(p);
-  for (const [btn, scr] of [["#btn-looks", "looks"], ["#btn-gift", "gift"], ["#btn-unlocks", "unlocks"]]) {
+  for (const [btn, scr] of [["#btn-looks", "looks"], ["#btn-gift", "gift"]]) {   // the web build has no Shop (app only; test-layout covers its Escape)
     await p.evaluate(() => UI.home());
     await p.click(btn);
     const open = await shown(p, scr);

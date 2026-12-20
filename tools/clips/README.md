@@ -158,3 +158,10 @@ node tools/clips/find-script.mjs --www output/live-main/www --replay tools/clips
   game never resets `Game.time` and flights sub-step from an accumulator whose last bits depend on the step count
   (a real-time boot moved one SUPER landing by a frame). The run seed is `Game.runSeed`, set before PLAY.
 - A script is tied to the game build it was found on (`game.commit`): refind after a gameplay change.
+- Laptop merge (job 261220-2015): the superlook cut of a scripted take uses the script's window
+  (`clip.startFrame`–`clip.endFrame`, anchored on the first scripted release); a scripted take is filmed
+  once (one try, drift fails with the first differing event) and `make.mjs` burns every other language
+  onto that one master. Film: `CLIP_SCRIPT=tools/clips/scripts/superlook.json CLIP_PROFILE=calm-hd
+  CLIP_GPU=headless CLIP_FPS=60 CLIP_LEN=12 CLIP_LIVE_DIR=../wt-film node tools/clips/make.mjs --week or-newlook-v2 --only 01`.
+- Known false FAIL: "text readable under the end card" on the painted end card (146a4d4): the card's own
+  art (stars, ring) has edge energy ~4.3 in the "empty" bands. The check predates the opaque card.

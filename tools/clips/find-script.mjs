@@ -349,7 +349,16 @@ async function glowSearch(browser, url, arg, commit) {
   await Promise.all(Array.from({ length: jobs }, work));
   const all = [...done.values()].filter(r => r.seed >= a && r.seed <= b && !skip.includes(r.seed)).sort((x, y) => x.seed - y.seed);
   let pick = null;
-  for (const t of tiers) {
+  if (arg("pick")) {
+    // job 261221-0900: film a run the search already logged (no new search). --pick <seed> takes the loosest
+    // tier with no play floor; --lead <frames> puts the clip start that many frames before landing 1.
+    const r = done.get(+arg("pick")), t = tiers[tiers.length - 1];
+    const p = r && glowPlan(r.events, t, 0);
+    if (!p) throw new Error("seed " + arg("pick") + " is not in the log or fails the loosest tier");
+    if (arg("lead")) { const L1 = r.events.find(e => e.type === "landing").f; p.start = L1 - +arg("lead"); p.firstLook = +arg("lead"); p.play = p.endPic - p.start + 1; p.playS = +(p.play / FPS).toFixed(2); }
+    pick = { tier: t, r, p };
+  }
+  for (const t of pick ? [] : tiers) {
     for (const r of all) { const p = glowPlan(r.events, t); if (p) { pick = { tier: t, r, p }; break; } }
     console.log(`tier "${t.name}": ${pick ? "seed " + pick.r.seed : "no seed"} of ${all.length}`);
     if (pick) break;

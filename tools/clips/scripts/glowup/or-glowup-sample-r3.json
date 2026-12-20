@@ -1,0 +1,264 @@
+{
+ "moment": "glowup",
+ "seed": 1,
+ "taps": [
+  62,
+  90,
+  122,
+  155,
+  188,
+  222
+ ],
+ "endFrame": 283,
+ "tier": "max wait 24, 6 landings, SUPER on combo 3 or 5",
+ "plan": {
+  "n": 6,
+  "start": 47,
+  "firstLook": 24,
+  "endPic": 253,
+  "play": 207,
+  "playS": 3.45,
+  "waits": [
+   19,
+   16,
+   16,
+   16,
+   16
+  ],
+  "superAt": 2,
+  "superLeft": 8,
+  "supFrac": 0.249
+ },
+ "frameZero": "frame 0 = first __clock.step() after PLAY has started the run (record.mjs installs the script there); a tap on frame k is dispatched just before step k",
+ "clip": {
+  "startFrame": 47,
+  "endFrame": 253,
+  "seconds": 3.45,
+  "firstRelease": 62
+ },
+ "game": {
+  "repo": "LUCID217/orbit-rush",
+  "commit": "868d43f",
+  "file": "www/index.html"
+ },
+ "view": {
+  "width": 390,
+  "height": 693,
+  "deviceScale": 2.7692,
+  "lang": "en"
+ },
+ "save": {
+  "v": 1,
+  "level": 10,
+  "xpInLevel": 15,
+  "lifetimeXP": 10010,
+  "rebirths": 0,
+  "best": 400,
+  "lastRun": 240,
+  "runsPlayed": 6,
+  "ringsTotal": 40,
+  "perfectsTotal": 12,
+  "deaths": 6,
+  "streak": 1,
+  "lastDay": "2026-12-21",
+  "missions": [],
+  "missionSeed": 1,
+  "coins": 0,
+  "removeAds": false,
+  "iapGranted": [],
+  "owned": {
+   "trail": [
+    0
+   ],
+   "skin": [
+    0
+   ],
+   "bg": [
+    0
+   ],
+   "sound": [
+    0
+   ],
+   "fx": [
+    0
+   ]
+  },
+  "equip": {
+   "trail": 0,
+   "skin": 0,
+   "bg": 0,
+   "sound": 0,
+   "fx": 0
+  },
+  "shopSeen": {
+   "trail": 9,
+   "skin": 9,
+   "bg": 9,
+   "sound": 9,
+   "fx": 9
+  },
+  "looks": {
+   "skin": "lava_magma",
+   "world": "purple_orange_sunset",
+   "have": [],
+   "peak": 10,
+   "ownTrail": false
+  },
+  "muted": false,
+  "lowFX": false,
+  "musicOn": true,
+  "lang": "",
+  "crew": {
+   "sess": 0,
+   "last": -99,
+   "closes": 2,
+   "done": false
+  }
+ },
+ "saveNote": "level 10 save; the look (looks.skin/world) is swapped per take, gameplay identical (replay-checked per look)",
+ "summary": {
+  "landings": [
+   71,
+   106,
+   139,
+   172,
+   206,
+   235
+  ],
+  "line": "71:landingP 85:word PERFECT! 106:landingP 106:super x8 106:word SUPER! 139:landingPS1 170:word GREAT! 172:landingPS2 186:word GREAT! 206:landingPS3 220:word GREAT! 235:landingPS4 249:word GREAT!"
+ },
+ "expect": [
+  {
+   "f": 62,
+   "type": "tap",
+   "ring": 0
+  },
+  {
+   "f": 71,
+   "type": "landing",
+   "n": 1,
+   "perfect": true,
+   "combo": 2,
+   "tier": 2,
+   "score": 2,
+   "super": 0
+  },
+  {
+   "f": 85,
+   "type": "word",
+   "txt": "PERFECT!",
+   "style": "t2"
+  },
+  {
+   "f": 90,
+   "type": "tap",
+   "ring": 1
+  },
+  {
+   "f": 106,
+   "type": "landing",
+   "n": 2,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 5,
+   "super": 0
+  },
+  {
+   "f": 106,
+   "type": "super",
+   "left": 8,
+   "at": 2
+  },
+  {
+   "f": 106,
+   "type": "word",
+   "txt": "SUPER!",
+   "style": "super"
+  },
+  {
+   "f": 122,
+   "type": "tap",
+   "ring": 2
+  },
+  {
+   "f": 139,
+   "type": "landing",
+   "n": 3,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 11,
+   "super": 1
+  },
+  {
+   "f": 155,
+   "type": "tap",
+   "ring": 3
+  },
+  {
+   "f": 170,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 172,
+   "type": "landing",
+   "n": 4,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 17,
+   "super": 2
+  },
+  {
+   "f": 186,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 188,
+   "type": "tap",
+   "ring": 4
+  },
+  {
+   "f": 206,
+   "type": "landing",
+   "n": 5,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 23,
+   "super": 3
+  },
+  {
+   "f": 220,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 222,
+   "type": "tap",
+   "ring": 5
+  },
+  {
+   "f": 235,
+   "type": "landing",
+   "n": 6,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 29,
+   "super": 4
+  },
+  {
+   "f": 249,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  }
+ ]
+}

@@ -1,0 +1,8559 @@
+{
+ "profiles": {
+  "Beginner": {
+   "rtMean": 0.55,
+   "rtSd": 0.15,
+   "errMs": 85,
+   "lapse": 0.05
+  },
+  "Casual": {
+   "rtMean": 0.42,
+   "rtSd": 0.1,
+   "errMs": 60,
+   "lapse": 0.03
+  },
+  "Good": {
+   "rtMean": 0.34,
+   "rtSd": 0.07,
+   "errMs": 40,
+   "lapse": 0.015
+  },
+  "Expert": {
+   "rtMean": 0.28,
+   "rtSd": 0.05,
+   "errMs": 25,
+   "lapse": 0.005
+  },
+  "Bot": {
+   "rtMean": 0.25,
+   "rtSd": 0,
+   "errMs": 0,
+   "lapse": 0
+  }
+ },
+ "ringCap": 600,
+ "overheadS": 4,
+ "fixed": {
+  "Beginner": {
+   "L1": {
+    "runs": 6000,
+    "scoreMed": 104,
+    "scoreP90": 157,
+    "scoreMean": 98.6,
+    "ringsMed": 14,
+    "ringsP90": 22,
+    "secsMed": 33.5,
+    "secsP90": 48.9,
+    "superPerRun": 0.87,
+    "runsWithSuper": 0.836,
+    "legendaryPerRun": 1.071,
+    "runsWithLegendary": 0.77,
+    "perfectRate": 0.718,
+    "coinsPerMin": 194.8,
+    "xpPerMin": 1577,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "8-14": 2426,
+      "15-24": 2537,
+      "0-4 easy": 452,
+      "25-39": 288,
+      "5-7": 296,
+      "40-59": 1
+     },
+     "afterFlip": 0.09483333333333334,
+     "moving": 0.8481666666666666,
+     "ringR": 47.2,
+     "nearMiss": 0.6895
+    }
+   },
+   "L10": {
+    "runs": 3000,
+    "scoreMed": 102,
+    "scoreP90": 152,
+    "scoreMean": 96.4,
+    "ringsMed": 14,
+    "ringsP90": 21,
+    "secsMed": 32.4,
+    "secsP90": 47.2,
+    "superPerRun": 0.867,
+    "runsWithSuper": 0.839,
+    "legendaryPerRun": 1.058,
+    "runsWithLegendary": 0.775,
+    "perfectRate": 0.719,
+    "coinsPerMin": 195.4,
+    "xpPerMin": 1584,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "8-14": 1317,
+      "15-24": 1187,
+      "25-39": 117,
+      "5-7": 148,
+      "0-4 easy": 231
+     },
+     "afterFlip": 0.09133333333333334,
+     "moving": 0.8416666666666667,
+     "ringR": 46.61886116991581,
+     "nearMiss": 0.6933333333333334
+    }
+   },
+   "L25": {
+    "runs": 3000,
+    "scoreMed": 98,
+    "scoreP90": 150,
+    "scoreMean": 92.2,
+    "ringsMed": 13,
+    "ringsP90": 20,
+    "secsMed": 31.3,
+    "secsP90": 45.8,
+    "superPerRun": 0.835,
+    "runsWithSuper": 0.814,
+    "legendaryPerRun": 0.994,
+    "runsWithLegendary": 0.742,
+    "perfectRate": 0.714,
+    "coinsPerMin": 193.7,
+    "xpPerMin": 1569,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "8-14": 1331,
+      "15-24": 1150,
+      "5-7": 173,
+      "0-4 easy": 262,
+      "25-39": 83,
+      "40-59": 1
+     },
+     "afterFlip": 0.11766666666666667,
+     "moving": 0.8243333333333334,
+     "ringR": 46.146089475659906,
+     "nearMiss": 0.699
+    }
+   },
+   "L50": {
+    "runs": 3000,
+    "scoreMed": 94,
+    "scoreP90": 145,
+    "scoreMean": 87.6,
+    "ringsMed": 13,
+    "ringsP90": 19,
+    "secsMed": 29.9,
+    "secsP90": 43.6,
+    "superPerRun": 0.814,
+    "runsWithSuper": 0.799,
+    "legendaryPerRun": 0.913,
+    "runsWithLegendary": 0.709,
+    "perfectRate": 0.708,
+    "coinsPerMin": 192.6,
+    "xpPerMin": 1558,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "8-14": 1441,
+      "15-24": 1021,
+      "5-7": 206,
+      "25-39": 57,
+      "0-4 easy": 275
+     },
+     "afterFlip": 0.14433333333333334,
+     "moving": 0.7996666666666666,
+     "ringR": 45.11055556972717,
+     "nearMiss": 0.6883333333333334
+    }
+   }
+  },
+  "Casual": {
+   "L1": {
+    "runs": 5000,
+    "scoreMed": 154,
+    "scoreP90": 242,
+    "scoreMean": 160.7,
+    "ringsMed": 22,
+    "ringsP90": 33,
+    "secsMed": 41.6,
+    "secsP90": 60.7,
+    "superPerRun": 1.141,
+    "runsWithSuper": 0.962,
+    "legendaryPerRun": 2.057,
+    "runsWithLegendary": 0.965,
+    "perfectRate": 0.76,
+    "coinsPerMin": 253.5,
+    "xpPerMin": 2058,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "40-59": 91,
+      "15-24": 2522,
+      "25-39": 1730,
+      "8-14": 604,
+      "0-4 easy": 32,
+      "5-7": 21
+     },
+     "afterFlip": 0.1848,
+     "moving": 0.9866,
+     "ringR": 44.27992537339408,
+     "nearMiss": 0.7752
+    }
+   },
+   "L10": {
+    "runs": 2500,
+    "scoreMed": 147,
+    "scoreP90": 232,
+    "scoreMean": 153.5,
+    "ringsMed": 21,
+    "ringsP90": 33,
+    "secsMed": 40.6,
+    "secsP90": 58.9,
+    "superPerRun": 1.112,
+    "runsWithSuper": 0.96,
+    "legendaryPerRun": 1.939,
+    "runsWithLegendary": 0.957,
+    "perfectRate": 0.754,
+    "coinsPerMin": 249,
+    "xpPerMin": 2020,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "25-39": 780,
+      "15-24": 1288,
+      "8-14": 368,
+      "0-4 easy": 19,
+      "5-7": 17,
+      "40-59": 28
+     },
+     "afterFlip": 0.1864,
+     "moving": 0.9812,
+     "ringR": 44.01886116991581,
+     "nearMiss": 0.7676
+    }
+   },
+   "L25": {
+    "runs": 2500,
+    "scoreMed": 144,
+    "scoreP90": 223,
+    "scoreMean": 149.3,
+    "ringsMed": 20,
+    "ringsP90": 31,
+    "secsMed": 38.8,
+    "secsP90": 56.9,
+    "superPerRun": 1.088,
+    "runsWithSuper": 0.954,
+    "legendaryPerRun": 1.893,
+    "runsWithLegendary": 0.96,
+    "perfectRate": 0.754,
+    "coinsPerMin": 250.3,
+    "xpPerMin": 2030,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "15-24": 1361,
+      "8-14": 406,
+      "25-39": 670,
+      "0-4 easy": 19,
+      "40-59": 33,
+      "5-7": 11
+     },
+     "afterFlip": 0.1912,
+     "moving": 0.984,
+     "ringR": 43.43024329986071,
+     "nearMiss": 0.7812
+    }
+   },
+   "L50": {
+    "runs": 2500,
+    "scoreMed": 137,
+    "scoreP90": 207,
+    "scoreMean": 141.8,
+    "ringsMed": 19,
+    "ringsP90": 30,
+    "secsMed": 37.1,
+    "secsP90": 53.9,
+    "superPerRun": 1.052,
+    "runsWithSuper": 0.951,
+    "legendaryPerRun": 1.768,
+    "runsWithLegendary": 0.947,
+    "perfectRate": 0.749,
+    "coinsPerMin": 249.2,
+    "xpPerMin": 2021,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "25-39": 574,
+      "8-14": 480,
+      "5-7": 30,
+      "15-24": 1385,
+      "40-59": 17,
+      "0-4 easy": 14
+     },
+     "afterFlip": 0.2176,
+     "moving": 0.9752,
+     "ringR": 42.736156888455014,
+     "nearMiss": 0.7792
+    }
+   }
+  },
+  "Good": {
+   "L1": {
+    "runs": 2500,
+    "scoreMed": 273,
+    "scoreP90": 371,
+    "scoreMean": 274,
+    "ringsMed": 37,
+    "ringsP90": 49,
+    "secsMed": 59.1,
+    "secsP90": 76.6,
+    "superPerRun": 1.423,
+    "runsWithSuper": 0.964,
+    "legendaryPerRun": 3.639,
+    "runsWithLegendary": 1,
+    "perfectRate": 0.806,
+    "coinsPerMin": 321.5,
+    "xpPerMin": 2614,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "25-39": 1260,
+      "40-59": 980,
+      "15-24": 228,
+      "8-14": 14,
+      "60+": 18
+     },
+     "afterFlip": 0.2952,
+     "moving": 1,
+     "ringR": 40.067434079928226,
+     "nearMiss": 0.8356
+    }
+   },
+   "L10": {
+    "runs": 1250,
+    "scoreMed": 264,
+    "scoreP90": 361,
+    "scoreMean": 265.9,
+    "ringsMed": 36,
+    "ringsP90": 48,
+    "secsMed": 58,
+    "secsP90": 74.5,
+    "superPerRun": 1.438,
+    "runsWithSuper": 0.974,
+    "legendaryPerRun": 3.538,
+    "runsWithLegendary": 0.998,
+    "perfectRate": 0.803,
+    "coinsPerMin": 318.7,
+    "xpPerMin": 2591,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "25-39": 651,
+      "40-59": 452,
+      "15-24": 125,
+      "8-14": 12,
+      "60+": 9,
+      "0-4 easy": 1
+     },
+     "afterFlip": 0.2896,
+     "moving": 0.9976,
+     "ringR": 39.94267382655775,
+     "nearMiss": 0.8304
+    }
+   },
+   "L25": {
+    "runs": 1250,
+    "scoreMed": 251,
+    "scoreP90": 351,
+    "scoreMean": 255.2,
+    "ringsMed": 35,
+    "ringsP90": 47,
+    "secsMed": 54.6,
+    "secsP90": 72,
+    "superPerRun": 1.394,
+    "runsWithSuper": 0.964,
+    "legendaryPerRun": 3.455,
+    "runsWithLegendary": 0.998,
+    "perfectRate": 0.801,
+    "coinsPerMin": 319.5,
+    "xpPerMin": 2599,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "25-39": 693,
+      "40-59": 376,
+      "15-24": 166,
+      "8-14": 8,
+      "60+": 6,
+      "0-4 easy": 1
+     },
+     "afterFlip": 0.2816,
+     "moving": 0.9992,
+     "ringR": 39.259213504865684,
+     "nearMiss": 0.8576
+    }
+   },
+   "L50": {
+    "runs": 1250,
+    "scoreMed": 241,
+    "scoreP90": 340,
+    "scoreMean": 244.6,
+    "ringsMed": 33,
+    "ringsP90": 45,
+    "secsMed": 53.5,
+    "secsP90": 69,
+    "superPerRun": 1.365,
+    "runsWithSuper": 0.967,
+    "legendaryPerRun": 3.279,
+    "runsWithLegendary": 1,
+    "perfectRate": 0.795,
+    "coinsPerMin": 317.1,
+    "xpPerMin": 2577,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "40-59": 330,
+      "25-39": 715,
+      "15-24": 191,
+      "8-14": 13,
+      "5-7": 1
+     },
+     "afterFlip": 0.2928,
+     "moving": 0.9992,
+     "ringR": 38.706559276531394,
+     "nearMiss": 0.836
+    }
+   }
+  },
+  "Expert": {
+   "L1": {
+    "runs": 1200,
+    "scoreMed": 442,
+    "scoreP90": 554,
+    "scoreMean": 445,
+    "ringsMed": 59,
+    "ringsP90": 74,
+    "secsMed": 79.5,
+    "secsP90": 97.9,
+    "superPerRun": 1.645,
+    "runsWithSuper": 0.975,
+    "legendaryPerRun": 4.961,
+    "runsWithLegendary": 1,
+    "perfectRate": 0.853,
+    "coinsPerMin": 393.5,
+    "xpPerMin": 3192,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "60+": 564,
+      "40-59": 580,
+      "25-39": 55,
+      "15-24": 1
+     },
+     "afterFlip": 0.32416666666666666,
+     "moving": 1,
+     "ringR": 35.571104350758915,
+     "nearMiss": 0.9183333333333333
+    }
+   },
+   "L10": {
+    "runs": 600,
+    "scoreMed": 437,
+    "scoreP90": 551,
+    "scoreMean": 437.2,
+    "ringsMed": 58,
+    "ringsP90": 73,
+    "secsMed": 78.6,
+    "secsP90": 97,
+    "superPerRun": 1.627,
+    "runsWithSuper": 0.972,
+    "legendaryPerRun": 4.977,
+    "runsWithLegendary": 1,
+    "perfectRate": 0.852,
+    "coinsPerMin": 392.3,
+    "xpPerMin": 3183,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "40-59": 296,
+      "60+": 265,
+      "25-39": 39
+     },
+     "afterFlip": 0.35,
+     "moving": 1,
+     "ringR": 35.413401892692946,
+     "nearMiss": 0.9216666666666666
+    }
+   },
+   "L25": {
+    "runs": 600,
+    "scoreMed": 421,
+    "scoreP90": 533,
+    "scoreMean": 424.6,
+    "ringsMed": 56,
+    "ringsP90": 70,
+    "secsMed": 76.3,
+    "secsP90": 94.3,
+    "superPerRun": 1.633,
+    "runsWithSuper": 0.985,
+    "legendaryPerRun": 4.823,
+    "runsWithLegendary": 1,
+    "perfectRate": 0.846,
+    "coinsPerMin": 389.4,
+    "xpPerMin": 3160,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "40-59": 328,
+      "60+": 234,
+      "25-39": 37,
+      "15-24": 1
+     },
+     "afterFlip": 0.35,
+     "moving": 1,
+     "ringR": 34.93228608578859,
+     "nearMiss": 0.9383333333333334
+    }
+   },
+   "L50": {
+    "runs": 600,
+    "scoreMed": 413,
+    "scoreP90": 517,
+    "scoreMean": 412.5,
+    "ringsMed": 54,
+    "ringsP90": 69,
+    "secsMed": 74.2,
+    "secsP90": 91.4,
+    "superPerRun": 1.605,
+    "runsWithSuper": 0.963,
+    "legendaryPerRun": 4.727,
+    "runsWithLegendary": 1,
+    "perfectRate": 0.846,
+    "coinsPerMin": 389.9,
+    "xpPerMin": 3167,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "40-59": 346,
+      "25-39": 58,
+      "60+": 194,
+      "15-24": 2
+     },
+     "afterFlip": 0.36333333333333334,
+     "moving": 1,
+     "ringR": 34.26446609406726,
+     "nearMiss": 0.9283333333333333
+    }
+   }
+  },
+  "Bot": {
+   "L1": {
+    "runs": 30,
+    "scoreMed": 4817,
+    "scoreP90": 4833,
+    "scoreMean": 4812.2,
+    "ringsMed": 600,
+    "ringsP90": 600,
+    "secsMed": 647.3,
+    "secsP90": 667.1,
+    "superPerRun": 0.867,
+    "runsWithSuper": 0.867,
+    "legendaryPerRun": 1.033,
+    "runsWithLegendary": 1,
+    "perfectRate": 1,
+    "coinsPerMin": 552.4,
+    "xpPerMin": 4434,
+    "endless": 1,
+    "death": {
+     "byRing": {},
+     "afterFlip": 0,
+     "moving": 0,
+     "ringR": null,
+     "nearMiss": 0
+    }
+   },
+   "L50": {
+    "runs": 15,
+    "scoreMed": 4817,
+    "scoreP90": 4832,
+    "scoreMean": 4812.6,
+    "ringsMed": 600,
+    "ringsP90": 600,
+    "secsMed": 660,
+    "secsP90": 671.3,
+    "superPerRun": 0.867,
+    "runsWithSuper": 0.867,
+    "legendaryPerRun": 1.2,
+    "runsWithLegendary": 1,
+    "perfectRate": 1,
+    "coinsPerMin": 546.5,
+    "xpPerMin": 4381,
+    "endless": 1,
+    "death": {
+     "byRing": {},
+     "afterFlip": 0,
+     "moving": 0,
+     "ringR": null,
+     "nearMiss": 0
+    }
+   }
+  }
+ },
+ "hazard": {
+  "Beginner": {
+   "ring a 0-4 (warm-up)": {
+    "shots": 30904,
+    "missPct": 7.28
+   },
+   "ring b 5-7": {
+    "shots": 16853,
+    "missPct": 4.56
+   },
+   "ring c 8-10 (moving starts)": {
+    "shots": 16202,
+    "missPct": 10.44
+   },
+   "ring d 11-14": {
+    "shots": 17403,
+    "missPct": 18.89
+   },
+   "ring e 15-24": {
+    "shots": 14373,
+    "missPct": 25.46
+   },
+   "ring f 25-39": {
+    "shots": 1290,
+    "missPct": 26.36
+   },
+   "ring g 40-59": {
+    "shots": 1,
+    "missPct": 100
+   },
+   "x rings 15-39, after a flip": {
+    "shots": 2356,
+    "missPct": 26.4
+   },
+   "x rings 15-39, no flip": {
+    "shots": 13307,
+    "missPct": 25.39
+   },
+   "y r 34-40": {
+    "shots": 9,
+    "missPct": 55.56
+   },
+   "y r 40-46": {
+    "shots": 9731,
+    "missPct": 26.36
+   },
+   "y r 46+": {
+    "shots": 39529,
+    "missPct": 16.22
+   },
+   "z after a flip": {
+    "shots": 4385,
+    "missPct": 21.55
+   },
+   "z no flip": {
+    "shots": 56067,
+    "missPct": 15.33
+   }
+  },
+  "Casual": {
+   "ring a 0-4 (warm-up)": {
+    "shots": 25343,
+    "missPct": 1.71
+   },
+   "ring b 5-7": {
+    "shots": 15052,
+    "missPct": 1.22
+   },
+   "ring c 8-10 (moving starts)": {
+    "shots": 15289,
+    "missPct": 4.15
+   },
+   "ring d 11-14": {
+    "shots": 19837,
+    "missPct": 8.07
+   },
+   "ring e 15-24": {
+    "shots": 34506,
+    "missPct": 13.66
+   },
+   "ring f 25-39": {
+    "shots": 12543,
+    "missPct": 18.49
+   },
+   "ring g 40-59": {
+    "shots": 311,
+    "missPct": 36.01
+   },
+   "x rings 15-39, after a flip": {
+    "shots": 8765,
+    "missPct": 15.79
+   },
+   "x rings 15-39, no flip": {
+    "shots": 38284,
+    "missPct": 14.76
+   },
+   "y r 34-40": {
+    "shots": 627,
+    "missPct": 33.33
+   },
+   "y r 40-46": {
+    "shots": 37523,
+    "missPct": 15.78
+   },
+   "y r 46+": {
+    "shots": 44336,
+    "missPct": 7.33
+   },
+   "z after a flip": {
+    "shots": 11188,
+    "missPct": 14.22
+   },
+   "z no flip": {
+    "shots": 81329,
+    "missPct": 9.73
+   }
+  },
+  "Good": {
+   "ring a 0-4 (warm-up)": {
+    "shots": 12546,
+    "missPct": 0.37
+   },
+   "ring b 5-7": {
+    "shots": 7513,
+    "missPct": 0.17
+   },
+   "ring c 8-10 (moving starts)": {
+    "shots": 7543,
+    "missPct": 0.6
+   },
+   "ring d 11-14": {
+    "shots": 10122,
+    "missPct": 1.54
+   },
+   "ring e 15-24": {
+    "shots": 25037,
+    "missPct": 3.99
+   },
+   "ring f 25-39": {
+    "shots": 27287,
+    "missPct": 8.8
+   },
+   "ring g 40-59": {
+    "shots": 7628,
+    "missPct": 17.3
+   },
+   "ring h 60+": {
+    "shots": 73,
+    "missPct": 27.4
+   },
+   "x rings 15-39, after a flip": {
+    "shots": 12149,
+    "missPct": 7.61
+   },
+   "x rings 15-39, no flip": {
+    "shots": 40175,
+    "missPct": 6.16
+   },
+   "y r 34-40": {
+    "shots": 10131,
+    "missPct": 16.29
+   },
+   "y r 40-46": {
+    "shots": 44811,
+    "missPct": 6.63
+   },
+   "y r 46+": {
+    "shots": 22745,
+    "missPct": 1.39
+   },
+   "y r <34": {
+    "shots": 3,
+    "missPct": 66.67
+   },
+   "z after a flip": {
+    "shots": 16077,
+    "missPct": 8.54
+   },
+   "z no flip": {
+    "shots": 66625,
+    "missPct": 5.37
+   }
+  },
+  "Expert": {
+   "ring a 0-4 (warm-up)": {
+    "shots": 6002,
+    "missPct": 0.03
+   },
+   "ring b 5-7": {
+    "shots": 3601,
+    "missPct": 0.03
+   },
+   "ring c 8-10 (moving starts)": {
+    "shots": 3603,
+    "missPct": 0.08
+   },
+   "ring d 11-14": {
+    "shots": 4804,
+    "missPct": 0.08
+   },
+   "ring e 15-24": {
+    "shots": 12036,
+    "missPct": 0.33
+   },
+   "ring f 25-39": {
+    "shots": 18053,
+    "missPct": 1.89
+   },
+   "ring g 40-59": {
+    "shots": 19341,
+    "missPct": 6.35
+   },
+   "ring h 60+": {
+    "shots": 5761,
+    "missPct": 13.54
+   },
+   "x rings 15-39, after a flip": {
+    "shots": 7624,
+    "missPct": 1.53
+   },
+   "x rings 15-39, no flip": {
+    "shots": 22465,
+    "missPct": 1.18
+   },
+   "y r 34-40": {
+    "shots": 25542,
+    "missPct": 7.04
+   },
+   "y r 40-46": {
+    "shots": 25304,
+    "missPct": 1.15
+   },
+   "y r 46+": {
+    "shots": 10810,
+    "missPct": 0.09
+   },
+   "y r <34": {
+    "shots": 1942,
+    "missPct": 15.35
+   },
+   "z after a flip": {
+    "shots": 16599,
+    "missPct": 4.7
+   },
+   "z no flip": {
+    "shots": 49400,
+    "missPct": 3.28
+   }
+  },
+  "Bot": {
+   "ring a 0-4 (warm-up)": {
+    "shots": 150,
+    "missPct": 0
+   },
+   "ring b 5-7": {
+    "shots": 90,
+    "missPct": 0
+   },
+   "ring c 8-10 (moving starts)": {
+    "shots": 90,
+    "missPct": 0
+   },
+   "ring d 11-14": {
+    "shots": 120,
+    "missPct": 0
+   },
+   "ring e 15-24": {
+    "shots": 300,
+    "missPct": 0
+   },
+   "ring f 25-39": {
+    "shots": 450,
+    "missPct": 0
+   },
+   "ring g 40-59": {
+    "shots": 600,
+    "missPct": 0
+   },
+   "ring h 60+": {
+    "shots": 16200,
+    "missPct": 0
+   },
+   "x rings 15-39, after a flip": {
+    "shots": 208,
+    "missPct": 0
+   },
+   "x rings 15-39, no flip": {
+    "shots": 542,
+    "missPct": 0
+   },
+   "y r 34-40": {
+    "shots": 908,
+    "missPct": 0
+   },
+   "y r 40-46": {
+    "shots": 630,
+    "missPct": 0
+   },
+   "y r 46+": {
+    "shots": 270,
+    "missPct": 0
+   },
+   "y r <34": {
+    "shots": 15952,
+    "missPct": 0
+   },
+   "z after a flip": {
+    "shots": 6137,
+    "missPct": 0
+   },
+   "z no flip": {
+    "shots": 11683,
+    "missPct": 0
+   }
+  }
+ },
+ "spacing": {
+  "Beginner": {
+   "170": {
+    "runs": 3600,
+    "scoreMed": 104,
+    "scoreP90": 155,
+    "scoreMean": 98.7,
+    "ringsMed": 14,
+    "ringsP90": 21,
+    "secsMed": 33.3,
+    "secsP90": 48.7,
+    "superPerRun": 0.877,
+    "runsWithSuper": 0.847,
+    "legendaryPerRun": 1.107,
+    "runsWithLegendary": 0.781,
+    "perfectRate": 0.719,
+    "coinsPerMin": 195.4,
+    "xpPerMin": 1583,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "8-14": 1457,
+      "15-24": 1547,
+      "25-39": 165,
+      "5-7": 163,
+      "0-4 easy": 268
+     },
+     "afterFlip": 0.09277777777777778,
+     "moving": 0.8516666666666667,
+     "ringR": 47.2,
+     "nearMiss": 0.6786111111111112
+    },
+    "hazard": {
+     "ring a 0-4 (warm-up)": {
+      "shots": 18525,
+      "missPct": 7.16
+     },
+     "ring b 5-7": {
+      "shots": 10160,
+      "missPct": 4.49
+     },
+     "ring c 8-10 (moving starts)": {
+      "shots": 9732,
+      "missPct": 10.22
+     },
+     "ring d 11-14": {
+      "shots": 10449,
+      "missPct": 18.76
+     },
+     "ring e 15-24": {
+      "shots": 8506,
+      "missPct": 26.69
+     },
+     "ring f 25-39": {
+      "shots": 723,
+      "missPct": 26.56
+     },
+     "x rings 15-39, after a flip": {
+      "shots": 1314,
+      "missPct": 26.94
+     },
+     "x rings 15-39, no flip": {
+      "shots": 7915,
+      "missPct": 26.63
+     },
+     "y r 34-40": {
+      "shots": 1,
+      "missPct": 100
+     },
+     "y r 40-46": {
+      "shots": 5663,
+      "missPct": 27.53
+     },
+     "y r 46+": {
+      "shots": 23746,
+      "missPct": 16.24
+     },
+     "z after a flip": {
+      "shots": 2565,
+      "missPct": 20.82
+     },
+     "z no flip": {
+      "shots": 33619,
+      "missPct": 15.61
+     }
+    }
+   },
+   "195": {
+    "runs": 3600,
+    "scoreMed": 96,
+    "scoreP90": 146,
+    "scoreMean": 88.7,
+    "ringsMed": 13,
+    "ringsP90": 20,
+    "secsMed": 32.1,
+    "secsP90": 46.3,
+    "superPerRun": 0.817,
+    "runsWithSuper": 0.794,
+    "legendaryPerRun": 0.953,
+    "runsWithLegendary": 0.717,
+    "perfectRate": 0.708,
+    "coinsPerMin": 185.6,
+    "xpPerMin": 1501,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "15-24": 1283,
+      "8-14": 1623,
+      "5-7": 215,
+      "0-4 easy": 373,
+      "25-39": 106
+     },
+     "afterFlip": 0.07694444444444444,
+     "moving": 0.8022222222222222,
+     "ringR": 47.646089475659906,
+     "nearMiss": 0.6891666666666667
+    },
+    "hazard": {
+     "ring a 0-4 (warm-up)": {
+      "shots": 18509,
+      "missPct": 8.83
+     },
+     "ring b 5-7": {
+      "shots": 9854,
+      "missPct": 5.58
+     },
+     "ring c 8-10 (moving starts)": {
+      "shots": 9238,
+      "missPct": 12.47
+     },
+     "ring d 11-14": {
+      "shots": 9206,
+      "missPct": 21.14
+     },
+     "ring e 15-24": {
+      "shots": 6369,
+      "missPct": 28.17
+     },
+     "ring f 25-39": {
+      "shots": 413,
+      "missPct": 29.78
+     },
+     "x rings 15-39, after a flip": {
+      "shots": 958,
+      "missPct": 25.99
+     },
+     "x rings 15-39, no flip": {
+      "shots": 5824,
+      "missPct": 28.64
+     },
+     "y r 40-46": {
+      "shots": 3872,
+      "missPct": 29.75
+     },
+     "y r 46+": {
+      "shots": 21354,
+      "missPct": 18.09
+     },
+     "z after a flip": {
+      "shots": 2019,
+      "missPct": 22.14
+     },
+     "z no flip": {
+      "shots": 29757,
+      "missPct": 16.78
+     }
+    }
+   }
+  },
+  "Casual": {
+   "170": {
+    "runs": 3000,
+    "scoreMed": 155,
+    "scoreP90": 243,
+    "scoreMean": 161.2,
+    "ringsMed": 22,
+    "ringsP90": 33,
+    "secsMed": 41.8,
+    "secsP90": 60.9,
+    "superPerRun": 1.137,
+    "runsWithSuper": 0.954,
+    "legendaryPerRun": 2.063,
+    "runsWithLegendary": 0.968,
+    "perfectRate": 0.759,
+    "coinsPerMin": 253.9,
+    "xpPerMin": 2062,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "15-24": 1476,
+      "25-39": 1053,
+      "8-14": 370,
+      "40-59": 58,
+      "0-4 easy": 23,
+      "5-7": 20
+     },
+     "afterFlip": 0.18333333333333332,
+     "moving": 0.981,
+     "ringR": 44.27992537339408,
+     "nearMiss": 0.7646666666666667
+    },
+    "hazard": {
+     "ring a 0-4 (warm-up)": {
+      "shots": 15221,
+      "missPct": 1.83
+     },
+     "ring b 5-7": {
+      "shots": 9026,
+      "missPct": 1.37
+     },
+     "ring c 8-10 (moving starts)": {
+      "shots": 9111,
+      "missPct": 3.84
+     },
+     "ring d 11-14": {
+      "shots": 11861,
+      "missPct": 8.28
+     },
+     "ring e 15-24": {
+      "shots": 20796,
+      "missPct": 13.44
+     },
+     "ring f 25-39": {
+      "shots": 7586,
+      "missPct": 18.52
+     },
+     "ring g 40-59": {
+      "shots": 225,
+      "missPct": 29.78
+     },
+     "x rings 15-39, after a flip": {
+      "shots": 5197,
+      "missPct": 15.91
+     },
+     "x rings 15-39, no flip": {
+      "shots": 23185,
+      "missPct": 14.54
+     },
+     "y r 34-40": {
+      "shots": 420,
+      "missPct": 29.76
+     },
+     "y r 40-46": {
+      "shots": 22686,
+      "missPct": 15.75
+     },
+     "y r 46+": {
+      "shots": 26473,
+      "missPct": 7.18
+     },
+     "z after a flip": {
+      "shots": 6644,
+      "missPct": 14.3
+     },
+     "z no flip": {
+      "shots": 48961,
+      "missPct": 9.7
+     }
+    }
+   },
+   "195": {
+    "runs": 3000,
+    "scoreMed": 143,
+    "scoreP90": 225,
+    "scoreMean": 148.7,
+    "ringsMed": 20,
+    "ringsP90": 31,
+    "secsMed": 39.8,
+    "secsP90": 58.3,
+    "superPerRun": 1.091,
+    "runsWithSuper": 0.955,
+    "legendaryPerRun": 1.874,
+    "runsWithLegendary": 0.951,
+    "perfectRate": 0.75,
+    "coinsPerMin": 243.2,
+    "xpPerMin": 1972,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "15-24": 1643,
+      "25-39": 809,
+      "40-59": 46,
+      "8-14": 457,
+      "0-4 easy": 25,
+      "5-7": 20
+     },
+     "afterFlip": 0.166,
+     "moving": 0.9806666666666667,
+     "ringR": 44.81220931111082,
+     "nearMiss": 0.778
+    },
+    "hazard": {
+     "ring a 0-4 (warm-up)": {
+      "shots": 15224,
+      "missPct": 1.98
+     },
+     "ring b 5-7": {
+      "shots": 9022,
+      "missPct": 1.42
+     },
+     "ring c 8-10 (moving starts)": {
+      "shots": 9146,
+      "missPct": 4.54
+     },
+     "ring d 11-14": {
+      "shots": 11822,
+      "missPct": 9.53
+     },
+     "ring e 15-24": {
+      "shots": 18600,
+      "missPct": 15.72
+     },
+     "ring f 25-39": {
+      "shots": 5443,
+      "missPct": 19.36
+     },
+     "ring g 40-59": {
+      "shots": 175,
+      "missPct": 29.71
+     },
+     "x rings 15-39, after a flip": {
+      "shots": 4231,
+      "missPct": 16.95
+     },
+     "x rings 15-39, no flip": {
+      "shots": 19812,
+      "missPct": 16.45
+     },
+     "y r 34-40": {
+      "shots": 309,
+      "missPct": 27.51
+     },
+     "y r 40-46": {
+      "shots": 18549,
+      "missPct": 17.46
+     },
+     "y r 46+": {
+      "shots": 26328,
+      "missPct": 8.54
+     },
+     "z after a flip": {
+      "shots": 5691,
+      "missPct": 15.02
+     },
+     "z no flip": {
+      "shots": 45519,
+      "missPct": 10.58
+     }
+    }
+   }
+  },
+  "Good": {
+   "170": {
+    "runs": 1500,
+    "scoreMed": 271,
+    "scoreP90": 372,
+    "scoreMean": 274.9,
+    "ringsMed": 37,
+    "ringsP90": 49,
+    "secsMed": 58.9,
+    "secsP90": 76.4,
+    "superPerRun": 1.421,
+    "runsWithSuper": 0.963,
+    "legendaryPerRun": 3.657,
+    "runsWithLegendary": 0.998,
+    "perfectRate": 0.808,
+    "coinsPerMin": 323.4,
+    "xpPerMin": 2631,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "25-39": 735,
+      "40-59": 609,
+      "15-24": 135,
+      "8-14": 9,
+      "60+": 11,
+      "0-4 easy": 1
+     },
+     "afterFlip": 0.30133333333333334,
+     "moving": 0.9993333333333333,
+     "ringR": 40.067434079928226,
+     "nearMiss": 0.8453333333333334
+    },
+    "hazard": {
+     "ring a 0-4 (warm-up)": {
+      "shots": 7517,
+      "missPct": 0.28
+     },
+     "ring b 5-7": {
+      "shots": 4509,
+      "missPct": 0.27
+     },
+     "ring c 8-10 (moving starts)": {
+      "shots": 4546,
+      "missPct": 1.12
+     },
+     "ring d 11-14": {
+      "shots": 6060,
+      "missPct": 1.47
+     },
+     "ring e 15-24": {
+      "shots": 14887,
+      "missPct": 3.71
+     },
+     "ring f 25-39": {
+      "shots": 16462,
+      "missPct": 8.81
+     },
+     "ring g 40-59": {
+      "shots": 4499,
+      "missPct": 17.98
+     },
+     "ring h 60+": {
+      "shots": 59,
+      "missPct": 23.73
+     },
+     "x rings 15-39, after a flip": {
+      "shots": 7282,
+      "missPct": 7.5
+     },
+     "x rings 15-39, no flip": {
+      "shots": 24067,
+      "missPct": 6.06
+     },
+     "y r 34-40": {
+      "shots": 6056,
+      "missPct": 16.89
+     },
+     "y r 40-46": {
+      "shots": 26806,
+      "missPct": 6.44
+     },
+     "y r 46+": {
+      "shots": 13646,
+      "missPct": 1.58
+     },
+     "y r <34": {
+      "shots": 5,
+      "missPct": 20
+     },
+     "z after a flip": {
+      "shots": 9511,
+      "missPct": 8.73
+     },
+     "z no flip": {
+      "shots": 40010,
+      "missPct": 5.37
+     }
+    }
+   },
+   "195": {
+    "runs": 1500,
+    "scoreMed": 255,
+    "scoreP90": 354,
+    "scoreMean": 256.6,
+    "ringsMed": 35,
+    "ringsP90": 47,
+    "secsMed": 57.2,
+    "secsP90": 74.5,
+    "superPerRun": 1.411,
+    "runsWithSuper": 0.963,
+    "legendaryPerRun": 3.433,
+    "runsWithLegendary": 0.999,
+    "perfectRate": 0.798,
+    "coinsPerMin": 311.2,
+    "xpPerMin": 2533,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "25-39": 799,
+      "40-59": 493,
+      "15-24": 187,
+      "60+": 2,
+      "0-4 easy": 1,
+      "8-14": 18
+     },
+     "afterFlip": 0.27066666666666667,
+     "moving": 0.9993333333333333,
+     "ringR": 40.5344686334741,
+     "nearMiss": 0.8373333333333334
+    },
+    "hazard": {
+     "ring a 0-4 (warm-up)": {
+      "shots": 7530,
+      "missPct": 0.45
+     },
+     "ring b 5-7": {
+      "shots": 4500,
+      "missPct": 0.07
+     },
+     "ring c 8-10 (moving starts)": {
+      "shots": 4544,
+      "missPct": 1.1
+     },
+     "ring d 11-14": {
+      "shots": 6077,
+      "missPct": 1.91
+     },
+     "ring e 15-24": {
+      "shots": 14743,
+      "missPct": 4.89
+     },
+     "ring f 25-39": {
+      "shots": 14814,
+      "missPct": 9.71
+     },
+     "ring g 40-59": {
+      "shots": 3262,
+      "missPct": 19.47
+     },
+     "ring h 60+": {
+      "shots": 3,
+      "missPct": 66.67
+     },
+     "x rings 15-39, after a flip": {
+      "shots": 6691,
+      "missPct": 7.98
+     },
+     "x rings 15-39, no flip": {
+      "shots": 22866,
+      "missPct": 7.11
+     },
+     "y r 34-40": {
+      "shots": 4499,
+      "missPct": 18.12
+     },
+     "y r 40-46": {
+      "shots": 25276,
+      "missPct": 7.45
+     },
+     "y r 46+": {
+      "shots": 13668,
+      "missPct": 1.94
+     },
+     "z after a flip": {
+      "shots": 8522,
+      "missPct": 8.85
+     },
+     "z no flip": {
+      "shots": 37921,
+      "missPct": 5.83
+     }
+    }
+   }
+  },
+  "Expert": {
+   "170": {
+    "runs": 720,
+    "scoreMed": 442,
+    "scoreP90": 557,
+    "scoreMean": 444.8,
+    "ringsMed": 59,
+    "ringsP90": 74,
+    "secsMed": 79.5,
+    "secsP90": 99.1,
+    "superPerRun": 1.624,
+    "runsWithSuper": 0.972,
+    "legendaryPerRun": 4.997,
+    "runsWithLegendary": 1,
+    "perfectRate": 0.853,
+    "coinsPerMin": 394.2,
+    "xpPerMin": 3201,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "60+": 339,
+      "40-59": 347,
+      "15-24": 2,
+      "25-39": 32
+     },
+     "afterFlip": 0.31527777777777777,
+     "moving": 1,
+     "ringR": 35.571104350758915,
+     "nearMiss": 0.9347222222222222
+    },
+    "hazard": {
+     "ring a 0-4 (warm-up)": {
+      "shots": 3600,
+      "missPct": 0
+     },
+     "ring b 5-7": {
+      "shots": 2160,
+      "missPct": 0
+     },
+     "ring c 8-10 (moving starts)": {
+      "shots": 2164,
+      "missPct": 0.18
+     },
+     "ring d 11-14": {
+      "shots": 2882,
+      "missPct": 0.07
+     },
+     "ring e 15-24": {
+      "shots": 7211,
+      "missPct": 0.29
+     },
+     "ring f 25-39": {
+      "shots": 10862,
+      "missPct": 1.99
+     },
+     "ring g 40-59": {
+      "shots": 11417,
+      "missPct": 6.32
+     },
+     "ring h 60+": {
+      "shots": 3397,
+      "missPct": 13.98
+     },
+     "x rings 15-39, after a flip": {
+      "shots": 4618,
+      "missPct": 1.88
+     },
+     "x rings 15-39, no flip": {
+      "shots": 13455,
+      "missPct": 1.11
+     },
+     "y r 34-40": {
+      "shots": 15124,
+      "missPct": 7.06
+     },
+     "y r 40-46": {
+      "shots": 15202,
+      "missPct": 1.2
+     },
+     "y r 46+": {
+      "shots": 6487,
+      "missPct": 0.11
+     },
+     "y r <34": {
+      "shots": 1120,
+      "missPct": 16.34
+     },
+     "z after a flip": {
+      "shots": 10004,
+      "missPct": 5.12
+     },
+     "z no flip": {
+      "shots": 29369,
+      "missPct": 3.16
+     }
+    }
+   },
+   "195": {
+    "runs": 720,
+    "scoreMed": 422,
+    "scoreP90": 532,
+    "scoreMean": 418.8,
+    "ringsMed": 56,
+    "ringsP90": 71,
+    "secsMed": 77.7,
+    "secsP90": 96.9,
+    "superPerRun": 1.561,
+    "runsWithSuper": 0.963,
+    "legendaryPerRun": 4.732,
+    "runsWithLegendary": 1,
+    "perfectRate": 0.846,
+    "coinsPerMin": 380.3,
+    "xpPerMin": 3085,
+    "endless": 0,
+    "death": {
+     "byRing": {
+      "40-59": 372,
+      "25-39": 56,
+      "60+": 288,
+      "15-24": 4
+     },
+     "afterFlip": 0.3625,
+     "moving": 1,
+     "ringR": 36.1094104302563,
+     "nearMiss": 0.9125
+    },
+    "hazard": {
+     "ring a 0-4 (warm-up)": {
+      "shots": 3601,
+      "missPct": 0.03
+     },
+     "ring b 5-7": {
+      "shots": 2160,
+      "missPct": 0
+     },
+     "ring c 8-10 (moving starts)": {
+      "shots": 2160,
+      "missPct": 0
+     },
+     "ring d 11-14": {
+      "shots": 2888,
+      "missPct": 0.28
+     },
+     "ring e 15-24": {
+      "shots": 7237,
+      "missPct": 0.61
+     },
+     "ring f 25-39": {
+      "shots": 10694,
+      "missPct": 2.41
+     },
+     "ring g 40-59": {
+      "shots": 10446,
+      "missPct": 7.12
+     },
+     "ring h 60+": {
+      "shots": 2590,
+      "missPct": 14.86
+     },
+     "x rings 15-39, after a flip": {
+      "shots": 4497,
+      "missPct": 2.25
+     },
+     "x rings 15-39, no flip": {
+      "shots": 13434,
+      "missPct": 1.5
+     },
+     "y r 34-40": {
+      "shots": 13650,
+      "missPct": 7.65
+     },
+     "y r 40-46": {
+      "shots": 15107,
+      "missPct": 1.62
+     },
+     "y r 46+": {
+      "shots": 6491,
+      "missPct": 0.17
+     },
+     "y r <34": {
+      "shots": 767,
+      "missPct": 18.12
+     },
+     "z after a flip": {
+      "shots": 9189,
+      "missPct": 5.63
+     },
+     "z no flip": {
+      "shots": 28266,
+      "missPct": 3.26
+     }
+    }
+   }
+  }
+ },
+ "careers": {
+  "Beginner": [
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 0.6457638888888831,
+     "3": 0.6457638888888831,
+     "4": 0.6457638888888831,
+     "5": 1.1235416666666567,
+     "6": 1.6353472222222076,
+     "7": 2.1837499999999777,
+     "8": 2.9028472222222073,
+     "9": 3.8139583333333134,
+     "10": 4.992708333333296,
+     "11": 6.887430555555502,
+     "12": 8.645486111111047,
+     "13": 11.152152777777696,
+     "14": 13.128611111111017,
+     "15": 15.28590277777768,
+     "16": 19.178194444444344,
+     "17": 22.491111111111003,
+     "18": 25.409930555555444,
+     "19": 29.280763888888757,
+     "20": 33.18569444444429,
+     "21": 37.44736111111092,
+     "22": 41.86444444444423,
+     "23": 47.59618055555531,
+     "24": 54.789166666666375,
+     "25": 60.72618055555517,
+     "26": 68.63388888888844,
+     "27": 76.85034722222173,
+     "28": 85.30486111111058,
+     "29": 93.42597222222166,
+     "30": 103.29791666666605,
+     "31": 111.97256944444379,
+     "32": 120.91201388888821,
+     "33": 131.6609722222215,
+     "34": 141.59347222222146,
+     "35": 153.5256249999992,
+     "36": 165.22562499999918,
+     "37": 177.36180555555472,
+     "38": 189.53104166666577,
+     "39": 205.35951388888796,
+     "40": 220.13520833333237,
+     "41": 233.24479166666555,
+     "42": 249.1711111111099,
+     "43": 265.1640277777766,
+     "44": 281.2772916666654,
+     "45": 299.3659722222208,
+     "46": 315.94951388888717,
+     "47": 334.6850694444424,
+     "48": 354.5930555555533
+    },
+    "runs": 625,
+    "minutes": 360.5773611111088,
+    "coins": 69588,
+    "level": 48,
+    "coinsAt": [
+     [
+      0.6457638888888831,
+      161
+     ],
+     [
+      15.660624999999904,
+      3377
+     ],
+     [
+      30.278888888888744,
+      6258
+     ],
+     [
+      46.31979166666643,
+      9697
+     ],
+     [
+      63.37368055555514,
+      12999
+     ],
+     [
+      76.85034722222173,
+      15341
+     ],
+     [
+      92.058055555555,
+      18311
+     ],
+     [
+      105.18680555555494,
+      20714
+     ],
+     [
+      120.52201388888821,
+      23941
+     ],
+     [
+      136.77361111111034,
+      27109
+     ],
+     [
+      152.2387499999992,
+      30200
+     ],
+     [
+      166.54430555555473,
+      32917
+     ],
+     [
+      180.28347222222135,
+      35702
+     ],
+     [
+      194.44277777777688,
+      38210
+     ],
+     [
+      209.71999999999903,
+      40975
+     ],
+     [
+      224.31270833333235,
+      43900
+     ],
+     [
+      237.6182638888877,
+      46537
+     ],
+     [
+      250.7118749999988,
+      48955
+     ],
+     [
+      263.9188888888877,
+      51456
+     ],
+     [
+      276.3234027777765,
+      53756
+     ],
+     [
+      290.0715277777765,
+      56415
+     ],
+     [
+      304.2519444444429,
+      58970
+     ],
+     [
+      318.94305555555377,
+      62029
+     ],
+     [
+      333.25208333333126,
+      64681
+     ],
+     [
+      347.4069444444423,
+      67103
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      133
+     ],
+     "4": [
+      1,
+      84
+     ],
+     "5": [
+      1,
+      89
+     ],
+     "6": [
+      1,
+      137
+     ],
+     "7": [
+      2,
+      37
+     ],
+     "8": [
+      2,
+      123
+     ],
+     "9": [
+      2,
+      137
+     ],
+     "10": [
+      3,
+      84
+     ],
+     "11": [
+      3,
+      89
+     ],
+     "12": [
+      4,
+      120
+     ],
+     "13": [
+      2,
+      323
+     ],
+     "14": [
+      3,
+      149
+     ],
+     "15": [
+      8,
+      72
+     ],
+     "16": [
+      5,
+      115
+     ],
+     "17": [
+      4,
+      124
+     ],
+     "18": [
+      7,
+      85
+     ],
+     "19": [
+      7,
+      80
+     ],
+     "20": [
+      8,
+      113
+     ],
+     "21": [
+      6,
+      154
+     ],
+     "22": [
+      8,
+      113
+     ],
+     "23": [
+      11,
+      121
+     ],
+     "24": [
+      8,
+      104
+     ],
+     "25": [
+      14,
+      95
+     ],
+     "26": [
+      15,
+      78
+     ],
+     "27": [
+      13,
+      109
+     ],
+     "28": [
+      14,
+      114
+     ],
+     "29": [
+      19,
+      78
+     ],
+     "30": [
+      14,
+      118
+     ],
+     "31": [
+      16,
+      110
+     ],
+     "32": [
+      16,
+      117
+     ],
+     "33": [
+      15,
+      97
+     ],
+     "34": [
+      20,
+      110
+     ],
+     "35": [
+      21,
+      84
+     ],
+     "36": [
+      22,
+      112
+     ],
+     "37": [
+      21,
+      96
+     ],
+     "38": [
+      26,
+      80
+     ],
+     "39": [
+      26,
+      91
+     ],
+     "40": [
+      23,
+      96
+     ],
+     "41": [
+      31,
+      91
+     ],
+     "42": [
+      30,
+      92
+     ],
+     "43": [
+      31,
+      76
+     ],
+     "44": [
+      33,
+      82
+     ],
+     "45": [
+      30,
+      89
+     ],
+     "46": [
+      32,
+      98
+     ],
+     "47": [
+      35,
+      78
+     ],
+     "48": [
+      11,
+      79
+     ]
+    }
+   },
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 1.2809722222221969,
+     "3": 1.2809722222221969,
+     "4": 1.2809722222221969,
+     "5": 1.2809722222221969,
+     "6": 2.0737499999999733,
+     "7": 2.913958333333303,
+     "8": 3.62354166666663,
+     "9": 4.414097222222184,
+     "10": 6.425208333333286,
+     "11": 7.72638888888883,
+     "12": 10.251805555555478,
+     "13": 12.6896527777777,
+     "14": 14.490972222222133,
+     "15": 17.170069444444326,
+     "16": 20.272847222222104,
+     "17": 24.004930555555422,
+     "18": 27.71041666666649,
+     "19": 32.00812499999979,
+     "20": 36.09208333333311,
+     "21": 41.1506944444442,
+     "22": 46.61097222222194,
+     "23": 52.253611111110764,
+     "24": 58.987291666666316,
+     "25": 65.37409722222182,
+     "26": 73.54374999999956,
+     "27": 81.13124999999951,
+     "28": 89.3645833333328,
+     "29": 97.35423611111052,
+     "30": 108.11465277777708,
+     "31": 117.09020833333255,
+     "32": 126.92229166666581,
+     "33": 136.73506944444355,
+     "34": 147.7582638888879,
+     "35": 157.41402777777677,
+     "36": 168.8209722222211,
+     "37": 180.5843055555544,
+     "38": 192.99291666666542,
+     "39": 206.13277777777648,
+     "40": 220.20715277777643,
+     "41": 234.52541666666514,
+     "42": 249.04631944444282,
+     "43": 266.87159722222043,
+     "44": 283.70881944444255,
+     "45": 301.37263888888697,
+     "46": 317.9166666666644,
+     "47": 337.56930555555317,
+     "48": 355.6399999999973
+    },
+    "runs": 620,
+    "minutes": 360.4661805555528,
+    "coins": 69467,
+    "level": 48,
+    "coinsAt": [
+     [
+      1.2809722222221969,
+      273
+     ],
+     [
+      18.52395833333321,
+      3543
+     ],
+     [
+      33.67138888888867,
+      6479
+     ],
+     [
+      48.71256944444415,
+      9331
+     ],
+     [
+      62.844513888888514,
+      11909
+     ],
+     [
+      77.37722222222177,
+      14631
+     ],
+     [
+      92.39069444444388,
+      17679
+     ],
+     [
+      106.08694444444376,
+      20094
+     ],
+     [
+      119.33423611111033,
+      22651
+     ],
+     [
+      133.46986111111025,
+      25471
+     ],
+     [
+      146.9846527777768,
+      28041
+     ],
+     [
+      162.66416666666558,
+      31518
+     ],
+     [
+      177.87562499999885,
+      34515
+     ],
+     [
+      194.05611111110986,
+      37800
+     ],
+     [
+      209.82430555555422,
+      40878
+     ],
+     [
+      224.65215277777637,
+      43573
+     ],
+     [
+      239.26131944444288,
+      46846
+     ],
+     [
+      254.13076388888717,
+      49595
+     ],
+     [
+      267.665902777776,
+      51857
+     ],
+     [
+      281.91722222222035,
+      54477
+     ],
+     [
+      294.9720833333314,
+      57037
+     ],
+     [
+      309.497986111109,
+      59862
+     ],
+     [
+      321.5314583333311,
+      62055
+     ],
+     [
+      335.0859722222198,
+      64585
+     ],
+     [
+      349.5539583333308,
+      67328
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      227
+     ],
+     "5": [
+      1,
+      139
+     ],
+     "6": [
+      1,
+      113
+     ],
+     "7": [
+      1,
+      88
+     ],
+     "8": [
+      1,
+      145
+     ],
+     "9": [
+      2,
+      261
+     ],
+     "10": [
+      2,
+      113
+     ],
+     "11": [
+      5,
+      73
+     ],
+     "12": [
+      3,
+      139
+     ],
+     "13": [
+      2,
+      202
+     ],
+     "14": [
+      5,
+      90
+     ],
+     "15": [
+      4,
+      153
+     ],
+     "16": [
+      7,
+      98
+     ],
+     "17": [
+      5,
+      123
+     ],
+     "18": [
+      8,
+      109
+     ],
+     "19": [
+      7,
+      110
+     ],
+     "20": [
+      8,
+      88
+     ],
+     "21": [
+      10,
+      87
+     ],
+     "22": [
+      10,
+      124
+     ],
+     "23": [
+      11,
+      95
+     ],
+     "24": [
+      12,
+      99
+     ],
+     "25": [
+      13,
+      94
+     ],
+     "26": [
+      13,
+      73
+     ],
+     "27": [
+      14,
+      106
+     ],
+     "28": [
+      14,
+      81
+     ],
+     "29": [
+      20,
+      81
+     ],
+     "30": [
+      17,
+      94
+     ],
+     "31": [
+      17,
+      90
+     ],
+     "32": [
+      19,
+      89
+     ],
+     "33": [
+      19,
+      95
+     ],
+     "34": [
+      14,
+      126
+     ],
+     "35": [
+      20,
+      103
+     ],
+     "36": [
+      19,
+      91
+     ],
+     "37": [
+      19,
+      92
+     ],
+     "38": [
+      21,
+      105
+     ],
+     "39": [
+      23,
+      82
+     ],
+     "40": [
+      26,
+      104
+     ],
+     "41": [
+      23,
+      102
+     ],
+     "42": [
+      32,
+      82
+     ],
+     "43": [
+      30,
+      104
+     ],
+     "44": [
+      32,
+      88
+     ],
+     "45": [
+      30,
+      106
+     ],
+     "46": [
+      40,
+      81
+     ],
+     "47": [
+      31,
+      98
+     ],
+     "48": [
+      8,
+      93
+     ]
+    }
+   },
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 0.4012500000000008,
+     "3": 0.4012500000000008,
+     "4": 0.4012500000000008,
+     "5": 1.378541666666661,
+     "6": 1.7795138888888842,
+     "7": 2.940277777777778,
+     "8": 3.4731944444444376,
+     "9": 5.175902777777776,
+     "10": 6.302708333333342,
+     "11": 8.423819444444444,
+     "12": 9.654722222222205,
+     "13": 11.827916666666628,
+     "14": 14.56347222222217,
+     "15": 17.55430555555549,
+     "16": 20.156805555555497,
+     "17": 22.871527777777697,
+     "18": 26.551319444444335,
+     "19": 30.24270833333321,
+     "20": 35.731944444444295,
+     "21": 40.298888888888726,
+     "22": 46.04173611111091,
+     "23": 51.653124999999775,
+     "24": 58.0180555555553,
+     "25": 64.87583333333302,
+     "26": 71.24930555555518,
+     "27": 78.86118055555515,
+     "28": 86.49604166666624,
+     "29": 94.84638888888844,
+     "30": 103.14749999999952,
+     "31": 113.04249999999949,
+     "32": 122.82861111111058,
+     "33": 134.62854166666605,
+     "34": 145.57729166666599,
+     "35": 158.4093055555549,
+     "36": 169.95159722222152,
+     "37": 183.9572916666658,
+     "38": 196.91631944444356,
+     "39": 211.3067361111101,
+     "40": 225.05701388888778,
+     "41": 239.69527777777665,
+     "42": 255.98270833333208,
+     "43": 269.7050694444431,
+     "44": 284.9462499999985,
+     "45": 302.31208333333154,
+     "46": 317.9320833333313,
+     "47": 337.52270833333125,
+     "48": 357.05604166666467
+    },
+    "runs": 620,
+    "minutes": 360.1490972222202,
+    "coins": 68957,
+    "level": 48,
+    "coinsAt": [
+     [
+      0.4012500000000008,
+      101
+     ],
+     [
+      16.478472222222152,
+      3272
+     ],
+     [
+      33.489861111110976,
+      6579
+     ],
+     [
+      48.649305555555344,
+      9180
+     ],
+     [
+      63.845902777777475,
+      12372
+     ],
+     [
+      78.86118055555515,
+      15289
+     ],
+     [
+      93.79986111111067,
+      18364
+     ],
+     [
+      107.95791666666618,
+      21186
+     ],
+     [
+      122.82861111111058,
+      23968
+     ],
+     [
+      137.13374999999937,
+      26691
+     ],
+     [
+      152.29034722222153,
+      29333
+     ],
+     [
+      167.56534722222153,
+      32162
+     ],
+     [
+      180.73493055555477,
+      34560
+     ],
+     [
+      194.56374999999915,
+      37161
+     ],
+     [
+      209.89826388888787,
+      40002
+     ],
+     [
+      226.02826388888778,
+      43156
+     ],
+     [
+      239.69527777777665,
+      45784
+     ],
+     [
+      253.85076388888768,
+      48385
+     ],
+     [
+      269.0282638888876,
+      51626
+     ],
+     [
+      282.6877777777763,
+      54345
+     ],
+     [
+      297.08562499999823,
+      56996
+     ],
+     [
+      311.3459027777759,
+      60066
+     ],
+     [
+      324.52902777777564,
+      62775
+     ],
+     [
+      335.77770833333125,
+      64583
+     ],
+     [
+      348.97256944444234,
+      66812
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      83
+     ],
+     "4": [
+      1,
+      150
+     ],
+     "5": [
+      1,
+      60
+     ],
+     "6": [
+      3,
+      25
+     ],
+     "7": [
+      1,
+      74
+     ],
+     "8": [
+      2,
+      122
+     ],
+     "9": [
+      1,
+      176
+     ],
+     "10": [
+      3,
+      146
+     ],
+     "11": [
+      2,
+      144
+     ],
+     "12": [
+      4,
+      114
+     ],
+     "13": [
+      4,
+      139
+     ],
+     "14": [
+      4,
+      103
+     ],
+     "15": [
+      4,
+      113
+     ],
+     "16": [
+      4,
+      137
+     ],
+     "17": [
+      6,
+      80
+     ],
+     "18": [
+      5,
+      106
+     ],
+     "19": [
+      9,
+      84
+     ],
+     "20": [
+      7,
+      103
+     ],
+     "21": [
+      10,
+      108
+     ],
+     "22": [
+      8,
+      139
+     ],
+     "23": [
+      10,
+      112
+     ],
+     "24": [
+      13,
+      95
+     ],
+     "25": [
+      10,
+      126
+     ],
+     "26": [
+      13,
+      103
+     ],
+     "27": [
+      13,
+      98
+     ],
+     "28": [
+      14,
+      111
+     ],
+     "29": [
+      15,
+      106
+     ],
+     "30": [
+      17,
+      80
+     ],
+     "31": [
+      16,
+      105
+     ],
+     "32": [
+      21,
+      108
+     ],
+     "33": [
+      17,
+      104
+     ],
+     "34": [
+      22,
+      99
+     ],
+     "35": [
+      20,
+      103
+     ],
+     "36": [
+      25,
+      78
+     ],
+     "37": [
+      24,
+      109
+     ],
+     "38": [
+      23,
+      98
+     ],
+     "39": [
+      21,
+      94
+     ],
+     "40": [
+      27,
+      89
+     ],
+     "41": [
+      29,
+      87
+     ],
+     "42": [
+      22,
+      126
+     ],
+     "43": [
+      28,
+      97
+     ],
+     "44": [
+      30,
+      104
+     ],
+     "45": [
+      29,
+      92
+     ],
+     "46": [
+      40,
+      75
+     ],
+     "47": [
+      36,
+      82
+     ],
+     "48": [
+      5,
+      78
+     ]
+    }
+   },
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 0.5787499999999911,
+     "3": 0.5787499999999911,
+     "4": 1.141458333333315,
+     "5": 1.141458333333315,
+     "6": 1.9372222222221984,
+     "7": 2.303541666666644,
+     "8": 2.9515277777777507,
+     "9": 3.466874999999968,
+     "10": 5.596458333333277,
+     "11": 7.21687499999995,
+     "12": 9.00097222222217,
+     "13": 10.48173611111105,
+     "14": 12.96999999999994,
+     "15": 16.36555555555548,
+     "16": 19.535208333333237,
+     "17": 22.249305555555445,
+     "18": 26.28840277777767,
+     "19": 30.78333333333321,
+     "20": 33.89368055555543,
+     "21": 38.607013888888744,
+     "22": 43.83847222222202,
+     "23": 50.44180555555533,
+     "24": 57.37673611111085,
+     "25": 64.5206249999997,
+     "26": 72.30715277777746,
+     "27": 79.8780555555552,
+     "28": 87.58756944444407,
+     "29": 96.38124999999954,
+     "30": 107.23124999999946,
+     "31": 115.95694444444385,
+     "32": 126.90215277777709,
+     "33": 136.7036805555548,
+     "34": 146.98944444444365,
+     "35": 158.98006944444356,
+     "36": 172.37798611111015,
+     "37": 185.60479166666556,
+     "38": 198.6197916666655,
+     "39": 211.12527777777643,
+     "40": 226.90118055555425,
+     "41": 242.91208333333196,
+     "42": 257.60618055555403,
+     "43": 273.974166666665,
+     "44": 289.6311805555536,
+     "45": 307.38034722222005,
+     "46": 323.90743055555316,
+     "47": 342.28493055555293
+    },
+    "runs": 636,
+    "minutes": 360.289930555553,
+    "coins": 68416,
+    "level": 47,
+    "coinsAt": [
+     [
+      0.5787499999999911,
+      53
+     ],
+     [
+      14.999236111111049,
+      3129
+     ],
+     [
+      29.453124999999872,
+      5978
+     ],
+     [
+      45.03131944444426,
+      9019
+     ],
+     [
+      60.61506944444417,
+      11795
+     ],
+     [
+      75.605833333333,
+      14477
+     ],
+     [
+      90.5561111111107,
+      17564
+     ],
+     [
+      103.55465277777726,
+      19799
+     ],
+     [
+      118.59493055555494,
+      22654
+     ],
+     [
+      132.46187499999925,
+      25265
+     ],
+     [
+      147.222777777777,
+      28238
+     ],
+     [
+      161.3793749999991,
+      30839
+     ],
+     [
+      176.47201388888786,
+      33627
+     ],
+     [
+      189.55548611110996,
+      36017
+     ],
+     [
+      203.25222222222098,
+      38632
+     ],
+     [
+      216.29576388888762,
+      41044
+     ],
+     [
+      230.715833333332,
+      43651
+     ],
+     [
+      243.35097222222086,
+      45887
+     ],
+     [
+      256.8690972222207,
+      48571
+     ],
+     [
+      271.62145833333165,
+      51197
+     ],
+     [
+      287.0499999999982,
+      54370
+     ],
+     [
+      299.812499999998,
+      56742
+     ],
+     [
+      313.4825694444422,
+      59409
+     ],
+     [
+      328.1941666666643,
+      62422
+     ],
+     [
+      340.04881944444185,
+      64556
+     ],
+     [
+      355.78833333333074,
+      67762
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      35
+     ],
+     "3": [
+      1,
+      143
+     ],
+     "5": [
+      2,
+      122
+     ],
+     "6": [
+      1,
+      121
+     ],
+     "7": [
+      1,
+      169
+     ],
+     "8": [
+      1,
+      67
+     ],
+     "9": [
+      4,
+      64
+     ],
+     "10": [
+      2,
+      185
+     ],
+     "11": [
+      3,
+      98
+     ],
+     "12": [
+      3,
+      105
+     ],
+     "13": [
+      4,
+      95
+     ],
+     "14": [
+      6,
+      85
+     ],
+     "15": [
+      6,
+      107
+     ],
+     "16": [
+      4,
+      159
+     ],
+     "17": [
+      7,
+      111
+     ],
+     "18": [
+      7,
+      100
+     ],
+     "19": [
+      5,
+      126
+     ],
+     "20": [
+      8,
+      113
+     ],
+     "21": [
+      8,
+      116
+     ],
+     "22": [
+      10,
+      104
+     ],
+     "23": [
+      11,
+      99
+     ],
+     "24": [
+      12,
+      113
+     ],
+     "25": [
+      14,
+      104
+     ],
+     "26": [
+      12,
+      101
+     ],
+     "27": [
+      13,
+      97
+     ],
+     "28": [
+      16,
+      97
+     ],
+     "29": [
+      20,
+      83
+     ],
+     "30": [
+      14,
+      136
+     ],
+     "31": [
+      19,
+      98
+     ],
+     "32": [
+      18,
+      117
+     ],
+     "33": [
+      17,
+      85
+     ],
+     "34": [
+      21,
+      96
+     ],
+     "35": [
+      24,
+      82
+     ],
+     "36": [
+      24,
+      74
+     ],
+     "37": [
+      24,
+      94
+     ],
+     "38": [
+      21,
+      99
+     ],
+     "39": [
+      31,
+      75
+     ],
+     "40": [
+      30,
+      77
+     ],
+     "41": [
+      27,
+      97
+     ],
+     "42": [
+      27,
+      104
+     ],
+     "43": [
+      28,
+      89
+     ],
+     "44": [
+      32,
+      76
+     ],
+     "45": [
+      30,
+      94
+     ],
+     "46": [
+      36,
+      96
+     ],
+     "47": [
+      31,
+      100
+     ]
+    }
+   },
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 0.3438194444444483,
+     "3": 1.1815277777777817,
+     "4": 1.1815277777777817,
+     "5": 1.8354861111111063,
+     "6": 1.8354861111111063,
+     "7": 2.5679166666666546,
+     "8": 3.200069444444426,
+     "9": 4.131180555555531,
+     "10": 6.178819444444408,
+     "11": 8.066458333333273,
+     "12": 9.529930555555477,
+     "13": 11.58263888888879,
+     "14": 13.96833333333322,
+     "15": 17.134097222222078,
+     "16": 20.126527777777614,
+     "17": 23.65694444444426,
+     "18": 27.28604166666646,
+     "19": 31.197361111110872,
+     "20": 35.71569444444419,
+     "21": 40.42340277777747,
+     "22": 44.71972222222188,
+     "23": 51.10381944444405,
+     "24": 57.05041666666623,
+     "25": 63.90812499999952,
+     "26": 70.6206249999995,
+     "27": 77.89756944444395,
+     "28": 85.70847222222167,
+     "29": 94.8199999999994,
+     "30": 103.00736111111044,
+     "31": 110.93541666666596,
+     "32": 123.45854166666592,
+     "33": 134.26409722222144,
+     "34": 144.67118055555468,
+     "35": 155.99993055555464,
+     "36": 168.3516666666656,
+     "37": 181.24986111110994,
+     "38": 194.95298611110985,
+     "39": 206.83909722222086,
+     "40": 221.60576388888748,
+     "41": 236.09465277777628,
+     "42": 254.45423611110948,
+     "43": 268.2665277777761,
+     "44": 285.3854166666649,
+     "45": 304.7552083333315,
+     "46": 321.6438194444426,
+     "47": 341.9282638888871,
+     "48": 360.531249999998
+    },
+    "runs": 621,
+    "minutes": 360.531249999998,
+    "coins": 68661,
+    "level": 48,
+    "coinsAt": [
+     [
+      0.3438194444444483,
+      20
+     ],
+     [
+      14.91937499999988,
+      2932
+     ],
+     [
+      28.910208333333113,
+      5640
+     ],
+     [
+      43.3515972222219,
+      8580
+     ],
+     [
+      57.64791666666622,
+      11329
+     ],
+     [
+      72.75944444444396,
+      14464
+     ],
+     [
+      88.62749999999943,
+      17390
+     ],
+     [
+      103.76319444444377,
+      20473
+     ],
+     [
+      119.45159722222148,
+      23468
+     ],
+     [
+      133.66229166666588,
+      26053
+     ],
+     [
+      148.63965277777692,
+      28992
+     ],
+     [
+      163.92631944444344,
+      31847
+     ],
+     [
+      178.9340277777766,
+      34634
+     ],
+     [
+      193.97173611110983,
+      37584
+     ],
+     [
+      208.9599305555542,
+      40644
+     ],
+     [
+      223.0967361111097,
+      43222
+     ],
+     [
+      237.56708333333182,
+      45929
+     ],
+     [
+      250.35124999999837,
+      48062
+     ],
+     [
+      266.82159722222053,
+      51575
+     ],
+     [
+      279.8745138888871,
+      53854
+     ],
+     [
+      295.30930555555375,
+      56672
+     ],
+     [
+      308.86861111110926,
+      59015
+     ],
+     [
+      322.8235416666648,
+      61704
+     ],
+     [
+      336.376527777776,
+      64172
+     ],
+     [
+      349.647777777776,
+      66508
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      12
+     ],
+     "2": [
+      1,
+      136
+     ],
+     "4": [
+      1,
+      167
+     ],
+     "6": [
+      1,
+      99
+     ],
+     "7": [
+      1,
+      133
+     ],
+     "8": [
+      2,
+      83
+     ],
+     "9": [
+      6,
+      15
+     ],
+     "10": [
+      3,
+      77
+     ],
+     "11": [
+      2,
+      158
+     ],
+     "12": [
+      2,
+      248
+     ],
+     "13": [
+      4,
+      124
+     ],
+     "14": [
+      6,
+      69
+     ],
+     "15": [
+      5,
+      86
+     ],
+     "16": [
+      6,
+      125
+     ],
+     "17": [
+      7,
+      99
+     ],
+     "18": [
+      8,
+      87
+     ],
+     "19": [
+      8,
+      84
+     ],
+     "20": [
+      7,
+      124
+     ],
+     "21": [
+      7,
+      102
+     ],
+     "22": [
+      12,
+      82
+     ],
+     "23": [
+      10,
+      86
+     ],
+     "24": [
+      13,
+      103
+     ],
+     "25": [
+      10,
+      113
+     ],
+     "26": [
+      11,
+      108
+     ],
+     "27": [
+      12,
+      96
+     ],
+     "28": [
+      15,
+      114
+     ],
+     "29": [
+      14,
+      109
+     ],
+     "30": [
+      12,
+      135
+     ],
+     "31": [
+      20,
+      77
+     ],
+     "32": [
+      20,
+      80
+     ],
+     "33": [
+      18,
+      99
+     ],
+     "34": [
+      18,
+      102
+     ],
+     "35": [
+      21,
+      82
+     ],
+     "36": [
+      21,
+      106
+     ],
+     "37": [
+      22,
+      113
+     ],
+     "38": [
+      20,
+      113
+     ],
+     "39": [
+      27,
+      79
+     ],
+     "40": [
+      25,
+      89
+     ],
+     "41": [
+      33,
+      91
+     ],
+     "42": [
+      21,
+      113
+     ],
+     "43": [
+      31,
+      98
+     ],
+     "44": [
+      35,
+      74
+     ],
+     "45": [
+      30,
+      104
+     ],
+     "46": [
+      38,
+      88
+     ],
+     "47": [
+      34,
+      90
+     ]
+    }
+   },
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 0.4534722222222201,
+     "3": 0.4534722222222201,
+     "4": 0.4534722222222201,
+     "5": 0.9744444444444359,
+     "6": 1.8945138888888782,
+     "7": 2.9251388888888807,
+     "8": 2.9251388888888807,
+     "9": 3.8515972222222135,
+     "10": 5.750694444444418,
+     "11": 7.613888888888839,
+     "12": 9.491597222222156,
+     "13": 11.651527777777707,
+     "14": 14.140972222222125,
+     "15": 16.677708333333232,
+     "16": 19.61951388888877,
+     "17": 23.703819444444278,
+     "18": 27.019861111110917,
+     "19": 31.302708333333097,
+     "20": 36.57680555555528,
+     "21": 40.917986111110785,
+     "22": 45.267777777777404,
+     "23": 51.90437499999961,
+     "24": 57.28874999999959,
+     "25": 65.29763888888843,
+     "26": 72.01041666666616,
+     "27": 79.2768749999994,
+     "28": 87.60451388888826,
+     "29": 98.09208333333268,
+     "30": 105.53756944444373,
+     "31": 115.44180555555481,
+     "32": 125.4720138888881,
+     "33": 136.26388888888803,
+     "34": 146.39902777777678,
+     "35": 157.994374999999,
+     "36": 169.58069444444334,
+     "37": 182.1420833333322,
+     "38": 195.5431944444432,
+     "39": 207.87819444444318,
+     "40": 220.8383333333319,
+     "41": 234.99548611110959,
+     "42": 249.13270833333175,
+     "43": 266.6345833333316,
+     "44": 284.4631249999981,
+     "45": 300.73687499999784,
+     "46": 318.79527777777554,
+     "47": 336.56229166666435,
+     "48": 355.02458333333084
+    },
+    "runs": 636,
+    "minutes": 360.11354166666416,
+    "coins": 69541,
+    "level": 48,
+    "coinsAt": [
+     [
+      0.4534722222222201,
+      125
+     ],
+     [
+      14.887013888888793,
+      3031
+     ],
+     [
+      28.697222222222013,
+      5663
+     ],
+     [
+      42.038055555555225,
+      8093
+     ],
+     [
+      57.28874999999959,
+      11154
+     ],
+     [
+      70.52965277777729,
+      13576
+     ],
+     [
+      87.03243055555494,
+      16839
+     ],
+     [
+      101.061041666666,
+      19392
+     ],
+     [
+      115.96541666666592,
+      22296
+     ],
+     [
+      130.61173611111028,
+      25072
+     ],
+     [
+      145.05986111111014,
+      27890
+     ],
+     [
+      159.74354166666566,
+      30685
+     ],
+     [
+      173.39222222222114,
+      33397
+     ],
+     [
+      188.05291666666545,
+      36350
+     ],
+     [
+      202.66874999999877,
+      39211
+     ],
+     [
+      216.3841666666653,
+      42072
+     ],
+     [
+      232.54576388888736,
+      45377
+     ],
+     [
+      245.0322222222207,
+      47723
+     ],
+     [
+      258.34652777777615,
+      50154
+     ],
+     [
+      272.2637499999982,
+      52737
+     ],
+     [
+      285.88486111110916,
+      55127
+     ],
+     [
+      300.2020833333312,
+      58016
+     ],
+     [
+      314.1603472222201,
+      60584
+     ],
+     [
+      329.6412499999977,
+      63672
+     ],
+     [
+      342.1599999999975,
+      66087
+     ],
+     [
+      354.4903472222197,
+      68475
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      105
+     ],
+     "4": [
+      1,
+      117
+     ],
+     "5": [
+      1,
+      141
+     ],
+     "6": [
+      1,
+      210
+     ],
+     "8": [
+      1,
+      81
+     ],
+     "9": [
+      4,
+      86
+     ],
+     "10": [
+      3,
+      86
+     ],
+     "11": [
+      3,
+      82
+     ],
+     "12": [
+      4,
+      66
+     ],
+     "13": [
+      6,
+      106
+     ],
+     "14": [
+      4,
+      125
+     ],
+     "15": [
+      5,
+      94
+     ],
+     "16": [
+      8,
+      103
+     ],
+     "17": [
+      6,
+      96
+     ],
+     "18": [
+      8,
+      99
+     ],
+     "19": [
+      10,
+      105
+     ],
+     "20": [
+      8,
+      89
+     ],
+     "21": [
+      7,
+      114
+     ],
+     "22": [
+      10,
+      115
+     ],
+     "23": [
+      10,
+      108
+     ],
+     "24": [
+      16,
+      87
+     ],
+     "25": [
+      11,
+      108
+     ],
+     "26": [
+      11,
+      128
+     ],
+     "27": [
+      13,
+      104
+     ],
+     "28": [
+      19,
+      78
+     ],
+     "29": [
+      12,
+      108
+     ],
+     "30": [
+      17,
+      97
+     ],
+     "31": [
+      18,
+      94
+     ],
+     "32": [
+      17,
+      97
+     ],
+     "33": [
+      18,
+      95
+     ],
+     "34": [
+      20,
+      85
+     ],
+     "35": [
+      21,
+      92
+     ],
+     "36": [
+      23,
+      86
+     ],
+     "37": [
+      24,
+      88
+     ],
+     "38": [
+      20,
+      106
+     ],
+     "39": [
+      21,
+      105
+     ],
+     "40": [
+      24,
+      103
+     ],
+     "41": [
+      28,
+      93
+     ],
+     "42": [
+      33,
+      80
+     ],
+     "43": [
+      30,
+      94
+     ],
+     "44": [
+      30,
+      97
+     ],
+     "45": [
+      32,
+      91
+     ],
+     "46": [
+      30,
+      105
+     ],
+     "47": [
+      38,
+      82
+     ],
+     "48": [
+      9,
+      90
+     ]
+    }
+   }
+  ],
+  "Casual": [
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 0.7888194444444458,
+     "3": 0.7888194444444458,
+     "4": 0.7888194444444458,
+     "5": 1.7251388888888954,
+     "6": 1.7251388888888954,
+     "7": 2.55625000000001,
+     "8": 2.55625000000001,
+     "9": 3.63291666666669,
+     "10": 4.296388888888904,
+     "11": 6.659652777777793,
+     "12": 7.775625000000031,
+     "13": 9.635069444444506,
+     "14": 12.249027777777819,
+     "15": 14.493680555555592,
+     "16": 17.81256944444448,
+     "17": 20.242638888888905,
+     "18": 23.145208333333372,
+     "19": 25.479305555555605,
+     "20": 28.927430555555624,
+     "21": 32.29798611111115,
+     "22": 36.254930555555596,
+     "23": 41.094722222222295,
+     "24": 45.095763888888975,
+     "25": 49.961388888888976,
+     "26": 56.64166666666672,
+     "27": 62.20187500000009,
+     "28": 69.33430555555564,
+     "29": 75.4225694444445,
+     "30": 82.1989583333334,
+     "31": 89.63777777777786,
+     "32": 96.01979166666669,
+     "33": 103.43597222222228,
+     "34": 112.33729166666667,
+     "35": 120.66090277777782,
+     "36": 130.94055555555553,
+     "37": 140.6068749999999,
+     "38": 150.282361111111,
+     "39": 160.17340277777768,
+     "40": 170.05736111111113,
+     "41": 182.08923611111115,
+     "42": 194.55534722222222,
+     "43": 206.1240277777778,
+     "44": 218.47034722222224,
+     "45": 230.83993055555564,
+     "46": 244.6913194444445,
+     "47": 259.70951388888886,
+     "48": 274.4152777777778,
+     "49": 289.6866666666666,
+     "50": 305.8465277777777,
+     "51": 322.1626388888888,
+     "52": 336.9418749999999,
+     "53": 354.22937500000006
+    },
+    "runs": 508,
+    "minutes": 360.0088888888889,
+    "coins": 89505,
+    "level": 53,
+    "coinsAt": [
+     [
+      0.7888194444444458,
+      186
+     ],
+     [
+      19.778958333333353,
+      4545
+     ],
+     [
+      38.771458333333385,
+      9450
+     ],
+     [
+      56.64166666666672,
+      13863
+     ],
+     [
+      73.95993055555563,
+      18166
+     ],
+     [
+      91.68256944444448,
+      22753
+     ],
+     [
+      108.33618055555556,
+      27187
+     ],
+     [
+      127.42027777777777,
+      31852
+     ],
+     [
+      144.05236111111097,
+      35964
+     ],
+     [
+      162.3516666666666,
+      40849
+     ],
+     [
+      182.08923611111115,
+      45583
+     ],
+     [
+      200.9301388888889,
+      50063
+     ],
+     [
+      218.47034722222224,
+      54645
+     ],
+     [
+      234.37937500000004,
+      58605
+     ],
+     [
+      251.5309722222223,
+      62771
+     ],
+     [
+      268.2708333333333,
+      66759
+     ],
+     [
+      284.7154166666666,
+      70786
+     ],
+     [
+      302.27069444444436,
+      75088
+     ],
+     [
+      320.7013194444444,
+      79501
+     ],
+     [
+      337.72708333333327,
+      84019
+     ],
+     [
+      355.07875000000007,
+      88280
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      150
+     ],
+     "4": [
+      1,
+      182
+     ],
+     "6": [
+      1,
+      201
+     ],
+     "8": [
+      1,
+      223
+     ],
+     "9": [
+      1,
+      124
+     ],
+     "10": [
+      3,
+      149
+     ],
+     "11": [
+      1,
+      167
+     ],
+     "12": [
+      2,
+      205
+     ],
+     "13": [
+      4,
+      148
+     ],
+     "14": [
+      3,
+      152
+     ],
+     "15": [
+      5,
+      99
+     ],
+     "16": [
+      4,
+      126
+     ],
+     "17": [
+      3,
+      193
+     ],
+     "18": [
+      3,
+      161
+     ],
+     "19": [
+      4,
+      202
+     ],
+     "20": [
+      6,
+      123
+     ],
+     "21": [
+      5,
+      159
+     ],
+     "22": [
+      6,
+      162
+     ],
+     "23": [
+      6,
+      152
+     ],
+     "24": [
+      7,
+      151
+     ],
+     "25": [
+      9,
+      116
+     ],
+     "26": [
+      7,
+      152
+     ],
+     "27": [
+      11,
+      131
+     ],
+     "28": [
+      9,
+      144
+     ],
+     "29": [
+      10,
+      132
+     ],
+     "30": [
+      9,
+      167
+     ],
+     "31": [
+      10,
+      150
+     ],
+     "32": [
+      11,
+      166
+     ],
+     "33": [
+      13,
+      127
+     ],
+     "34": [
+      10,
+      162
+     ],
+     "35": [
+      15,
+      118
+     ],
+     "36": [
+      15,
+      132
+     ],
+     "37": [
+      14,
+      135
+     ],
+     "38": [
+      14,
+      155
+     ],
+     "39": [
+      12,
+      188
+     ],
+     "40": [
+      15,
+      148
+     ],
+     "41": [
+      15,
+      131
+     ],
+     "42": [
+      18,
+      131
+     ],
+     "43": [
+      17,
+      145
+     ],
+     "44": [
+      19,
+      131
+     ],
+     "45": [
+      21,
+      114
+     ],
+     "46": [
+      23,
+      122
+     ],
+     "47": [
+      22,
+      128
+     ],
+     "48": [
+      22,
+      125
+     ],
+     "49": [
+      23,
+      143
+     ],
+     "50": [
+      22,
+      165
+     ],
+     "51": [
+      22,
+      146
+     ],
+     "52": [
+      25,
+      136
+     ],
+     "53": [
+      8,
+      155
+     ]
+    }
+   },
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 1.1565972222222334,
+     "3": 1.1565972222222334,
+     "4": 1.1565972222222334,
+     "5": 1.1565972222222334,
+     "6": 1.1565972222222334,
+     "7": 1.7018750000000038,
+     "8": 2.6951388888889047,
+     "9": 3.382083333333342,
+     "10": 4.264444444444449,
+     "11": 5.611527777777781,
+     "12": 7.527152777777806,
+     "13": 9.437916666666688,
+     "14": 10.01027777777779,
+     "15": 12.867083333333351,
+     "16": 14.782500000000036,
+     "17": 17.16402777777781,
+     "18": 19.56437500000004,
+     "19": 22.39847222222228,
+     "20": 26.05763888888894,
+     "21": 30.03791666666672,
+     "22": 34.304027777777804,
+     "23": 38.334583333333384,
+     "24": 43.52402777777789,
+     "25": 48.90500000000007,
+     "26": 55.389305555555566,
+     "27": 60.582916666666726,
+     "28": 66.96701388888897,
+     "29": 72.942638888889,
+     "30": 79.28826388888898,
+     "31": 86.74222222222231,
+     "32": 93.93451388888894,
+     "33": 102.0765277777778,
+     "34": 110.17222222222222,
+     "35": 118.24430555555548,
+     "36": 128.15590277777773,
+     "37": 137.9215277777777,
+     "38": 146.8140972222221,
+     "39": 156.43027777777772,
+     "40": 167.13472222222228,
+     "41": 178.40326388888894,
+     "42": 189.93819444444455,
+     "43": 202.07958333333346,
+     "44": 216.79819444444453,
+     "45": 229.3415277777778,
+     "46": 242.51194444444442,
+     "47": 256.758125,
+     "48": 273.30736111111105,
+     "49": 287.5331944444443,
+     "50": 303.63895833333316,
+     "51": 319.7056249999998,
+     "52": 335.71812499999993,
+     "53": 354.08465277777765
+    },
+    "runs": 505,
+    "minutes": 360.7151388888887,
+    "coins": 89873,
+    "level": 53,
+    "coinsAt": [
+     [
+      1.1565972222222334,
+      365
+     ],
+     [
+      21.04493055555561,
+      5743
+     ],
+     [
+      37.59430555555561,
+      9690
+     ],
+     [
+      55.389305555555566,
+      14107
+     ],
+     [
+      75.0175000000001,
+      19168
+     ],
+     [
+      92.9120833333334,
+      23679
+     ],
+     [
+      109.04701388888887,
+      27947
+     ],
+     [
+      125.57298611111106,
+      31942
+     ],
+     [
+      142.16541666666657,
+      36115
+     ],
+     [
+      161.42868055555556,
+      41230
+     ],
+     [
+      180.53229166666674,
+      46295
+     ],
+     [
+      197.687638888889,
+      50391
+     ],
+     [
+      215.61819444444458,
+      54403
+     ],
+     [
+      233.24402777777783,
+      58906
+     ],
+     [
+      253.9340972222222,
+      64095
+     ],
+     [
+      270.8354861111111,
+      67788
+     ],
+     [
+      286.5022222222221,
+      71691
+     ],
+     [
+      304.2631249999998,
+      75922
+     ],
+     [
+      321.53951388888873,
+      80236
+     ],
+     [
+      338.99562499999985,
+      84700
+     ],
+     [
+      357.5506249999998,
+      89058
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      305
+     ],
+     "6": [
+      1,
+      102
+     ],
+     "7": [
+      1,
+      182
+     ],
+     "8": [
+      1,
+      187
+     ],
+     "9": [
+      1,
+      207
+     ],
+     "10": [
+      2,
+      159
+     ],
+     "11": [
+      2,
+      203
+     ],
+     "12": [
+      2,
+      321
+     ],
+     "13": [
+      1,
+      139
+     ],
+     "14": [
+      4,
+      166
+     ],
+     "15": [
+      2,
+      241
+     ],
+     "16": [
+      3,
+      184
+     ],
+     "17": [
+      3,
+      114
+     ],
+     "18": [
+      4,
+      215
+     ],
+     "19": [
+      6,
+      125
+     ],
+     "20": [
+      5,
+      160
+     ],
+     "21": [
+      8,
+      126
+     ],
+     "22": [
+      5,
+      139
+     ],
+     "23": [
+      7,
+      195
+     ],
+     "24": [
+      8,
+      122
+     ],
+     "25": [
+      9,
+      128
+     ],
+     "26": [
+      6,
+      191
+     ],
+     "27": [
+      9,
+      138
+     ],
+     "28": [
+      7,
+      152
+     ],
+     "29": [
+      8,
+      195
+     ],
+     "30": [
+      11,
+      134
+     ],
+     "31": [
+      11,
+      130
+     ],
+     "32": [
+      12,
+      153
+     ],
+     "33": [
+      12,
+      146
+     ],
+     "34": [
+      13,
+      128
+     ],
+     "35": [
+      14,
+      134
+     ],
+     "36": [
+      15,
+      136
+     ],
+     "37": [
+      14,
+      140
+     ],
+     "38": [
+      12,
+      187
+     ],
+     "39": [
+      13,
+      172
+     ],
+     "40": [
+      15,
+      151
+     ],
+     "41": [
+      17,
+      131
+     ],
+     "42": [
+      18,
+      129
+     ],
+     "43": [
+      20,
+      135
+     ],
+     "44": [
+      18,
+      128
+     ],
+     "45": [
+      15,
+      158
+     ],
+     "46": [
+      19,
+      141
+     ],
+     "47": [
+      26,
+      128
+     ],
+     "48": [
+      21,
+      128
+     ],
+     "49": [
+      22,
+      132
+     ],
+     "50": [
+      25,
+      121
+     ],
+     "51": [
+      22,
+      157
+     ],
+     "52": [
+      25,
+      133
+     ],
+     "53": [
+      9,
+      155
+     ]
+    }
+   },
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 0.45909722222221894,
+     "3": 0.45909722222221894,
+     "4": 1.1961805555555567,
+     "5": 1.1961805555555567,
+     "6": 1.1961805555555567,
+     "7": 2.049305555555562,
+     "8": 2.7888888888888967,
+     "9": 3.6233333333333446,
+     "10": 4.672361111111116,
+     "11": 7.091666666666683,
+     "12": 8.572708333333349,
+     "13": 10.2296527777778,
+     "14": 12.032430555555585,
+     "15": 14.221805555555578,
+     "16": 16.47340277777781,
+     "17": 18.338402777777798,
+     "18": 21.053888888888892,
+     "19": 24.281875000000028,
+     "20": 27.550138888888917,
+     "21": 31.324097222222253,
+     "22": 35.33659722222226,
+     "23": 40.08847222222227,
+     "24": 44.88256944444447,
+     "25": 50.234791666666645,
+     "26": 54.971319444444426,
+     "27": 61.29298611111107,
+     "28": 67.79270833333327,
+     "29": 73.27673611111109,
+     "30": 81.81006944444447,
+     "31": 88.80895833333332,
+     "32": 97.1179861111111,
+     "33": 105.47326388888888,
+     "34": 115.1365972222222,
+     "35": 123.97951388888882,
+     "36": 133.29645833333333,
+     "37": 143.25187499999996,
+     "38": 154.51388888888894,
+     "39": 164.7792361111111,
+     "40": 175.22208333333325,
+     "41": 186.5546527777777,
+     "42": 196.07562499999995,
+     "43": 209.11416666666653,
+     "44": 223.1793055555554,
+     "45": 235.08687499999982,
+     "46": 249.43409722222202,
+     "47": 262.7536805555553,
+     "48": 276.1369444444442,
+     "49": 292.77597222222204,
+     "50": 307.4134027777776,
+     "51": 322.50451388888865,
+     "52": 336.87888888888864,
+     "53": 353.6392361111109
+    },
+    "runs": 498,
+    "minutes": 360.02680555555526,
+    "coins": 89614,
+    "level": 53,
+    "coinsAt": [
+     [
+      0.45909722222221894,
+      93
+     ],
+     [
+      18.894375000000014,
+      4722
+     ],
+     [
+      37.91138888888893,
+      9470
+     ],
+     [
+      54.971319444444426,
+      13828
+     ],
+     [
+      72.27624999999995,
+      18222
+     ],
+     [
+      92.00347222222223,
+      22880
+     ],
+     [
+      109.92284722222219,
+      27248
+     ],
+     [
+      129.3608333333333,
+      31705
+     ],
+     [
+      147.05687499999996,
+      35980
+     ],
+     [
+      165.29666666666665,
+      40307
+     ],
+     [
+      183.84999999999994,
+      45107
+     ],
+     [
+      201.4481249999999,
+      49741
+     ],
+     [
+      219.9094444444443,
+      54066
+     ],
+     [
+      238.7027083333332,
+      58730
+     ],
+     [
+      255.34041666666639,
+      62907
+     ],
+     [
+      273.4200694444442,
+      67428
+     ],
+     [
+      291.93256944444425,
+      71807
+     ],
+     [
+      309.1972916666665,
+      76405
+     ],
+     [
+      326.6282638888886,
+      80903
+     ],
+     [
+      345.58826388888866,
+      85819
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      71
+     ],
+     "3": [
+      1,
+      184
+     ],
+     "6": [
+      1,
+      151
+     ],
+     "7": [
+      1,
+      124
+     ],
+     "8": [
+      1,
+      194
+     ],
+     "9": [
+      2,
+      122
+     ],
+     "10": [
+      3,
+      138
+     ],
+     "11": [
+      2,
+      164
+     ],
+     "12": [
+      2,
+      188
+     ],
+     "13": [
+      2,
+      235
+     ],
+     "14": [
+      3,
+      152
+     ],
+     "15": [
+      3,
+      167
+     ],
+     "16": [
+      3,
+      149
+     ],
+     "17": [
+      4,
+      155
+     ],
+     "18": [
+      4,
+      202
+     ],
+     "19": [
+      4,
+      177
+     ],
+     "20": [
+      5,
+      152
+     ],
+     "21": [
+      5,
+      185
+     ],
+     "22": [
+      7,
+      93
+     ],
+     "23": [
+      8,
+      126
+     ],
+     "24": [
+      7,
+      150
+     ],
+     "25": [
+      7,
+      151
+     ],
+     "26": [
+      9,
+      135
+     ],
+     "27": [
+      10,
+      155
+     ],
+     "28": [
+      7,
+      189
+     ],
+     "29": [
+      11,
+      148
+     ],
+     "30": [
+      10,
+      147
+     ],
+     "31": [
+      9,
+      161
+     ],
+     "32": [
+      12,
+      153
+     ],
+     "33": [
+      14,
+      124
+     ],
+     "34": [
+      12,
+      132
+     ],
+     "35": [
+      11,
+      166
+     ],
+     "36": [
+      16,
+      142
+     ],
+     "37": [
+      13,
+      156
+     ],
+     "38": [
+      15,
+      141
+     ],
+     "39": [
+      14,
+      148
+     ],
+     "40": [
+      15,
+      149
+     ],
+     "41": [
+      14,
+      150
+     ],
+     "42": [
+      18,
+      135
+     ],
+     "43": [
+      20,
+      130
+     ],
+     "44": [
+      16,
+      140
+     ],
+     "45": [
+      20,
+      140
+     ],
+     "46": [
+      19,
+      128
+     ],
+     "47": [
+      18,
+      156
+     ],
+     "48": [
+      23,
+      126
+     ],
+     "49": [
+      21,
+      159
+     ],
+     "50": [
+      22,
+      137
+     ],
+     "51": [
+      19,
+      168
+     ],
+     "52": [
+      23,
+      159
+     ],
+     "53": [
+      11,
+      117
+     ]
+    }
+   },
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 0.5322222222222152,
+     "3": 0.5322222222222152,
+     "4": 0.5322222222222152,
+     "5": 1.6016666666666626,
+     "6": 2.4094444444444436,
+     "7": 2.4094444444444436,
+     "8": 2.8264583333333317,
+     "9": 3.4126388888888766,
+     "10": 4.641944444444431,
+     "11": 6.548263888888884,
+     "12": 7.373402777777774,
+     "13": 9.520277777777762,
+     "14": 11.730416666666667,
+     "15": 13.612569444444459,
+     "16": 16.495763888888927,
+     "17": 18.620416666666717,
+     "18": 21.211041666666713,
+     "19": 24.407152777777828,
+     "20": 27.685625000000066,
+     "21": 31.050000000000058,
+     "22": 34.3863194444445,
+     "23": 39.558541666666734,
+     "24": 44.16687500000002,
+     "25": 48.78722222222226,
+     "26": 54.57250000000001,
+     "27": 59.61534722222224,
+     "28": 64.57506944444445,
+     "29": 70.86597222222227,
+     "30": 77.58715277777783,
+     "31": 85.08284722222224,
+     "32": 92.5197222222223,
+     "33": 100.78743055555564,
+     "34": 108.8993055555556,
+     "35": 117.24250000000004,
+     "36": 125.71534722222229,
+     "37": 135.1461805555556,
+     "38": 144.2698611111111,
+     "39": 155.4577083333334,
+     "40": 166.02243055555562,
+     "41": 178.42958333333337,
+     "42": 189.7170833333333,
+     "43": 201.5232638888888,
+     "44": 213.4670138888888,
+     "45": 226.12361111111113,
+     "46": 239.60013888888892,
+     "47": 254.09854166666668,
+     "48": 268.78729166666665,
+     "49": 283.53458333333333,
+     "50": 299.7706944444445,
+     "51": 315.3981944444445,
+     "52": 331.5036111111111,
+     "53": 348.63145833333346
+    },
+    "runs": 496,
+    "minutes": 360.57534722222243,
+    "coins": 90662,
+    "level": 53,
+    "coinsAt": [
+     [
+      0.5322222222222152,
+      114
+     ],
+     [
+      21.211041666666713,
+      5383
+     ],
+     [
+      40.04388888888895,
+      10223
+     ],
+     [
+      57.205694444444454,
+      14754
+     ],
+     [
+      74.27659722222224,
+      19371
+     ],
+     [
+      92.5197222222223,
+      23954
+     ],
+     [
+      109.54458333333336,
+      28251
+     ],
+     [
+      129.9002083333334,
+      33640
+     ],
+     [
+      145.57729166666667,
+      37754
+     ],
+     [
+      162.45729166666672,
+      41829
+     ],
+     [
+      181.61715277777782,
+      46307
+     ],
+     [
+      198.93784722222216,
+      50799
+     ],
+     [
+      216.76270833333328,
+      55538
+     ],
+     [
+      236.1295138888889,
+      60394
+     ],
+     [
+      254.64506944444443,
+      64791
+     ],
+     [
+      273.71034722222225,
+      69375
+     ],
+     [
+      291.32847222222216,
+      73821
+     ],
+     [
+      310.0715277777779,
+      78363
+     ],
+     [
+      327.6254861111111,
+      82836
+     ],
+     [
+      345.20402777777787,
+      87277
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      92
+     ],
+     "4": [
+      1,
+      141
+     ],
+     "5": [
+      1,
+      185
+     ],
+     "7": [
+      1,
+      100
+     ],
+     "8": [
+      1,
+      129
+     ],
+     "9": [
+      1,
+      232
+     ],
+     "10": [
+      2,
+      235
+     ],
+     "11": [
+      1,
+      175
+     ],
+     "12": [
+      3,
+      110
+     ],
+     "13": [
+      3,
+      166
+     ],
+     "14": [
+      2,
+      201
+     ],
+     "15": [
+      3,
+      165
+     ],
+     "16": [
+      3,
+      155
+     ],
+     "17": [
+      3,
+      177
+     ],
+     "18": [
+      4,
+      174
+     ],
+     "19": [
+      4,
+      177
+     ],
+     "20": [
+      5,
+      166
+     ],
+     "21": [
+      4,
+      228
+     ],
+     "22": [
+      7,
+      145
+     ],
+     "23": [
+      7,
+      152
+     ],
+     "24": [
+      6,
+      202
+     ],
+     "25": [
+      9,
+      132
+     ],
+     "26": [
+      7,
+      138
+     ],
+     "27": [
+      7,
+      111
+     ],
+     "28": [
+      9,
+      150
+     ],
+     "29": [
+      10,
+      127
+     ],
+     "30": [
+      12,
+      130
+     ],
+     "31": [
+      9,
+      174
+     ],
+     "32": [
+      12,
+      143
+     ],
+     "33": [
+      12,
+      128
+     ],
+     "34": [
+      12,
+      143
+     ],
+     "35": [
+      9,
+      216
+     ],
+     "36": [
+      14,
+      136
+     ],
+     "37": [
+      14,
+      142
+     ],
+     "38": [
+      15,
+      127
+     ],
+     "39": [
+      17,
+      124
+     ],
+     "40": [
+      16,
+      139
+     ],
+     "41": [
+      17,
+      128
+     ],
+     "42": [
+      16,
+      152
+     ],
+     "43": [
+      17,
+      154
+     ],
+     "44": [
+      15,
+      135
+     ],
+     "45": [
+      18,
+      151
+     ],
+     "46": [
+      20,
+      136
+     ],
+     "47": [
+      20,
+      154
+     ],
+     "48": [
+      20,
+      145
+     ],
+     "49": [
+      22,
+      126
+     ],
+     "50": [
+      22,
+      144
+     ],
+     "51": [
+      22,
+      135
+     ],
+     "52": [
+      24,
+      134
+     ],
+     "53": [
+      16,
+      152
+     ]
+    }
+   },
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 0.8952777777777835,
+     "3": 0.8952777777777835,
+     "4": 0.8952777777777835,
+     "5": 0.8952777777777835,
+     "6": 1.9568055555555772,
+     "7": 2.7684722222222513,
+     "8": 2.7684722222222513,
+     "9": 4.157361111111126,
+     "10": 5.231319444444474,
+     "11": 6.6906944444444685,
+     "12": 8.886597222222225,
+     "13": 9.378680555555553,
+     "14": 11.829444444444473,
+     "15": 13.88673611111113,
+     "16": 16.25805555555558,
+     "17": 18.888333333333353,
+     "18": 21.75250000000005,
+     "19": 25.442847222222294,
+     "20": 27.509166666666783,
+     "21": 31.115138888889007,
+     "22": 36.10756944444454,
+     "23": 41.286458333333464,
+     "24": 46.8619444444446,
+     "25": 52.279444444444614,
+     "26": 58.47798611111129,
+     "27": 62.88520833333352,
+     "28": 69.0363888888891,
+     "29": 74.30402777777803,
+     "30": 81.02840277777803,
+     "31": 87.80722222222249,
+     "32": 95.41243055555577,
+     "33": 103.74395833333352,
+     "34": 111.80625000000022,
+     "35": 121.14902777777795,
+     "36": 130.59937500000012,
+     "37": 140.75326388888908,
+     "38": 150.92416666666688,
+     "39": 161.40243055555584,
+     "40": 171.7504861111114,
+     "41": 183.39430555555575,
+     "42": 195.51180555555578,
+     "43": 207.7759722222224,
+     "44": 220.42631944444466,
+     "45": 233.5925000000002,
+     "46": 248.55840277777799,
+     "47": 261.3634722222224,
+     "48": 275.11180555555563,
+     "49": 289.93048611111135,
+     "50": 306.100902777778,
+     "51": 321.7772222222225,
+     "52": 338.63201388888916,
+     "53": 354.3303472222226
+    },
+    "runs": 497,
+    "minutes": 360.22020833333374,
+    "coins": 89607,
+    "level": 53,
+    "coinsAt": [
+     [
+      0.8952777777777835,
+      217
+     ],
+     [
+      20.612291666666703,
+      5048
+     ],
+     [
+      40.38437500000012,
+      9785
+     ],
+     [
+      60.08687500000019,
+      14573
+     ],
+     [
+      78.58340277777805,
+      19714
+     ],
+     [
+      97.28951388888912,
+      24516
+     ],
+     [
+      115.69458333333351,
+      29034
+     ],
+     [
+      134.70284722222237,
+      33572
+     ],
+     [
+      153.2954166666669,
+      38089
+     ],
+     [
+      169.9239583333336,
+      42479
+     ],
+     [
+      186.35444444444465,
+      46360
+     ],
+     [
+      203.74222222222244,
+      50603
+     ],
+     [
+      221.82909722222243,
+      55179
+     ],
+     [
+      239.0282638888891,
+      59167
+     ],
+     [
+      255.99222222222235,
+      63568
+     ],
+     [
+      272.25243055555563,
+      67577
+     ],
+     [
+      289.93048611111135,
+      72078
+     ],
+     [
+      307.89347222222244,
+      76454
+     ],
+     [
+      327.3284027777781,
+      81140
+     ],
+     [
+      344.65243055555584,
+      85433
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      173
+     ],
+     "5": [
+      1,
+      181
+     ],
+     "6": [
+      1,
+      181
+     ],
+     "8": [
+      2,
+      131
+     ],
+     "9": [
+      1,
+      209
+     ],
+     "10": [
+      2,
+      147
+     ],
+     "11": [
+      2,
+      314
+     ],
+     "12": [
+      1,
+      143
+     ],
+     "13": [
+      3,
+      193
+     ],
+     "14": [
+      3,
+      176
+     ],
+     "15": [
+      3,
+      165
+     ],
+     "16": [
+      4,
+      174
+     ],
+     "17": [
+      3,
+      145
+     ],
+     "18": [
+      5,
+      134
+     ],
+     "19": [
+      2,
+      257
+     ],
+     "20": [
+      5,
+      143
+     ],
+     "21": [
+      7,
+      122
+     ],
+     "22": [
+      6,
+      147
+     ],
+     "23": [
+      7,
+      150
+     ],
+     "24": [
+      6,
+      167
+     ],
+     "25": [
+      9,
+      151
+     ],
+     "26": [
+      6,
+      171
+     ],
+     "27": [
+      9,
+      151
+     ],
+     "28": [
+      6,
+      200
+     ],
+     "29": [
+      9,
+      168
+     ],
+     "30": [
+      9,
+      140
+     ],
+     "31": [
+      11,
+      144
+     ],
+     "32": [
+      11,
+      150
+     ],
+     "33": [
+      11,
+      151
+     ],
+     "34": [
+      12,
+      160
+     ],
+     "35": [
+      13,
+      135
+     ],
+     "36": [
+      13,
+      149
+     ],
+     "37": [
+      14,
+      148
+     ],
+     "38": [
+      15,
+      136
+     ],
+     "39": [
+      15,
+      137
+     ],
+     "40": [
+      19,
+      122
+     ],
+     "41": [
+      17,
+      135
+     ],
+     "42": [
+      18,
+      120
+     ],
+     "43": [
+      17,
+      144
+     ],
+     "44": [
+      19,
+      127
+     ],
+     "45": [
+      22,
+      139
+     ],
+     "46": [
+      19,
+      135
+     ],
+     "47": [
+      21,
+      139
+     ],
+     "48": [
+      21,
+      146
+     ],
+     "49": [
+      22,
+      146
+     ],
+     "50": [
+      21,
+      145
+     ],
+     "51": [
+      25,
+      134
+     ],
+     "52": [
+      20,
+      165
+     ],
+     "53": [
+      8,
+      149
+     ]
+    }
+   },
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 0.7761111111111078,
+     "3": 0.7761111111111078,
+     "4": 0.7761111111111078,
+     "5": 0.7761111111111078,
+     "6": 1.4595138888888826,
+     "7": 2.358819444444441,
+     "8": 2.8840972222222123,
+     "9": 3.7681249999999955,
+     "10": 4.483819444444436,
+     "11": 7.2578472222222326,
+     "12": 8.048888888888904,
+     "13": 9.955277777777793,
+     "14": 11.555277777777802,
+     "15": 14.011041666666697,
+     "16": 16.209930555555594,
+     "17": 18.889236111111178,
+     "18": 22.29784722222228,
+     "19": 25.787013888888982,
+     "20": 29.020486111111214,
+     "21": 32.470972222222315,
+     "22": 35.903958333333435,
+     "23": 40.42763888888901,
+     "24": 45.14270833333352,
+     "25": 51.34215277777799,
+     "26": 55.813680555555784,
+     "27": 62.2413194444447,
+     "28": 69.31277777777807,
+     "29": 75.24236111111139,
+     "30": 82.2858333333336,
+     "31": 89.7284722222225,
+     "32": 97.42208333333365,
+     "33": 105.97416666666692,
+     "34": 114.63201388888918,
+     "35": 122.55000000000024,
+     "36": 132.1634722222225,
+     "37": 141.68298611111138,
+     "38": 150.40326388888917,
+     "39": 161.35437500000026,
+     "40": 172.68284722222245,
+     "41": 184.02631944444465,
+     "42": 195.97097222222249,
+     "43": 206.33861111111136,
+     "44": 218.25534722222244,
+     "45": 232.2314583333335,
+     "46": 246.7739583333334,
+     "47": 260.3298611111111,
+     "48": 274.41499999999996,
+     "49": 290.4722222222221,
+     "50": 305.8629166666666,
+     "51": 321.9194444444444,
+     "52": 339.240138888889,
+     "53": 353.904652777778
+    },
+    "runs": 500,
+    "minutes": 360.07687500000026,
+    "coins": 89623,
+    "level": 53,
+    "coinsAt": [
+     [
+      0.7761111111111078,
+      235
+     ],
+     [
+      19.8838194444445,
+      4882
+     ],
+     [
+      38.68527777777787,
+      9588
+     ],
+     [
+      58.12388888888913,
+      14600
+     ],
+     [
+      77.04611111111141,
+      19092
+     ],
+     [
+      94.39708333333365,
+      23261
+     ],
+     [
+      112.88631944444472,
+      27905
+     ],
+     [
+      130.88138888888915,
+      32575
+     ],
+     [
+      149.12451388888914,
+      37223
+     ],
+     [
+      168.02437500000028,
+      41946
+     ],
+     [
+      185.4298611111113,
+      46206
+     ],
+     [
+      203.92340277777805,
+      51018
+     ],
+     [
+      220.77902777777797,
+      55251
+     ],
+     [
+      238.61083333333352,
+      59501
+     ],
+     [
+      255.9609722222222,
+      63741
+     ],
+     [
+      273.71215277777776,
+      68112
+     ],
+     [
+      291.6470138888888,
+      72401
+     ],
+     [
+      308.48340277777766,
+      76419
+     ],
+     [
+      325.1604166666666,
+      80593
+     ],
+     [
+      341.2375000000001,
+      84450
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      193
+     ],
+     "5": [
+      1,
+      113
+     ],
+     "6": [
+      1,
+      147
+     ],
+     "7": [
+      1,
+      116
+     ],
+     "8": [
+      1,
+      166
+     ],
+     "9": [
+      1,
+      168
+     ],
+     "10": [
+      3,
+      121
+     ],
+     "11": [
+      1,
+      160
+     ],
+     "12": [
+      3,
+      137
+     ],
+     "13": [
+      2,
+      194
+     ],
+     "14": [
+      3,
+      179
+     ],
+     "15": [
+      3,
+      129
+     ],
+     "16": [
+      3,
+      154
+     ],
+     "17": [
+      5,
+      131
+     ],
+     "18": [
+      4,
+      174
+     ],
+     "19": [
+      4,
+      139
+     ],
+     "20": [
+      5,
+      160
+     ],
+     "21": [
+      5,
+      146
+     ],
+     "22": [
+      6,
+      164
+     ],
+     "23": [
+      6,
+      148
+     ],
+     "24": [
+      8,
+      130
+     ],
+     "25": [
+      6,
+      144
+     ],
+     "26": [
+      8,
+      149
+     ],
+     "27": [
+      10,
+      129
+     ],
+     "28": [
+      8,
+      170
+     ],
+     "29": [
+      10,
+      138
+     ],
+     "30": [
+      11,
+      131
+     ],
+     "31": [
+      11,
+      118
+     ],
+     "32": [
+      11,
+      122
+     ],
+     "33": [
+      11,
+      176
+     ],
+     "34": [
+      12,
+      128
+     ],
+     "35": [
+      13,
+      159
+     ],
+     "36": [
+      13,
+      150
+     ],
+     "37": [
+      12,
+      152
+     ],
+     "38": [
+      13,
+      159
+     ],
+     "39": [
+      17,
+      118
+     ],
+     "40": [
+      16,
+      146
+     ],
+     "41": [
+      16,
+      137
+     ],
+     "42": [
+      15,
+      151
+     ],
+     "43": [
+      17,
+      136
+     ],
+     "44": [
+      20,
+      143
+     ],
+     "45": [
+      20,
+      128
+     ],
+     "46": [
+      21,
+      127
+     ],
+     "47": [
+      19,
+      139
+     ],
+     "48": [
+      22,
+      137
+     ],
+     "49": [
+      23,
+      122
+     ],
+     "50": [
+      25,
+      120
+     ],
+     "51": [
+      26,
+      125
+     ],
+     "52": [
+      18,
+      158
+     ],
+     "53": [
+      9,
+      165
+     ]
+    }
+   }
+  ],
+  "Good": [
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 1.193611111111128,
+     "3": 1.193611111111128,
+     "4": 1.193611111111128,
+     "5": 1.193611111111128,
+     "6": 1.193611111111128,
+     "7": 2.065347222222259,
+     "8": 2.065347222222259,
+     "9": 2.995833333333375,
+     "10": 4.156111111111172,
+     "11": 4.895069444444501,
+     "12": 6.109236111111174,
+     "13": 7.328680555555646,
+     "14": 8.915763888888986,
+     "15": 11.025416666666704,
+     "16": 13.448611111111152,
+     "17": 14.415763888888941,
+     "18": 17.436458333333427,
+     "19": 19.375347222222356,
+     "20": 21.868888888888993,
+     "21": 25.87784722222234,
+     "22": 29.32666666666671,
+     "23": 31.834791666666728,
+     "24": 35.50409722222237,
+     "25": 39.130000000000194,
+     "26": 43.20027777777797,
+     "27": 48.210138888889155,
+     "28": 53.248055555555844,
+     "29": 57.82118055555586,
+     "30": 62.52208333333373,
+     "31": 68.47111111111165,
+     "32": 74.44972222222272,
+     "33": 80.67500000000058,
+     "34": 86.95937500000068,
+     "35": 93.77402777777858,
+     "36": 100.81923611111202,
+     "37": 108.97583333333435,
+     "38": 116.46611111111223,
+     "39": 125.01631944444564,
+     "40": 133.40270833333463,
+     "41": 142.18409722222353,
+     "42": 150.41465277777925,
+     "43": 161.1667361111126,
+     "44": 170.9226388888906,
+     "45": 181.01375000000183,
+     "46": 191.46131944444642,
+     "47": 201.86041666666878,
+     "48": 212.23583333333556,
+     "49": 223.64763888889132,
+     "50": 235.95722222222474,
+     "51": 248.12041666666934,
+     "52": 260.8829861111138,
+     "53": 273.78625000000284,
+     "54": 287.83958333333635,
+     "55": 302.17861111111444,
+     "56": 316.40687500000354
+    },
+    "runs": 326,
+    "minutes": 316.40687500000354,
+    "coins": 100964,
+    "level": 56,
+    "coinsAt": [
+     [
+      1.193611111111128,
+      457
+     ],
+     [
+      26.52812500000011,
+      8409
+     ],
+     [
+      51.33486111111138,
+      16432
+     ],
+     [
+      76.7677777777783,
+      24803
+     ],
+     [
+      101.45826388888979,
+      32733
+     ],
+     [
+      126.92708333333456,
+      40642
+     ],
+     [
+      150.95326388889035,
+      48484
+     ],
+     [
+      174.20763888889067,
+      55623
+     ],
+     [
+      198.88187500000214,
+      63624
+     ],
+     [
+      221.89993055555794,
+      71068
+     ],
+     [
+      244.88305555555823,
+      78455
+     ],
+     [
+      268.66000000000275,
+      86059
+     ],
+     [
+      291.3575000000031,
+      93066
+     ],
+     [
+      316.40687500000354,
+      100964
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      369
+     ],
+     "6": [
+      1,
+      191
+     ],
+     "8": [
+      1,
+      182
+     ],
+     "9": [
+      1,
+      344
+     ],
+     "10": [
+      1,
+      183
+     ],
+     "11": [
+      1,
+      342
+     ],
+     "12": [
+      1,
+      344
+     ],
+     "13": [
+      2,
+      255
+     ],
+     "14": [
+      2,
+      382
+     ],
+     "15": [
+      2,
+      320
+     ],
+     "16": [
+      1,
+      268
+     ],
+     "17": [
+      3,
+      249
+     ],
+     "18": [
+      2,
+      309
+     ],
+     "19": [
+      2,
+      417
+     ],
+     "20": [
+      4,
+      217
+     ],
+     "21": [
+      3,
+      339
+     ],
+     "22": [
+      3,
+      243
+     ],
+     "23": [
+      4,
+      240
+     ],
+     "24": [
+      4,
+      248
+     ],
+     "25": [
+      4,
+      342
+     ],
+     "26": [
+      5,
+      266
+     ],
+     "27": [
+      5,
+      245
+     ],
+     "28": [
+      5,
+      273
+     ],
+     "29": [
+      4,
+      347
+     ],
+     "30": [
+      6,
+      279
+     ],
+     "31": [
+      6,
+      276
+     ],
+     "32": [
+      6,
+      282
+     ],
+     "33": [
+      6,
+      261
+     ],
+     "34": [
+      7,
+      247
+     ],
+     "35": [
+      7,
+      283
+     ],
+     "36": [
+      8,
+      259
+     ],
+     "37": [
+      8,
+      267
+     ],
+     "38": [
+      8,
+      313
+     ],
+     "39": [
+      9,
+      237
+     ],
+     "40": [
+      8,
+      325
+     ],
+     "41": [
+      9,
+      247
+     ],
+     "42": [
+      12,
+      198
+     ],
+     "43": [
+      10,
+      251
+     ],
+     "44": [
+      11,
+      208
+     ],
+     "45": [
+      11,
+      227
+     ],
+     "46": [
+      10,
+      321
+     ],
+     "47": [
+      11,
+      244
+     ],
+     "48": [
+      13,
+      219
+     ],
+     "49": [
+      13,
+      231
+     ],
+     "50": [
+      14,
+      218
+     ],
+     "51": [
+      12,
+      260
+     ],
+     "52": [
+      15,
+      234
+     ],
+     "53": [
+      15,
+      225
+     ],
+     "54": [
+      14,
+      272
+     ],
+     "55": [
+      15,
+      235
+     ]
+    }
+   },
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 1.2818749999999879,
+     "3": 1.2818749999999879,
+     "4": 1.2818749999999879,
+     "5": 1.2818749999999879,
+     "6": 1.2818749999999879,
+     "7": 2.5529166666666536,
+     "8": 2.5529166666666536,
+     "9": 3.620486111111121,
+     "10": 4.962777777777778,
+     "11": 4.962777777777778,
+     "12": 5.939375000000021,
+     "13": 7.975208333333332,
+     "14": 8.940763888888917,
+     "15": 10.964583333333424,
+     "16": 13.1522916666668,
+     "17": 16.22548611111129,
+     "18": 18.00750000000021,
+     "19": 20.548333333333574,
+     "20": 23.265000000000203,
+     "21": 27.113263888889147,
+     "22": 29.83472222222245,
+     "23": 33.233472222222495,
+     "24": 37.08909722222247,
+     "25": 40.274027777778095,
+     "26": 44.14604166666707,
+     "27": 48.791875000000374,
+     "28": 53.54458333333378,
+     "29": 59.76722222222272,
+     "30": 63.66951388888939,
+     "31": 70.11673611111168,
+     "32": 75.9915972222229,
+     "33": 81.74104166666731,
+     "34": 88.3766666666674,
+     "35": 95.84840277777862,
+     "36": 102.53152777777876,
+     "37": 109.09826388889,
+     "38": 117.34486111111228,
+     "39": 125.21270833333455,
+     "40": 134.13472222222342,
+     "41": 142.49875000000137,
+     "42": 152.83104166666806,
+     "43": 162.42069444444587,
+     "44": 173.00361111111258,
+     "45": 183.21444444444606,
+     "46": 193.500972222224,
+     "47": 205.28069444444634,
+     "48": 216.45395833333535,
+     "49": 227.8056250000022,
+     "50": 240.44618055555793,
+     "51": 252.73541666666912,
+     "52": 266.3058333333358,
+     "53": 279.6916666666694,
+     "54": 293.2877083333362,
+     "55": 307.1122222222254,
+     "56": 322.53138888889237
+    },
+    "runs": 333,
+    "minutes": 322.53138888889237,
+    "coins": 101294,
+    "level": 56,
+    "coinsAt": [
+     [
+      1.2818749999999879,
+      346
+     ],
+     [
+      27.113263888889147,
+      8381
+     ],
+     [
+      53.54458333333378,
+      16922
+     ],
+     [
+      78.51097222222293,
+      24884
+     ],
+     [
+      102.53152777777876,
+      32634
+     ],
+     [
+      127.27354166666788,
+      40693
+     ],
+     [
+      151.04347222222358,
+      48068
+     ],
+     [
+      176.31256944444596,
+      55751
+     ],
+     [
+      199.42493055555732,
+      62969
+     ],
+     [
+      223.31520833333545,
+      70598
+     ],
+     [
+      247.42881944444687,
+      78006
+     ],
+     [
+      271.09993055555816,
+      85261
+     ],
+     [
+      294.12166666666957,
+      92531
+     ],
+     [
+      316.68041666667006,
+      99421
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      282
+     ],
+     "6": [
+      1,
+      299
+     ],
+     "8": [
+      1,
+      231
+     ],
+     "9": [
+      1,
+      462
+     ],
+     "11": [
+      1,
+      228
+     ],
+     "12": [
+      2,
+      327
+     ],
+     "13": [
+      1,
+      281
+     ],
+     "14": [
+      2,
+      255
+     ],
+     "15": [
+      2,
+      300
+     ],
+     "16": [
+      3,
+      253
+     ],
+     "17": [
+      2,
+      244
+     ],
+     "18": [
+      3,
+      222
+     ],
+     "19": [
+      2,
+      330
+     ],
+     "20": [
+      4,
+      303
+     ],
+     "21": [
+      2,
+      425
+     ],
+     "22": [
+      3,
+      279
+     ],
+     "23": [
+      4,
+      216
+     ],
+     "24": [
+      3,
+      242
+     ],
+     "25": [
+      4,
+      403
+     ],
+     "26": [
+      4,
+      305
+     ],
+     "27": [
+      5,
+      236
+     ],
+     "28": [
+      5,
+      324
+     ],
+     "29": [
+      4,
+      343
+     ],
+     "30": [
+      7,
+      254
+     ],
+     "31": [
+      6,
+      252
+     ],
+     "32": [
+      6,
+      230
+     ],
+     "33": [
+      7,
+      248
+     ],
+     "34": [
+      8,
+      302
+     ],
+     "35": [
+      7,
+      273
+     ],
+     "36": [
+      6,
+      313
+     ],
+     "37": [
+      9,
+      256
+     ],
+     "38": [
+      8,
+      225
+     ],
+     "39": [
+      9,
+      213
+     ],
+     "40": [
+      9,
+      262
+     ],
+     "41": [
+      11,
+      200
+     ],
+     "42": [
+      10,
+      234
+     ],
+     "43": [
+      10,
+      292
+     ],
+     "44": [
+      10,
+      251
+     ],
+     "45": [
+      10,
+      270
+     ],
+     "46": [
+      14,
+      233
+     ],
+     "47": [
+      12,
+      262
+     ],
+     "48": [
+      12,
+      270
+     ],
+     "49": [
+      13,
+      223
+     ],
+     "50": [
+      13,
+      243
+     ],
+     "51": [
+      14,
+      237
+     ],
+     "52": [
+      14,
+      244
+     ],
+     "53": [
+      15,
+      211
+     ],
+     "54": [
+      15,
+      232
+     ],
+     "55": [
+      18,
+      224
+     ]
+    }
+   },
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 1.0459027777778052,
+     "3": 1.0459027777778052,
+     "4": 1.0459027777778052,
+     "5": 1.0459027777778052,
+     "6": 1.0459027777778052,
+     "7": 2.2734027777778203,
+     "8": 2.2734027777778203,
+     "9": 2.2734027777778203,
+     "10": 3.5624305555555815,
+     "11": 4.735138888888934,
+     "12": 5.5430555555556085,
+     "13": 7.348402777777884,
+     "14": 8.36159722222235,
+     "15": 10.6489583333335,
+     "16": 12.154791666666837,
+     "17": 14.061041666666874,
+     "18": 16.130277777777977,
+     "19": 19.24520833333361,
+     "20": 22.18854166666701,
+     "21": 24.925416666667047,
+     "22": 28.408958333333768,
+     "23": 31.7021527777783,
+     "24": 34.95430555555614,
+     "25": 39.23812500000065,
+     "26": 42.829166666667376,
+     "27": 47.26645833333404,
+     "28": 52.36618055555632,
+     "29": 57.701111111111956,
+     "30": 63.32986111111196,
+     "31": 69.4594444444454,
+     "32": 75.050625000001,
+     "33": 81.30729166666774,
+     "34": 88.78500000000122,
+     "35": 95.93145833333463,
+     "36": 102.43868055555693,
+     "37": 109.84319444444593,
+     "38": 116.90986111111259,
+     "39": 125.47826388889045,
+     "40": 133.33229166666837,
+     "41": 140.78819444444628,
+     "42": 150.9118750000019,
+     "43": 160.12145833333537,
+     "44": 169.10437500000216,
+     "45": 178.31701388889115,
+     "46": 189.0750000000023,
+     "47": 199.62312500000252,
+     "48": 210.91770833333598,
+     "49": 222.09409722222506,
+     "50": 234.07979166666968,
+     "51": 245.21208333333652,
+     "52": 258.06000000000336,
+     "53": 270.9904166666702,
+     "54": 284.4819444444483,
+     "55": 297.0775000000039,
+     "56": 312.9775694444486
+    },
+    "runs": 323,
+    "minutes": 312.9775694444486,
+    "coins": 100997,
+    "level": 56,
+    "coinsAt": [
+     [
+      1.0459027777778052,
+      425
+     ],
+     [
+      26.035486111111517,
+      8345
+     ],
+     [
+      52.36618055555632,
+      16847
+     ],
+     [
+      75.050625000001,
+      23973
+     ],
+     [
+      99.6627777777791,
+      31757
+     ],
+     [
+      125.47826388889045,
+      40322
+     ],
+     [
+      151.63340277777968,
+      48876
+     ],
+     [
+      176.02506944444667,
+      56983
+     ],
+     [
+      200.65888888889145,
+      65026
+     ],
+     [
+      223.8570833333362,
+      72601
+     ],
+     [
+      247.622152777781,
+      80304
+     ],
+     [
+      270.9904166666702,
+      87803
+     ],
+     [
+      293.1977083333373,
+      95088
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      353
+     ],
+     "6": [
+      1,
+      345
+     ],
+     "9": [
+      1,
+      322
+     ],
+     "10": [
+      1,
+      358
+     ],
+     "11": [
+      1,
+      204
+     ],
+     "12": [
+      2,
+      296
+     ],
+     "13": [
+      1,
+      306
+     ],
+     "14": [
+      2,
+      340
+     ],
+     "15": [
+      2,
+      220
+     ],
+     "16": [
+      2,
+      328
+     ],
+     "17": [
+      2,
+      370
+     ],
+     "18": [
+      3,
+      226
+     ],
+     "19": [
+      3,
+      255
+     ],
+     "20": [
+      3,
+      255
+     ],
+     "21": [
+      3,
+      303
+     ],
+     "22": [
+      3,
+      289
+     ],
+     "23": [
+      3,
+      275
+     ],
+     "24": [
+      4,
+      307
+     ],
+     "25": [
+      4,
+      262
+     ],
+     "26": [
+      4,
+      275
+     ],
+     "27": [
+      5,
+      287
+     ],
+     "28": [
+      5,
+      252
+     ],
+     "29": [
+      7,
+      182
+     ],
+     "30": [
+      7,
+      215
+     ],
+     "31": [
+      6,
+      290
+     ],
+     "32": [
+      6,
+      295
+     ],
+     "33": [
+      8,
+      231
+     ],
+     "34": [
+      7,
+      286
+     ],
+     "35": [
+      7,
+      237
+     ],
+     "36": [
+      7,
+      283
+     ],
+     "37": [
+      6,
+      361
+     ],
+     "38": [
+      9,
+      268
+     ],
+     "39": [
+      7,
+      295
+     ],
+     "40": [
+      8,
+      254
+     ],
+     "41": [
+      9,
+      289
+     ],
+     "42": [
+      10,
+      247
+     ],
+     "43": [
+      9,
+      284
+     ],
+     "44": [
+      9,
+      323
+     ],
+     "45": [
+      11,
+      270
+     ],
+     "46": [
+      11,
+      253
+     ],
+     "47": [
+      12,
+      237
+     ],
+     "48": [
+      12,
+      252
+     ],
+     "49": [
+      12,
+      285
+     ],
+     "50": [
+      12,
+      226
+     ],
+     "51": [
+      15,
+      215
+     ],
+     "52": [
+      13,
+      233
+     ],
+     "53": [
+      15,
+      220
+     ],
+     "54": [
+      14,
+      268
+     ],
+     "55": [
+      18,
+      202
+     ]
+    }
+   },
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 1.1381250000000187,
+     "3": 1.1381250000000187,
+     "4": 1.1381250000000187,
+     "5": 1.1381250000000187,
+     "6": 2.018611111111148,
+     "7": 2.018611111111148,
+     "8": 2.969583333333387,
+     "9": 4.173055555555618,
+     "10": 4.173055555555618,
+     "11": 5.249652777777876,
+     "12": 6.55180555555565,
+     "13": 8.640555555555693,
+     "14": 9.591805555555707,
+     "15": 10.72250000000018,
+     "16": 12.845138888889117,
+     "17": 14.939583333333584,
+     "18": 17.825347222222497,
+     "19": 20.31138888888917,
+     "20": 22.43937500000031,
+     "21": 26.02951388888916,
+     "22": 30.391319444444814,
+     "23": 33.61243055555599,
+     "24": 37.18993055555602,
+     "25": 41.02527777777832,
+     "26": 45.61868055555619,
+     "27": 50.10444444444509,
+     "28": 54.997222222222945,
+     "29": 60.17159722222297,
+     "30": 65.76222222222309,
+     "31": 71.8659027777787,
+     "32": 77.59430555555655,
+     "33": 83.70840277777877,
+     "34": 89.64201388888998,
+     "35": 96.52097222222348,
+     "36": 104.22361111111246,
+     "37": 112.5545833333348,
+     "38": 120.49826388889046,
+     "39": 127.94673611111271,
+     "40": 136.9008333333351,
+     "41": 145.33659722222401,
+     "42": 154.62013888889084,
+     "43": 165.0211805555576,
+     "44": 175.68541666666886,
+     "45": 186.14611111111344,
+     "46": 196.90388888889126,
+     "47": 208.38159722222457,
+     "48": 219.38604166666903,
+     "49": 231.00576388889144,
+     "50": 242.9465277777805,
+     "51": 255.29381944444728,
+     "52": 267.93805555555855,
+     "53": 281.31541666667,
+     "54": 295.952569444448,
+     "55": 310.519444444448,
+     "56": 324.86083333333715
+    },
+    "runs": 345,
+    "minutes": 324.86083333333715,
+    "coins": 101111,
+    "level": 56,
+    "coinsAt": [
+     [
+      1.1381250000000187,
+      304
+     ],
+     [
+      28.290902777778104,
+      8686
+     ],
+     [
+      52.82333333333403,
+      16197
+     ],
+     [
+      75.29111111111209,
+      23420
+     ],
+     [
+      97.83576388889014,
+      30691
+     ],
+     [
+      120.49826388889046,
+      37633
+     ],
+     [
+      146.43298611111294,
+      46088
+     ],
+     [
+      170.84986111111323,
+      53361
+     ],
+     [
+      194.881041666669,
+      60474
+     ],
+     [
+      218.7197222222246,
+      68069
+     ],
+     [
+      241.5809027777805,
+      75227
+     ],
+     [
+      264.04347222222515,
+      82456
+     ],
+     [
+      287.3929166666701,
+      89775
+     ],
+     [
+      309.0506250000036,
+      96032
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      246
+     ],
+     "5": [
+      1,
+      184
+     ],
+     "7": [
+      1,
+      223
+     ],
+     "8": [
+      1,
+      339
+     ],
+     "10": [
+      1,
+      379
+     ],
+     "11": [
+      1,
+      289
+     ],
+     "12": [
+      2,
+      243
+     ],
+     "13": [
+      1,
+      298
+     ],
+     "14": [
+      1,
+      316
+     ],
+     "15": [
+      2,
+      316
+     ],
+     "16": [
+      2,
+      374
+     ],
+     "17": [
+      3,
+      231
+     ],
+     "18": [
+      2,
+      316
+     ],
+     "19": [
+      2,
+      337
+     ],
+     "20": [
+      3,
+      306
+     ],
+     "21": [
+      4,
+      255
+     ],
+     "22": [
+      3,
+      263
+     ],
+     "23": [
+      3,
+      313
+     ],
+     "24": [
+      4,
+      221
+     ],
+     "25": [
+      5,
+      242
+     ],
+     "26": [
+      5,
+      205
+     ],
+     "27": [
+      6,
+      232
+     ],
+     "28": [
+      6,
+      266
+     ],
+     "29": [
+      6,
+      249
+     ],
+     "30": [
+      6,
+      313
+     ],
+     "31": [
+      7,
+      214
+     ],
+     "32": [
+      6,
+      323
+     ],
+     "33": [
+      7,
+      224
+     ],
+     "34": [
+      7,
+      235
+     ],
+     "35": [
+      9,
+      176
+     ],
+     "36": [
+      10,
+      249
+     ],
+     "37": [
+      8,
+      297
+     ],
+     "38": [
+      7,
+      277
+     ],
+     "39": [
+      9,
+      262
+     ],
+     "40": [
+      8,
+      289
+     ],
+     "41": [
+      9,
+      264
+     ],
+     "42": [
+      11,
+      243
+     ],
+     "43": [
+      11,
+      216
+     ],
+     "44": [
+      11,
+      226
+     ],
+     "45": [
+      11,
+      223
+     ],
+     "46": [
+      12,
+      260
+     ],
+     "47": [
+      12,
+      252
+     ],
+     "48": [
+      12,
+      261
+     ],
+     "49": [
+      14,
+      192
+     ],
+     "50": [
+      14,
+      239
+     ],
+     "51": [
+      13,
+      229
+     ],
+     "52": [
+      14,
+      244
+     ],
+     "53": [
+      17,
+      208
+     ],
+     "54": [
+      17,
+      184
+     ],
+     "55": [
+      17,
+      224
+     ]
+    }
+   },
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 1.0501388888888965,
+     "3": 1.0501388888888965,
+     "4": 1.0501388888888965,
+     "5": 1.0501388888888965,
+     "6": 2.161736111111147,
+     "7": 2.161736111111147,
+     "8": 2.914722222222264,
+     "9": 3.890763888888939,
+     "10": 4.734027777777837,
+     "11": 5.9493750000000585,
+     "12": 7.150902777777839,
+     "13": 8.988541666666746,
+     "14": 9.793888888888974,
+     "15": 11.134444444444513,
+     "16": 13.549722222222295,
+     "17": 15.49180555555566,
+     "18": 18.22694444444459,
+     "19": 20.135347222222393,
+     "20": 22.553194444444653,
+     "21": 25.724444444444664,
+     "22": 28.630000000000265,
+     "23": 32.37368055555588,
+     "24": 35.215833333333656,
+     "25": 39.29562500000038,
+     "26": 44.71458333333366,
+     "27": 49.28104166666701,
+     "28": 53.81118055555591,
+     "29": 58.93138888888928,
+     "30": 64.56673611111162,
+     "31": 70.60673611111172,
+     "32": 76.25402777777846,
+     "33": 82.03013888888962,
+     "34": 90.00048611111183,
+     "35": 96.83812500000082,
+     "36": 102.80770833333425,
+     "37": 110.12284722222323,
+     "38": 117.88090277777891,
+     "39": 126.24388888889014,
+     "40": 134.55736111111233,
+     "41": 143.1775000000013,
+     "42": 152.41979166666812,
+     "43": 162.17222222222384,
+     "44": 172.72326388889059,
+     "45": 184.26152777777955,
+     "46": 194.9083333333352,
+     "47": 205.55777777777982,
+     "48": 217.10576388889095,
+     "49": 229.34895833333542,
+     "50": 240.77097222222443,
+     "51": 253.81034722222455,
+     "52": 266.9768055555581,
+     "53": 281.527708333336,
+     "54": 294.0508333333363,
+     "55": 307.6232638888921,
+     "56": 322.8296527777811
+    },
+    "runs": 336,
+    "minutes": 322.8296527777811,
+    "coins": 101265,
+    "level": 56,
+    "coinsAt": [
+     [
+      1.0501388888888965,
+      234
+     ],
+     [
+      25.724444444444664,
+      8130
+     ],
+     [
+      49.28104166666701,
+      15537
+     ],
+     [
+      73.92486111111175,
+      23364
+     ],
+     [
+      99.0388888888897,
+      31205
+     ],
+     [
+      121.8012500000012,
+      38776
+     ],
+     [
+      147.68812500000138,
+      47038
+     ],
+     [
+      173.31527777777947,
+      54760
+     ],
+     [
+      198.24430555555756,
+      62383
+     ],
+     [
+      219.6899305555576,
+      69047
+     ],
+     [
+      243.64506944444665,
+      76696
+     ],
+     [
+      268.1937500000026,
+      84289
+     ],
+     [
+      290.70125000000286,
+      90920
+     ],
+     [
+      312.9527083333366,
+      98329
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      188
+     ],
+     "5": [
+      1,
+      278
+     ],
+     "7": [
+      1,
+      167
+     ],
+     "8": [
+      1,
+      243
+     ],
+     "9": [
+      1,
+      199
+     ],
+     "10": [
+      1,
+      264
+     ],
+     "11": [
+      1,
+      315
+     ],
+     "12": [
+      2,
+      331
+     ],
+     "13": [
+      1,
+      239
+     ],
+     "14": [
+      1,
+      395
+     ],
+     "15": [
+      2,
+      300
+     ],
+     "16": [
+      2,
+      288
+     ],
+     "17": [
+      3,
+      234
+     ],
+     "18": [
+      2,
+      266
+     ],
+     "19": [
+      2,
+      387
+     ],
+     "20": [
+      4,
+      231
+     ],
+     "21": [
+      3,
+      255
+     ],
+     "22": [
+      4,
+      271
+     ],
+     "23": [
+      3,
+      192
+     ],
+     "24": [
+      4,
+      277
+     ],
+     "25": [
+      5,
+      229
+     ],
+     "26": [
+      6,
+      191
+     ],
+     "27": [
+      4,
+      290
+     ],
+     "28": [
+      5,
+      241
+     ],
+     "29": [
+      6,
+      279
+     ],
+     "30": [
+      6,
+      294
+     ],
+     "31": [
+      6,
+      328
+     ],
+     "32": [
+      6,
+      229
+     ],
+     "33": [
+      8,
+      218
+     ],
+     "34": [
+      7,
+      253
+     ],
+     "35": [
+      6,
+      282
+     ],
+     "36": [
+      9,
+      235
+     ],
+     "37": [
+      8,
+      286
+     ],
+     "38": [
+      9,
+      224
+     ],
+     "39": [
+      8,
+      291
+     ],
+     "40": [
+      8,
+      294
+     ],
+     "41": [
+      9,
+      264
+     ],
+     "42": [
+      9,
+      277
+     ],
+     "43": [
+      10,
+      257
+     ],
+     "44": [
+      13,
+      212
+     ],
+     "45": [
+      10,
+      282
+     ],
+     "46": [
+      12,
+      266
+     ],
+     "47": [
+      12,
+      224
+     ],
+     "48": [
+      14,
+      200
+     ],
+     "49": [
+      12,
+      255
+     ],
+     "50": [
+      13,
+      213
+     ],
+     "51": [
+      14,
+      248
+     ],
+     "52": [
+      16,
+      191
+     ],
+     "53": [
+      14,
+      239
+     ],
+     "54": [
+      15,
+      255
+     ],
+     "55": [
+      16,
+      233
+     ]
+    }
+   }
+  ],
+  "Expert": [
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 0.8397222222222283,
+     "3": 0.8397222222222283,
+     "4": 0.8397222222222283,
+     "5": 0.8397222222222283,
+     "6": 0.8397222222222283,
+     "7": 2.256944444444438,
+     "8": 2.256944444444438,
+     "9": 2.256944444444438,
+     "10": 3.460625000000012,
+     "11": 3.460625000000012,
+     "12": 4.812847222222218,
+     "13": 6.249930555555526,
+     "14": 7.7617361111110155,
+     "15": 9.237222222222083,
+     "16": 10.729999999999817,
+     "17": 11.735416666666529,
+     "18": 14.983819444444173,
+     "19": 16.1825694444442,
+     "20": 18.96902777777751,
+     "21": 21.64847222222194,
+     "22": 22.910069444444197,
+     "23": 25.565972222221944,
+     "24": 29.260763888888675,
+     "25": 31.6170138888887,
+     "26": 34.23694444444426,
+     "27": 37.8811805555554,
+     "28": 42.05354166666646,
+     "29": 46.20006944444421,
+     "30": 50.46812499999968,
+     "31": 55.66666666666633,
+     "32": 59.594722222221876,
+     "33": 65.79499999999967,
+     "34": 70.06305555555514,
+     "35": 77.18090277777723,
+     "36": 81.65888888888819,
+     "37": 88.69923611111025,
+     "38": 94.35472222222127,
+     "39": 100.91895833333226,
+     "40": 107.13451388888785,
+     "41": 114.53631944444344,
+     "42": 122.11777777777654,
+     "43": 128.33444444444328,
+     "44": 135.98236111110995,
+     "45": 144.66118055555413,
+     "46": 153.50201388888757,
+     "47": 161.60465277777638,
+     "48": 171.7167361111095,
+     "49": 181.81409722222057,
+     "50": 190.53638888888727,
+     "51": 201.03124999999852,
+     "52": 211.63263888888727,
+     "53": 223.06187499999842,
+     "54": 233.8556944444428,
+     "55": 245.06562499999836,
+     "56": 256.6178472222205
+    },
+    "runs": 195,
+    "minutes": 256.6178472222205,
+    "coins": 101249,
+    "level": 56,
+    "coinsAt": [
+     [
+      0.8397222222222283,
+      379
+     ],
+     [
+      34.23694444444426,
+      13896
+     ],
+     [
+      67.48701388888846,
+      27066
+     ],
+     [
+      102.15083333333227,
+      40966
+     ],
+     [
+      134.61701388888773,
+      53947
+     ],
+     [
+      169.08895833333173,
+      67522
+     ],
+     [
+      199.87423611110958,
+      79338
+     ],
+     [
+      232.38826388888728,
+      91770
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      311
+     ],
+     "6": [
+      1,
+      488
+     ],
+     "9": [
+      1,
+      389
+     ],
+     "11": [
+      1,
+      437
+     ],
+     "12": [
+      1,
+      488
+     ],
+     "13": [
+      1,
+      471
+     ],
+     "14": [
+      1,
+      489
+     ],
+     "15": [
+      1,
+      465
+     ],
+     "16": [
+      1,
+      311
+     ],
+     "17": [
+      2,
+      511
+     ],
+     "18": [
+      1,
+      440
+     ],
+     "19": [
+      2,
+      429
+     ],
+     "20": [
+      2,
+      471
+     ],
+     "21": [
+      1,
+      505
+     ],
+     "22": [
+      2,
+      458
+     ],
+     "23": [
+      3,
+      405
+     ],
+     "24": [
+      2,
+      447
+     ],
+     "25": [
+      2,
+      572
+     ],
+     "26": [
+      3,
+      386
+     ],
+     "27": [
+      3,
+      407
+     ],
+     "28": [
+      3,
+      433
+     ],
+     "29": [
+      3,
+      452
+     ],
+     "30": [
+      4,
+      436
+     ],
+     "31": [
+      3,
+      431
+     ],
+     "32": [
+      5,
+      427
+     ],
+     "33": [
+      3,
+      428
+     ],
+     "34": [
+      5,
+      405
+     ],
+     "35": [
+      3,
+      481
+     ],
+     "36": [
+      5,
+      478
+     ],
+     "37": [
+      4,
+      539
+     ],
+     "38": [
+      5,
+      433
+     ],
+     "39": [
+      5,
+      456
+     ],
+     "40": [
+      6,
+      418
+     ],
+     "41": [
+      5,
+      462
+     ],
+     "42": [
+      5,
+      449
+     ],
+     "43": [
+      6,
+      408
+     ],
+     "44": [
+      6,
+      453
+     ],
+     "45": [
+      7,
+      374
+     ],
+     "46": [
+      6,
+      448
+     ],
+     "47": [
+      7,
+      436
+     ],
+     "48": [
+      8,
+      379
+     ],
+     "49": [
+      7,
+      406
+     ],
+     "50": [
+      9,
+      350
+     ],
+     "51": [
+      8,
+      429
+     ],
+     "52": [
+      9,
+      382
+     ],
+     "53": [
+      8,
+      435
+     ],
+     "54": [
+      9,
+      362
+     ],
+     "55": [
+      9,
+      406
+     ]
+    }
+   },
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 1.701597222222116,
+     "3": 1.701597222222116,
+     "4": 1.701597222222116,
+     "5": 1.701597222222116,
+     "6": 1.701597222222116,
+     "7": 1.701597222222116,
+     "8": 1.701597222222116,
+     "9": 2.9238888888888104,
+     "10": 2.9238888888888104,
+     "11": 4.408749999999896,
+     "12": 4.408749999999896,
+     "13": 6.206180555555345,
+     "14": 7.688611111110854,
+     "15": 9.028333333333073,
+     "16": 10.429791666666397,
+     "17": 11.770138888888612,
+     "18": 14.58708333333301,
+     "19": 15.930694444444121,
+     "20": 18.326319444444163,
+     "21": 19.715555555555262,
+     "22": 23.541111111110833,
+     "23": 26.109374999999776,
+     "24": 28.774999999999757,
+     "25": 31.11770833333306,
+     "26": 35.107708333332994,
+     "27": 38.64618055555534,
+     "28": 41.774027777777434,
+     "29": 46.20749999999951,
+     "30": 51.21236111111034,
+     "31": 55.859166666665736,
+     "32": 61.39312499999899,
+     "33": 66.92402777777667,
+     "34": 71.05951388888772,
+     "35": 77.27166666666554,
+     "36": 82.3799999999989,
+     "37": 88.41680555555452,
+     "38": 95.02604166666562,
+     "39": 101.72645833333225,
+     "40": 108.23979166666564,
+     "41": 116.42555555555447,
+     "42": 123.62909722222096,
+     "43": 130.87277777777666,
+     "44": 138.34708333333234,
+     "45": 147.43930555555445,
+     "46": 156.00368055555452,
+     "47": 163.7540972222211,
+     "48": 173.42611111110963,
+     "49": 183.44930555555385,
+     "50": 192.10944444444277,
+     "51": 202.1954166666651,
+     "52": 212.41999999999854,
+     "53": 223.18986111110948,
+     "54": 235.65847222222027,
+     "55": 246.53548611110872,
+     "56": 259.17208333333076
+    },
+    "runs": 196,
+    "minutes": 259.17208333333076,
+    "coins": 101580,
+    "level": 56,
+    "coinsAt": [
+     [
+      1.701597222222116,
+      698
+     ],
+     [
+      35.107708333332994,
+      14257
+     ],
+     [
+      71.05951388888772,
+      27998
+     ],
+     [
+      102.69298611111005,
+      40682
+     ],
+     [
+      134.02249999999893,
+      53013
+     ],
+     [
+      164.35763888888778,
+      64930
+     ],
+     [
+      197.69562499999836,
+      77805
+     ],
+     [
+      230.34236111110926,
+      90467
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      564
+     ],
+     "8": [
+      1,
+      378
+     ],
+     "10": [
+      1,
+      581
+     ],
+     "12": [
+      1,
+      539
+     ],
+     "13": [
+      1,
+      445
+     ],
+     "14": [
+      1,
+      395
+     ],
+     "15": [
+      1,
+      425
+     ],
+     "16": [
+      1,
+      498
+     ],
+     "17": [
+      2,
+      539
+     ],
+     "18": [
+      1,
+      509
+     ],
+     "19": [
+      2,
+      396
+     ],
+     "20": [
+      1,
+      483
+     ],
+     "21": [
+      3,
+      418
+     ],
+     "22": [
+      2,
+      518
+     ],
+     "23": [
+      2,
+      449
+     ],
+     "24": [
+      2,
+      483
+     ],
+     "25": [
+      3,
+      442
+     ],
+     "26": [
+      3,
+      399
+     ],
+     "27": [
+      2,
+      505
+     ],
+     "28": [
+      3,
+      451
+     ],
+     "29": [
+      3,
+      518
+     ],
+     "30": [
+      3,
+      506
+     ],
+     "31": [
+      4,
+      434
+     ],
+     "32": [
+      4,
+      462
+     ],
+     "33": [
+      3,
+      394
+     ],
+     "34": [
+      5,
+      422
+     ],
+     "35": [
+      4,
+      490
+     ],
+     "36": [
+      5,
+      392
+     ],
+     "37": [
+      5,
+      436
+     ],
+     "38": [
+      5,
+      454
+     ],
+     "39": [
+      6,
+      344
+     ],
+     "40": [
+      6,
+      411
+     ],
+     "41": [
+      5,
+      462
+     ],
+     "42": [
+      6,
+      429
+     ],
+     "43": [
+      7,
+      325
+     ],
+     "44": [
+      7,
+      417
+     ],
+     "45": [
+      7,
+      428
+     ],
+     "46": [
+      6,
+      382
+     ],
+     "47": [
+      7,
+      432
+     ],
+     "48": [
+      7,
+      463
+     ],
+     "49": [
+      7,
+      463
+     ],
+     "50": [
+      9,
+      341
+     ],
+     "51": [
+      8,
+      401
+     ],
+     "52": [
+      8,
+      424
+     ],
+     "53": [
+      9,
+      403
+     ],
+     "54": [
+      7,
+      475
+     ],
+     "55": [
+      9,
+      468
+     ]
+    }
+   },
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 1.2770138888888984,
+     "3": 1.2770138888888984,
+     "4": 1.2770138888888984,
+     "5": 1.2770138888888984,
+     "6": 1.2770138888888984,
+     "7": 1.2770138888888984,
+     "8": 3.0316666666665433,
+     "9": 3.0316666666665433,
+     "10": 3.0316666666665433,
+     "11": 4.35124999999988,
+     "12": 5.849444444444283,
+     "13": 7.097152777777626,
+     "14": 8.529930555555357,
+     "15": 9.925277777777533,
+     "16": 12.19604166666642,
+     "17": 13.429999999999767,
+     "18": 14.794097222221998,
+     "19": 17.401736111110882,
+     "20": 19.788194444444255,
+     "21": 22.81173611111083,
+     "22": 25.035902777777544,
+     "23": 27.930277777777473,
+     "24": 30.91937499999962,
+     "25": 34.18027777777737,
+     "26": 38.15569444444402,
+     "27": 40.632013888888494,
+     "28": 44.59194444444402,
+     "29": 49.070069444443924,
+     "30": 53.8084722222215,
+     "31": 57.90604166666592,
+     "32": 63.711180555554854,
+     "33": 68.2119444444436,
+     "34": 73.26590277777694,
+     "35": 79.38895833333252,
+     "36": 85.96916666666583,
+     "37": 92.23215277777693,
+     "38": 98.07937499999893,
+     "39": 104.75451388888781,
+     "40": 111.7498611111099,
+     "41": 118.57423611110981,
+     "42": 126.3263888888876,
+     "43": 133.28756944444302,
+     "44": 141.6074999999985,
+     "45": 148.40187499999834,
+     "46": 157.40923611110944,
+     "47": 165.69659722222042,
+     "48": 175.66708333333133,
+     "49": 185.87201388888673,
+     "50": 195.41499999999772,
+     "51": 205.59097222221996,
+     "52": 215.96756944444215,
+     "53": 226.66798611110877,
+     "54": 236.80791666666417,
+     "55": 249.3174305555528,
+     "56": 260.12236111110815
+    },
+    "runs": 194,
+    "minutes": 260.12236111110815,
+    "coins": 101050,
+    "level": 56,
+    "coinsAt": [
+     [
+      1.2770138888888984,
+      474
+     ],
+     [
+      34.18027777777737,
+      12982
+     ],
+     [
+      68.2119444444436,
+      26146
+     ],
+     [
+      100.53222222222118,
+      38587
+     ],
+     [
+      134.58493055555417,
+      52197
+     ],
+     [
+      168.3867361111093,
+      65627
+     ],
+     [
+      201.97277777777546,
+      78437
+     ],
+     [
+      235.13784722221982,
+      91476
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      382
+     ],
+     "7": [
+      1,
+      522
+     ],
+     "10": [
+      1,
+      354
+     ],
+     "11": [
+      1,
+      462
+     ],
+     "12": [
+      1,
+      407
+     ],
+     "13": [
+      1,
+      348
+     ],
+     "14": [
+      1,
+      478
+     ],
+     "15": [
+      2,
+      458
+     ],
+     "16": [
+      1,
+      373
+     ],
+     "17": [
+      1,
+      421
+     ],
+     "18": [
+      2,
+      466
+     ],
+     "19": [
+      2,
+      439
+     ],
+     "20": [
+      2,
+      611
+     ],
+     "21": [
+      2,
+      359
+     ],
+     "22": [
+      2,
+      470
+     ],
+     "23": [
+      2,
+      483
+     ],
+     "24": [
+      3,
+      309
+     ],
+     "25": [
+      3,
+      368
+     ],
+     "26": [
+      2,
+      472
+     ],
+     "27": [
+      3,
+      424
+     ],
+     "28": [
+      3,
+      465
+     ],
+     "29": [
+      3,
+      487
+     ],
+     "30": [
+      3,
+      452
+     ],
+     "31": [
+      5,
+      355
+     ],
+     "32": [
+      3,
+      504
+     ],
+     "33": [
+      4,
+      432
+     ],
+     "34": [
+      5,
+      331
+     ],
+     "35": [
+      5,
+      384
+     ],
+     "36": [
+      5,
+      379
+     ],
+     "37": [
+      4,
+      480
+     ],
+     "38": [
+      5,
+      427
+     ],
+     "39": [
+      5,
+      412
+     ],
+     "40": [
+      5,
+      452
+     ],
+     "41": [
+      6,
+      398
+     ],
+     "42": [
+      5,
+      471
+     ],
+     "43": [
+      6,
+      485
+     ],
+     "44": [
+      5,
+      478
+     ],
+     "45": [
+      7,
+      385
+     ],
+     "46": [
+      6,
+      464
+     ],
+     "47": [
+      7,
+      495
+     ],
+     "48": [
+      8,
+      437
+     ],
+     "49": [
+      7,
+      398
+     ],
+     "50": [
+      8,
+      453
+     ],
+     "51": [
+      8,
+      409
+     ],
+     "52": [
+      8,
+      446
+     ],
+     "53": [
+      7,
+      464
+     ],
+     "54": [
+      9,
+      442
+     ],
+     "55": [
+      8,
+      461
+     ]
+    }
+   },
+   {
+    "atLevel": {
+     "1": 0,
+     "2": 1.438402777777741,
+     "3": 1.438402777777741,
+     "4": 1.438402777777741,
+     "5": 1.438402777777741,
+     "6": 1.438402777777741,
+     "7": 1.438402777777741,
+     "8": 2.779236111111071,
+     "9": 2.779236111111071,
+     "10": 2.779236111111071,
+     "11": 4.424583333333211,
+     "12": 5.89215277777761,
+     "13": 5.89215277777761,
+     "14": 7.448333333333101,
+     "15": 9.106597222221914,
+     "16": 10.729861111110718,
+     "17": 12.836527777777397,
+     "18": 14.266180555555145,
+     "19": 16.73340277777741,
+     "20": 17.74937499999966,
+     "21": 20.57249999999956,
+     "22": 23.88749999999961,
+     "23": 26.686527777777364,
+     "24": 29.4989583333329,
+     "25": 32.302638888888396,
+     "26": 35.107916666666135,
+     "27": 39.058541666666116,
+     "28": 42.73347222222171,
+     "29": 47.415069444443745,
+     "30": 51.47645833333261,
+     "31": 57.55826388888822,
+     "32": 62.20680555555469,
+     "33": 68.31236111111032,
+     "34": 73.90861111111018,
+     "35": 78.38166666666555,
+     "36": 84.15909722222096,
+     "37": 90.40680555555431,
+     "38": 97.72527777777637,
+     "39": 103.2674999999987,
+     "40": 110.71048611110959,
+     "41": 117.75895833333182,
+     "42": 125.77243055555398,
+     "43": 132.18138888888723,
+     "44": 141.491388888887,
+     "45": 148.640902777776,
+     "46": 157.63027777777583,
+     "47": 166.7354166666647,
+     "48": 176.74326388888664,
+     "49": 185.52847222222002,
+     "50": 195.33638888888677,
+     "51": 204.56715277777565,
+     "52": 214.6651388888866,
+     "53": 226.09645833333076,
+     "54": 237.69458333333074,
+     "55": 248.43124999999736,
+     "56": 261.0588888888861
+    },
+    "runs": 197,
+    "minutes": 261.0588888888861,
+    "coins": 101451,
+    "level": 56,
+    "coinsAt": [
+     [
+      1.438402777777741,
+      567
+     ],
+     [
+      35.107916666666135,
+      13890
+     ],
+     [
+      68.31236111111032,
+      26373
+     ],
+     [
+      102.30881944444312,
+      39695
+     ],
+     [
+      134.80472222222056,
+      52514
+     ],
+     [
+      168.54006944444234,
+      65518
+     ],
+     [
+      200.81541666666448,
+      78371
+     ],
+     [
+      233.85395833333075,
+      91017
+     ]
+    ],
+    "scoreByLevel": {
+     "1": [
+      1,
+      457
+     ],
+     "7": [
+      1,
+      465
+     ],
+     "10": [
+      1,
+      476
+     ],
+     "11": [
+      1,
+      594
+     ],
+     "13": [
+      1,
+      558
+     ],
+     "14": [
+      1,
+      481
+     ],
+     "15": [
+      1,
+      464
+     ],
+     "16": [
+      2,
+      378
+     ],
+     "17": [
+      1,
+      382
+     ],
+     "18": [
+      2,
+      528
+     ],
+     "19": [
+      1,
+      291
+     ],
+     "20": [
+      2,
+      552
+     ],
+     "21": [
+      3,
+      342
+     ],
+     "22": [
+      2,
+      488
+     ],
+     "23": [
+      2,
+      493
+     ],
+     "24": [
+      2,
+      487
+     ],
+     "25": [
+      2,
+      486
+     ],
+     "26": [
+      3,
+      452
+     ],
+     "27": [
+      3,
+      389
+     ],
+     "28": [
+      3,
+      469
+     ],
+     "29": [
+      3,
+      423
+     ],
+     "30": [
+      5,
+      329
+     ],
+     "31": [
+      3,
+      437
+     ],
+     "32": [
+      5,
+      391
+     ],
+     "33": [
+      4,
+      537
+     ],
+     "34": [
+      3,
+      533
+     ],
+     "35": [
+      4,
+      465
+     ],
+     "36": [
+      5,
+      436
+     ],
+     "37": [
+      5,
+      448
+     ],
+     "38": [
+      5,
+      341
+     ],
+     "39": [
+      5,
+      505
+     ],
+     "40": [
+      6,
+      431
+     ],
+     "41": [
+      6,
+      417
+     ],
+     "42": [
+      5,
+      403
+     ],
+     "43": [
+      7,
+      431
+     ],
+     "44": [
+      6,
+      409
+     ],
+     "45": [
+      6,
+      498
+     ],
+     "46": [
+      7,
+      396
+     ],
+     "47": [
+      7,
+      467
+     ],
+     "48": [
+      7,
+      354
+     ],
+     "49": [
+      8,
+      445
+     ],
+     "50": [
+      7,
+      416
+     ],
+     "51": [
+      8,
+      408
+     ],
+     "52": [
+      8,
+      452
+     ],
+     "53": [
+      9,
+      376
+     ],
+     "54": [
+      8,
+      425
+     ],
+     "55": [
+      10,
+      404
+     ]
+    }
+   }
+  ]
+ },
+ "counts": {},
+ "totalRuns": 63642,
+ "cpuSeconds": 789.648
+}

@@ -103,7 +103,8 @@ try {
   await page.waitForTimeout(300);
   await shot(page, "over-final", { x: 0, y: 0, width: 412, height: 915 });
   const combo = await page.textContent("#o-bd-combo"), perf = await page.textContent("#o-bd-perf");
-  ok(/^×5( \S+)?$/.test(combo) && perf === "6/7", `breakdown: combo "${combo}", perfects "${perf}"`);
+  const peak = await page.evaluate(() => Game.peakCombo);   // 2026-12-20 balance: SUPER landings hold the combo, so the peak is the real-PERFECT peak
+  ok(new RegExp(`^×${peak}( \\S+)?$`).test(combo) && perf === "6/7", `breakdown: combo "${combo}" = run peak ×${peak}, perfects "${perf}"`);
   ok(await page.evaluate(() => $("btn-continue").classList.contains("hidden") && $("btn-coinrevive").classList.contains("hidden")), "no continue offers on a daily");
   // share (no navigator.share here): clipboard + toast
   await page.click("#btn-share");

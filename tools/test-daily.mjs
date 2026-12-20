@@ -131,7 +131,7 @@ const web = {
   const g = start(new Map(), { globals: web }); await g.run("RewardClock.pending");
   const txt = g.run(`Daily.shareText({day:${D20},score:1847,combo:8,perf:34,rings:40,practice:false})`);
   assert.equal(txt, "ORBIT RUSH: DAILY ORBIT 2026-12-20\n🏆 Score 1847\n🔥 Best combo ×8 LEGENDARY\n🎯 Perfects 34/40\nCan you beat me? https://example.test/orbit/?daily=20261220");
-  assert.match(g.run(`Daily.shareText({day:${D20},score:9,combo:2,perf:1,rings:3,practice:true})`), /^ORBIT RUSH: DAILY ORBIT 2026-12-20\n🏆 Score 9 \(practice\)\n🔥 Best combo ×2\n/);
+  assert.match(g.run(`Daily.shareText({day:${D20},score:9,combo:2,perf:1,rings:3,practice:true})`), /^ORBIT RUSH: DAILY ORBIT 2026-12-20\n🏆 Score 9 \(practice\)\n🔥 Best combo ×2 PERFECT\n/);
   assert.match(g.run("Daily.shareText({day:null,score:12,combo:3,perf:2,rings:5})"), /^ORBIT RUSH\n🏆 Score 12\n🔥 Best combo ×3 GREAT\n🎯 Perfects 2\/5\nCan you beat me\? https:\/\/example\.test\/orbit\/$/);
   for (const lang of ["es", "pt-BR", "id", "fil"]) {
     g.run(`Lang.cur=${JSON.stringify(lang)}`);

@@ -8,13 +8,16 @@ The living state of the project. Each run updates it.
 - Release blockers (from README): real AdMob IDs, real in-app product IDs, launcher icon, privacy policy, Play Console forms.
 - Agent kit added: `GLOSSARY.md`, `CODING_STANDARDS.md`, `REVIEW.md`, `docs/adr/`, `_briefs/`, `_reports/`, `tools/check.sh`, `.claude/settings.json`.
 
-## Celebrations (2026-12-20, or/celebrate, report _reports/2026-12-20-celebrations.md)
+## Last run (2026-12-20, integration on release/or-2026-12-20, PR #10)
+Merged or/celebrate, or/looks-unify and or/gameover-daily (sections below). Seams: CLAUDE.md milestone and NOTES only (index.html auto-merged). Share text and breakdown read the tier from celebrate's `STR.words` (×2 PERFECT … ×8 LEGENDARY); `tools/test-daily.mjs` now expects "×2 PERFECT". Web home: rewards row = gift · Daily · missions chips; nav = Looks · Missions · Settings (Shop app-only); Looks NEW dot sits on the nav button, the Daily chip in the row above. Shots `_reports/shots/or-integrated-2026-12-20.jpg`.
+
+### Celebrations (2026-12-20, or/celebrate, report _reports/2026-12-20-celebrations.md)
 Baked bevel lettering for every praise word (`Cele`), ×2 PERFECT … ×8 LEGENDARY hierarchy with rising stingers, LEGENDARY payoff, celebration queue so SUPER / NEW BEST / combo words no longer overwrite each other. Presentation only, no save change. Outstanding: hear the tier sounds on a phone; full check.sh at integration.
 
-## One unlock system (2026-12-20, or/looks-unify, report _reports/2026-12-20-looks-unify.md)
+### One unlock system (2026-12-20, or/looks-unify, report _reports/2026-12-20-looks-unify.md)
 Looks has five tabs (Orbs, Worlds, Trails, Sounds, Effects); every look is Owned or Locked at a level (bar) with Buy early. One rule: painted looks at their `LOOK_LVL`, tiers at `tierLevel(i)` (derived from the old lifetime-XP threshold, never later); a save past the old XP threshold keeps the tier. No save change: owned[] only grows when a level-opened tier is worn or bought (so main still wears it after a rollback). The Shop is real money only (coin packs, Remove Ads, Restore) and app-only: on the web the Shop button is gone (nav = Looks, Missions, Settings). NEW dot moved to Looks. test-tabs can fail under heavy box load (two runs green on a quieter box, base green too).
 
-## Game over + Daily Orbit (2026-12-20, or/gameover-daily, report _reports/2026-12-20-gameover-daily.md)
+### Game over + Daily Orbit (2026-12-20, or/gameover-daily, report _reports/2026-12-20-gameover-daily.md)
 Ghost release marker after a miss (`Game.ghostRelease()`, presentation only). Breakdown reveals row by row: a tap skips it, the next tap / Space / Enter replays. Daily Orbit: "Daily" chip + sheet, same rings per UTC day (`Daily`, `DayRng`, `DAILY_*`), the day from `RewardClock`, one counted try, practice pays nothing, no continues in a daily. Share text/PNG card + `?daily=YYYYMMDD` links. Additive save key `daily`. Tests: `tools/test-daily.mjs`, `tools/test-gameover-daily.mjs`. Open: E1 `DAILY_SHARE_URL` for the app.
 
 ## Looks is the one picker (2026-12-20, or/looks-one, report _reports/2026-12-20-looks-one.md)
@@ -22,9 +25,9 @@ Orbs and worlds (painted catalog + the older shop skins/backgrounds) are seen, b
 ## Follow-up run (2026-12-20, release review F1/F2/F4/F5 + tabs + gestures, branch or/followup, report _reports/2026-12-20-followup-fixes.md)
 Daily gift and streak XP use a clock guard (save `gift.dn/t`, `lastDn/lastT`, additive); one tab plays at a time (`Session`, key `orbitRush.tab`, PLAY HERE) and a racing write keeps progress that only goes up (`keepProgress`); Escape leaves Looks/gift/shop/game over; boot counts the streak before the home strip; hero falls back for dropped look ids; pinch-zoom allowed on menus, off in runs (`body.inrun`); old `www/assets/skins` + `www/assets/worlds` deleted (36 files, 0.97 MB). Tests: `tools/test-guards.mjs`, `tools/test-tabs.mjs` (in `check.sh`).
 
-## Last run (2026-12-20, audit fixes on or/fixes)
+## Earlier run (2026-12-20, audit fixes on or/fixes)
 Six audit defects fixed, see `_reports/2026-12-20-audit-fixes.md` and `tools/test-audit.mjs`. Not changed (Eugene's calls): ring spawn distance, level affecting difficulty, odds, ads, billing. Integrator: run the full `tools/check.sh` after merging lanes.
-## Also last run (2026-12-20, home lobby, report _reports/2026-12-20-home-lobby.md, branch or/menu)
+## Earlier run (2026-12-20, home lobby, report _reports/2026-12-20-home-lobby.md, branch or/menu)
 Home recomposed as a lobby (brand, performance strip, hero showcase, rewards row, PLAY, nav: Looks/Shop/Missions/Settings);
 sound/music/FX/language/privacy moved into a Settings sheet, missions into a Missions sheet. test-look frame-time checks
 fail under heavy box load on base and branch alike: rerun on a quiet machine.

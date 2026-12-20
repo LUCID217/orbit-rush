@@ -116,6 +116,7 @@ export function planCut(log, { band = [236, 386] } = {}) {
    rules are the same (startOK); no beat cuts, no FEVER (combo stays under 5). */
 function planCalm(log, ev, startOK, of, all, lastFrameT) {
   const moment = log.clip.moment, caps = all("capture");
+  if (moment === "superlook") return planSuperlook(log, ev, startOK, of, all, lastFrameT, caps);
   if (caps.some(e => e.combo >= 5)) return { ok: false, reason: "combo reached FEVER" };
   let anchor = null, s = null;
   // nearmiss: the filmed part starts after the wide miss that spends the run's free save
@@ -203,6 +204,31 @@ function planCalm(log, ev, startOK, of, all, lastFrameT) {
   const segs = [[s, end]], len = end - s;
   const outOf = t => (t >= s && t <= end ? t - s : null);
   return { ok: true, segs, len, payoffOut: outOf(payoff.t), endCardAt: len - LEN.endCard, cuts: 0, note,
+    events: ev.map(e => ({ ...e, out: outOf(e.t) })).filter(e => e.out !== null) };
+}
+
+/* superlook (job 261220-1635): real landings 1–3 build the tier lettering (PERFECT → GREAT → AWESOME,
+   each held until the next landing, about 1.5 s or more), SUPER starts on the third, and the first SUPER
+   landing (homing line, gold glow, comet) is the payoff, held 1.5 s before the end card. One uncut range. */
+function planSuperlook(log, ev, startOK, of, all, lastFrameT, caps) {
+  if (caps.length < 5) return { ok: false, reason: "fewer than 5 landings" };
+  const sup = of("super");
+  if (!sup || Math.abs(sup.t - caps[3].t) > 120) return { ok: false, reason: "SUPER did not start on the fourth landing" };
+  const s = startOK(caps[0]);
+  if (s === null) return { ok: false, reason: "no clean opening at the start of the run" };
+  if (!caps[4].sup) return { ok: false, reason: "fifth landing is not a SUPER landing" };
+  const wd = all("word", s, caps[4].t);
+  const names = wd.map(w => w.txt);
+  const gaps = [1, 2, 3, 4].map(i => caps[i].t - caps[i - 1].t);
+  if (gaps.some(g => g < 1400)) return { ok: false, reason: "landings too close for each word to read 1.4 s: " + gaps.map(g => Math.round(g)).join("/") };
+  const end = caps[4].t + HOLD + LEN.endCard;
+  if (end - s < LEN.min + 200) return { ok: false, reason: `too short (${((end - s) / 1000).toFixed(1)} s)` };
+  if (end - s > LEN.max - 100) return { ok: false, reason: `too long (${((end - s) / 1000).toFixed(1)} s)` };
+  if (end > lastFrameT) return { ok: false, reason: "take ends too early" };
+  if (log.frames.some(f => f.t >= s && f.t <= end && (f.lvl || f.toast || f.st === "dying" || f.st === "over"))) return { ok: false, reason: "a toast, level-up or death in the clip" };
+  const outOf = t => (t >= s && t <= end ? t - s : null), len = end - s;
+  return { ok: true, segs: [[s, end]], len, payoffOut: outOf(caps[4].t), endCardAt: len - LEN.endCard, cuts: 0,
+    note: `landings at ${caps.slice(0, 5).map(c => ((c.t - s) / 1000).toFixed(1)).join(", ")} s; words ${names.join(" → ")}; SUPER starts on landing 4, landing 5 homes, held 1.5 s`,
     events: ev.map(e => ({ ...e, out: outOf(e.t) })).filter(e => e.out !== null) };
 }
 

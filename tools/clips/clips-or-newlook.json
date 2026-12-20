@@ -1,0 +1,22 @@
+{
+ "_note": "Job 261220-1635: new-look sample, filmed from release/or-2026-12-20 4377d84 (CLIP_LIVE_DIR). Moment superlook: PERFECT, GREAT, AWESOME, then SUPER.",
+ "week": "or-newlook",
+ "profile": "calm-hd",
+ "len": 12,
+ "samples": true,
+ "clips": [
+  {
+   "nn": "01",
+   "moment": "superlook",
+   "hook": "superlook.1",
+   "best": 40,
+   "look": {
+    "skin": 0,
+    "trail": 0,
+    "bg": 0,
+    "sound": 0,
+    "fx": 0
+   }
+  }
+ ]
+}

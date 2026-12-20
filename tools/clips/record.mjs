@@ -66,6 +66,13 @@ if (CALM) {
       done: s => s.has("over") && s.since("over") > 2500,
       fail: s => s.maxCombo >= 5 || s.deaths.some(d => d.margin > 12) || s.has("toast") || s.has("banner") || s.has("levelup") };
   }
+  // superlook (job 261220-1635, the new look of release/or-2026-12-20): all PERFECTs from the first
+  // ring, so the tier lettering climbs PERFECT (combo 2) → GREAT (3) → AWESOME (4) → AMAZING (5). The game rolls
+  // SUPER at combo 3 (landing 2, 50 %) and combo 5 (landing 4, 80 %): only takes where it starts on landing 4 are
+  // kept (the others are thrown away), then the first SUPER landing (5) is held 1.5 s.
+  MOMENTS.superlook = { minGapMs: 1550, intents: ["hold", ...Array(14).fill("p")], banners: true,
+    done: s => s.superLandings >= 1 && s.since("superland") > 3300,
+    fail: s => s.deaths.length > 0 || s.has("levelup") || s.has("toast") || (s.captures < 4 && s.has("super")) || (s.captures >= 4 && !s.has("super")) };
   // newlook: one landing with the old skin, pause → Home, Shop → Skins → the new skin twice (the
   // game's two-tap buy, which also equips) → Back → PLAY, then calm perfects with the new skin.
   // 12 s standard: the shop taps a little closer together (the buy toast still reads for 1.3 s)
@@ -85,6 +92,13 @@ if (CALM) {
    counted (no boot toast), the email card closed twice (never shown again). */
 export function testSave(clip) {
   const d = new Date(), today = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  if (clip.moment === "superlook") {
+    // the new game's own defaults (Classic crystal orb, violet_magenta_gold world) fill in everything
+    // not named here (loadSave merges onto DEFAULT_SAVE). A beginner who has already played a few runs.
+    return { v: 1, level: 6, xpInLevel: 0, lifetimeXP: 2539, best: clip.best, lastRun: Math.max(1, Math.round(clip.best * 0.6)),
+      runsPlayed: 6, ringsTotal: 40, perfectsTotal: 12, deaths: 6, streak: 1, lastDay: today, missions: [], coins: 0,
+      crew: { sess: 0, last: -99, closes: 2, done: true } };
+  }
   if (CALM) {
     // a beginner: item 0 of each shop tab plus the clip's look
     const L = clip.look, own = k => [...new Set([0, L[k]])];
@@ -272,7 +286,7 @@ export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = (
       };
       return ac.sampleRate;
     }, WORKLET);
-    await page.evaluate(([intents]) => window.__clipBot(intents, { firstTapDelayMs: 300, restartDelayMs: 600, holdMs: 3200 }), [typeof moment.intents === "function" ? moment.intents(clip) : moment.intents]);
+    await page.evaluate(([intents, minGapMs]) => window.__clipBot(intents, { firstTapDelayMs: 300, restartDelayMs: 600, holdMs: 3200, ...(minGapMs ? { minGapMs } : {}) }), [typeof moment.intents === "function" ? moment.intents(clip) : moment.intents, moment.minGapMs || 0]);
 
     // film: one step, one picture, until the take has its moment (limit in game time)
     const realT0 = Date.now(), maxSteps = Math.round(timeoutMs / 1000 * 60);
@@ -381,12 +395,13 @@ function summarize(events, now) {
     deaths: events.filter(e => e.type === "death"),
     movingCaptures: caps.filter(e => e.moving && e.perfect).length,
     captures: caps.length,
+    superLandings: caps.filter(e => e.sup).length,
     runCaptures: k => starts.length >= k ? events.slice(starts[k - 1]).filter(e => e.type === "capture").length : 0,
     // time since the i-th landing of run k
     sinceRunCapture: (k, i) => { const c = starts.length >= k ? events.slice(starts[k - 1]).filter(e => e.type === "capture")[i - 1] : null; return c ? now - c.t : -1; },
     sinceStart: k => starts.length >= k ? now - events[starts[k - 1]].t : -1,
     since: what => {
-      const e = what === "combo8" ? c8 : what === "lastCapture" ? caps[caps.length - 1] : what === "firstMoving" ? caps.find(c => c.moving) : last(what);
+      const e = what === "combo8" ? c8 : what === "lastCapture" ? caps[caps.length - 1] : what === "firstMoving" ? caps.find(c => c.moving) : what === "superland" ? caps.find(c => c.sup) : last(what);
       return e ? now - e.t : -1;
     },
   };

@@ -1,5 +1,5 @@
 {
-  "_note": "Brief 014. Pill, bio and sub lines from the ETS table; hook lines one per clip, rotated within a moment. In-game text comes from the game itself (?lang=). nearmiss.2 only where the game's own Npx! float is on screen (verify checks). ID and FIL added for or-looks-1 (job 261214-1340): not yet checked by a native speaker. ES, PT-BR, ID and FIL for levelup, newlook and nearmiss.1 added for or-calm-2 (job 261215-1225): not yet checked by a native speaker.",
+  "_note": "Brief 014. Pill, bio and sub lines from the ETS table; hook lines one per clip, rotated within a moment. In-game text comes from the game itself (?lang=). nearmiss.2 only where the game's own Npx! float is on screen (verify checks). ID and FIL added for or-looks-1 (job 261214-1340): not yet checked by a native speaker. ES, PT-BR, ID and FIL for levelup, newlook and nearmiss.1 added for or-calm-2 (job 261215-1225): not yet checked by a native speaker. superlook.1 (job 261220-1635) added in all five languages: not yet checked by a native speaker.",
   "langs": {
     "EN": "en",
     "ES": "es",
@@ -151,6 +151,13 @@
       "PT-BR": "SKIN NOVA. UM SÓ TOQUE.",
       "ID": "SKIN BARU. SATU KETUKAN.",
       "FIL": "BAGONG SKIN. ISANG TAP LANG."
+    },
+    "superlook.1": {
+      "EN": "CHAIN PERFECTS. UNLOCK SUPER.",
+      "ES": "ENCADENA PERFECTOS. ACTIVA SUPER.",
+      "PT-BR": "ENCADEIE PERFEITOS. ATIVE O SUPER.",
+      "ID": "RANGKAI PERFECT. AKTIFKAN SUPER.",
+      "FIL": "ISUNOD ANG PERFECT. SUPER NA!"
     }
   }
 }

@@ -42,12 +42,21 @@ const git = (...a) => execFileSync("git", ["-C", repo, ...a], { encoding: "utf8"
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
 
 // 1. the live game: a clean checkout of origin/main
-try { git("fetch", "-q", "origin", "main"); } catch { log("fetch failed, using the local origin/main"); }
-const live = path.join(repo, "output", "live-main");
-if (!fs.existsSync(live)) git("worktree", "add", "-q", "--detach", live, "origin/main");
-execFileSync("git", ["-C", live, "checkout", "-q", "--detach", git("rev-parse", "origin/main")]);
-if (execFileSync("git", ["-C", live, "status", "--porcelain"], { encoding: "utf8" }).trim()) throw new Error("output/live-main has local changes");
-const filmedAt = git("rev-parse", "--short", "origin/main");
+// CLIP_LIVE_DIR=<path to a clean worktree of any commit> films that commit instead (job 261220-1635: the
+// new look from release/or-2026-12-20); CLIP_LIVE_LABEL names it in the manifest.
+const liveEnv = process.env.CLIP_LIVE_DIR;
+const live = liveEnv ? path.resolve(liveEnv) : path.join(repo, "output", "live-main");
+let filmedAt;
+if (liveEnv) {
+  if (execFileSync("git", ["-C", live, "status", "--porcelain", "--", "www"], { encoding: "utf8" }).trim()) throw new Error(`${live} has local changes in www/`);
+  filmedAt = process.env.CLIP_LIVE_LABEL || execFileSync("git", ["-C", live, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim();
+} else {
+  try { git("fetch", "-q", "origin", "main"); } catch { log("fetch failed, using the local origin/main"); }
+  if (!fs.existsSync(live)) git("worktree", "add", "-q", "--detach", live, "origin/main");
+  execFileSync("git", ["-C", live, "checkout", "-q", "--detach", git("rev-parse", "origin/main")]);
+  if (execFileSync("git", ["-C", live, "status", "--porcelain"], { encoding: "utf8" }).trim()) throw new Error("output/live-main has local changes");
+  filmedAt = git("rev-parse", "--short", "origin/main");
+}
 const srv = http.createServer((q, r) => {
   const p = path.join(live, "www", decodeURIComponent(new URL(q.url, "http://x").pathname).replace(/\/$/, "/index.html"));
   if (!p.startsWith(path.join(live, "www"))) { r.writeHead(403); return r.end(); }
@@ -55,7 +64,7 @@ const srv = http.createServer((q, r) => {
 });
 await new Promise(res => srv.listen(0, "127.0.0.1", res));
 const base = `http://127.0.0.1:${srv.address().port}/`;
-log(`filming origin/main ${filmedAt} at ${base}`);
+log(`filming ${liveEnv ? "" : "origin/main "}${filmedAt} at ${base}`);
 
 // 2. overlays
 fs.mkdirSync(weekDir, { recursive: true });
@@ -67,7 +76,7 @@ if (bad.length) { console.error(bad.join("\n")); throw new Error("overlay text d
 // 3. clips
 const manifestFile = path.join(weekDir, "manifest.json");
 let manifest = fs.existsSync(manifestFile) ? JSON.parse(fs.readFileSync(manifestFile)) : { clips: [] };
-manifest.week = week; manifest.game = "Orbit Rush"; manifest.langs = LANGS; manifest.filmed = `origin/main ${filmedAt}`;
+manifest.week = week; manifest.game = "Orbit Rush"; manifest.langs = LANGS; manifest.filmed = liveEnv ? filmedAt : `origin/main ${filmedAt}`;
 for (const c of plan.clips) {
   const id = `${PRE}${week}-${c.nn}-${c.moment}`;
   if (only && !only.includes(c.nn)) continue;

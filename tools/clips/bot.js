@@ -10,6 +10,7 @@
      x        a plain miss, 32..60 px outside the ring (no "SO CLOSE" effects)
      m        a wide miss (used to spend the free save before the filmed part)
      h        a plain landing well inside the ring (no PERFECT, no combo step up)
+     (opts.minGapMs: a "p" waits at least this long after the last landing)
      restart  on the game-over screen: Space, once the game's own 450 ms guard is over
      hold     don't tap for opts.holdMs (a player lining up the next shot): the clip's
               hook plays over this, so no landing moves a ring under it
@@ -32,7 +33,7 @@ window.__clipBot = function (intents, opts) {
   bot.waitUntil = now() + (opts.firstTapDelayMs || 0);
   bot.lastAct = now();
   // the game's own words for the next tier's banner (read only)
-  const bannerTxt = tr("new_in_shop", { name: trailItem(unlockedCount()).name });
+  let bannerTxt = ""; try { bannerTxt = tr("new_in_shop", { name: trailItem(unlockedCount()).name }); } catch (e) { /* the new look has no such banner */ }
   const seenToasts = new WeakSet();
   prev.level = S.level;
   if (Game.state === "playing") bot.events.push({ t: now(), type: "start" });  // the run PLAY just started
@@ -67,14 +68,19 @@ window.__clipBot = function (intents, opts) {
       scr: screenShown(), ac: ac ? ac.currentTime : null, next: Game.next ? { moving: Game.next.moveAmp > 0 } : null,
       rings, texts });
     // events from state changes
+    // new look (job 261220-1635): the game's own celebration words and SUPER, read only
+    if (typeof Cele !== "undefined" && Cele.cur && Cele.cur.on && Cele.cur.age >= 0) { const k = Cele.cur.txt + "|" + Cele.cur.born; if (k !== prev.cele) { prev.cele = k; ev("word", { txt: Cele.cur.txt, st: Cele.cur.st, combo: Game.combo }); } }
+    const sl = Game.superLeft || 0;
+    if (sl > 0 && !(prev.sl > 0)) ev("super", { left: sl });
+    if (sl === 0 && prev.sl > 0) ev("superend");
     if (S.runsPlayed !== prev.runs) ev("start");
     if (Game.score > prev.score && Game.state === "playing") bot.lastAct = t;
-    if (Game.score > prev.score && Game.state === "playing") ev("capture", { ring: Game.rings, perfect: Game.runPerfects !== prev.rp, score: Game.score, combo: Game.combo, moving: !!(Game.cur && Game.cur.moveAmp > 0) });
+    if (Game.score > prev.score && Game.state === "playing") ev("capture", { sup: (prev.sl || 0) > 0, ring: Game.rings, perfect: Game.runPerfects !== prev.rp, score: Game.score, combo: Game.combo, moving: !!(Game.cur && Game.cur.moveAmp > 0) });
     if (Game.savesLeft < prev.saves) ev("save");
     if (Game.beatBestThisRun && !prev.best) ev("newbest", { score: Game.score });
     if (Game.state === "dying" && prev.st !== "dying") ev("death", { margin: Game.missMargin, score: Game.score });
     if (Game.state === "over" && prev.st !== "over") ev("over", { score: Game.score });
-    Object.assign(prev, { st: Game.state, score: Game.score, combo: Game.combo, saves: Game.savesLeft, best: Game.beatBestThisRun, runs: S.runsPlayed, rp: Game.runPerfects });
+    Object.assign(prev, { sl, st: Game.state, score: Game.score, combo: Game.combo, saves: Game.savesLeft, best: Game.beatBestThisRun, runs: S.runsPlayed, rp: Game.runPerfects });
 
     if (t < bot.waitUntil) return;
     const intent = bot.i < bot.intents.length ? bot.intents[bot.i] : "p";
@@ -106,7 +112,7 @@ window.__clipBot = function (intents, opts) {
     if (intent === "p") {
       // a perfect, nudged toward the centre: tap on the first perfect frame if it is
       // already well inside, else on the next one (the light moves ~1/3 of the window a frame)
-      go = res === "perfect" && (Game.sim.perp <= ring.r * ring.pf * 0.6 || bot.lastPerp !== null);
+      go = res === "perfect" && (Game.sim.perp <= ring.r * ring.pf * 0.6 || bot.lastPerp !== null) && (!opts.minGapMs || t - bot.lastAct >= opts.minGapMs);   // minGapMs: let each praise word read before the next landing (superlook)
       bot.lastPerp = res === "perfect" ? Game.sim.perp : null;
     } else {
       if (intent === "n") go = res === "miss" && margin >= 2 && margin <= 12;

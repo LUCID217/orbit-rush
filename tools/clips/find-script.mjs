@@ -127,6 +127,26 @@ export const RULES = {
       return "ok";
     },
   },
+  /* glowup (job 261221-0720): first release within 0.1 s, PERFECT landings 1-4 with no SUPER on
+     landing 2 (the combo-3 roll misses) and SUPER on landing 4 (combo 5, the game's only other
+     trigger), then ONE homed SUPER landing (landing 5); taps at the earliest PERFECT moment (gap 0) */
+  glowup: {
+    find: { minFirst: 0, gap: 0, superGap: 14 },
+    judge(evs, k) {
+      const bad = evs.find(e => ["death", "save", "over", "levelup", "toast"].includes(e.type));
+      if (bad) return "fail: " + bad.type + (bad.txt ? " " + bad.txt : "");
+      const lands = evs.filter(e => e.type === "landing"), taps = evs.filter(e => e.type === "tap");
+      if (!taps.length) return k > 40 ? "fail: first release after frame 40" : null;
+      if (taps[0].f > 40) return "fail: first release at frame " + taps[0].f;   // the clip starts AT the release, so frame 0 is in flight
+      const sup = evs.find(e => e.type === "super");
+      for (let i = 0; i < Math.min(4, lands.length); i++) if (!lands[i].perfect) return `fail: landing ${i + 1} not PERFECT`;
+      if (sup && sup.at !== 4) return "fail: SUPER on landing " + sup.at;
+      if (lands.length >= 4 && !sup) return "fail: no SUPER on landing 4";
+      if (sup && sup.left < 2) return "fail: SUPER too short";
+      if (k - taps[0].f > 7 * FPS) return "fail: too slow";
+      return lands.length >= 5 ? "ok" : null;
+    },
+  },
 };
 
 async function playOnce(browser, url, { seed, save, mode, taps, find, endFrame, judge, maxFrames = 900 }) {
@@ -201,8 +221,28 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       }
       if (!found) throw new Error("no seed met the rule");
       const { seed, r } = found;
-      const end = r.events.find(e => e.type === "superEnd");
       const first = r.taps[0];
+      rest: { if (moment === "glowup") {
+        // glowup: taps up to landing 5; the take runs 1.5 s past landing 5 (the cut ends ~0.5 s after it)
+        const l5 = r.events.filter(e => e.type === "landing")[4];
+        const taps = r.taps.filter(f => f <= l5.f), endFrame = l5.f + 90;
+        const full = await playOnce(browser, url, { seed, save, mode: "play", taps, endFrame });
+        const bad = full.events.find(e => ["death", "save", "over", "levelup", "toast"].includes(e.type));
+        if (bad) throw new Error("the frozen script meets " + bad.type + " before its end frame");
+        const script = { moment, seed, taps, endFrame,
+          frameZero: "frame 0 = first __clock.step() after PLAY has started the run (record.mjs installs the script there); a tap on frame k is dispatched just before step k",
+          clip: { startFrame: first, endFrame, seconds: +((endFrame - first) / FPS).toFixed(2), firstRelease: first },
+          game: { repo: "LUCID217/orbit-rush", commit: commit || "868d43f", file: "www/index.html" },
+          view: { width: VIEW.width, height: VIEW.height, deviceScale: +VIEW.scale.toFixed(4), lang: arg("lang", "en") },
+          save, saveNote: `level ${save.level} save; the look (looks.skin/world) is swapped per take, gameplay identical (replay-checked per look)`,
+          summary: { landings: full.events.filter(e => e.type === "landing").map(e => e.f), line: summary(full.events) },
+          expect: full.events };
+        fs.mkdirSync(path.dirname(outFile), { recursive: true });
+        fs.writeFileSync(outFile, JSON.stringify(script, null, 1));
+        console.log("wrote " + outFile + "\n" + JSON.stringify({ seed, taps, endFrame, summary: script.summary }, null, 1));
+        break rest;
+      }
+      const end = r.events.find(e => e.type === "superEnd");
       // end frame: 1.5 s past BRILLIANT, at least 10 s of moment (from 0.25 s before the first release)
       const endFrame = Math.max(end.f + 90, first - LEAD + 10 * FPS);
       // play the found taps once to the end frame to get the full expected log (no taps added after SUPER)
@@ -225,7 +265,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       fs.mkdirSync(path.join(here, "scripts"), { recursive: true });
       const out = outFile;
       fs.writeFileSync(out, JSON.stringify(script, null, 1));
-      console.log("wrote " + out + "\n" + JSON.stringify({ seed, taps, endFrame, clip: script.clip, summary: script.summary }, null, 1));
+      console.log("wrote " + out + "\n" + JSON.stringify({ seed, taps, endFrame, clip: script.clip, summary: script.summary }, null, 1)); }
     }
   } finally { await browser.close(); srv.close(); }
 }

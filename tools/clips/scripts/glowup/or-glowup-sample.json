@@ -1,0 +1,216 @@
+{
+ "moment": "glowup",
+ "seed": 13,
+ "taps": [
+  33,
+  134,
+  155,
+  204,
+  229
+ ],
+ "endFrame": 334,
+ "frameZero": "frame 0 = first __clock.step() after PLAY has started the run (record.mjs installs the script there); a tap on frame k is dispatched just before step k",
+ "clip": {
+  "startFrame": 33,
+  "endFrame": 334,
+  "seconds": 5.02,
+  "firstRelease": 33
+ },
+ "game": {
+  "repo": "LUCID217/orbit-rush",
+  "commit": "868d43f",
+  "file": "www/index.html"
+ },
+ "view": {
+  "width": 390,
+  "height": 693,
+  "deviceScale": 2.7692,
+  "lang": "en"
+ },
+ "save": {
+  "v": 1,
+  "level": 10,
+  "xpInLevel": 15,
+  "lifetimeXP": 10010,
+  "rebirths": 0,
+  "best": 400,
+  "lastRun": 240,
+  "runsPlayed": 6,
+  "ringsTotal": 40,
+  "perfectsTotal": 12,
+  "deaths": 6,
+  "streak": 1,
+  "lastDay": "2026-12-21",
+  "missions": [],
+  "missionSeed": 1,
+  "coins": 0,
+  "removeAds": false,
+  "iapGranted": [],
+  "owned": {
+   "trail": [
+    0
+   ],
+   "skin": [
+    0
+   ],
+   "bg": [
+    0
+   ],
+   "sound": [
+    0
+   ],
+   "fx": [
+    0
+   ]
+  },
+  "equip": {
+   "trail": 0,
+   "skin": 0,
+   "bg": 0,
+   "sound": 0,
+   "fx": 0
+  },
+  "shopSeen": {
+   "trail": 9,
+   "skin": 9,
+   "bg": 9,
+   "sound": 9,
+   "fx": 9
+  },
+  "looks": {
+   "skin": "pearl_moonlight",
+   "world": "electric_blue_violet",
+   "have": [],
+   "peak": 10,
+   "ownTrail": false
+  },
+  "muted": false,
+  "lowFX": false,
+  "musicOn": true,
+  "lang": "",
+  "crew": {
+   "sess": 0,
+   "last": -99,
+   "closes": 2,
+   "done": false
+  }
+ },
+ "saveNote": "level 10 save; the look (looks.skin/world) is swapped per take, gameplay identical (replay-checked per look)",
+ "summary": {
+  "landings": [
+   45,
+   144,
+   170,
+   215,
+   244
+  ],
+  "line": "45:landingP 59:word PERFECT! 144:landingP 158:word GREAT! 170:landingP 184:word AWESOME! 215:landingP 215:super x3 215:word SUPER! 244:landingPS1"
+ },
+ "expect": [
+  {
+   "f": 33,
+   "type": "tap",
+   "ring": 0
+  },
+  {
+   "f": 45,
+   "type": "landing",
+   "n": 1,
+   "perfect": true,
+   "combo": 2,
+   "tier": 2,
+   "score": 2,
+   "super": 0
+  },
+  {
+   "f": 59,
+   "type": "word",
+   "txt": "PERFECT!",
+   "style": "t2"
+  },
+  {
+   "f": 134,
+   "type": "tap",
+   "ring": 1
+  },
+  {
+   "f": 144,
+   "type": "landing",
+   "n": 2,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 5,
+   "super": 0
+  },
+  {
+   "f": 155,
+   "type": "tap",
+   "ring": 2
+  },
+  {
+   "f": 158,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 170,
+   "type": "landing",
+   "n": 3,
+   "perfect": true,
+   "combo": 4,
+   "tier": 4,
+   "score": 9,
+   "super": 0
+  },
+  {
+   "f": 184,
+   "type": "word",
+   "txt": "AWESOME!",
+   "style": "t4"
+  },
+  {
+   "f": 204,
+   "type": "tap",
+   "ring": 3
+  },
+  {
+   "f": 215,
+   "type": "landing",
+   "n": 4,
+   "perfect": true,
+   "combo": 5,
+   "tier": 5,
+   "score": 14,
+   "super": 0
+  },
+  {
+   "f": 215,
+   "type": "super",
+   "left": 3,
+   "at": 4
+  },
+  {
+   "f": 215,
+   "type": "word",
+   "txt": "SUPER!",
+   "style": "super"
+  },
+  {
+   "f": 229,
+   "type": "tap",
+   "ring": 4
+  },
+  {
+   "f": 244,
+   "type": "landing",
+   "n": 5,
+   "perfect": true,
+   "combo": 5,
+   "tier": 5,
+   "score": 24,
+   "super": 1
+  }
+ ]
+}

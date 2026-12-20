@@ -1056,7 +1056,7 @@ const CONFIG = {
   PLANET_R: 51,                 // planet radius on a full-size ring (3 × SHOOTER_R)…
   PLANET_RING_FRAC: 0.9,        // …never more than this × the ring's catch radius, so a small ring keeps a clear rail and no two rings' art overlap
   PLANET_GLOW_ALPHA: 0.32,      // the planet's own glow colour behind it (rich FX only)
-  PLANET_PREV_ALPHA: 0.6,       // the ring just left fades its planet out from this alpha
+  PLANET_PREV_ALPHA: 0.45,      // the ring just left fades its planet out from this alpha (× fade²)
   ART_PLANET_BAKE_PX: 384,      // planets draw larger than the shooter: baked at this size (from the 512 source)
   ART_SKIN_BAKE_PX: 256,        // painted orb baked once to a sprite this many px wide. 256 (2026-12-20): drawn ≈212 device px on DPR 3, so 128 upscaled soft; 256 = +9–11 dB PSNR vs the 512 source, 256 KB, <1 ms bake
   ART_WORLD_FLOOR_ALPHA: 0.1,   // board marble over a painted world (lighter than LOOK_FLOOR_ALPHA)
@@ -4461,7 +4461,7 @@ Game.render=function(){
     ctx.strokeStyle=trailC; ctx.lineWidth=3;
     ctx.beginPath(); ctx.arc(0,0,this.prevRing.r,0,TAU); ctx.stroke();
     ctx.globalAlpha=1; ctx.restore();
-    if(this.state==="playing"||this.state==="dying") L.drawPlanet(ctx,this.prevRing,cam,this.prevRingFade*CONFIG.PLANET_PREV_ALPHA);
+    if(this.state==="playing"||this.state==="dying") L.drawPlanet(ctx,this.prevRing,cam,this.prevRingFade*this.prevRingFade*CONFIG.PLANET_PREV_ALPHA);   // fades out faster than its ring line
   }
 
   const inRun=this.state==="playing"||this.state==="dying";

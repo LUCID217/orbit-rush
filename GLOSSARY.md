@@ -8,6 +8,8 @@ The shared language for Orbit Rush. Use these exact terms in code, docs, commit 
 | **Dot** | The player: orbits a ring, flies off on tap | `Game.dot` |
 | **Ring** | A target the dot orbits and lands on | `ring`; current `Game.cur`, next `Game.next` |
 | **Release** | The tap that sends the dot off its orbit | |
+| **Planet** | The painted orb drawn at the centre of every ring (2026-12-21), picked in Looks > Planets; draw only, sized within the ring's catch radius, under the PERFECT zone | `Look.drawPlanet()`, `S.looks.planet`, `PLANET_*` |
+| **Shooter** | The player's orb (the dot as drawn): a painted orb or Classic, about a third of a planet; picked in Looks > Shooters. Hit radius is still `DOT_R` | `Game.drawDot()`, `S.looks.skin`, `SHOOTER_R` |
 | **Look** | The presentation layer: baked glow sprites, backdrop, effect tiers and idle frame cap; never changes play | `Look`, `LOOK_*` |
 | **Release indicator** | The tangent aim line; shrinks with level | `INDICATOR_*` |
 | **Daily Orbit** | One ring sequence per UTC day for everyone (same rings on any screen, FX level or player level: `DAILY_LEVEL` difficulty, its own ring stream `DayRng`). The day comes from `RewardClock` (host Date on the web), never the device clock there. Opened from the home "Daily" chip or a `?daily=YYYYMMDD` link | `Daily`, `DAILY_*`, `Game.startDaily()`, `S.daily` |
@@ -60,4 +62,5 @@ The shared language for Orbit Rush. Use these exact terms in code, docs, commit 
 | **Crew invite** | Optional web-only email card after a best or LEGENDARY run | `Crew`, `CREW_*` |
 | **Save** | Local progress in localStorage | `S`, `DEFAULT_SAVE`, `SAVE_KEY` |
 | **Save counter** | +1 on every save write. A tab never writes a copy older than the stored save: it loads the stored one instead (another tab's `storage` event, coming back to the game, or a refused write) | `S.saveCount`, `syncSave()` |
+| **Save schema / migration** | `S.v`; a save older than `SAVE_SCHEMA` is stepped forward once by `MIGRATIONS` (v2: retired shape orbs refunded, `S.refund`, notice shown once) | `migrateSave()`, `MIGRATIONS`, `shapeRefund()` |
 | **Save backup** | Raw copy of an unreadable save, kept before it is reset; the first one is never overwritten | `SAVE_BACKUP_KEY`, `backupUnreadableSave()` |

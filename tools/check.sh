@@ -54,3 +54,9 @@ node tools/test-web-progress.mjs
 # chip at 360/412/1366, ghost, breakdown skip, replay by tap/Enter/Space, share copy, PNG card (Chromium, skipped without Playwright).
 node tools/test-daily.mjs
 node tools/test-gameover-daily.mjs
+
+# Planets + shooters (2026-12-21): save v1 → v2 retires the shape orbs with a one-time refund (a-d, reload, two tabs,
+# restored copy, notice once, free-orb flag); planet and shooter picked separately. Replay: same seed + taps = same
+# landings, scores and SUPER triggers as main 46d4348, with or without painted looks.
+node tools/test-planets.mjs
+node tools/test-replay.mjs

@@ -68,16 +68,19 @@ ok(await page.evaluate(() => !Look.worldCol && !Look.worldArt), "a removed world
 await page.click("#btn-looks");
 ok(await page.isVisible("#looks"), "Home → Looks opens the picker");
 // 2026-12-20 (or/looks-unify): one Looks screen, five tabs, one unlock rule (level, or coins early). The Shop sells only real-money things.
-ok(JSON.stringify(await page.evaluate(() => [...document.querySelectorAll("#looks .tabs button")].map(b => b.dataset.lk))) === JSON.stringify(["skin", "world", "trail", "sound", "fx"]), "Looks has five tabs: Orbs, Worlds, Trails, Sounds, Effects");
+// 2026-12-21 (planets + shooters): six tabs, Planets and Shooters pick from the same painted orbs, separately
+ok(JSON.stringify(await page.evaluate(() => [...document.querySelectorAll("#looks .tabs button")].map(b => b.dataset.lk))) === JSON.stringify(["planet", "skin", "world", "trail", "sound", "fx"]), "Looks has six tabs: Planets, Shooters, Worlds, Trails, Sounds, Effects");
+ok(await page.locator("#lk-planets button[data-look]").count() === 22 && await page.locator("#lk-planets button[data-look].lock").count() === 21 && await page.locator("#lk-planets button[data-shop]").count() === 0, "Planets: Classic + 21 painted orbs, no shape orbs");
+await tab(page, "skin");
 ok(await page.evaluate(() => !document.querySelector("#unlocks .tabs")), "the Shop has no look tabs left");
-ok(await page.locator("#lk-skins button[data-look]").count() === 22 && await page.locator("#lk-skins button[data-look].lock").count() === 21, "Orbs: Classic + 21 orbs, all but Classic locked with a level and a bar");
+ok(await page.locator("#lk-skins button[data-look]").count() === 22 && await page.locator("#lk-skins button[data-look].lock").count() === 21 && await page.locator("#lk-skins button[data-shop]").count() === 0, "Shooters: Classic + 21 orbs, all but Classic locked with a level and a bar, no shape orbs");
 const grp = await page.evaluate(() => [...document.querySelectorAll("#lk-skins .lksub")].map(e => e.textContent));
 ok(JSON.stringify(grp) === JSON.stringify(await page.evaluate(() => [tr("looks_owned"), tr("looks_locked")])), `a new player's orbs: Owned, then Locked (${grp.join(" / ")})`);
 ok(await page.locator("#lk-skins button.on").count() === 1, "exactly one orb marked worn");
 await tab(page, "world");
 ok(await page.isVisible("#lk-worlds") && !(await page.isVisible("#lk-skins")), "the Worlds tab shows only worlds");
 ok(await page.locator("#lk-worlds button[data-look]").count() === 18 && await page.locator("#lk-worlds button[data-look].lock").count() === 16 && await page.locator("#lk-worlds button.on").count() === 1, "Worlds: Classic + 17 worlds, default open, one worn");
-for (const k of ["skin", "world", "trail", "sound", "fx"]) {
+for (const k of ["world", "trail", "sound", "fx"]) {   // tiers: shape orbs are retired (v2), so no orb tab has any
   await tab(page, k);
   const panel = await page.evaluate(k => { const el = document.getElementById(LOOK_PANEL[k]);
     const locks = [...el.querySelectorAll("button[data-shop].lock")];
@@ -131,6 +134,21 @@ await page.reload();
 await page.waitForFunction(() => Look.skinArtId === "aurora" && Look.worldCol, null, { timeout: 5000 }).catch(() => {});
 now = await ids2();
 ok(now.skin === "aurora" && now.world === "indigo_cyan", "after a reload the saved orb and world come back");
+// planets: picked apart from the shooter, any planet with any shooter, saved and back after a reload
+await page.click("#btn-looks");
+await tab(page, "planet");
+await page.click('#lk-planets button[data-look="lava_magma"]');
+await page.waitForFunction(() => Look.planetArtId === "lava_magma", null, { timeout: 5000 }).catch(() => {});
+ok(await page.evaluate(() => S.looks.planet === "lava_magma" && Look.planetArtId === "lava_magma" && S.looks.skin === "aurora" && Look.skinArtId === "aurora"), "a planet is picked on its own: planet Lava Magma, shooter still Aurora");
+ok(await page.locator('#lk-planets button.on[data-look="lava_magma"]').count() === 1 && await page.locator("#lk-planets button.on").count() === 1, "…one planet marked");
+await page.click('#lk-planets button[data-look="aurora"]');
+await page.waitForFunction(() => Look.planetArtId === "aurora", null, { timeout: 5000 }).catch(() => {});
+ok(await page.evaluate(() => S.looks.planet === "aurora" && S.looks.skin === "aurora"), "the same orb can be planet and shooter at once");
+await page.click('#lk-planets button[data-look="lava_magma"]');
+await page.waitForTimeout(80);
+await page.reload();
+await page.waitForFunction(() => Look.planetArtId === "lava_magma" && Look.skinArtId === "aurora", null, { timeout: 5000 }).catch(() => {});
+ok(await page.evaluate(() => Look.planetArtId === "lava_magma" && Look.skinArtId === "aurora"), "after a reload the saved planet and shooter come back");
 
 // a broken picture keeps the current look
 await page.click("#btn-looks");
@@ -139,6 +157,7 @@ now = await ids2();
 ok(now.skin === "" && await page.evaluate(() => Look.skinArt === null), `a picture that fails to load falls back to the procedural orb, never a blank one (${now.skin || "procedural"})`);
 
 // keyboard: a tile is a button (Enter); Classic goes back
+await tab(page, "skin");
 await page.focus('#lk-skins button[data-look=""]');
 await page.keyboard.press("Enter");
 await tab(page, "world");
@@ -182,8 +201,8 @@ await pg2.evaluate(() => { UI.showScreen(null); Game.startRun(); });
 await pg2.waitForTimeout(400);
 ok(errors.length === 0, `no page errors${errors.length ? ": " + errors.join(" | ") : ""}`);
 
-// 2026-12-20: an old save with shop orbs/worlds owned (and a painted look worn over them): Looks shows them all,
-// one orb and one world worn, and what is marked is what is drawn (play, hero, tile)
+// 2026-12-20/21: an old (v1) save with shape orbs owned and one worn under a painted orb, a shop world owned:
+// the shape orbs are refunded once with a notice, Looks shows no shape orbs, the shop world stays usable
 const shopSave = { v: 1, level: 9, coins: 5000, lifetimeXP: 20000,
   owned: { trail: [0, 3], skin: [0, 1, 4], bg: [0, 2], sound: [0], fx: [0] }, equip: { trail: 3, skin: 4, bg: 2, sound: 0, fx: 0 },
   looks: { skin: "aurora", world: "magenta_gold", have: [], peak: 9 } };
@@ -193,39 +212,35 @@ pg3.on("pageerror", e => errors.push(e.message));
 await pg3.addInitScript(raw => { if (!sessionStorage.seeded) { sessionStorage.seeded = "1"; localStorage.setItem("orbitRush.save.v1", raw); } }, JSON.stringify(shopSave));
 await pg3.goto(url); await pg3.waitForFunction(() => typeof UI === "object");
 await pg3.waitForFunction(() => Look.skinArtId === "aurora" && Look.worldArtId === "magenta_gold", null, { timeout: 5000 }).catch(() => {});
+const refund = await pg3.evaluate(() => ({ shown: !document.getElementById("sh-refund").classList.contains("hidden"), text: document.getElementById("refund-t").textContent,
+  coins: S.coins, want: 5000 + shapeRefund(1) + shapeRefund(4), stored: JSON.parse(localStorage.getItem("orbitRush.save.v1")) }));
+ok(refund.shown && /Halo/.test(refund.text) && /Comet/.test(refund.text) && refund.text.includes(String(refund.want - 5000)), `the refund notice shows on home: what came back and why ("${refund.text}")`);
+ok(refund.coins === refund.want && refund.stored.coins === refund.want && refund.stored.v === 2 && refund.stored.refund.seen === false, `…coins refunded once and written at boot (${refund.coins})`);
+await pg3.click("#sh-refund .sheetclose");
+ok(await pg3.evaluate(() => document.getElementById("sh-refund").classList.contains("hidden") && S.refund.seen === true), "OK closes it and marks it seen");
+await pg3.reload(); await pg3.waitForFunction(() => typeof UI === "object");
+ok(await pg3.evaluate(t => document.getElementById("sh-refund").classList.contains("hidden") && S.coins === t, refund.want), "after a reload: no second notice, no second refund");
 await pg3.click("#btn-looks");
 const on = () => pg3.evaluate(() => { UI.lkTab = "skin"; UI.renderLooks(); const a = [...document.querySelectorAll("#lk-skins .on")]; UI.lkTab = "world"; UI.renderLooks();
   const b = [...document.querySelectorAll("#lk-worlds .on")]; UI.lookTab(document.querySelector("#looks .tabs .on").dataset.lk); return [...a, ...b].map(b => b.dataset.look ?? "s" + b.dataset.shop); });
-ok(await pg3.locator('#lk-skins button[data-shop="1"]:not(.lock)').count() === 1 && await pg3.locator('#lk-skins button[data-shop="4"]:not(.lock)').count() === 1, "owned shop orbs (1, 4) are in Looks under Owned");
+await tab(pg3, "skin");
+ok(await pg3.locator("#lk-skins button[data-shop]").count() === 0, "no shape orbs left in Looks (the refunded 1 and 4 are gone)");
 await tab(pg3, "world");
-ok(await pg3.locator('#lk-worlds button[data-shop="2"]:not(.lock)').count() === 1, "…and the owned world (2)");
+ok(await pg3.locator('#lk-worlds button[data-shop="2"]:not(.lock)').count() === 1, "…the owned shop world (2) is still there");
 ok(JSON.stringify(await on()) === JSON.stringify(["aurora", "magenta_gold"]), `the painted orb and world worn are the ones marked (${(await on()).join(", ")})`);
 await tab(pg3, "skin");
-await pg3.click('#lk-skins button[data-shop="4"]');
+await pg3.click('#lk-skins button[data-look=""]');
 await tab(pg3, "world");
 await pg3.click('#lk-worlds button[data-shop="2"]');
 await pg3.waitForFunction(() => !Look.skinArt && !Look.worldArt, null, { timeout: 5000 }).catch(() => {});
-let st = await pg3.evaluate(() => ({ skin: S.looks.skin, world: S.looks.world, es: S.equip.skin, eb: S.equip.bg, art: !!Look.skinArt, wart: !!Look.worldCol,
-  hero: UI.heroOrbURL(), gem: Look.previewURL(skinItem(4).shape, skinItem(4).c) }));
-ok(st.skin === "" && st.world === "" && st.es === 4 && st.eb === 2 && !st.art && !st.wart, "tapping a shop orb and world takes the painted ones off and draws the shop ones in play");
-ok(st.hero === st.gem && JSON.stringify(await on()) === JSON.stringify(["s4", "s2"]), "…the home hero shows that orb and only those tiles are marked");
+let st = await pg3.evaluate(() => ({ skin: S.looks.skin, world: S.looks.world, es: S.equip.skin, eb: S.equip.bg, art: !!Look.skinArt, wart: !!Look.worldCol, hero: UI.heroOrbURL() }));
+ok(st.skin === "" && st.world === "" && st.es === 0 && st.eb === 2 && !st.art && !st.wart, "Classic shooter and the shop world: the painted ones come off, the shop world draws in play");
+ok(/hero\/orb\.webp/.test(st.hero) && JSON.stringify(await on()) === JSON.stringify(["", "s2"]), "…the home hero shows the Classic orb and only those tiles are marked");
 await tab(pg3, "skin");
-// a tier opened by level (old save: XP-unlocked but never bought) is under Owned now, and wearing it records it
-const open1 = await pg3.evaluate(() => { for (let i = 1; i < unlockedCount(); i++) if (!S.owned.skin.includes(i)) return i; return -1; });
-ok(open1 > 0 && await pg3.locator(`#lk-skins button[data-shop="${open1}"]:not(.lock)`).count() === 1, `an orb tier the save had unlocked but never bought (${open1}) is Owned`);
-// buy early: a locked orb tier, coins charge its price once and wear it
-const tier = await pg3.evaluate(() => unlockedCount());
-ok(await pg3.locator(`#lk-skins button[data-shop="${tier}"].lock`).count() === 1, `the next orb tier (${tier}) is Locked`);
-await pg3.click(`#lk-skins button[data-shop="${tier}"]`);
-ok(await pg3.evaluate(t => S.equip.skin === 4 && !S.owned.skin.includes(t), tier) && await pg3.isVisible("#lk-buy"), "tapping it offers Buy early and wears nothing yet");
-const c0 = await pg3.evaluate(() => S.coins);
-await pg3.click("#lk-buy");
-st = await pg3.evaluate(t => ({ owned: S.owned.skin.includes(t), eq: S.equip.skin, coins: S.coins, price: coinPrice(t) }), tier);
-ok(st.owned && st.eq === tier && st.coins === c0 - st.price, `buying early charges the old shop price once (${st.price}) and wears it`);
-// back to a painted orb: the shop one comes off, still owned
+// back to a painted orb
 await pg3.click('#lk-skins button[data-look="aurora"]');
 await pg3.waitForFunction(() => Look.skinArtId === "aurora", null, { timeout: 5000 }).catch(() => {});
-ok(await pg3.evaluate(t => S.looks.skin === "aurora" && Look.skinArtId === "aurora" && S.owned.skin.includes(t) && UI.heroOrbURL().includes("aurora"), tier), "wearing a painted orb again: drawn, in the hero, shop orb still owned");
+ok(await pg3.evaluate(() => S.looks.skin === "aurora" && Look.skinArtId === "aurora" && UI.heroOrbURL().includes("aurora")), "wearing a painted orb again: drawn and in the hero");
 // trail: a painted world's own trail until the player picks a shop colour; a painted world picked later brings its trail back
 await tab(pg3, "world");
 await pg3.click('#lk-worlds button[data-look="indigo_cyan"]');

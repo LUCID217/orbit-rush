@@ -207,7 +207,7 @@ const stored = local => JSON.parse(local.get(KEY));
   ok(r2.run('Looks.wear("skin","s:1")') === true && r2.S.looks.skin === "" && r2.S.equip.skin === 1 && r2.run('Looks.worn("skin")') === "s:1",
     "wearing an owned shop orb takes the painted one off: one orb worn");
   ok(r2.run('Looks.wear("world","s:2")') === true && r2.S.looks.world === "" && r2.run('Looks.worn("world")') === "s:2", "…and the same for worlds");
-  ok(r2.run('Looks.wear("skin","s:7")') === false && r2.run('Looks.worn("skin")') === "s:1", "a shop orb the player doesn't own can't be worn");
+  ok(r2.run('Looks.wear("skin","s:200")') === false && r2.run('Looks.worn("skin")') === "s:1", "a shop orb the player neither owns nor has reached can't be worn");
   r2.run('Looks.wear("skin","p:lava_magma"); S.looks.ownTrail=true; Looks.wear("world","p:indigo_cyan");');
   ok(r2.S.equip.skin === 1 && r2.S.owned.skin.join() === "0,1,4" && r2.S.looks.ownTrail === false,
     "wearing a painted look keeps every shop item owned; a painted world brings back its own trail");
@@ -231,6 +231,54 @@ const stored = local => JSON.parse(local.get(KEY));
     const rm = bootGame(lm, { file: mainFile });
     ok(!rm.error && rm.S.equip.skin === 1 && rm.S.owned.skin.join() === "0,1,4" && rm.S.coins === written.coins,
       `rolling back to main: main loads this build's save, shop items and coins kept${rm.error ? " (threw: " + rm.error.message + ")" : ""}`);
+  }
+}
+
+// 11. One unlock rule (2026-12-20, or/looks-unify): every tier (trails, sounds, effects, the older orbs/worlds)
+//     opens at a player level, mapped from its old lifetime-XP threshold so it never opens later than before;
+//     nothing a save owned or had unlocked is lost, and nothing about the save's shape changes.
+{
+  const r = boot(new Map());
+  // the mapping: reaching tierLevel(i) never needs more XP than the old threshold, for every tier
+  const later = r.run("(()=>{ const o=[]; for(let i=1;i<=300;i++) if(xpToReach(tierLevel(i))>unlockCost(i)||tierLevel(i)<tierLevel(i-1)) o.push(i); return o; })()");
+  ok(later.length === 0, `tier level never needs more XP than the old XP tier, tiers 1-300${later.length ? " (late: " + later.join() + ")" : ""}`);
+  // a player who never reborn, at every level 1..80 with exactly the XP that level took: at least as many tiers open as before
+  const fewer = r.run(`(()=>{ const o=[]; for(let L=1;L<=80;L++){ S.level=L; S.looks.peak=L; S.lifetimeXP=xpToReach(L)+xpForLevel(L)-1;
+      let old=0; while(unlockCost(old+1)<=S.lifetimeXP) old++; if(unlockedCount()<old+1) o.push(L); } return o; })()`);
+  ok(fewer.length === 0, `at every level 1-80 at least the old XP tiers are open${fewer.length ? " (fewer at " + fewer.join() + ")" : ""}`);
+  ok(r.run("tierLevel(1)") === 3 && r.run("tierLevel(2)") === 4 && r.run("tierLevel(10)") === 12, "tier 1 at level 3, tier 2 at level 4, tier 10 at level 12");
+}
+{
+  // an old save (main shape, XP tiers): a rebirth player at level 2 with 60,000 lifetime XP, items bought and worn
+  const old = {
+    v: 1, level: 2, rebirths: 1, coins: 900, lifetimeXP: 60000,
+    owned: { trail: [0, 3, 9], skin: [0, 5], bg: [0, 2], sound: [0, 1], fx: [0, 4] },
+    equip: { trail: 9, skin: 5, bg: 2, sound: 1, fx: 4 },
+  };
+  const local = new Map([[KEY, JSON.stringify(old)]]);
+  const r = boot(local);
+  const oldOpen = r.run("(()=>{ let i=0; while(unlockCost(i+1)<=60000) i++; return i; })()");
+  const lost = r.run(`(()=>{ const o=[]; for(const c of SHOP_CATS) for(let i=0;i<=${oldOpen};i++) if(!tierHas(c,i)) o.push(c+i);
+      for(const c of SHOP_CATS) for(const i of ${JSON.stringify(old.owned)}[c]) if(!tierHas(c,i)) o.push(c+i); return o; })()`);
+  ok(!r.error && lost.length === 0, `old XP-tier save: every tier it had unlocked (0-${oldOpen}) and every item it owned is still usable${lost.length ? " (lost " + lost.join() + ")" : ""}`);
+  ok(JSON.stringify(r.S.equip) === JSON.stringify(old.equip) && r.S.coins === 900 && r.run('Looks.worn("skin")') === "s:5" && r.run('Looks.worn("world")') === "s:2",
+    "…it wears exactly what it wore, coins unchanged");
+  ok(Object.keys(old.owned).every(c => old.owned[c].every(i => r.S.owned[c].includes(i))), "…owned lists only ever grow");
+  // wearing a tier opened by level writes it into owned[], so main (before this) still wears it after a rollback
+  const t = r.run("unlockedCount()-1");
+  r.run(`UI.useTier("trail",${t}); UI.useTier("skin",${t});`); r.flushTimers();
+  ok(r.S.equip.trail === t && r.S.owned.trail.includes(t) && r.S.equip.skin === t && r.S.owned.skin.includes(t), `wearing an opened tier (${t}) records it as owned`);
+  let mainFile = null;
+  try {
+    const { execSync } = await import("node:child_process");
+    const os = await import("node:os"), fs = await import("node:fs"), path = await import("node:path");
+    const html = execSync("git show origin/main:www/index.html", { stdio: ["ignore", "pipe", "ignore"], maxBuffer: 64 << 20 });
+    mainFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "or-main-")), "index.html"); fs.writeFileSync(mainFile, html);
+  } catch { console.log("rollback check skipped: no origin/main in git"); }
+  if (mainFile) {
+    const rm = bootGame(new Map([[KEY, local.get(KEY)]]), { file: mainFile });
+    ok(!rm.error && rm.S.equip.trail === t && rm.S.equip.skin === t && rm.S.coins === r.S.coins,
+      `rolling back to main: main wears the level-opened tiers this build wore, coins kept${rm.error ? " (threw: " + rm.error.message + ")" : ""}`);
   }
 }
 

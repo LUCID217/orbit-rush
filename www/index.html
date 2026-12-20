@@ -186,6 +186,31 @@ body.lofx h1.logo,body.lofx button.primary::after{animation:none}
   animation:pulseBtn 1.2s ease-in-out infinite;max-width:92vw}
 .headline.calm{color:#dff9ff;text-shadow:0 0 14px #22e6ff88,0 2px 0 var(--deep);animation:none}
 #over{--gap:11px}
+/* game-over breakdown (2026-12-20): rows reveal in turn (--i), a tap skips (#over.skip); replay is always live */
+.otag{font-size:12px;font-weight:900;letter-spacing:.14em;color:#9feeff;text-transform:uppercase}
+#o-tag{color:#fff3c4;text-shadow:0 0 10px #ffcf4a66}
+.obreak{display:flex;gap:8px;width:min(340px,88vw)}
+.bcell{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border-radius:12px;
+  background:#00000055;box-shadow:inset 0 0 0 1px #f2c75c40}
+.bcell small{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9feeff;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.bcell b{font-size:16px;font-weight:900;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.orow{display:flex;gap:10px;justify-content:center}
+.orow button{min-height:40px;padding:8px 18px;font-size:14px}
+#over.seq .bd{animation:bdIn .42s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i,0) * var(--bd-step,230ms))}
+#over.seq.skip .bd{animation:none}
+@keyframes bdIn{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.d-date{text-align:center;font-size:15px;font-weight:900;letter-spacing:.12em;color:#fff3c4}
+.d-info{text-align:center;font-size:14px;line-height:1.4;color:var(--dim)}
+.d-res{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:700}
+.d-res b{font-size:22px;font-weight:900}
+#btn-daily{flex:0 1 auto}
+/* narrow phones with the height for it: gift + Daily on one line, the mission chip gets its own */
+@media (max-width:400px) and (min-height:700px){
+  .rewards{flex-wrap:wrap}
+  #btn-gift,#btn-daily{flex:1 1 0}
+  #btn-mchip{flex:1 1 100%}
+}
+#btn-daily.ready{animation:none}
 .carry{width:min(340px,88vw);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .carryrow{display:flex;justify-content:space-between;font-size:14px;font-weight:800}
 .mission .up{color:#3dffb4;font-weight:900;margin-left:4px}
@@ -366,6 +391,9 @@ body.lofx h1.logo,body.lofx button.primary::after{animation:none}
 @media (max-height:700px){
   .screen{--gap:7px;padding-top:calc(var(--sat) + 10px);padding-bottom:calc(var(--sab) + var(--banner-h) + 10px)}
   #over{--gap:6px}
+  .bcell{flex-direction:row;justify-content:center;gap:6px;padding:3px 6px;border-radius:999px}
+  .bcell b{font-size:13px}
+  .orow button{padding:6px 14px}
   h1.logo{font-size:clamp(28px,6vh,48px)}
   .crest{width:auto;aspect-ratio:auto;padding:0}   /* short screens: the shield gives way, the gold title stays */
   .crest-bg{display:none}
@@ -460,7 +488,7 @@ button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
 .setrow button{min-height:48px;min-width:120px;padding:8px 14px;font-size:15px}
 #btn-privacy{min-height:44px;font-size:13px;font-weight:600}
 .sheetclose{min-height:48px;font-size:15px}
-@media (prefers-reduced-motion:reduce){.hero *,.hero *::after,.sheetpanel{animation:none}}
+@media (prefers-reduced-motion:reduce){.hero *,.hero *::after,.sheetpanel,#over.seq .bd{animation:none}}
 /* short phones (16:9 once bars and banner are taken) */
 @media (max-height:700px){
   #start{--gap:7px}
@@ -536,6 +564,7 @@ button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
   <div class="first hidden" id="s-first" data-i18n="home_first">Land your first ring to set a best</div>
   <div class="rewards">
     <button class="ghostbtn chip giftbtn" id="btn-gift"><svg class="ico" aria-hidden="true"><use href="#i-gift"/></svg> <span id="s-gift-t"></span><span id="gift-dot" class="hidden">•</span></button>
+    <button class="ghostbtn chip" id="btn-daily" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-orbit"/></svg> <span id="s-daily"></span></button>
     <button class="ghostbtn chip" id="btn-mchip" aria-haspopup="dialog"><svg class="ico" aria-hidden="true"><use href="#i-target"/></svg> <span id="s-mchip"></span></button>
   </div>
   <button class="ghostbtn hidden" id="btn-rebirth"><svg class="ico" aria-hidden="true"><use href="#i-orbit"/></svg> REBIRTH — permanent XP boost</button>
@@ -550,6 +579,17 @@ button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
     <div class="sheetpanel glass">
       <h2 id="sh-missions-h" data-i18n="missions">Missions</h2>
       <div class="missions" id="s-missions"></div>
+      <button class="ghostbtn sheetclose" data-i18n="close">Close</button>
+    </div>
+  </div>
+  <div class="sheet hidden" id="sh-daily" role="dialog" aria-modal="true" aria-labelledby="sh-daily-h">
+    <div class="sheetpanel glass">
+      <h2 id="sh-daily-h" data-i18n="daily_title">Daily Orbit</h2>
+      <div class="d-date" id="d-date"></div>
+      <p class="d-info" id="d-info"></p>
+      <div class="d-res hidden" id="d-res"><b id="d-score"></b><span id="d-line"></span></div>
+      <button class="primary" id="btn-d-play" data-i18n="daily_play">PLAY DAILY</button>
+      <button class="ghostbtn hidden" id="btn-d-share"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg> <span data-i18n="share">Share</span></button>
       <button class="ghostbtn sheetclose" data-i18n="close">Close</button>
     </div>
   </div>
@@ -568,27 +608,36 @@ button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
 
 <!-- ── GAME OVER SCREEN ─────────────────────────────────────────────── -->
 <div class="screen hidden" id="over">
+  <div class="otag hidden" id="o-tag"></div>
   <div class="headline" id="o-head"></div>
   <div class="bigscore" id="o-score">0</div>
-  <div class="ghost"><span><span data-i18n="best_lower">best</span> <b id="o-bestn">0</b></span><i class="you" id="o-you"></i><i class="mark" id="o-mark"></i></div>
-  <div class="statline" id="o-miss"></div>
+  <div class="ghost bd" style="--i:1"><span><span data-i18n="best_lower">best</span> <b id="o-bestn">0</b></span><i class="you" id="o-you"></i><i class="mark" id="o-mark"></i></div>
+  <div class="statline bd" style="--i:1" id="o-miss"></div>
+  <div class="obreak" id="o-break">
+    <div class="bcell bd" style="--i:2"><small data-i18n="bd_combo">Best combo</small><b id="o-bd-combo"></b></div>
+    <div class="bcell bd" style="--i:3"><small data-i18n="bd_perfects">Perfects</small><b id="o-bd-perf"></b></div>
+  </div>
   <div class="row">
     <button class="ad" id="btn-continue"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg> <span data-i18n="cont">CONTINUE</span><br><small data-i18n="watch_ad_once">watch ad · once</small></button>
     <button class="ad" id="btn-coinrevive"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg> <span data-i18n="cont">CONTINUE</span><br><small><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg> <span id="o-revcost">60</span></small></button>
     <button class="ad" id="btn-doublexp"><span data-i18n="double_xp">2× XP</span><br><small data-i18n="watch_ad">watch ad</small></button>
   </div>
   <button class="primary" id="btn-retry" data-i18n="play_again">TAP TO PLAY AGAIN</button>
-  <div class="nextun glass hidden" id="o-next"><span id="o-next-t"></span><div class="lkbar"><u id="o-next-bar"></u></div></div>
+  <div class="nextun glass hidden bd" style="--i:6" id="o-next"><span id="o-next-t"></span><div class="lkbar"><u id="o-next-bar"></u></div></div>
   <!-- progress that carries over: a loss still moves you forward -->
   <div class="carry glass fit">
-    <div class="carryrow"><span id="o-xp"></span><span><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg> <span id="o-coins"></span></span></div>
-    <div class="xpwrap" style="width:100%">
+    <div class="carryrow"><span class="bd" style="--i:4" id="o-xp"></span><span class="bd" style="--i:4"><svg class="ico" aria-hidden="true"><use href="#i-coin"/></svg> <span id="o-coins"></span></span></div>
+    <div class="otag hidden" id="o-prac" data-i18n="daily_practice_note">Practice: no coins or XP</div>
+    <div class="xpwrap bd" style="--i:5;width:100%">
       <div class="xplabel"><span><span data-i18n="lvl">LVL</span> <b id="o-level">1</b></span><span id="o-xptext"></span></div>
       <div class="xpbar"><i id="o-xpfill"></i></div>
     </div>
-    <div class="missions" id="o-missions" style="width:100%"></div>
+    <div class="missions bd" id="o-missions" style="--i:6;width:100%"></div>
   </div>
-  <button class="ghostbtn" id="btn-home" style="min-height:40px;padding:8px 18px;font-size:14px" data-i18n="home">Home</button>
+  <div class="orow">
+    <button class="ghostbtn" id="btn-home" data-i18n="home">Home</button>
+    <button class="ghostbtn" id="btn-share"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg> <span data-i18n="share">Share</span></button>
+  </div>
 </div>
 
 <!-- ── OPTIONAL EMAIL INVITE (web only, see Crew below) ────────────── -->
@@ -1040,6 +1089,22 @@ const CONFIG = {
   LOOK_SHOP_TEASE: 4,           // Looks: how many locked tiers (orbs, worlds, trails, sounds, effects) to show ahead under "Locked"
   GIFT_CAL: [{coins:120},{coins:180},{coins:150,look:1},{coins:260},{coins:340},{coins:200,look:1},{coins:600,look:1}], // 7-day calendar; it advances per gift claimed, a missed day never resets it
   GIFT_LOOK_FALLBACK_COINS: 400,// a look day when everything is unlocked
+  /* ── DAILY ORBIT (2026-12-20): one ring sequence per UTC day for everyone. The day comes from
+        RewardClock (the host's HTTP Date on the web, never the device clock), like the gift. ── */
+  DAILY_LEVEL: 1,               // daily runs use this difficulty level for everyone (same rings, same speed)
+  DAILY_SALT: 0x0D1A0B17,       // mixed into the day number for the daily seed (change = a new sequence for every day)
+  DAILY_RING_SALT: 0x52494E47,  // second salt: the ring stream (spawns, phases, flips) apart from SUPER / revive rolls
+  DAILY_FIRST_DAY: 20454,       // earliest ?daily= day accepted (UTC day number of 2026-01-01)
+  DAILY_SHARE_URL: "",          // challenge-link base; "" = this page's own address (web). The app leaves the link out until it's set
+  /* ── GAME OVER sequence (2026-12-20): ghost release marker, then the breakdown ── */
+  GHOST_SCAN_S: 1.8,            // look up to this far (and at most half an orbit) either side of the miss's release for one that lands
+  GHOST_SCAN_STEP_S: 1/240,     // spacing of the release times tried in the fine pass (same as a flight step)
+  GHOST_COARSE: 4,              // the first pass tries every 4th of those; the fine pass looks this many coarse steps either side
+  GHOST_DYING_S: 0.95,          // the death slow-mo lasts at least this long when a ghost is shown
+  GHOST_FADE_S: 0.18,           // ghost marker fade-in
+  OVER_STEP_MS: 230,            // breakdown rows reveal this far apart
+  OVER_SEQ_MS: 1700,            // a tap before this skips the breakdown instead of replaying
+  SHARE_CARD_W: 1080, SHARE_CARD_H: 1350, // shared picture card (portrait, social size)
 };
 /* ═══════════════ END CONFIG — code below, knobs above ═══════════════ */
 </script>
@@ -1089,6 +1154,7 @@ en:{
   combo:"COMBO ×{n}", next:"next ▸ {n}",
   head_new_best:"★ NEW BEST! ★", head_first:"★ FIRST SCORE! ★", head_tied:"TIED YOUR BEST!", head_only:"Only {n} from your best!",
   head_calm:"Best {n} — you've got this", head_zero:"Line up the ring, then tap!", just_early:"Just early!", just_late:"Just late!", too_early:"Too early", too_late:"Too late", tip_green:"tap when the ring glows green", tip_aim:"tap when you point at the ring",
+  daily_chip:"Daily", daily_chip_done:"✔ {n}", daily_title:"Daily Orbit", daily_info:"Same rings for everyone today. Your first run counts; replays are practice.", daily_info_past:"This day has ended. Play it as practice.", daily_connect:"Connect to check today’s date.", daily_wait:"Checking today’s date…", daily_today:"Today’s score: {n}", daily_line:"Best combo ×{c} · Perfects {p}/{r}", daily_play:"PLAY DAILY", daily_practice:"PRACTICE", daily_practice_note:"Practice: no coins or XP", daily_tag:"DAILY ORBIT · {d}", daily_head_done:"Daily Orbit done!", daily_head_practice:"Today’s score {n}", share:"Share", share_copied:"Copied! Paste it anywhere.", share_fail:"Couldn’t share. Try again.", share_daily:"ORBIT RUSH: DAILY ORBIT {d}\n🏆 Score {s}\n🔥 Best combo ×{c} {t}\n🎯 Perfects {p}/{r}\nCan you beat me? {link}", share_run:"ORBIT RUSH\n🏆 Score {s}\n🔥 Best combo ×{c} {t}\n🎯 Perfects {p}/{r}\nCan you beat me? {link}", share_practice:"{n} (practice)", bd_combo:"Best combo", bd_perfects:"Perfects", ghost_here:"release here",
   m_score:"Score {n} in one run", m_perfectRow:"{n} PERFECTs in a row", m_rings:"Pass {n} rings (total)", m_runs:"Play {n} runs",
   m_level:"Reach level {n}", m_rebirth_once:"Rebirth once", m_rebirth_again:"Rebirth again",
   words:["","PERFECT!","GREAT!","AWESOME!","AMAZING!","INCREDIBLE!","UNSTOPPABLE!","LEGENDARY!"],
@@ -1128,6 +1194,7 @@ es:{
   combo:"COMBO ×{n}", next:"meta ▸ {n}",
   head_new_best:"★ ¡NUEVO RÉCORD! ★", head_first:"★ ¡PRIMERA PUNTUACIÓN! ★", head_tied:"¡IGUALASTE TU RÉCORD!", head_only:"¡A solo {n} de tu récord!",
   head_calm:"Récord {n} — tú puedes", head_zero:"¡Apunta al anillo y toca!", just_early:"¡Un pelín pronto!", just_late:"¡Un pelín tarde!", too_early:"Muy pronto", too_late:"Muy tarde", tip_green:"toca cuando el anillo brille verde", tip_aim:"toca cuando apuntes al anillo",
+  daily_chip:"Diaria", daily_chip_done:"✔ {n}", daily_title:"Órbita diaria", daily_info:"Los mismos anillos para todos hoy. Cuenta tu primera partida; las demás son práctica.", daily_info_past:"Este día ya terminó. Juégalo como práctica.", daily_connect:"Conéctate para comprobar la fecha de hoy.", daily_wait:"Comprobando la fecha de hoy…", daily_today:"Puntuación de hoy: {n}", daily_line:"Mejor combo ×{c} · Perfectos {p}/{r}", daily_play:"JUGAR DIARIA", daily_practice:"PRÁCTICA", daily_practice_note:"Práctica: sin monedas ni XP", daily_tag:"ÓRBITA DIARIA · {d}", daily_head_done:"¡Órbita diaria hecha!", daily_head_practice:"Puntuación de hoy {n}", share:"Compartir", share_copied:"¡Copiado! Pégalo donde quieras.", share_fail:"No se pudo compartir. Inténtalo de nuevo.", share_daily:"ORBIT RUSH: ÓRBITA DIARIA {d}\n🏆 Puntos {s}\n🔥 Mejor combo ×{c} {t}\n🎯 Perfectos {p}/{r}\n¿Me superas? {link}", share_run:"ORBIT RUSH\n🏆 Puntos {s}\n🔥 Mejor combo ×{c} {t}\n🎯 Perfectos {p}/{r}\n¿Me superas? {link}", share_practice:"{n} (práctica)", bd_combo:"Mejor combo", bd_perfects:"Perfectos", ghost_here:"suelta aquí",
   m_score:"Haz {n} puntos en una partida", m_perfectRow:"{n} PERFECTOS seguidos", m_rings:"Pasa {n} anillos (en total)", m_runs:"Juega {n} partidas",
   m_level:"Llega al nivel {n}", m_rebirth_once:"Renace una vez", m_rebirth_again:"Renace otra vez",
   words:["","¡PERFECTO!","¡GENIAL!","¡TREMENDO!","¡INCREÍBLE!","¡BRUTAL!","¡IMPARABLE!","¡LEGENDARIO!"],
@@ -1167,6 +1234,7 @@ es:{
   combo:"COMBO ×{n}", next:"meta ▸ {n}",
   head_new_best:"★ NOVO RECORDE! ★", head_first:"★ PRIMEIRA PONTUAÇÃO! ★", head_tied:"EMPATOU SEU RECORDE!", head_only:"Só {n} do seu recorde!",
   head_calm:"Recorde {n} — você consegue", head_zero:"Mire no anel e toque!", just_early:"Um pouquinho cedo!", just_late:"Um pouquinho tarde!", too_early:"Cedo demais", too_late:"Tarde demais", tip_green:"toque quando o anel brilhar verde", tip_aim:"toque quando apontar para o anel",
+  daily_chip:"Diária", daily_chip_done:"✔ {n}", daily_title:"Órbita diária", daily_info:"Os mesmos anéis para todos hoje. Sua primeira partida vale; as outras são treino.", daily_info_past:"Este dia já acabou. Jogue como treino.", daily_connect:"Conecte-se para conferir a data de hoje.", daily_wait:"Conferindo a data de hoje…", daily_today:"Pontuação de hoje: {n}", daily_line:"Melhor combo ×{c} · Perfeitos {p}/{r}", daily_play:"JOGAR DIÁRIA", daily_practice:"TREINO", daily_practice_note:"Treino: sem moedas nem XP", daily_tag:"ÓRBITA DIÁRIA · {d}", daily_head_done:"Órbita diária feita!", daily_head_practice:"Pontuação de hoje {n}", share:"Compartilhar", share_copied:"Copiado! Cole onde quiser.", share_fail:"Não deu para compartilhar. Tente de novo.", share_daily:"ORBIT RUSH: ÓRBITA DIÁRIA {d}\n🏆 Pontos {s}\n🔥 Melhor combo ×{c} {t}\n🎯 Perfeitos {p}/{r}\nConsegue me vencer? {link}", share_run:"ORBIT RUSH\n🏆 Pontos {s}\n🔥 Melhor combo ×{c} {t}\n🎯 Perfeitos {p}/{r}\nConsegue me vencer? {link}", share_practice:"{n} (treino)", bd_combo:"Melhor combo", bd_perfects:"Perfeitos", ghost_here:"solte aqui",
   m_score:"Faça {n} pontos numa partida", m_perfectRow:"{n} PERFEITOS seguidos", m_rings:"Passe {n} anéis (no total)", m_runs:"Jogue {n} partidas",
   m_level:"Chegue ao nível {n}", m_rebirth_once:"Renasça uma vez", m_rebirth_again:"Renasça de novo",
   words:["","PERFEITO!","ÓTIMO!","DEMAIS!","INCRÍVEL!","SENSACIONAL!","IMPARÁVEL!","LENDÁRIO!"],
@@ -1206,6 +1274,7 @@ id:{
   combo:"KOMBO ×{n}", next:"target ▸ {n}",
   head_new_best:"★ REKOR BARU! ★", head_first:"★ SKOR PERTAMA! ★", head_tied:"SAMA DENGAN REKORMU!", head_only:"Tinggal {n} lagi ke rekormu!",
   head_calm:"Terbaik {n} — kamu pasti bisa", head_zero:"Bidik cincinnya, lalu ketuk!", just_early:"Sedikit kecepatan!", just_late:"Sedikit telat!", too_early:"Terlalu cepat", too_late:"Terlalu telat", tip_green:"ketuk saat cincin menyala hijau", tip_aim:"ketuk saat mengarah ke cincin",
+  daily_chip:"Harian", daily_chip_done:"✔ {n}", daily_title:"Orbit Harian", daily_info:"Cincin yang sama untuk semua orang hari ini. Main pertamamu dihitung; selanjutnya latihan.", daily_info_past:"Hari ini sudah lewat. Mainkan sebagai latihan.", daily_connect:"Sambungkan internet untuk cek tanggal hari ini.", daily_wait:"Mengecek tanggal hari ini…", daily_today:"Skor hari ini: {n}", daily_line:"Kombo terbaik ×{c} · Perfect {p}/{r}", daily_play:"MAIN HARIAN", daily_practice:"LATIHAN", daily_practice_note:"Latihan: tanpa koin dan XP", daily_tag:"ORBIT HARIAN · {d}", daily_head_done:"Orbit Harian selesai!", daily_head_practice:"Skor hari ini {n}", share:"Bagikan", share_copied:"Tersalin! Tempel di mana saja.", share_fail:"Gagal membagikan. Coba lagi.", share_daily:"ORBIT RUSH: ORBIT HARIAN {d}\n🏆 Skor {s}\n🔥 Kombo terbaik ×{c} {t}\n🎯 Perfect {p}/{r}\nBisa kalahkan aku? {link}", share_run:"ORBIT RUSH\n🏆 Skor {s}\n🔥 Kombo terbaik ×{c} {t}\n🎯 Perfect {p}/{r}\nBisa kalahkan aku? {link}", share_practice:"{n} (latihan)", bd_combo:"Kombo terbaik", bd_perfects:"Perfect", ghost_here:"lepas di sini",
   m_score:"Raih {n} poin dalam satu main", m_perfectRow:"{n} SEMPURNA beruntun", m_rings:"Lewati {n} cincin (total)", m_runs:"Main {n} kali",
   m_level:"Capai level {n}", m_rebirth_once:"Lahir ulang sekali", m_rebirth_again:"Lahir ulang lagi",
   words:["","SEMPURNA!","MANTAP!","KEREN!","LUAR BIASA!","GOKIL!","TAK TERBENDUNG!","LEGENDARIS!"],
@@ -1245,6 +1314,7 @@ fil:{
   combo:"COMBO ×{n}", next:"susunod ▸ {n}",
   head_new_best:"★ BAGONG RECORD! ★", head_first:"★ UNANG ISKOR! ★", head_tied:"KAPANTAY NG RECORD MO!", head_only:"{n} na lang sa record mo!",
   head_calm:"Record {n} — kaya mo 'yan", head_zero:"Itutok sa singsing, saka i-tap!", just_early:"Medyo maaga!", just_late:"Medyo huli!", too_early:"Masyadong maaga", too_late:"Masyadong huli", tip_green:"i-tap kapag berde na ang singsing", tip_aim:"i-tap kapag nakatutok ka sa singsing",
+  daily_chip:"Daily", daily_chip_done:"✔ {n}", daily_title:"Daily Orbit", daily_info:"Pare-pareho ang singsing ng lahat ngayon. Bilang ang una mong laro; practice na ang mga kasunod.", daily_info_past:"Tapos na ang araw na ito. Laruin bilang practice.", daily_connect:"Kumonekta para ma-check ang petsa ngayon.", daily_wait:"Tinitingnan ang petsa ngayon…", daily_today:"Score ngayon: {n}", daily_line:"Best combo ×{c} · Perfect {p}/{r}", daily_play:"LARUIN ANG DAILY", daily_practice:"PRACTICE", daily_practice_note:"Practice: walang coins o XP", daily_tag:"DAILY ORBIT · {d}", daily_head_done:"Tapos na ang Daily Orbit!", daily_head_practice:"Score ngayon {n}", share:"I-share", share_copied:"Nakopya! I-paste kahit saan.", share_fail:"Hindi ma-share. Subukan ulit.", share_daily:"ORBIT RUSH: DAILY ORBIT {d}\n🏆 Score {s}\n🔥 Best combo ×{c} {t}\n🎯 Perfect {p}/{r}\nKaya mo ba akong talunin? {link}", share_run:"ORBIT RUSH\n🏆 Score {s}\n🔥 Best combo ×{c} {t}\n🎯 Perfect {p}/{r}\nKaya mo ba akong talunin? {link}", share_practice:"{n} (practice)", bd_combo:"Best combo", bd_perfects:"Perfect", ghost_here:"bitaw dito",
   m_score:"Makakuha ng {n} puntos sa isang laro", m_perfectRow:"{n} PERPEKTO nang sunod-sunod", m_rings:"Lampasan ang {n} singsing (kabuuan)", m_runs:"Maglaro nang {n} beses",
   m_level:"Umabot sa level {n}", m_rebirth_once:"Isilang muli nang isang beses", m_rebirth_again:"Isilang muli ulit",
   words:["","PERPEKTO!","GALING!","ASTIG!","ANG LUPET!","GRABE!","DI MAPIGILAN!","ALAMAT!"],
@@ -1327,6 +1397,10 @@ const GRng={
   next(){ let t=(this.s=(this.s+0x6D2B79F5)>>>0); t=Math.imul(t^(t>>>15),t|1); t^=t+Math.imul(t^(t>>>7),t|61); return ((t^(t>>>14))>>>0)/4294967296; },
   range(a,b){ return a+this.next()*(b-a); },
 };
+/* Daily Orbit ring stream: ring spawns, phases and flips of a daily run come
+   from here (seeded from the day), apart from GRng's SUPER and revive rolls, so
+   how a player plays never changes the rings they are dealt. Normal runs never use it. */
+const DayRng=Object.assign({},GRng);
 const TAU=Math.PI*2;
 /* Deterministic hash → [0,1). Used to procedurally generate unlock styles,
    milestone titles etc. so they're stable across sessions with no data. */
@@ -1365,6 +1439,7 @@ const DEFAULT_SAVE={
   lang:"",                     // "" = follow ?lang= link / ETS site / device
   crew:{sess:0,last:-99,closes:0,done:false}, // email invite: visits, visit last shown, times closed, joined
   saveCount:0,                 // save counter: +1 on every write; a tab never writes over a newer save (missing = 0)
+  daily:{day:-1,t:0,score:0,combo:1,perf:0,rings:0,best:0}, // Daily Orbit (2026-12-20, additive): UTC day number and clock time of the last counted try, its result, best counted daily score ever
 };
 const SHOP_CATS=["trail","skin","bg","sound","fx"];   // every saved shop category (skin and bg are shown and worn in Looks since 2026-12-20)
 const LOOK_TABS=["skin","world","trail","sound","fx"]; // the Looks tabs: Orbs, Worlds, Trails, Sounds, Effects (one unlock rule, see tierLevel)
@@ -1421,6 +1496,51 @@ const RewardClock={
     else if(Game.state==="menu") UI.refreshHome();
   }
 };
+/* DAILY ORBIT (2026-12-20): one ring sequence per UTC day, the same for every
+   player and every screen. The day is RewardClock's (the host's HTTP Date on
+   the web; the device clock only in the app, guarded like the gift), in UTC so
+   everyone shares one day. One counted try a day; replays are practice and pay
+   nothing (no coin or XP farming on a sequence you can learn). */
+const Daily={
+  linkDay:null,                           // a ?daily=YYYYMMDD link waiting to be opened
+  today(){ const now=RewardClock.now(); return now===null?null:Math.floor(now/864e5); },
+  /* "YYYYMMDD" ↔ UTC day number (null for anything that isn't a real date) */
+  key(day){ const d=new Date(day*864e5); return String(d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate()); },
+  dayOf(k){
+    const m=/^(\d{4})(\d{2})(\d{2})$/.exec(String(k||"")); if(!m) return null;
+    const day=Date.UTC(+m[1],m[2]-1,+m[3])/864e5;
+    return Number.isInteger(day)&&this.key(day)===m[0]?day:null;
+  },
+  label(day){ const k=this.key(day); return `${k.slice(0,4)}-${k.slice(4,6)}-${k.slice(6)}`; },
+  /* the day's seed: integer mixing only, so every device gets the same number */
+  seed(day,salt=0){
+    let x=(Math.imul(day|0,0x9E3779B1)^CONFIG.DAILY_SALT^salt)>>>0;
+    x=Math.imul(x^(x>>>16),0x85EBCA6B)>>>0; x=Math.imul(x^(x>>>13),0xC2B2AE35)>>>0;
+    return ((x^(x>>>16))>>>0)||1;
+  },
+  /* today's counted try is still open: a verified today, later than the last counted day, clock not moved back */
+  open(){ const now=RewardClock.now(), t=this.today(); return t!==null&&t>S.daily.day&&now>=S.daily.t; },
+  played(){ const t=this.today(); return t!==null&&S.daily.day===t; },
+  /* a run of `day` counts only if it is today and today's try is still open */
+  counts(day){ return day===this.today()&&this.open(); },
+  /* a ?daily= day: today or an earlier day since DAILY_FIRST_DAY (a later one opens today) */
+  fromLink(search){
+    let k=null; try{ k=new URLSearchParams(search).get("daily"); }catch(e){}
+    const day=this.dayOf(k);
+    return day===null||day<CONFIG.DAILY_FIRST_DAY?(k!=null?-1:null):day;   // -1 = a daily link with a bad date: today's
+  },
+  link(day){
+    const base=CONFIG.DAILY_SHARE_URL||(RewardClock.hosted?String(location.href).split(/[?#]/)[0]:"");
+    return base?base+(day!=null?"?daily="+this.key(day):""):"";
+  },
+  tier(combo){ const W=tr("words"); return String((Array.isArray(W)&&W[combo-1])||"").replace(/!+$/,""); },
+  /* the share text for a result {day (null = a normal run), score, combo, perf, rings, practice} */
+  shareText(r){
+    const vars={d:r.day!=null?this.label(r.day):"",s:r.practice?tr("share_practice",{n:r.score}):r.score,c:r.combo,t:this.tier(r.combo),
+      p:r.perf,r:r.rings,link:this.link(r.day)};
+    return tr(r.day!=null?"share_daily":"share_run",vars).split("\n").map(l=>l.replace(/\s+$/,"")).filter(l=>l.length).join("\n");
+  },
+};
 /* A fresh deep copy of a default (JSON, not structuredClone: that needs WebView 98+). */
 function cloneDefault(v){ return JSON.parse(JSON.stringify(v)); } // a function, not a const: loadSave() runs above it at boot
 function loadSave(){
@@ -1453,6 +1573,7 @@ function loadSave(){
     if(typeof pDn!=="number"||!isFinite(pDn)) s.lastDn=dayNumOfKey(s.lastDay);
     if(typeof s.lastT!=="number"||!isFinite(s.lastT)) s.lastT=0;
     if(!Array.isArray(s.iapGranted)) s.iapGranted=[];
+    s.daily=cleanDaily(s.daily);
     // never leave an un-owned item equipped
     for(const c of SHOP_CATS) if(!s.owned[c].includes(s.equip[c])) s.equip[c]=0;
     return s;
@@ -1461,6 +1582,12 @@ function loadSave(){
     backupUnreadableSave(raw);
     return cloneDefault(DEFAULT_SAVE);
   }
+}
+/* Daily Orbit save key: any missing or unreadable field takes its default (a save from before it plays today's daily). */
+function cleanDaily(d){
+  const o=cloneDefault(DEFAULT_SAVE.daily);
+  if(d&&typeof d==="object") for(const k of Object.keys(o)) if(typeof d[k]==="number"&&isFinite(d[k])) o[k]=d[k];
+  return o;
 }
 /* Keep the player's unreadable save before the next save() overwrites it.
    The first backup is never overwritten: it's the one with the real progress. */
@@ -2438,6 +2565,10 @@ const Game={
   runXPBonus:0, doubleXPUsed:false,    // rewarded 2× XP: once per run
   bestBeforeBank:null,                 // S.best before bankRun() raised it mid-run (game-over headline)
   superLeft:0, superHits:0, superEndT:-1e9, // SUPER: landings left, landings so far, game time it last ended
+  daily:null, dailyNext:null, ringOX:0,          // Daily Orbit: this run's {day, counted} (null = a normal run); the next run's
+  rel:{on:false,t:0,a:0,dir:1,omega:0,orbR:0,home:false},   // the last release (ghost marker after a miss)
+  ghostSim:{x:0,y:0,vx:0,vy:0,minDist:1e9,perp:0},           // the ghost's look-ahead flight (reused)
+  ghost:{on:false,x:0,y:0,ex:0,ey:0,a:0,t:0,perfect:false},  // where releasing would have landed: release point, landing point, orbit angle, game time
 
   cur:null, next:null, prevRing:null,  // ring objects
   rings:0,                       // rings passed this run (n); drives difficulty (reset in startRun)
@@ -2480,8 +2611,11 @@ const Game={
       // a focused button / field gets its own Space (activate, type); a held key never repeats a release
       if(e.code==="Space"&&(e.repeat||keyOwnsSpace(e.target))){ if(e.repeat&&!keyOwnsSpace(e.target)) e.preventDefault(); return; }
       if(e.code==="Space"){e.preventDefault();
-        if(this.state==="over"&&performance.now()-(UI.overShownAt||0)>450){ Ads.reviveDeclined(); this.startRun(); }
+        if(this.state==="over"&&performance.now()-(UI.overShownAt||0)>450){ Ads.reviveDeclined(); this.replay(); }
         else this.onTap(e.timeStamp);}
+      // Enter on game over = replay too (a focused button keeps its own Enter)
+      if((e.code==="Enter"||e.code==="NumpadEnter")&&this.state==="over"&&!e.repeat&&!keyOwnsSpace(e.target)&&!UI.openSheetEl()
+         &&performance.now()-(UI.overShownAt||0)>450){ e.preventDefault(); Ads.reviveDeclined(); this.replay(); }
       if(e.code==="Escape"&&this.state==="playing") UI.pause();
       // desktop Escape = the Android back button off the menus (a home sheet closes itself first)
       else if(e.code==="Escape"&&!e.defaultPrevented&&UI.backHome()) e.preventDefault();
@@ -2540,29 +2674,43 @@ const Game={
         n = rings passed this run, L = player level. Works identically at
         level 3 and level 300 — no tiers, no special cases. ─────────── */
   perfectFrac(n){ return n<CONFIG.EASY_RINGS?CONFIG.PERFECT_FRACTION_EARLY:CONFIG.PERFECT_FRACTION; },
-  orbitSpeed(n){ return clamp(CONFIG.ORBIT_SPEED_BASE + CONFIG.ORBIT_SPEED_GROWTH*Math.max(0,n-CONFIG.EASY_RINGS) + CONFIG.ORBIT_SPEED_LEVEL*Math.sqrt(S.level), 0, CONFIG.ORBIT_SPEED_MAX); },
+  lvl(){ return this.daily?CONFIG.DAILY_LEVEL:S.level; },
+  practice(){ return !!this.daily&&!this.daily.counted; },   // a daily replay: pays no coins, XP or missions   // Daily Orbit: one difficulty for everyone
+  ringRng(){ return this.daily?DayRng:GRng; },
+  orbitSpeed(n){ return clamp(CONFIG.ORBIT_SPEED_BASE + CONFIG.ORBIT_SPEED_GROWTH*Math.max(0,n-CONFIG.EASY_RINGS) + CONFIG.ORBIT_SPEED_LEVEL*Math.sqrt(this.lvl()), 0, CONFIG.ORBIT_SPEED_MAX); },
   targetR(n){    if(n<CONFIG.EASY_RINGS) return CONFIG.TARGET_R_BASE;
-    return clamp(CONFIG.TARGET_R_BASE - CONFIG.TARGET_R_SHRINK*Math.sqrt(n-CONFIG.EASY_RINGS) - CONFIG.TARGET_R_LEVEL*Math.sqrt(S.level), CONFIG.TARGET_R_MIN, CONFIG.TARGET_R_BASE); },
-  flipChance(n){ return n<CONFIG.FLIP_START_N?0:clamp((n-CONFIG.FLIP_START_N)*CONFIG.FLIP_CHANCE_GROWTH + S.level*CONFIG.FLIP_CHANCE_LEVEL, 0, CONFIG.FLIP_CHANCE_MAX); },
+    return clamp(CONFIG.TARGET_R_BASE - CONFIG.TARGET_R_SHRINK*Math.sqrt(n-CONFIG.EASY_RINGS) - CONFIG.TARGET_R_LEVEL*Math.sqrt(this.lvl()), CONFIG.TARGET_R_MIN, CONFIG.TARGET_R_BASE); },
+  flipChance(n){ return n<CONFIG.FLIP_START_N?0:clamp((n-CONFIG.FLIP_START_N)*CONFIG.FLIP_CHANCE_GROWTH + this.lvl()*CONFIG.FLIP_CHANCE_LEVEL, 0, CONFIG.FLIP_CHANCE_MAX); },
   moveAmp(n){    return n<CONFIG.MOVE_START_N?0:clamp((n-CONFIG.MOVE_START_N)*CONFIG.MOVE_AMP_GROWTH, 0, CONFIG.MOVE_AMP_MAX); },
   moveSpeed(n){  return clamp(CONFIG.MOVE_SPEED_BASE + n*CONFIG.MOVE_SPEED_GROWTH, 0, CONFIG.MOVE_SPEED_MAX); },
 
   makeRing(x,y,r,n){
     return {x,y,baseX:x,r,pf:this.perfectFrac(n),
-      moveAmp:this.moveAmp(n),moveSpeed:this.moveSpeed(n),movePhase:GRng.range(0,TAU),
+      moveAmp:this.moveAmp(n),moveSpeed:this.moveSpeed(n),movePhase:this.ringRng().range(0,TAU),
       pulse:0};
   },
   spawnNext(){
-    const n=this.rings;
-    const dist=GRng.range(CONFIG.TARGET_DIST_MIN,CONFIG.TARGET_DIST_MAX);
+    const n=this.rings, R=this.ringRng();
+    // a daily run lays its rings out in the design width, centred, so every screen gets the same rings
+    const W=this.daily?CONFIG.VIRTUAL_W:this.playW, ox=this.ringOX;
+    const dist=R.range(CONFIG.TARGET_DIST_MIN,CONFIG.TARGET_DIST_MAX);
     const cone=CONFIG.TARGET_CONE_DEG*Math.PI/180;
-    let a=GRng.range(-cone,cone);
-    let x=this.cur.x+Math.sin(a)*dist;
+    let a=R.range(-cone,cone);
+    let x=this.cur.x-ox+Math.sin(a)*dist;
     const margin=CONFIG.SPAWN_MARGIN_PX;
-    if(x<margin||x>this.playW-margin) { a=-a; x=this.cur.x+Math.sin(a)*dist; }
-    x=clamp(x,margin,this.playW-margin);
+    if(x<margin||x>W-margin) { a=-a; x=this.cur.x-ox+Math.sin(a)*dist; }
+    x=clamp(x,margin,W-margin)+ox;
     const y=this.cur.y-Math.cos(a)*dist;
     this.next=this.makeRing(x,y,this.targetR(n),n);
+  },
+  /* Daily Orbit: the next run plays `day`'s rings; it counts if it is today's open try */
+  startDaily(day){
+    this.dailyNext={day,counted:Daily.counts(day)};
+    this.startRun();
+  },
+  /* one-tap replay from game over (tap, Space, Enter, the button): a daily replays its day as practice */
+  replay(){
+    if(this.daily) this.startDaily(this.daily.day); else this.startRun();
   },
 
   startRun(){
@@ -2570,6 +2718,8 @@ const Game={
     Look.loadHero();
     this.state="playing"; dropFocus();
     this.fx.hitstop=0;
+    this.daily=this.dailyNext; this.dailyNext=null;   // a run is a daily only when it was started as one
+    this.rel.on=false; this.ghost.on=false;
     if(Perf.enabled) Perf.reset();
     // a new run takes the play area's width from the screen as it is now
     this.playW=0; this.refit();
@@ -2585,12 +2735,18 @@ const Game={
     this.bestBeforeBank=null;
     this.superLeft=0; this.superHits=0; this.superEndT=-1e9;
     // this run's gameplay stream: a fixed seed (tests, Game.runSeed) or a fresh one
-    this.seedUsed=this.runSeed!=null?this.runSeed>>>0:(Math.random()*4294967296)>>>0;
+    this.seedUsed=this.daily?Daily.seed(this.daily.day):this.runSeed!=null?this.runSeed>>>0:(Math.random()*4294967296)>>>0;
     GRng.seed(this.seedUsed);
+    this.ringOX=this.daily?(this.playW-CONFIG.VIRTUAL_W)/2:0;   // a daily's design-width ring frame, centred in the play area
+    if(this.daily){
+      DayRng.seed(Daily.seed(this.daily.day,CONFIG.DAILY_RING_SALT));
+      // today's one counted try is used the moment it starts (quitting can't buy a second one)
+      if(this.daily.counted) Object.assign(S.daily,{day:this.daily.day,t:RewardClock.now(),score:0,combo:1,perf:0,rings:0});
+    }
     // a run counts once, here: a revive continues it, it doesn't start one
     S.runsPlayed++;
     Missions.snapshot();
-    Missions.progress({run:true});
+    if(!this.practice()) Missions.progress({run:true});
     save();
     this.cur=this.makeRing(this.playW/2, 0, CONFIG.TARGET_R_BASE, 0);
     this.camY=this.camTarget(); Look.swoopT=9;
@@ -2636,6 +2792,7 @@ const Game={
     if(Perf.enabled) Perf.tap(stamp);
     // Release: fly along the orbit tangent, in fixed steps from now.
     this.launch(d);
+    const r=this.rel; r.on=true; r.t=this.time; r.a=d.angle; r.dir=d.dir; r.omega=d.omega; r.orbR=d.orbR; r.home=d.home;
     this.missEarly=this.releasedEarly();
     d.mode="fly"; d.simT=this.time; d.acc=0; d.trail.length=0;   // a fresh comet trail per shot
     Audio2.release(); Haptics.tap();
@@ -2708,10 +2865,12 @@ const Game={
     if(inSuper) this.superStep(ring);
     else if(perfect) this.maybeSuper(ring);
     // live NEW BEST the moment you pass it (not just on the death screen)
-    if(!this.beatBestThisRun&&S.best>=5&&this.score>S.best){ this.beatBestThisRun=true; Juice.newBest(ring); }
+    if(!this.daily&&!this.beatBestThisRun&&S.best>=5&&this.score>S.best){ this.beatBestThisRun=true; Juice.newBest(ring); }
     // live XP so level-ups can pop mid-run
-    this.runXPGained+=Progress.gainXP(points*CONFIG.XP_PER_POINT);
-    Missions.progress({ring:true,score:this.score,perfectRow:this.perfectRow});
+    if(!this.practice()){
+      this.runXPGained+=Progress.gainXP(points*CONFIG.XP_PER_POINT);
+      Missions.progress({ring:true,score:this.score,perfectRow:this.perfectRow});
+    }
     this.checkScoreMilestone(scoreBefore);
 
     // promote rings
@@ -2728,7 +2887,7 @@ const Game={
     d.orbRT=ring.r+CONFIG.ORBIT_GAP;
     d.omega=this.orbitSpeed(this.rings);
     // random rotation flip — the trap that keeps veterans honest
-    if(GRng.next()<this.flipChance(this.rings)){
+    if(this.ringRng().next()<this.flipChance(this.rings)){
       d.dir*=-1; this.flipsSeen++;
       this.float(ring.x,ring.y,(d.dir>0?"⟳ ":"⟲ ")+tr("flip"),"#ffc94d",17);
       Audio2.blip(500,300,0.12,"square",0.2);
@@ -2796,16 +2955,59 @@ const Game={
   die(margin){
     this.state="dying"; this.dyingT=0;
     this.missMargin=margin;
+    this.ghostRelease();
     Audio2.miss(); Haptics.death();
     this.fx.shake=1;
     Juice.fracture(this.dot);
     Juice.death(margin);
     Music.dip();
   },
+  /* GHOST: after a miss, where releasing would have landed. Re-flies the
+     shot from the same orbit at release times either side of the real one
+     (nearest first) through launchFlight / flightStep / classifyShot, the
+     code the score uses, and keeps the nearest PERFECT (else the nearest
+     landing). Presentation only: it reads the run and changes nothing. */
+  ghostRelease(){
+    const r=this.rel, g=this.ghost, ring=this.next, c=this.cur;
+    g.on=false;
+    if(!r.on||r.home||!ring||!c||!(r.omega>0)) return false;
+    const span=Math.min(CONFIG.GHOST_SCAN_S,Math.PI/r.omega), fine=CONFIG.GHOST_SCAN_STEP_S, coarse=fine*CONFIG.GHOST_COARSE;
+    // coarse pass, nearest first: the first release time that lands at all
+    let near=null;
+    for(let k=0, n=Math.floor(span/coarse)*2; k<=n&&near===null; k++){
+      const off=(k&1?1:-1)*Math.ceil(k/2)*coarse;
+      if(this.ghostTry(off)) near=off;
+    }
+    if(near===null) return false;
+    // fine pass around it: the PERFECT release nearest the real one (else the landing found)
+    const lo=near-coarse*CONFIG.GHOST_COARSE, hi=near+coarse*CONFIG.GHOST_COARSE;
+    let best=null;
+    for(let off=lo; off<=hi+fine/2; off+=fine){
+      if(Math.abs(off)>span||(best!==null&&Math.abs(off)>=Math.abs(best))) continue;
+      if(this.ghostTry(off)==="perfect") best=off;
+    }
+    this.ghostTry(best!==null?best:near,true);
+    return g.on;
+  },
+  /* fly the shot released `off` seconds from the real release; "perfect" / "hit" / null.
+     keep: store it as the ghost. Same launch, steps, bounds and scoring as a real shot. */
+  ghostTry(off,keep){
+    const r=this.rel, g=this.ghost, ring=this.next, c=this.cur, f=this.ghostSim, h=CONFIG.FLIGHT_STEP_S, top=this.camTarget();
+    const t0=r.t+off, a=r.a+r.dir*r.omega*off, x=ringXAt(c,t0)+Math.cos(a)*r.orbR, y=c.y+Math.sin(a)*r.orbR;
+    launchFlight(f,x,y,a,r.dir); f.home=false;
+    f.offL=-CONFIG.FLIGHT_OFF_SIDE_PX; f.offR=this.playW+CONFIG.FLIGHT_OFF_SIDE_PX;
+    f.offT=top-CONFIG.FLIGHT_OFF_TOP_PX; f.offB=top+this.vh+CONFIG.FLIGHT_OFF_BOTTOM_PX;
+    let t=t0, res=FLIGHT_FLYING;
+    for(let i=0, n=Math.ceil(CONFIG.FLIGHT_PREDICT_MAX_S/h); i<n&&res===FLIGHT_FLYING; i++){ t+=h; res=flightStep(f,ring,t,h); }
+    if(res!==FLIGHT_CAPTURE) return null;
+    const q=classifyShot(f.perp,ring);
+    if(keep){ g.x=x; g.y=y; g.ex=f.x; g.ey=f.y; g.a=a; g.t=t0; g.perfect=q==="perfect"; g.on=true; }
+    return q;
+  },
   /* game-over payout: only what was earned since this run's last payout.
      Returns the coins to add; the XP was already granted live per landing. */
   payout(){
-    const coins=runCoins(this.score,this.runPerfects)-runCoins(this.paidScore,this.paidPerfects);
+    const coins=this.practice()?0:runCoins(this.score,this.runPerfects)-runCoins(this.paidScore,this.paidPerfects);
     const xp=this.runXPGained+this.runXPBonus;
     this.payoutCoins=coins; this.payoutXP=xp-this.paidXP;
     this.paidScore=this.score; this.paidPerfects=this.runPerfects; this.paidXP=xp;
@@ -2816,7 +3018,13 @@ const Game={
      (payout pays only what's new since the run's last payout). The one path
      for game over and for every way out of a run without a death (E5). */
   bankRun(){
-    if(this.score>S.best){
+    const dl=this.daily;
+    if(dl){   // a daily never touches the normal best; the counted try records its result
+      if(dl.counted&&S.daily.day===dl.day&&this.score>=S.daily.score){
+        Object.assign(S.daily,{score:this.score,combo:this.peakCombo,perf:this.runPerfects,rings:this.rings});
+        S.daily.best=Math.max(S.daily.best,this.score);
+      }
+    }else if(this.score>S.best){
       if(this.bestBeforeBank===null) this.bestBeforeBank=S.best;
       S.best=this.score;
     }
@@ -2827,8 +3035,8 @@ const Game={
      closed): bank it if there is one in progress and something new to bank */
   leaveRun(){
     if(this.state!=="playing"&&this.state!=="paused"&&this.state!=="dying") return;
-    if(this.score===this.paidScore&&this.runPerfects===this.paidPerfects&&this.score<=S.best) return;
-    if(this.score>S.best) this.beatBestThisRun=true;   // no second "NEW BEST!" for the best just banked
+    if(this.score===this.paidScore&&this.runPerfects===this.paidPerfects&&(this.daily||this.score<=S.best)) return;
+    if(!this.daily&&this.score>S.best) this.beatBestThisRun=true;   // no second "NEW BEST!" for the best just banked
     this.bankRun();
   },
   /* rewarded 2× XP: once per run; doubles the landing XP, never a bonus */
@@ -2847,7 +3055,7 @@ const Game={
   /* coin-revive path: same continue as the rewarded ad, paid in coins.
      Resolves the revive gate → a pending interstitial is cancelled. */
   coinRevive(){
-    if(this.state!=="over") return;
+    if(this.state!=="over"||this.daily) return;   // a daily is one life for everyone
     const price=this.nextRevivePrice();
     if(S.coins<price) return;
     S.coins-=price; this.coinRevives++; save();
@@ -2859,6 +3067,7 @@ const Game={
   /* revive core (rewarded ad or coins): back in orbit around the launch
      ring, score kept. `revived` flags only the once-per-run AD continue. */
   revive(fromAd){
+    if(this.daily) return;
     if(fromAd) this.revived=true;
     const d=this.dot, ring=this.cur;
     d.mode="orbit";
@@ -2926,7 +3135,8 @@ const Game={
       const sdt=dt*0.35;                   // slow-mo death for readability
       d.x+=d.vx*sdt; d.y+=d.vy*sdt;
       this.dyingT+=dt;
-      const slow=this.missMargin!==null&&this.missMargin<=CONFIG.NEAR_MISS_SHOW_PX?CONFIG.NEAR_MISS_SLOWMO_S:CONFIG.DEATH_SLOWMO_S;
+      let slow=this.missMargin!==null&&this.missMargin<=CONFIG.NEAR_MISS_SHOW_PX?CONFIG.NEAR_MISS_SLOWMO_S:CONFIG.DEATH_SLOWMO_S;
+      if(this.ghost.on) slow=Math.max(slow,CONFIG.GHOST_DYING_S);   // long enough to read the ghost marker
       if(this.dyingT>=slow) UI.gameOver();
       return;
     }
@@ -3986,6 +4196,25 @@ const Look={
    RENDER — one moving layer above a static canvas. All drawing in virtual units via a
    single setTransform; minimal state changes, zero per-frame allocation.
    ═══════════════════════════════════════════════════════════════════════ */
+/* GHOST marker (death slow-mo): a dashed orb where the release would have
+   landed (green = PERFECT, amber = a landing), its flight line to the ring and
+   a small "release here" label. Reads Game.ghost only (ghostRelease()). */
+Game.drawGhost=function(ctx,cam,lift){
+  const g=this.ghost, L=Look, a=clamp(this.dyingT/CONFIG.GHOST_FADE_S,0,1), col=g.perfect?LIGHT.perfect:LIGHT.hit;
+  L.pj(g.x,g.y-cam); const gx=L.px, gy=L.py-lift*L.ps*L.sinT, k=L.ps;
+  L.pj(g.ex,g.ey-cam); const ex=L.px, ey=L.py;
+  ctx.lineCap="round";
+  ctx.globalAlpha=0.75*a; ctx.strokeStyle=col; ctx.lineWidth=2.5; ctx.setLineDash(L.DASH);
+  ctx.beginPath(); ctx.moveTo(gx,gy); ctx.lineTo(ex,ey); ctx.stroke();
+  const r=CONFIG.DOT_R*1.6*k;
+  ctx.globalAlpha=0.35*a; ctx.fillStyle=col; ctx.beginPath(); ctx.arc(gx,gy,r,0,TAU); ctx.fill();
+  ctx.globalAlpha=a; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(gx,gy,r,0,TAU); ctx.stroke();
+  ctx.setLineDash(L.NODASH);
+  ctx.font=`900 15px ${LOOK_FONT}`; ctx.textAlign="center";
+  ctx.lineWidth=4; ctx.lineJoin="round"; ctx.strokeStyle="rgba(5,8,24,.85)";
+  const ty=gy-r-10; ctx.strokeText(tr("ghost_here"),gx,ty); ctx.fillStyle=col; ctx.fillText(tr("ghost_here"),gx,ty);
+  ctx.globalAlpha=1;
+};
 Game.render=function(){
   const ctx=this.ctx, vw=this.vw, vh=this.vh;
   const k=this.scale*this.dpr;
@@ -4120,11 +4349,12 @@ Game.render=function(){
       ctx.setLineDash(L.DASH); ctx.beginPath(); ctx.moveTo(hx,hy); ctx.lineTo(L.px,L.py); ctx.stroke();
       ctx.setLineDash(L.NODASH); ctx.globalAlpha=1;
     }
+    if(this.state==="dying"&&this.ghost.on) this.drawGhost(ctx,cam,lift);
     // aim hint while orbiting: tangent line showing launch direction.
     // Long at level 1 for onboarding, shrinks smoothly with level to a
     // floor (INDICATOR_LEN_BASE/MIN — independent of TARGET_R_MIN).
     if(d.mode==="orbit"){
-      const len=clamp(CONFIG.INDICATOR_LEN_BASE-CONFIG.INDICATOR_SHRINK*Math.sqrt(Math.max(S.level-1,0)),
+      const len=clamp(CONFIG.INDICATOR_LEN_BASE-CONFIG.INDICATOR_SHRINK*Math.sqrt(Math.max(this.lvl()-1,0)),
         CONFIG.INDICATOR_LEN_MIN,CONFIG.INDICATOR_LEN_BASE);
       const tx=-Math.sin(d.angle)*d.dir, ty=Math.cos(d.angle)*d.dir;
       // high-contrast aim line: dark outline under a solid white stroke,
@@ -4258,19 +4488,19 @@ Game.drawDot=function(ctx,x,y,cam){
 Game.drawHUD=function(ctx){
   const vw=this.vw, top=this.safeTop, bot=this.vh-this.safeBottom;
 
-  // ghost bar: this run vs best (plus last-run marker) — always visible
-  const best=Math.max(S.best,1);
+  // ghost bar: this run vs best (plus last-run marker) — always visible; a daily practice runs against that day's score
+  const dl=this.daily, ref=dl?(!dl.counted&&S.daily.day===dl.day?S.daily.score:0):S.best, best=Math.max(ref,1);
   const bw=vw*0.6, bx=(vw-bw)/2, by=top+14;
   Look.pill(ctx,bx-3,by-3,bw+6,12);
   const fillW=bw*clamp(this.score/best,0,1);
   if(fillW>1){ Look.rrect(ctx,bx,by,fillW,6,3); ctx.fillStyle=PAL.gold; ctx.fill(); }
-  if(S.lastRun>0){
+  if(S.lastRun>0&&!dl){
     ctx.fillStyle=PAL.cyan;
     ctx.fillRect(bx+bw*clamp(S.lastRun/best,0,1)-1.5,by-4,3,14);
   }
   ctx.fillStyle="#ffffffcc"; ctx.font=Look.F10;
   ctx.textAlign="left"; ctx.fillText("0",bx-14,by+6);
-  ctx.textAlign="right"; ctx.fillText(`${S.best}`,bx+bw+28,by+6);
+  ctx.textAlign="right"; ctx.fillText(`${ref}`,bx+bw+28,by+6);
 
   // score: big and punchy, a soft cyan bloom behind it
   const pop=1+this.fx.scorePop*0.35;
@@ -4303,6 +4533,14 @@ Game.drawHUD=function(ctx){
     Look.icon(ctx,"shield",25,top+25,9); ctx.fillStyle="#ffffff"; ctx.fillText(`×${this.savesLeft}`,36,top+31);
   }
 
+  // Daily Orbit: a mode chip bottom-left in place of the level chip (PRACTICE pays nothing)
+  if(dl){
+    const t=dl.counted?tr("daily_title"):tr("daily_practice");
+    ctx.font=Look.F13; const w=ctx.measureText(t).width+24;
+    Look.pill(ctx,8,bot-40,w,32);
+    ctx.textAlign="left"; ctx.fillStyle=dl.counted?PAL.gold:PAL.ice; ctx.fillText(t,20,bot-19);
+    return;
+  }
   // level chip bottom-left with mini XP bar (clears banner via safeBottom)
   const need=xpForLevel(S.level);
   Look.pill(ctx,8,bot-40,106,32);
@@ -4757,18 +4995,27 @@ const UI={
     $("btn-play").addEventListener("click",()=>{ Audio2.ensure(); Audio2.ui(); Game.startRun(); });
     // Leaving the over screen = revive declined → a pending interstitial
     // (3rd-death cadence) may fire now, never earlier.
-    $("btn-retry").addEventListener("click",()=>{ Ads.reviveDeclined(); Audio2.ui(); Game.startRun(); });
+    $("btn-retry").addEventListener("click",()=>{ Ads.reviveDeclined(); Audio2.ui(); Game.replay(); });
     $("btn-home").addEventListener("click",()=>{ Ads.reviveDeclined(); Audio2.ui(); this.home(); });
     // one-tap retry: any tap on the over screen that isn't a button.
     // A short guard stops the tap that caused the death from skipping it.
+    // The first tap while the breakdown is still revealing skips it instead.
     $("over").addEventListener("click",e=>{
       if(e.target.closest("button")) return;
+      if(this.overSeqOn()){ this.skipOver(); return; }
       if(performance.now()-(this.overShownAt||0)<450) return;
-      Ads.reviveDeclined(); Audio2.ui(); Game.startRun();
+      Ads.reviveDeclined(); Audio2.ui(); Game.replay();
     });
+    $("btn-share").addEventListener("click",()=>this.share(this.lastResult));
+    $("btn-daily").addEventListener("click",e=>this.openDaily(null,e.currentTarget));
+    $("btn-d-play").addEventListener("click",()=>{
+      const day=this.dailyShown; if(day==null) return;
+      Audio2.ensure(); Audio2.ui(); this.closeSheet(true); Game.startDaily(day);
+    });
+    $("btn-d-share").addEventListener("click",()=>{ const d=S.daily; this.share({day:d.day,score:d.score,combo:d.combo,perf:d.perf,rings:d.rings,practice:false}); });
     $("btn-pause").addEventListener("click",()=>this.pause());
     $("btn-resume").addEventListener("click",()=>this.resume());
-    $("btn-p-restart").addEventListener("click",()=>{ Audio2.ui(); Game.leaveRun(); Game.startRun(); });
+    $("btn-p-restart").addEventListener("click",()=>{ Audio2.ui(); Game.leaveRun(); Game.replay(); });
     $("btn-p-home").addEventListener("click",()=>{ Audio2.ui(); this.home(); });
     $("btn-sound").addEventListener("click",()=>{
       S.muted=!S.muted; save(); this.refreshHome();
@@ -5043,6 +5290,7 @@ const UI={
   openSheet(id,from){
     Audio2.ui(); this.closeSheet(true);
     if(id==="sh-missions") this.renderMissions();
+    if(id==="sh-daily") this.renderDaily();
     const sh=$(id); sh.classList.remove("hidden"); this.sheet=id; this.sheetFrom=from||null;
     const first=sh.querySelector("button:not(.hidden)"); if(first) first.focus({preventScroll:true});
   },
@@ -5098,6 +5346,11 @@ const UI={
     const ms=S.missions, nd=ms.filter(m=>m.p>=m.n).length, nx=ms.filter(m=>m.p<m.n).sort((a,b)=>b.p/b.n-a.p/a.n)[0];
     $("s-mchip").textContent=nx?`${Missions.text(nx)} · ${Math.min(nx.p,nx.n)}/${nx.n}`:tr("home_mdone",{d:nd,n:ms.length});
     $("btn-mchip").classList.toggle("done",!nx);
+    const dOpen=Daily.open();
+    $("btn-daily").classList.toggle("ready",dOpen);
+    setIc($("s-daily"),Daily.played()?tr("daily_chip_done",{n:S.daily.score}):tr("daily_chip"));
+    $("btn-daily").setAttribute("aria-label",tr("daily_title")+": "+$("s-daily").textContent);
+    if(this.sheet==="sh-daily") this.renderDaily();
     $("btn-mchip").setAttribute("aria-label",tr("missions")+": "+$("s-mchip").textContent);
     const orb=this.heroOrbURL(), hi=$("s-hero-orb"); if(hi.getAttribute("src")!==orb) hi.setAttribute("src",orb);
     $("gift-dot").classList.toggle("hidden",!Looks.giftReady()); $("btn-gift").setAttribute("aria-label",tr("gift_title"));
@@ -5136,7 +5389,7 @@ const UI={
     if(!$("unlocks").classList.contains("hidden")) this.renderUnlocks();
     if(Game.state==="over"){
       this.showPayout(false); this.gameOverXPRefresh();
-      $("btn-coinrevive").classList.toggle("hidden",S.coins<Game.nextRevivePrice());
+      $("btn-coinrevive").classList.toggle("hidden",S.coins<Game.nextRevivePrice()||!!Game.daily);
     }
   },
 
@@ -5159,9 +5412,11 @@ const UI={
   gameOver(){
     Game.state="over";
     Awake.off();
-    const score=Game.score;
-    // the best as it was before this run banked part of itself (pause, hidden)
-    const prevBest=Game.bestBeforeBank??S.best, wasBest=score>prevBest;
+    const score=Game.score, dl=Game.daily, practice=Game.practice();
+    // the best as it was before this run banked part of itself (pause, hidden);
+    // a daily compares with that day's counted score and never sets the normal best
+    const dRef=dl&&!dl.counted&&S.daily.day===dl.day?S.daily.score:0;
+    const prevBest=dl?dRef:Game.bestBeforeBank??S.best, wasBest=!dl&&score>prevBest;
     // near-miss feedback: the "one more run" hook
     const m=Game.missMargin;
     $("o-miss").textContent = Game.missText();
@@ -5175,6 +5430,21 @@ const UI={
     else if(gap<=Math.max(CONFIG.OVER_ONLY_GAP_MIN,Math.ceil(prevBest*CONFIG.OVER_ONLY_GAP_FRAC))) head.textContent=tr("head_only",{n:gap});
     else if(m!==null&&m<=CONFIG.NEAR_MISS_SHOW_PX)    head.textContent=tr("so_close");
     else { head.textContent=tr("head_calm",{n:prevBest}); head.classList.add("calm"); }
+    if(dl){
+      if(dl.counted) head.textContent=tr("daily_head_done");
+      else if(S.daily.day===dl.day) head.textContent=tr("daily_head_practice",{n:S.daily.score});
+      else if(score===0) head.textContent=tr("head_zero");
+      else head.textContent=tr("daily_practice");
+    }
+    const tag=$("o-tag");
+    tag.classList.toggle("hidden",!dl);
+    if(dl) tag.textContent=tr("daily_tag",{d:Daily.label(dl.day)})+(practice?" · "+tr("daily_practice"):"");
+    $("o-prac").classList.toggle("hidden",!practice);
+    // breakdown: best combo (with its praise tier) and PERFECT landings of all landings
+    const tier=Daily.tier(Game.peakCombo);
+    $("o-bd-combo").textContent=`×${Game.peakCombo}`+(tier?" "+tier:"");
+    $("o-bd-perf").textContent=`${Game.runPerfects}/${Game.rings}`;
+    this.lastResult={day:dl?dl.day:null,score,combo:Game.peakCombo,perf:Game.runPerfects,rings:Game.rings,practice};
     // ghost bar: this run vs best, marker = previous run
     const ref=Math.max(prevBest,score,1);
     $("o-you").style.width=`${clamp(score/ref*100,0,100)}%`;
@@ -5198,14 +5468,15 @@ const UI={
     this.adButtons();
     const revPrice=Game.nextRevivePrice();
     $("o-revcost").textContent=revPrice;
-    $("btn-coinrevive").classList.toggle("hidden",S.coins<revPrice);
-    S.lastRun=score;
+    $("btn-coinrevive").classList.toggle("hidden",S.coins<revPrice||!!dl);
+    if(!dl) S.lastRun=score;
     S.deaths++;              // every death (interstitial cadence); runs count in startRun
-    Missions.progress({score});
+    if(!practice) Missions.progress({score});
     this.renderMissions("o-missions",true);
     save();
     this.showScreen("over");
     this.overShownAt=performance.now();
+    this.startOverSeq();
     Music.play("game");        // keep the energy up — next run is one tap away
     Ads.onGameOver();       // marks interstitial pending; fires only after revive is resolved
     Crew.maybeOffer(wasBest&&prevBest>=CONFIG.CREW_NEW_BEST_MIN, Game.peakCombo>=CONFIG.COMBO_MAX);
@@ -5214,7 +5485,7 @@ const UI={
   /* game-over CONTINUE (ad) and 2× XP from the rewarded ad's state now;
      re-run by Ads whenever that state changes on the game-over screen */
   adButtons(){
-    if(Ads.plugin()||Ads.webOn()) $("btn-continue").classList.toggle("hidden",Game.revived||!Ads.rewardedReady());
+    if(Ads.plugin()||Ads.webOn()) $("btn-continue").classList.toggle("hidden",Game.revived||!!Game.daily||!Ads.rewardedReady());
     $("btn-doublexp").disabled=Game.doubleXPUsed||Game.runXPGained<=0||!Ads.rewardedReady();
     // web (brief 021): 2× XP shows only while the H5 API offers a reward
     if(Ads.webOn()) $("btn-doublexp").classList.toggle("hidden",!Ads.rewardedReady());
@@ -5238,15 +5509,106 @@ const UI={
     $("o-xpfill").style.width=`${clamp(S.xpInLevel/need*100,0,100)}%`;
   },
 
-  /* game-over score ticks up instead of appearing — reads as a payout */
+  /* game-over score ticks up instead of appearing — reads as a payout (a skip jumps to the end) */
   countUp(el,to){
-    const t0=performance.now(), dur=Math.min(900,250+to*25);
+    const t0=performance.now(), dur=Math.min(900,250+to*25), id=++this.countId;
+    el.textContent=to;           // the real number is there from the start (screen readers, a skip)
     const step=now=>{
+      if(id!==this.countId) return;
       const p=clamp((now-t0)/dur,0,1), v=Math.round(to*(1-Math.pow(1-p,3)));
       el.textContent=v;
       if(p<1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
+  },
+  countId:0, lastResult:null, dailyDay:null, dailyShown:null,
+  /* game-over breakdown: rows reveal one after another (CSS, --i); a tap skips to the end */
+  startOverSeq(){
+    const o=$("over");
+    o.classList.remove("seq","skip"); void o.offsetWidth;
+    o.style.setProperty("--bd-step",CONFIG.OVER_STEP_MS+"ms");
+    o.classList.add("seq");
+    if(Look.still||S.lowFX) this.skipOver();
+  },
+  overSeqOn(){ const o=$("over"); return o.classList.contains("seq")&&!o.classList.contains("skip")&&performance.now()-(this.overShownAt||0)<CONFIG.OVER_SEQ_MS; },
+  skipOver(){ $("over").classList.add("skip"); this.countId++; $("o-score").textContent=Game.score; },
+
+  /* DAILY ORBIT sheet: day = a ?daily= link's day (-1 = a bad one), null = today */
+  openDaily(day,from){
+    this.dailyDay=day;
+    this.openSheet("sh-daily",from);
+    if(RewardClock.now()===null) RewardClock.sync();
+  },
+  renderDaily(){
+    const today=Daily.today();
+    let day=this.dailyDay;
+    if(day==null||day<0||(today!==null&&day>today)) day=today;   // a bad or future link opens today
+    this.dailyShown=day;
+    const isToday=day!==null&&day===today, open=isToday&&Daily.open(), played=isToday&&Daily.played();
+    $("d-date").textContent=day===null?"":Daily.label(day);
+    $("d-info").textContent=day===null?tr(RewardClock.pending?"daily_wait":"daily_connect")
+      :today===null?tr("daily_wait"):isToday?tr("daily_info"):tr("daily_info_past");
+    const pb=$("btn-d-play");
+    pb.classList.toggle("hidden",day===null);
+    pb.textContent=open?tr("daily_play"):tr("daily_practice");
+    $("d-res").classList.toggle("hidden",!played);
+    $("btn-d-share").classList.toggle("hidden",!played);
+    if(played){
+      const d=S.daily;
+      $("d-score").textContent=tr("daily_today",{n:d.score});
+      $("d-line").textContent=tr("daily_line",{c:d.combo,p:d.perf,r:d.rings});
+    }
+  },
+  /* Share: the system share sheet (with the picture card where files can be shared), else copy the text */
+  async share(r){
+    if(!r) return;
+    Audio2.ui();
+    const text=Daily.shareText(r);
+    if(navigator.share){
+      const data={text};
+      try{
+        const file=this.shareCard(r);
+        if(file&&navigator.canShare&&navigator.canShare({files:[file]})) data.files=[file];
+      }catch(e){}
+      try{ await navigator.share(data); return; }
+      catch(e){ if(e&&e.name==="AbortError") return; }   // the player closed the sheet
+    }
+    try{ await navigator.clipboard.writeText(text); this.toast(tr("share_copied")); }
+    catch(e){ this.toast(tr("share_fail")); }
+  },
+  /* the picture card: crest, mode and date, score, combo tier and perfects over the equipped world
+     (drawn synchronously so the share keeps its tap; null where a canvas can't be read) */
+  shareCard(r){
+    if(typeof File!=="function"||typeof Path2D!=="function") return null;
+    const W=CONFIG.SHARE_CARD_W, H=CONFIG.SHARE_CARD_H, c=document.createElement("canvas");
+    c.width=W; c.height=H;
+    const x=c.getContext("2d");
+    x.fillStyle=PAL.navy; x.fillRect(0,0,W,H);
+    const b=Game.board;
+    if(b&&b.width>0){ const k=Math.max(W/b.width,H/b.height), bw=b.width*k, bh=b.height*k; x.drawImage(b,(W-bw)/2,(H-bh)/2,bw,bh); }
+    const g=x.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,"rgba(5,8,24,.55)"); g.addColorStop(.5,"rgba(5,8,24,.72)"); g.addColorStop(1,"rgba(5,8,24,.9)");
+    x.fillStyle=g; x.fillRect(0,0,W,H);
+    const gold=x.createLinearGradient(0,0,0,H*.4);
+    gold.addColorStop(0,"#fff6d0"); gold.addColorStop(.45,"#e0a12a"); gold.addColorStop(1,"#ffd76a");
+    // crest (the lobby's shield) with the title
+    x.save(); x.translate(W/2-W*.3,H*.04); x.scale(W*.6/300,W*.6/300);
+    const crest=new Path2D("M14 8H286L272 42Q266 92 232 114L150 166 68 114Q34 92 28 42Z");
+    x.fillStyle="#120c2c"; x.fill(crest); x.strokeStyle="#e0a12a"; x.lineWidth=6; x.stroke(crest); x.restore();
+    x.textAlign="center"; x.textBaseline="middle"; x.lineJoin="round";
+    const text=(t,y,size,fill,weight=900)=>{ x.font=`${weight} ${size}px ${LOOK_FONT}`; x.lineWidth=size*.12; x.strokeStyle="rgba(5,8,24,.9)"; x.strokeText(t,W/2,y); x.fillStyle=fill; x.fillText(t,W/2,y); };
+    text(tr("title"),H*.12,W*.075,gold);
+    text(r.day!=null?tr("daily_tag",{d:Daily.label(r.day)}):tr("title"),H*.33,W*.045,PAL.cyan,800);
+    if(r.practice) text(tr("daily_practice"),H*.38,W*.036,PAL.ice,800);
+    text(String(r.score),H*.52,W*.24,"#ffffff");
+    const tier=Daily.tier(r.combo);
+    text(`${tr("bd_combo")} ×${r.combo}${tier?" "+tier:""}`,H*.68,W*.05,gold);
+    text(`${tr("bd_perfects")} ${r.perf}/${r.rings}`,H*.76,W*.045,PAL.white,800);
+    const link=Daily.link(r.day);
+    if(link) text(link.replace(/^https?:\/\//,""),H*.92,W*.03,PAL.ice,700);
+    const url=c.toDataURL("image/png"), bin=atob(url.split(",")[1]), u8=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+    return new File([u8],"orbit-rush-"+(r.day!=null?Daily.key(r.day):"run")+".png",{type:"image/png"});
   },
 
   toast(txt,big=false){
@@ -6149,6 +6511,8 @@ Crew.init();
 if(Session.owner) Missions.ensure();
 Progress.checkDaily();                       // before the home strip draws: Day 1 shows Streak 1, not 0 (review F4)
 UI.refreshHome();                            // home lobby: missions list + mission chip
+Daily.linkDay=Daily.fromLink(location.search);
+if(Daily.linkDay!==null&&Session.owner) UI.openDaily(Daily.linkDay);   // a challenge link opens that day's Daily Orbit
 wireLifecycle();
 RewardClock.sync();
 window.addEventListener("online",()=>RewardClock.sync());

@@ -46,3 +46,9 @@ node tools/test-performance.mjs
 
 # PR 10: session ownership, restricted storage, hosted daily clock.
 node tools/test-web-progress.mjs
+
+# Game over + Daily Orbit (2026-12-20): one day = one ring sequence everywhere, host date picks the day,
+# one counted try, practice pays nothing, share text, ?daily= links, ghost never changes a score (node);
+# chip at 360/412/1366, ghost, breakdown skip, replay by tap/Enter/Space, share copy, PNG card (Chromium, skipped without Playwright).
+node tools/test-daily.mjs
+node tools/test-gameover-daily.mjs

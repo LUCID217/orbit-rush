@@ -24,3 +24,8 @@ Buy-early everything: all painted looks = 111,750 coins (casual ≈ 570 min, 9.5
 
 ## Playbook
 - Rerun the balance sim on the integrated build after any merge that touches scoring; lane numbers drift once lanes combine.
+
+## LEGENDARY after 10 real PERFECTs (Eugene 16:18) + review 2 F1/F2/F4
+- Rule: the celebration tier follows the real-PERFECT streak `Game.tierRun` (SUPER landings neither count nor break it; a plain landing, free save or miss resets it). `Game.tierRank(s)`: s PERFECTs in a row → ×(s+1)'s word (1 PERFECT, 2 GREAT, 3 AWESOME, 4 AMAZING, 5 INCREDIBLE, 6–9 UNSTOPPABLE), s ≥ `LEGENDARY_STREAK` (10) → ×8 LEGENDARY. The score multiplier `combo` is unchanged. Live words/sounds/LEGENDARY payoff, breakdown, share text, share card and the Crew offer all read `Game.peakTier`; the daily record keeps it as `daily.tier` (additive field in `daily`, 0 = older record → falls back to combo).
+- Sim (F2 fix: PERFECT counted by `runPerfects`), 10,000 runs, raw `_reports/sim-2026-12-20-legendary10.json`. Runs reaching LEGENDARY: Beginner 1–2%, Casual 12–14%, Good 59%, Expert 98%. PERFECT rate 72/77/81/86%. Coins/min 140/197/273/353.
+- Casual is still just above the <10% target at 10 in a row; tested: 11 in a row → 9.1%, 12 → 5.7% (one CONFIG knob, `LEGENDARY_STREAK`). Eugene's call.

@@ -165,8 +165,9 @@ function playRun(P, { level } = {}) {
     const sh = playRing(P, stats);
     if (G.superLeft > 0 && !wasSuper) supers++;
     wasSuper = G.superLeft > 0;
-    if (sh.out === "perfect" && G.combo === CONFIG.COMBO_MAX && shots.length && shots[shots.length - 1].combo < CONFIG.COMBO_MAX) legendary++;
-    sh.combo = G.combo;
+    const tierNow = G.tierRank();   // celebration tier (real-PERFECT streak; LEGENDARY at LEGENDARY_STREAK)
+    if (tierNow === CONFIG.COMBO_MAX && (!shots.length || shots[shots.length - 1].tier < CONFIG.COMBO_MAX)) legendary++;
+    sh.combo = G.combo; sh.tier = tierNow;
     shots.push(sh);
     if (HZ) hzAdd(HZ, sh);
     if (sh.saved) saveShot = sh;

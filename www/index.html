@@ -830,6 +830,7 @@ const CONFIG = {
   FREE_SAVES_PER_RUN: 1,        // first miss each run bounces you back ("SAVED!")
   FREE_SAVE_PULLBACK_MAX_PX: 260, // a free save starts reeling the dot in from at most this far out
   COMBO_MAX: 8,                 // multiplier cap
+  LEGENDARY_STREAK: 10,         // ×8 LEGENDARY needs this many REAL PERFECTs in a row (Eugene 2026-12-20); tiers: see Game.tierRank
   NEAR_MISS_SHOW_PX: 30,        // show "missed by N px" up to this ★ knob
   MILESTONE_STACK_PX: 30,       // two milestones crossed by one landing stack this far apart
   OVER_ONLY_GAP_MIN: 3,         // game over says "only N from your best" when N ≤ max(this,
@@ -1437,7 +1438,7 @@ const DEFAULT_SAVE={
   lang:"",                     // "" = follow ?lang= link / ETS site / device
   crew:{sess:0,last:-99,closes:0,done:false}, // email invite: visits, visit last shown, times closed, joined
   saveCount:0,                 // save counter: +1 on every write; a tab never writes over a newer save (missing = 0)
-  daily:{day:-1,t:0,score:0,combo:1,perf:0,rings:0,best:0}, // Daily Orbit (2026-12-20, additive): UTC day number and clock time of the last counted try, its result, best counted daily score ever
+  daily:{day:-1,t:0,score:0,combo:1,tier:0,perf:0,rings:0,best:0}, // Daily Orbit (2026-12-20, additive): UTC day number and clock time of the last counted try, its result, best counted daily score ever
 };
 const SHOP_CATS=["trail","skin","bg","sound","fx"];   // every saved shop category (skin and bg are shown and worn in Looks since 2026-12-20)
 const LOOK_TABS=["skin","world","trail","sound","fx"]; // the Looks tabs: Orbs, Worlds, Trails, Sounds, Effects (one unlock rule, see tierLevel)
@@ -1534,7 +1535,7 @@ const Daily={
   tier(combo){ const W=tr("words"); return String((Array.isArray(W)&&W[combo-1])||"").replace(/!+$/,""); },
   /* the share text for a result {day (null = a normal run), score, combo, perf, rings, practice} */
   shareText(r){
-    const vars={d:r.day!=null?this.label(r.day):"",s:r.practice?tr("share_practice",{n:r.score}):r.score,c:r.combo,t:this.tier(r.combo),
+    const vars={d:r.day!=null?this.label(r.day):"",s:r.practice?tr("share_practice",{n:r.score}):r.score,c:r.combo,t:this.tier(r.tier>0?r.tier:r.combo),
       p:r.perf,r:r.rings,link:this.link(r.day)};
     return tr(r.day!=null?"share_daily":"share_run",vars).split("\n").map(l=>l.replace(/\s+$/,"")).filter(l=>l.length).join("\n");
   },
@@ -2582,7 +2583,8 @@ const Game={
   word:{txt:"",age:9,color:"#fff",size:44,gold:false},   // big centre praise word
   waves:[],                                   // pooled shockwave rings
   beatBestThisRun:false,
-  peakCombo:1,                          // highest combo this run (COMBO_MAX = LEGENDARY)
+  peakCombo:1,                          // highest combo multiplier this run
+  tierRun:0, peakTier:1,                // celebration tier: real-PERFECT streak (SUPER landings neither count nor break it) and its best rank this run
   stars:null,
   floats:[],                            // pooled floating texts
 
@@ -2675,6 +2677,10 @@ const Game={
         level 3 and level 300 — no tiers, no special cases. ─────────── */
   perfectFrac(n){ return n<CONFIG.EASY_RINGS?CONFIG.PERFECT_FRACTION_EARLY:CONFIG.PERFECT_FRACTION; },
   lvl(){ return this.daily?CONFIG.DAILY_LEVEL:S.level; },
+  /* celebration tier (2026-12-20): the ladder word for a real-PERFECT streak s. s PERFECTs in a row → ×(s+1)'s word
+     (1 PERFECT, 2 GREAT … 6+ UNSTOPPABLE), capped below the max until s reaches LEGENDARY_STREAK → ×8 LEGENDARY.
+     One rule for the live words, the breakdown and the share card. */
+  tierRank(s=this.tierRun){ return s<=0?1:s>=CONFIG.LEGENDARY_STREAK?CONFIG.COMBO_MAX:Math.min(s+1,CONFIG.COMBO_MAX-1); },
   practice(){ return !!this.daily&&!this.daily.counted; },   // a daily replay: pays no coins, XP or missions   // Daily Orbit: one difficulty for everyone
   ringRng(){ return this.daily?DayRng:GRng; },
   orbitSpeed(n){ return clamp(CONFIG.ORBIT_SPEED_BASE + CONFIG.ORBIT_SPEED_GROWTH*Math.max(0,n-CONFIG.EASY_RINGS) + CONFIG.ORBIT_SPEED_LEVEL*Math.sqrt(this.lvl()), 0, CONFIG.ORBIT_SPEED_MAX); },
@@ -2724,7 +2730,7 @@ const Game={
     // a new run takes the play area's width from the screen as it is now
     this.playW=0; this.refit();
     this.playW=this.vw;
-    this.score=0; this.combo=1; this.peakCombo=1; this.perfectRow=0; this.revived=false;
+    this.score=0; this.combo=1; this.peakCombo=1; this.tierRun=0; this.peakTier=1; this.perfectRow=0; this.revived=false;
     this.beatBestThisRun=false; this.word.age=9; Cele.reset();
     this.rings=0; this.savesLeft=CONFIG.FREE_SAVES_PER_RUN;
     this.coinRevives=0; this.runPerfects=0;
@@ -2842,18 +2848,18 @@ const Game={
     if(perfect){
       // combo tiers (×2 PERFECT … ×8 LEGENDARY) count only real PERFECTs: a SUPER landing (homed) scores
       // double at the combo it has, but never raises it (balance sim 2026-12-20: LEGENDARY stays rare)
-      if(!inSuper) this.combo=Math.min(this.combo+1,CONFIG.COMBO_MAX);
+      if(!inSuper){ this.combo=Math.min(this.combo+1,CONFIG.COMBO_MAX); this.tierRun++; this.peakTier=Math.max(this.peakTier,this.tierRank()); }
       this.peakCombo=Math.max(this.peakCombo,this.combo);
       this.perfectRow++; this.runPerfects++;
       points=this.combo*(inSuper?CONFIG.SUPER_SCORE_MULT:1);
       Audio2.perfect(this.combo); Haptics.perfect();
       Particles.perfectFX(ring.x,ring.y,ring.r,UI.trailColor());
-      Juice.perfect(ring,this.combo);
+      Juice.perfect(ring,this.combo,this.tierRank());
       this.fx.shake=Math.max(this.fx.shake,0.5+this.combo*0.06);
       this.float(ring.x,ring.y+ring.r+30,tr("perfect",{n:this.combo}),UI.trailColor(),20);
     }else{
       // soft break: lose a couple of steps, not the whole streak
-      this.combo=Math.max(1,this.combo-CONFIG.COMBO_BREAK_STEP); this.perfectRow=0; points=1;
+      this.combo=Math.max(1,this.combo-CONFIG.COMBO_BREAK_STEP); this.perfectRow=0; this.tierRun=0; points=1;
       Juice.hit(ring);
       Audio2.thunk(); Haptics.hit();
       Particles.burst(this.dot.x,this.dot.y,"#ffffff",10,140);
@@ -2950,7 +2956,7 @@ const Game={
     d.angle=Math.atan2(d.y-c.y,d.x-c.x);
     d.orbR=Math.min(Math.hypot(d.x-c.x,d.y-c.y),CONFIG.FREE_SAVE_PULLBACK_MAX_PX);   // eases back onto the orbit
     d.minDist=1e9; d.trail.length=0;
-    this.combo=Math.max(1,this.combo-CONFIG.COMBO_BREAK_STEP); this.perfectRow=0;
+    this.combo=Math.max(1,this.combo-CONFIG.COMBO_BREAK_STEP); this.perfectRow=0; this.tierRun=0;
     Juice.saved(c,margin);
   },
 
@@ -3023,7 +3029,7 @@ const Game={
     const dl=this.daily;
     if(dl){   // a daily never touches the normal best; the counted try records its result
       if(dl.counted&&S.daily.day===dl.day&&this.score>=S.daily.score){
-        Object.assign(S.daily,{score:this.score,combo:this.peakCombo,perf:this.runPerfects,rings:this.rings});
+        Object.assign(S.daily,{score:this.score,combo:this.peakCombo,tier:this.peakTier,perf:this.runPerfects,rings:this.rings});
         S.daily.best=Math.max(S.daily.best,this.score);
       }
     }else if(this.score>S.best){
@@ -4836,7 +4842,7 @@ const Juice={
   say(txt,st,delay=0){ Cele.push(txt,st,delay); },
   fever(){ return Game.combo>=CONFIG.JUICE_FEVER_COMBO; },
 
-  perfect(ring,combo){
+  perfect(ring,combo,tier){
     const c=UI.trailColor(), fev=combo>=CONFIG.JUICE_FEVER_COMBO;
     Game.fx.hitstop=CONFIG.JUICE_HITSTOP_S*(fev?1.6:1);
     Game.fx.punch=1;
@@ -4847,12 +4853,13 @@ const Juice={
     if(combo>=3) this.wave(ring.x,ring.y,ring.r*0.5,ring.r*2.4,0.42,"#ffffff",3);
     Audio2.boom(combo);
     // reward hierarchy: ×2 PERFECT … ×8 LEGENDARY (lettering, sound and payoff richer each tier)
-    const W=tr("words"), word=W[Math.min(combo-1,W.length-1)], dl=CONFIG.JUICE_WORD_DELAY_S;
-    const max=combo>=CONFIG.COMBO_MAX, reached=max&&Cele.lastCombo<CONFIG.COMBO_MAX;
-    Cele.lastCombo=combo;
-    if(word) this.say(word,CELE_TIER_KEYS[Math.min(combo,CONFIG.COMBO_MAX)],dl);
+    // the word follows the real-PERFECT streak tier (Game.tierRank), not the multiplier: LEGENDARY needs LEGENDARY_STREAK in a row
+    const t=tier||combo, W=tr("words"), word=W[Math.min(t-1,W.length-1)], dl=CONFIG.JUICE_WORD_DELAY_S;
+    const max=t>=CONFIG.COMBO_MAX, reached=max&&Cele.lastCombo<CONFIG.COMBO_MAX;
+    Cele.lastCombo=t;
+    if(word) this.say(word,CELE_TIER_KEYS[Math.min(t,CONFIG.COMBO_MAX)],dl);
     if(max){ Cele.legendary(reached,dl); Audio2.legendary(dl,reached); }
-    else if(word) Audio2.stinger(combo,dl);
+    else if(word) Audio2.stinger(t,dl);
     Look.landing(ring,combo,true);
     if(combo%CONFIG.LOOK_SHIMMER_EVERY===0) Look.shimmer();   // gold sweep on combo milestones
     if(combo===CONFIG.JUICE_FEVER_COMBO){
@@ -4888,7 +4895,7 @@ const Juice={
     Audio2.fanfare();
   },
   hit(ring){                                            // a plain landing: a brief local ripple
-    Cele.lastCombo=Game.combo;
+    Cele.lastCombo=1;   // a plain landing ends the tier streak
     this.wave(ring.x,ring.y,ring.r,ring.r*1.35,0.25,"#ffffff",2);
     Game.fx.punch=Math.max(Game.fx.punch,0.2);
     Look.landing(ring,1,false);
@@ -5015,7 +5022,7 @@ const UI={
       const day=this.dailyShown; if(day==null) return;
       Audio2.ensure(); Audio2.ui(); this.closeSheet(true); Game.startDaily(day);
     });
-    $("btn-d-share").addEventListener("click",()=>{ const d=S.daily; this.share({day:d.day,score:d.score,combo:d.combo,perf:d.perf,rings:d.rings,practice:false}); });
+    $("btn-d-share").addEventListener("click",()=>{ const d=S.daily; this.share({day:d.day,score:d.score,combo:d.combo,tier:d.tier,perf:d.perf,rings:d.rings,practice:false}); });
     $("btn-pause").addEventListener("click",()=>this.pause());
     $("btn-resume").addEventListener("click",()=>this.resume());
     $("btn-p-restart").addEventListener("click",()=>{ Audio2.ui(); Game.leaveRun(); Game.replay(); });
@@ -5445,10 +5452,10 @@ const UI={
     if(dl) tag.textContent=tr("daily_tag",{d:Daily.label(dl.day)})+(practice?" · "+tr("daily_practice"):"");
     $("o-prac").classList.toggle("hidden",!practice);
     // breakdown: best combo (with its praise tier) and PERFECT landings of all landings
-    const tier=Daily.tier(Game.peakCombo);
+    const tier=Daily.tier(Game.peakTier);
     $("o-bd-combo").textContent=`×${Game.peakCombo}`+(tier?" "+tier:"");
     $("o-bd-perf").textContent=`${Game.runPerfects}/${Game.rings}`;
-    this.lastResult={day:dl?dl.day:null,score,combo:Game.peakCombo,perf:Game.runPerfects,rings:Game.rings,practice};
+    this.lastResult={day:dl?dl.day:null,score,combo:Game.peakCombo,tier:Game.peakTier,perf:Game.runPerfects,rings:Game.rings,practice};
     // ghost bar: this run vs best, marker = previous run
     const ref=Math.max(prevBest,score,1);
     $("o-you").style.width=`${clamp(score/ref*100,0,100)}%`;
@@ -5483,7 +5490,7 @@ const UI={
     this.startOverSeq();
     Music.play("game");        // keep the energy up — next run is one tap away
     Ads.onGameOver();       // marks interstitial pending; fires only after revive is resolved
-    Crew.maybeOffer(wasBest&&prevBest>=CONFIG.CREW_NEW_BEST_MIN, Game.peakCombo>=CONFIG.COMBO_MAX);
+    Crew.maybeOffer(wasBest&&prevBest>=CONFIG.CREW_NEW_BEST_MIN, Game.peakTier>=CONFIG.COMBO_MAX);
   },
 
   /* game-over CONTINUE (ad) and 2× XP from the rewarded ad's state now;
@@ -5605,7 +5612,7 @@ const UI={
     text(r.day!=null?tr("daily_tag",{d:Daily.label(r.day)}):tr("title"),H*.33,W*.045,PAL.cyan,800);
     if(r.practice) text(tr("daily_practice"),H*.38,W*.036,PAL.ice,800);
     text(String(r.score),H*.52,W*.24,"#ffffff");
-    const tier=Daily.tier(r.combo);
+    const tier=Daily.tier(r.tier>0?r.tier:r.combo);
     text(`${tr("bd_combo")} ×${r.combo}${tier?" "+tier:""}`,H*.68,W*.05,gold);
     text(`${tr("bd_perfects")} ${r.perf}/${r.rings}`,H*.76,W*.045,PAL.white,800);
     const link=Daily.link(r.day);

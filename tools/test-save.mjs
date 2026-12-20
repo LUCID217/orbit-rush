@@ -90,7 +90,7 @@ ok(KEY === "orbitRush.save.v1", `SAVE_KEY is unchanged (${KEY})`);
   // 2026-12-20 (clock guard): `lastDn`/`lastT`, the daily streak's day number and time, taken from `lastDay`
   // 2026-12-20 (Daily Orbit): `daily`, today's counted try (additive; an old save gets the default: today's try open)
   ok(keys.length === 6 && ["saveCount", "looks", "gift", "lastDn", "lastT", "daily"].every(k => keys.includes(k)), `…and the only new fields are saveCount, looks, gift, lastDn, lastT and daily (${keys.join(", ")})`);
-  ok(JSON.stringify(loaded.daily) === JSON.stringify({day:-1,t:0,score:0,combo:1,perf:0,rings:0,best:0}), "…and an old save's daily is the safe default");
+  ok(JSON.stringify(loaded.daily) === JSON.stringify({day:-1,t:0,score:0,combo:1,tier:0,perf:0,rings:0,best:0}), "…and an old save's daily is the safe default");
   const dec2 = r.run("dayNum(new Date(2026,11,2,9).getTime())");
   ok(loaded.lastDn === dec2 - 1 && loaded.lastT === 0, `…an old lastDay becomes its day number (${loaded.lastDn}), so the next day still continues the streak`);
   ok(loaded.looks.skin === "" && loaded.looks.world === "" && loaded.looks.have.length === 0 && loaded.looks.peak >= 4 && loaded.gift.n === 0, "…and its looks are the classic default with starter unlocks and a fresh gift calendar");

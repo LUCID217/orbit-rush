@@ -27,8 +27,18 @@ ok(sizes.every((v, i) => i === 0 || v > sizes[i - 1]) && want.every((k, i) => i 
 CONFIG.SUPER_CHANCE = [0, 0];
 Game.startRun(); S.best = 1e9;
 const seenTier = [];
-for (let i = 0; i < 9; i++) { forcedPerfect(); tick(0.3); seenTier.push(Cele.cur.on ? Cele.cur.st : "-"); }
-ok(seenTier.join() === "t2,t3,t4,t5,t6,t7,t8,t8,t8", `a PERFECT streak shows the hierarchy in order (${seenTier.join()})`);
+for (let i = 0; i < 11; i++) { forcedPerfect(); tick(0.3); seenTier.push(Cele.cur.on ? Cele.cur.st : "-"); }
+// 2026-12-20 (Eugene): the word follows the real-PERFECT streak; LEGENDARY only on the LEGENDARY_STREAK-th in a row
+ok(CONFIG.LEGENDARY_STREAK === 10 && seenTier.join() === "t2,t3,t4,t5,t6,t7,t7,t7,t7,t8,t8", `a PERFECT streak climbs the ladder, LEGENDARY on the 10th in a row (${seenTier.join()})`);
+ok(Game.peakTier === CONFIG.COMBO_MAX && String(g.run("Daily.tier(Game.peakTier)")).startsWith("LEGEND"), "breakdown/share tier = the run's peak streak tier (LEGENDARY)");
+// a plain landing resets the streak; SUPER landings neither count nor break it
+Game.startRun(); for (let i = 0; i < 9; i++) forcedPerfect();
+Game.capture(Game.next.r * 0.9); Game.fx.hitstop = 0; forcedPerfect();
+ok(Game.tierRun === 1 && Game.peakTier === CONFIG.COMBO_MAX - 1, `9 PERFECTs, a plain landing, a PERFECT: streak back to 1, peak tier ×${Game.peakTier} (no LEGENDARY)`);
+CONFIG.SUPER_CHANCE = [1, 1]; Game.startRun(); Game.superEndT = -1e9; forcedPerfect(); forcedPerfect();
+const run0 = Game.tierRun; let n = 0; while (Game.superLeft > 0 && n++ < 20) forcedPerfect();
+ok(Game.tierRun === run0 && n > 0, `SUPER landings (${n}) leave the real-PERFECT streak at ${run0}`);
+CONFIG.SUPER_CHANCE = [0, 0];
 ok(Cele.legendFull === false, "staying at the max combo keeps LEGENDARY (lighter); the full payoff is for reaching it");
 
 // 2. every language has every word
@@ -117,11 +127,11 @@ g.run("globalThis.__bakes=0; const __b=Cele.bake; Cele.bake=function(t,s){ globa
 const playAll = () => {      // SUPER, NEW BEST, every tier, LEGENDARY reached and held, SAVED
   Game.startRun(); Game.superEndT = -1e9 - Game.time; S.best = 5; Game.score = 2; Game.beatBestThisRun = false;
   frames(1);
-  for (let i = 0; i < 12; i++) { forcedPerfect(); frames(25); }
+  for (let i = 0; i < 22; i++) { forcedPerfect(); frames(25); }
   g.run("Juice").saved(Game.cur, 3); frames(30);
 };
 playAll();
-ok(Game.peakCombo === CONFIG.COMBO_MAX, "the frame test reached LEGENDARY");
+ok(Game.peakTier === CONFIG.COMBO_MAX, "the frame test reached LEGENDARY");
 ok(g.run("globalThis.__bakes") === 0, `no lettering was baked during play (first-use bakes: ${g.run("globalThis.__bakes")})`);
 const m0 = made, c0 = canvases;
 Game.superEndT = -1e9; playAll();      // second pass: anything the rest of the renderer bakes on first use is warm now

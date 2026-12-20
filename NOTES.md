@@ -15,7 +15,7 @@ Merged or/celebrate, or/looks-unify and or/gameover-daily (sections below). Seam
 F1 the Daily sheet opens with Close focused and a key-repeat on PLAY DAILY is swallowed; F2 the sim counts PERFECT by `Game.runPerfects`; F4 home-screen toasts sit over the hero, not the crest. Tests in `tools/test-gameover-daily.mjs`.
 
 ### Balance applied (2026-12-20, Eugene 15:27, report _reports/2026-12-20-balance-applied.md)
-Merged or/balance-sim (tools only). Level-free difficulty (`*_LEVEL` knobs 0), SUPER landings hold the combo (tiers/peak/breakdown/share = real PERFECTs), `XP_PER_POINT` 5, one early-buy price level × `LOOK_COIN_PER_LEVEL` 150 for painted looks and tiers (`coinPrice`). No save change. `tools/test-balance.mjs`. Open: casual LEGENDARY still 52% (target <10%), E1 in the report.
+Merged or/balance-sim (tools only). Level-free difficulty (`*_LEVEL` knobs 0), SUPER landings hold the combo (tiers/peak/breakdown/share = real PERFECTs), `XP_PER_POINT` 5, one early-buy price level × `LOOK_COIN_PER_LEVEL` 150 for painted looks and tiers (`coinPrice`). No save change. `tools/test-balance.mjs`. LEGENDARY (Eugene 16:18): ×8 only after `LEGENDARY_STREAK` 10 real PERFECTs in a row (`Game.tierRun`/`tierRank`/`peakTier`, one rule for words, breakdown, share); casual reaches it in 12–14% of runs (11 → 9.1%, 12 → 5.7%).
 
 ### Celebrations (2026-12-20, or/celebrate, report _reports/2026-12-20-celebrations.md)
 Baked bevel lettering for every praise word (`Cele`), ×2 PERFECT … ×8 LEGENDARY hierarchy with rising stingers, LEGENDARY payoff, celebration queue so SUPER / NEW BEST / combo words no longer overwrite each other. Presentation only, no save change. Outstanding: hear the tier sounds on a phone; full check.sh at integration.

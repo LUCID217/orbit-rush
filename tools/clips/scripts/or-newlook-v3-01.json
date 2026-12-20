@@ -1,0 +1,292 @@
+{
+ "moment": "superlook",
+ "seed": 27,
+ "taps": [
+  32,
+  119,
+  182,
+  237,
+  291,
+  360,
+  418,
+  484
+ ],
+ "endFrame": 617,
+ "frameZero": "frame 0 = first __clock.step() after PLAY has started the run (record.mjs installs the script there); a tap on frame k is dispatched just before step k",
+ "clip": {
+  "startFrame": 17,
+  "endFrame": 617,
+  "seconds": 10,
+  "firstRelease": 32
+ },
+ "game": {
+  "repo": "LUCID217/orbit-rush",
+  "commit": "868d43f",
+  "file": "www/index.html"
+ },
+ "view": {
+  "width": 390,
+  "height": 693,
+  "deviceScale": 2.7692,
+  "lang": "en"
+ },
+ "save": {
+  "v": 1,
+  "level": 3,
+  "xpInLevel": 15,
+  "lifetimeXP": 360,
+  "rebirths": 0,
+  "best": 400,
+  "lastRun": 240,
+  "runsPlayed": 6,
+  "ringsTotal": 40,
+  "perfectsTotal": 12,
+  "deaths": 6,
+  "streak": 1,
+  "lastDay": "2026-12-20",
+  "missions": [],
+  "missionSeed": 1,
+  "coins": 0,
+  "removeAds": false,
+  "iapGranted": [],
+  "owned": {
+   "trail": [
+    0
+   ],
+   "skin": [
+    0
+   ],
+   "bg": [
+    0
+   ],
+   "sound": [
+    0
+   ],
+   "fx": [
+    0
+   ]
+  },
+  "equip": {
+   "trail": 0,
+   "skin": 0,
+   "bg": 0,
+   "sound": 0,
+   "fx": 0
+  },
+  "shopSeen": {
+   "trail": 9,
+   "skin": 9,
+   "bg": 9,
+   "sound": 9,
+   "fx": 9
+  },
+  "looks": {
+   "skin": "lava_magma",
+   "world": "purple_orange_sunset",
+   "have": [],
+   "peak": 3,
+   "ownTrail": false
+  },
+  "muted": false,
+  "lowFX": false,
+  "musicOn": true,
+  "lang": "",
+  "crew": {
+   "sess": 0,
+   "last": -99,
+   "closes": 2,
+   "done": false
+  }
+ },
+ "saveNote": "calm-hd beginner (level 3, 360 lifetime XP), orb lava_magma, world purple_orange_sunset (both open at level 3); lastDay is set to today at replay",
+ "summary": {
+  "superAtLanding": 2,
+  "superLandings": 6,
+  "wordsBeforeSuper": [
+   "PERFECT!"
+  ],
+  "landings": 8,
+  "line": "42:landingP 56:word PERFECT! 134:landingP 134:super x6 134:word SUPER! 189:landingPS1 198:word GREAT! 243:landingPS2 257:word GREAT! 312:landingPS3 326:word GREAT! 370:landingPS4 384:word GREAT! 436:landingPS5 450:word GREAT! 497:landingPS6 497:superEnd 497:word BRILLIANT!"
+ },
+ "expect": [
+  {
+   "f": 32,
+   "type": "tap",
+   "ring": 0
+  },
+  {
+   "f": 42,
+   "type": "landing",
+   "n": 1,
+   "perfect": true,
+   "combo": 2,
+   "tier": 2,
+   "score": 2,
+   "super": 0
+  },
+  {
+   "f": 56,
+   "type": "word",
+   "txt": "PERFECT!",
+   "style": "t2"
+  },
+  {
+   "f": 119,
+   "type": "tap",
+   "ring": 1
+  },
+  {
+   "f": 134,
+   "type": "landing",
+   "n": 2,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 5,
+   "super": 0
+  },
+  {
+   "f": 134,
+   "type": "super",
+   "left": 6,
+   "at": 2
+  },
+  {
+   "f": 134,
+   "type": "word",
+   "txt": "SUPER!",
+   "style": "super"
+  },
+  {
+   "f": 182,
+   "type": "tap",
+   "ring": 2
+  },
+  {
+   "f": 189,
+   "type": "landing",
+   "n": 3,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 11,
+   "super": 1
+  },
+  {
+   "f": 198,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 237,
+   "type": "tap",
+   "ring": 3
+  },
+  {
+   "f": 243,
+   "type": "landing",
+   "n": 4,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 17,
+   "super": 2
+  },
+  {
+   "f": 257,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 291,
+   "type": "tap",
+   "ring": 4
+  },
+  {
+   "f": 312,
+   "type": "landing",
+   "n": 5,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 23,
+   "super": 3
+  },
+  {
+   "f": 326,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 360,
+   "type": "tap",
+   "ring": 5
+  },
+  {
+   "f": 370,
+   "type": "landing",
+   "n": 6,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 29,
+   "super": 4
+  },
+  {
+   "f": 384,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 418,
+   "type": "tap",
+   "ring": 6
+  },
+  {
+   "f": 436,
+   "type": "landing",
+   "n": 7,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 35,
+   "super": 5
+  },
+  {
+   "f": 450,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 484,
+   "type": "tap",
+   "ring": 7
+  },
+  {
+   "f": 497,
+   "type": "landing",
+   "n": 8,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 41,
+   "super": 6
+  },
+  {
+   "f": 497,
+   "type": "superEnd",
+   "at": 8
+  },
+  {
+   "f": 497,
+   "type": "word",
+   "txt": "BRILLIANT!",
+   "style": "end"
+  }
+ ]
+}

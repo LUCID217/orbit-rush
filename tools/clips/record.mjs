@@ -25,7 +25,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 import { FREEZE_EARLY, bootSteps, startScripted, freshSave } from "./find-script.mjs";
 export function clipScript(clip) {
   if (process.env.CLIP_DICE === "1") return null;
-  const p = process.env.CLIP_SCRIPT || path.join(here, "scripts", `${clip.moment}.json`);
+  const p = process.env.CLIP_SCRIPT || (clip.script ? path.join(here, clip.script) : path.join(here, "scripts", `${clip.moment}.json`));
   if (!fs.existsSync(p)) { if (process.env.CLIP_SCRIPT) throw new Error("CLIP_SCRIPT not found: " + p); return null; }
   return JSON.parse(fs.readFileSync(p, "utf8"));
 }

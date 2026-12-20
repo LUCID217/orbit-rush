@@ -1,0 +1,248 @@
+{
+ "moment": "superlook",
+ "seed": 34,
+ "taps": [
+  35,
+  128,
+  187,
+  244,
+  306,
+  369
+ ],
+ "endFrame": 620,
+ "frameZero": "frame 0 = first __clock.step() after PLAY has started the run (record.mjs installs the script there); a tap on frame k is dispatched just before step k",
+ "clip": {
+  "startFrame": 20,
+  "endFrame": 620,
+  "seconds": 10,
+  "firstRelease": 35
+ },
+ "game": {
+  "repo": "LUCID217/orbit-rush",
+  "commit": "868d43f",
+  "file": "www/index.html"
+ },
+ "view": {
+  "width": 390,
+  "height": 693,
+  "deviceScale": 2.7692,
+  "lang": "en"
+ },
+ "save": {
+  "v": 1,
+  "level": 4,
+  "xpInLevel": 15,
+  "lifetimeXP": 828,
+  "rebirths": 0,
+  "best": 400,
+  "lastRun": 240,
+  "runsPlayed": 6,
+  "ringsTotal": 40,
+  "perfectsTotal": 12,
+  "deaths": 6,
+  "streak": 1,
+  "lastDay": "2026-12-20",
+  "missions": [],
+  "missionSeed": 1,
+  "coins": 0,
+  "removeAds": false,
+  "iapGranted": [],
+  "owned": {
+   "trail": [
+    0
+   ],
+   "skin": [
+    0
+   ],
+   "bg": [
+    0
+   ],
+   "sound": [
+    0
+   ],
+   "fx": [
+    0
+   ]
+  },
+  "equip": {
+   "trail": 0,
+   "skin": 0,
+   "bg": 0,
+   "sound": 0,
+   "fx": 0
+  },
+  "shopSeen": {
+   "trail": 9,
+   "skin": 9,
+   "bg": 9,
+   "sound": 9,
+   "fx": 9
+  },
+  "looks": {
+   "skin": "obsidian_gold",
+   "world": "indigo_cyan",
+   "have": [],
+   "peak": 4,
+   "ownTrail": false
+  },
+  "muted": false,
+  "lowFX": false,
+  "musicOn": true,
+  "lang": "",
+  "crew": {
+   "sess": 0,
+   "last": -99,
+   "closes": 2,
+   "done": false
+  }
+ },
+ "saveNote": "calm-hd beginner (level 4, 828 lifetime XP), orb obsidian_gold, world indigo_cyan (both open at level 4); lastDay is set to today at replay",
+ "summary": {
+  "superAtLanding": 2,
+  "superLandings": 4,
+  "wordsBeforeSuper": [
+   "PERFECT!"
+  ],
+  "landings": 6,
+  "line": "50:landingP 64:word PERFECT! 139:landingP 139:super x4 139:word SUPER! 196:landingPS1 203:word GREAT! 258:landingPS2 272:word GREAT! 321:landingPS3 335:word GREAT! 387:landingPS4 387:superEnd 387:word BRILLIANT!"
+ },
+ "expect": [
+  {
+   "f": 35,
+   "type": "tap",
+   "ring": 0
+  },
+  {
+   "f": 50,
+   "type": "landing",
+   "n": 1,
+   "perfect": true,
+   "combo": 2,
+   "tier": 2,
+   "score": 2,
+   "super": 0
+  },
+  {
+   "f": 64,
+   "type": "word",
+   "txt": "PERFECT!",
+   "style": "t2"
+  },
+  {
+   "f": 128,
+   "type": "tap",
+   "ring": 1
+  },
+  {
+   "f": 139,
+   "type": "landing",
+   "n": 2,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 5,
+   "super": 0
+  },
+  {
+   "f": 139,
+   "type": "super",
+   "left": 4,
+   "at": 2
+  },
+  {
+   "f": 139,
+   "type": "word",
+   "txt": "SUPER!",
+   "style": "super"
+  },
+  {
+   "f": 187,
+   "type": "tap",
+   "ring": 2
+  },
+  {
+   "f": 196,
+   "type": "landing",
+   "n": 3,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 11,
+   "super": 1
+  },
+  {
+   "f": 203,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 244,
+   "type": "tap",
+   "ring": 3
+  },
+  {
+   "f": 258,
+   "type": "landing",
+   "n": 4,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 17,
+   "super": 2
+  },
+  {
+   "f": 272,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 306,
+   "type": "tap",
+   "ring": 4
+  },
+  {
+   "f": 321,
+   "type": "landing",
+   "n": 5,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 23,
+   "super": 3
+  },
+  {
+   "f": 335,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 369,
+   "type": "tap",
+   "ring": 5
+  },
+  {
+   "f": 387,
+   "type": "landing",
+   "n": 6,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 29,
+   "super": 4
+  },
+  {
+   "f": 387,
+   "type": "superEnd",
+   "at": 6
+  },
+  {
+   "f": 387,
+   "type": "word",
+   "txt": "BRILLIANT!",
+   "style": "end"
+  }
+ ]
+}

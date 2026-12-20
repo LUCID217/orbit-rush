@@ -1,0 +1,104 @@
+{
+ "_note": "Job 261220-2120: six scripted superlook variants, each its own seed and painted look (unlocked by the save level). Filmed from wt-film 868d43f.",
+ "week": "or-newlook-v3",
+ "profile": "calm-hd",
+ "len": 12,
+ "samples": true,
+ "langs": [
+  "EN",
+  "ES",
+  "PT-BR"
+ ],
+ "clips": [
+  {
+   "nn": "01",
+   "moment": "superlook",
+   "hook": "superlook.1",
+   "best": 40,
+   "script": "scripts/or-newlook-v3-01.json",
+   "look": {
+    "label": "Lava Magma orb · Purple Sunset world (save level 3)",
+    "skin": 0,
+    "trail": 0,
+    "bg": 0,
+    "sound": 0,
+    "fx": 0
+   }
+  },
+  {
+   "nn": "02",
+   "moment": "superlook",
+   "hook": "superlook.1",
+   "best": 40,
+   "script": "scripts/or-newlook-v3-02.json",
+   "look": {
+    "label": "Obsidian Gold orb · Indigo Cyan world (save level 4)",
+    "skin": 0,
+    "trail": 0,
+    "bg": 0,
+    "sound": 0,
+    "fx": 0
+   }
+  },
+  {
+   "nn": "03",
+   "moment": "superlook",
+   "hook": "superlook.1",
+   "best": 40,
+   "script": "scripts/or-newlook-v3-03.json",
+   "look": {
+    "label": "Jade Gold Veins orb · Royal Pink world (save level 6)",
+    "skin": 0,
+    "trail": 0,
+    "bg": 0,
+    "sound": 0,
+    "fx": 0
+   }
+  },
+  {
+   "nn": "04",
+   "moment": "superlook",
+   "hook": "superlook.1",
+   "best": 40,
+   "script": "scripts/or-newlook-v3-04.json",
+   "look": {
+    "label": "Amethyst Crystal orb · Violet Rose Gold world (save level 7)",
+    "skin": 0,
+    "trail": 0,
+    "bg": 0,
+    "sound": 0,
+    "fx": 0
+   }
+  },
+  {
+   "nn": "05",
+   "moment": "superlook",
+   "hook": "superlook.1",
+   "best": 40,
+   "script": "scripts/or-newlook-v3-05.json",
+   "look": {
+    "label": "Ruby Fire orb · Cobalt Magenta world (save level 9)",
+    "skin": 0,
+    "trail": 0,
+    "bg": 0,
+    "sound": 0,
+    "fx": 0
+   }
+  },
+  {
+   "nn": "06",
+   "moment": "superlook",
+   "hook": "superlook.1",
+   "best": 40,
+   "script": "scripts/or-newlook-v3-06.json",
+   "look": {
+    "label": "Pearl Moonlight orb · Electric Blue world (save level 10)",
+    "skin": 0,
+    "trail": 0,
+    "bg": 0,
+    "sound": 0,
+    "fx": 0
+   }
+  }
+ ]
+}

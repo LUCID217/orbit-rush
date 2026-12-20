@@ -22,16 +22,19 @@ const VIEW = { width: 390, height: 693, scale: 1080 / 390 };   // as record.mjs 
    360 lifetime XP, first shop tier open and seen), Classic crystal orb (looks.skin "" and
    equip.skin 0) on the painted world violet_magenta_gold. Level matters to the run (orbit
    speed, ring size), so the script stores this save and replays only with it. */
-export function superlookSave() {
+export function superlookSave(opt = {}) {
+  // opt { level, skin, world }: a look (job 261220-2120) is legit only when the level has opened it (looks.peak = level)
+  const level = opt.level || 3, xp = n => Math.round(90 * Math.pow(n, 1.5));
+  let life = 15; for (let k = 1; k < level; k++) life += xp(k);
   const d = new Date(), today = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
   return {
-    v: 1, level: 3, xpInLevel: 15, lifetimeXP: 360, rebirths: 0, best: 400, lastRun: 240,
+    v: 1, level, xpInLevel: 15, lifetimeXP: life, rebirths: 0, best: 400, lastRun: 240,
     runsPlayed: 6, ringsTotal: 40, perfectsTotal: 12, deaths: 6,
     streak: 1, lastDay: today, missions: [], missionSeed: 1, coins: 0, removeAds: false, iapGranted: [],
     owned: { trail: [0], skin: [0], bg: [0], sound: [0], fx: [0] },
     equip: { trail: 0, skin: 0, bg: 0, sound: 0, fx: 0 },
     shopSeen: { trail: 9, skin: 9, bg: 9, sound: 9, fx: 9 },
-    looks: { skin: "", world: "violet_magenta_gold", have: [], peak: 3, ownTrail: false },
+    looks: { skin: opt.skin || "", world: opt.world || "violet_magenta_gold", have: [], peak: level, ownTrail: false },
     muted: false, lowFX: false, musicOn: true, lang: "",
     crew: { sess: 0, last: -99, closes: 2, done: false },
   };
@@ -186,9 +189,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     } else {
       const moment = arg("moment", "superlook"), rule = RULES[moment];
       const [a, b] = arg("seeds", "1-400").split("-").map(Number);
-      const save = superlookSave();
+      const save = superlookSave({ level: +arg("level", 3), skin: arg("skin", ""), world: arg("world", "violet_magenta_gold") });
+      const skipSeeds = String(arg("skip", "9")).split(",").map(Number);
+      const outFile = arg("out", path.join(here, "scripts", moment + ".json"));
       let found = null;
       for (let seed = a; seed <= b && !found; seed++) {
+        if (skipSeeds.includes(seed)) continue;
         const r = await playOnce(browser, url, { seed, save, mode: "find", find: rule.find, judge: rule.judge });
         console.log(`seed ${seed}: ${r.verdict || "no verdict"} · ${summary(r.events)}`);
         if (r.verdict === "ok") found = { seed, r };
@@ -211,13 +217,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
         clip: { startFrame: first - LEAD, endFrame, seconds: +((endFrame - (first - LEAD)) / FPS).toFixed(2), firstRelease: first },
         game: { repo: "LUCID217/orbit-rush", commit: commit || "868d43f", file: "www/index.html" },
         view: { width: VIEW.width, height: VIEW.height, deviceScale: +VIEW.scale.toFixed(4), lang: arg("lang", "en") },
-        save, saveNote: "calm-hd beginner (level 3, 360 lifetime XP), Classic crystal orb (looks.skin '', equip.skin 0), world violet_magenta_gold; lastDay is set to today at replay",
+        save, saveNote: `calm-hd beginner (level ${save.level}, ${save.lifetimeXP} lifetime XP), orb ${save.looks.skin || "Classic"}, world ${save.looks.world} (both open at level ${save.looks.peak}); lastDay is set to today at replay`,
         summary: { superAtLanding: sup.at, superLandings: sup.left, wordsBeforeSuper: full.events.filter(e => e.type === "word" && e.f < sup.f).map(e => e.txt),
           landings: full.events.filter(e => e.type === "landing").length, line: summary(full.events) },
         expect: full.events,
       };
       fs.mkdirSync(path.join(here, "scripts"), { recursive: true });
-      const out = path.join(here, "scripts", moment + ".json");
+      const out = outFile;
       fs.writeFileSync(out, JSON.stringify(script, null, 1));
       console.log("wrote " + out + "\n" + JSON.stringify({ seed, taps, endFrame, clip: script.clip, summary: script.summary }, null, 1));
     }

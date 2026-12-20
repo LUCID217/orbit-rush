@@ -168,6 +168,7 @@ ok(errors.length === 0, `no page errors${errors.length ? ": " + errors.join(" | 
 const shopSave = { v: 1, level: 9, coins: 5000, lifetimeXP: 20000,
   owned: { trail: [0, 3], skin: [0, 1, 4], bg: [0, 2], sound: [0], fx: [0] }, equip: { trail: 3, skin: 4, bg: 2, sound: 0, fx: 0 },
   looks: { skin: "aurora", world: "magenta_gold", have: [], peak: 9 } };
+await pg2.close();                    // one tab at a time: an open pg2 would (rightly) show "open in another tab" in pg3
 const pg3 = await ctx.newPage();
 pg3.on("pageerror", e => errors.push(e.message));
 await pg3.addInitScript(raw => { if (!sessionStorage.seeded) { sessionStorage.seeded = "1"; localStorage.setItem("orbitRush.save.v1", raw); } }, JSON.stringify(shopSave));

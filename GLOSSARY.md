@@ -10,6 +10,11 @@ The shared language for Orbit Rush. Use these exact terms in code, docs, commit 
 | **Release** | The tap that sends the dot off its orbit | |
 | **Look** | The presentation layer: baked glow sprites, backdrop, effect tiers and idle frame cap; never changes play | `Look`, `LOOK_*` |
 | **Release indicator** | The tangent aim line; shrinks with level | `INDICATOR_*` |
+| **Daily Orbit** | One ring sequence per UTC day for everyone (same rings on any screen, FX level or player level: `DAILY_LEVEL` difficulty, its own ring stream `DayRng`). The day comes from `RewardClock` (host Date on the web), never the device clock there. Opened from the home "Daily" chip or a `?daily=YYYYMMDD` link | `Daily`, `DAILY_*`, `Game.startDaily()`, `S.daily` |
+| **Counted try / Practice** | The first daily run of a day counts (pays like a normal run, saved as today's score, used the moment it starts); every other daily run is practice: no coins, XP or missions, no continues, marked on the HUD and game over | `Game.practice()`, `Daily.open()` |
+| **Ghost marker** | After a miss, a dashed orb on the orbit showing where a release would have landed (green = PERFECT), found by re-flying the shot through the scoring code; presentation only | `Game.ghostRelease()`, `GHOST_*` |
+| **Breakdown** | The game-over rows (best combo + tier, perfects, coins, XP, missions) revealing in turn; a tap skips it, the next tap (or Space / Enter) replays | `UI.startOverSeq()`, `OVER_STEP_MS` |
+| **Share card** | The text result (and a 1080×1350 PNG where files can be shared) with a challenge link; system share sheet, else copied with a toast | `UI.share()`, `Daily.shareText()` |
 | **Landing / Perfect** | Reaching the next ring / reaching it near its centre | `classifyShot()`, `PERFECT_FRACTION` |
 | **Rings passed** | Rings landed this run; drives difficulty (not score) | `Game.rings` (n) |
 | **Easy rings** | The first few rings: big, static, no flips | `EASY_RINGS` |

@@ -8,6 +8,9 @@ The living state of the project. Each run updates it.
 - Release blockers (from README): real AdMob IDs, real in-app product IDs, launcher icon, privacy policy, Play Console forms.
 - Agent kit added: `GLOSSARY.md`, `CODING_STANDARDS.md`, `REVIEW.md`, `docs/adr/`, `_briefs/`, `_reports/`, `tools/check.sh`, `.claude/settings.json`.
 
+## Game over + Daily Orbit (2026-12-20, or/gameover-daily, report _reports/2026-12-20-gameover-daily.md)
+Ghost release marker after a miss (`Game.ghostRelease()`, presentation only). Breakdown reveals row by row: a tap skips it, the next tap / Space / Enter replays. Daily Orbit: "Daily" chip + sheet, same rings per UTC day (`Daily`, `DayRng`, `DAILY_*`), the day from `RewardClock`, one counted try, practice pays nothing, no continues in a daily. Share text/PNG card + `?daily=YYYYMMDD` links. Additive save key `daily`. Tests: `tools/test-daily.mjs`, `tools/test-gameover-daily.mjs`. Open: E1 `DAILY_SHARE_URL` for the app.
+
 ## Looks is the one picker (2026-12-20, or/looks-one, report _reports/2026-12-20-looks-one.md)
 Orbs and worlds (painted catalog + the older shop skins/backgrounds) are seen, bought and worn only in Looks, grouped Owned / Buy with coins / Locked; the Shop keeps Colours, Sound, FX and Coins. One orb and one world worn: `Looks.worn(kind)` / `Looks.wear(kind,key)` ("p:<id>" painted, "s:<i>" shop). No schema change: one additive flag `looks.ownTrail` (a shop colour beats a painted world's trail once picked; a painted world picked later brings its trail back). Rollback to main tested in `tools/test-save.mjs` (10).
 ## Follow-up run (2026-12-20, release review F1/F2/F4/F5 + tabs + gestures, branch or/followup, report _reports/2026-12-20-followup-fixes.md)

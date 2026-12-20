@@ -56,7 +56,9 @@ function rings(g, startCode, n = 40, style = () => 0) {
   for (const lvl of [1, 25]) {
     const code = `S.level=${lvl}; Game.runSeed=4242; Game.startRun()`;
     const ringsOld = g => { g.run(code); const G = g.Game, out = []; for (let i = 0; i < 40; i++) { const r = G.next; out.push([r.x, r.y, r.r, r.moveAmp, r.movePhase, G.dot.dir].join(",")); G.capture(i % 2 ? r.r * 0.95 : 0); } return out.join("|"); };
-    assert.equal(ringsOld(start()), ringsOld(start(new Map(), { file: tmp })), `normal run at level ${lvl}`);
+    // 2026-12-20 balance: player level no longer changes difficulty, so the old build is compared with its level knobs at 0
+    const old = start(new Map(), { file: tmp }); old.run("CONFIG.ORBIT_SPEED_LEVEL=0; CONFIG.TARGET_R_LEVEL=0; CONFIG.FLIP_CHANCE_LEVEL=0");
+    assert.equal(ringsOld(start()), ringsOld(old), `normal run at level ${lvl}`);
   }
   const g = start(); g.run("Game.startRun()");
   assert.equal(g.Game.daily, null); assert.equal(g.run("Game.lvl()"), g.run("S.level"));

@@ -36,6 +36,8 @@ node tools/test-looks.mjs
 node tools/test-super.mjs
 # Celebrations (2026-12-20): reward hierarchy, celebration queue never drops SUPER / NEW BEST, bounded sprite cache, all languages, 0 alloc.
 node tools/test-celebrate.mjs
+# Balance 2026-12-20: level-free difficulty, SUPER holds the combo (tiers = real PERFECTs), XP ×5/point, one early-buy price.
+node tools/test-balance.mjs
 node tools/test-audit.mjs   # audit fixes 2026-12-20: milestones, camera keeps the target on screen, gameplay PRNG, game-over words, Space, Classic tile
 node tools/test-hero.mjs
 # Release review 2026-12-20 follow-up: daily gift/streak clock guard, two tabs (one plays, merge not overwrite),

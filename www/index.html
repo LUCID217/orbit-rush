@@ -749,7 +749,7 @@ const CONFIG = {
   /* ── XP / LEVELS (endless: cost = BASE_XP · level^EXPONENT) ───────── */
   BASE_XP: 90,
   XP_LEVEL_EXPONENT: 1.5,
-  XP_PER_POINT: 10,             // run score → XP conversion
+  XP_PER_POINT: 5,              // run score → XP conversion (10 → 5, balance sim 2026-12-20)
   REBIRTH_LEVEL: 50,            // rebirth offered at/after this level
   RANK_LEVELS_EACH: 10,         // a new rank (RANKS) every this many levels: Pilot at 1, the last rank from 10×(ranks−1)
 
@@ -789,7 +789,7 @@ const CONFIG = {
   EASY_RINGS: 5,                // first N rings: static, big, no flips
   ORBIT_SPEED_BASE: 1.85,       // rad/s at n=0            ★ addictiveness knob
   ORBIT_SPEED_GROWTH: 0.045,    // + per ring passed        ★ addictiveness knob
-  ORBIT_SPEED_LEVEL: 0.018,     // + ·√L (veterans start a touch faster)
+  ORBIT_SPEED_LEVEL: 0,         // + ·√L (0 since 2026-12-20: difficulty comes from run progress only)
   ORBIT_SPEED_MAX: 4.6,         // CLAMP: playable forever
   FLY_SPEED: 760,               // px/s (in 480-wide virtual units)
   FLIGHT_STEP_S: 1/240,         // flight runs in fixed steps of this length, so a shot's outcome never depends on frame rate
@@ -804,7 +804,7 @@ const CONFIG = {
 
   TARGET_R_BASE: 56,            // ring radius at n=0
   TARGET_R_SHRINK: 2.6,         // − ·√n
-  TARGET_R_LEVEL: 0.5,          // − ·√L
+  TARGET_R_LEVEL: 0,            // − ·√L (0 since 2026-12-20: player level never shrinks rings)
   TARGET_R_MIN: 30,             // CLAMP ★ addictiveness knob
   TARGET_DIST_MIN: 170,         // spawn distance range from current ring
   TARGET_DIST_MAX: 250,
@@ -813,7 +813,7 @@ const CONFIG = {
 
   FLIP_START_N: 6,              // rotation may flip after this many rings
   FLIP_CHANCE_GROWTH: 0.012,    // + per ring past start
-  FLIP_CHANCE_LEVEL: 0.002,     // + per level
+  FLIP_CHANCE_LEVEL: 0,         // + per level (0 since 2026-12-20)
   FLIP_CHANCE_MAX: 0.35,        // CLAMP ★ addictiveness knob
 
   MOVE_START_N: 8,              // targets start moving after this many rings
@@ -883,8 +883,6 @@ const CONFIG = {
   /* ── COINS / SHOP ─────────────────────────────────────────────────── */
   COINS_PER_SCORE: 1,           // coins per score point at run end ★ tune this first
   COINS_COMBO_BONUS: 2,         // extra coins per PERFECT hit landed
-  COIN_PRICE_BASE: 90,          // tier-1 shop item price
-  COIN_PRICE_EXPONENT: 1.35,    // price of tier i = BASE · i^EXP (endless tiers)
 
   /* ── COIN REVIVE (no lives meter — restart is always free/instant).
         Price escalates per use WITHIN one run so it can't be spammed. ── */
@@ -1084,7 +1082,7 @@ const CONFIG = {
      (rebirth never takes a look away). Orbs [i] and worlds [i] follow the catalog order; Classic is free. */
   LOOK_LVL_SKIN:  [2,3,5,6,8,9,11,13,15,17,19,22,25,28,31,34,38,42,46,50,55],
   LOOK_LVL_WORLD: [0,3,4,6,7,9,10,12,14,16,18,21,23,26,29,32,36],   // 0 = always open (the default world)
-  LOOK_COIN_PER_LEVEL: 45,      // or buy a look outright: its level × this many coins
+  LOOK_COIN_PER_LEVEL: 150,     // or buy a look early: its level × this many coins (45 → 150, balance sim 2026-12-20; tiers too, see coinPrice)
   LOOK_STARTER_PEAK: 4,         // a save from before 5x5 starts here at least (a few starter looks)
   LOOK_SHOP_TEASE: 4,           // Looks: how many locked tiers (orbs, worlds, trails, sounds, effects) to show ahead under "Locked"
   GIFT_CAL: [{coins:120},{coins:180},{coins:150,look:1},{coins:260},{coins:340},{coins:200,look:1},{coins:600,look:1}], // 7-day calendar; it advances per gift claimed, a missed day never resets it
@@ -2195,7 +2193,9 @@ const CAT_ITEM={trail:trailItem,skin:skinItem,bg:bgItem,sound:soundItem,fx:fxIte
 function unlockCost(i){ return i===0?0:Math.round(CONFIG.UNLOCK_BASE*Math.pow(i,CONFIG.UNLOCK_EXPONENT)); }
 /* Coin price of the i-th shop item — tier-scaled, endless. XP makes an
    item AVAILABLE (unlockCost), coins BUY it (hybrid model). */
-function coinPrice(i){ return i===0?0:Math.round(CONFIG.COIN_PRICE_BASE*Math.pow(i,CONFIG.COIN_PRICE_EXPONENT)/5)*5; }
+/* (2026-12-20) one early-buy rule for every look: a tier costs its opening level × LOOK_COIN_PER_LEVEL, the same
+   as a painted look (Looks.price). (The old curve 90 · i^1.35 is retired.) */
+function coinPrice(i){ return i===0?0:tierLevel(i)*CONFIG.LOOK_COIN_PER_LEVEL; }
 /* ONE unlock rule (2026-12-20, or/looks-unify): every look, painted or tiered (trails, sounds, effects and the
    older orbs/worlds), opens at a player LEVEL and coins can buy it early. Tier i opens at tierLevel(i): the
    highest level whose total XP is still within the old lifetime-XP threshold unlockCost(i), so for a player who
@@ -2840,7 +2840,9 @@ const Game={
     this.rings++;
     let points;
     if(perfect){
-      this.combo=Math.min(this.combo+1,CONFIG.COMBO_MAX);
+      // combo tiers (×2 PERFECT … ×8 LEGENDARY) count only real PERFECTs: a SUPER landing (homed) scores
+      // double at the combo it has, but never raises it (balance sim 2026-12-20: LEGENDARY stays rare)
+      if(!inSuper) this.combo=Math.min(this.combo+1,CONFIG.COMBO_MAX);
       this.peakCombo=Math.max(this.peakCombo,this.combo);
       this.perfectRow++; this.runPerfects++;
       points=this.combo*(inSuper?CONFIG.SUPER_SCORE_MULT:1);

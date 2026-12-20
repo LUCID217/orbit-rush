@@ -55,13 +55,13 @@ for (let r = 0; r < 12; r++) {
     Game.onTap();
     for (let i = 0; i < 600 && Game.dot.mode === "fly" && Game.state === "playing"; i++) { step(1); Game.fx.hitstop = 0; }
     const comboNow = Game.combo;
-    if (Game.state !== "playing" || Game.savesLeft !== saves || Game.superLeft !== left0 - 1 || comboNow !== Math.min(combo0 + 1, CONFIG.COMBO_MAX)) { allGood = false; break; }
+    if (Game.state !== "playing" || Game.savesLeft !== saves || Game.superLeft !== left0 - 1 || comboNow !== combo0) { allGood = false; break; }   // 2026-12-20: a SUPER landing never raises the combo (tiers count real PERFECTs only)
     if (Game.score - score0 !== comboNow * CONFIG.SUPER_SCORE_MULT) multGood = false;
     landings++;
   }
   if (!allGood) break;
 }
-ok(allGood && runs === 12, `SUPER can't fail: ${landings} real releases at random moments in ${runs} SUPERs all landed PERFECT, no free save used`);
+ok(allGood && runs === 12, `SUPER can't fail: ${landings} real releases at random moments in ${runs} SUPERs all landed PERFECT, no free save used, combo held (no tier climb)`);
 ok(multGood, `each SUPER landing scores combo × ${CONFIG.SUPER_SCORE_MULT}`);
 ok(Game.superLeft === 0 && Game.superEndT === Game.time, "SUPER ends after its landings and stamps its end time");
 

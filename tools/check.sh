@@ -15,7 +15,7 @@ node tools/test-save.mjs
 node tools/test-shot.mjs
 # Brief 008: ads wait for consent, interstitials capped per session, back = Home on game over.
 node tools/test-ads.mjs
-# Brief 009: no per-frame gradient allocation.
+# Brief 009 (+ premium look 2026-12-18): no per-frame gradient or canvas allocation.
 node tools/test-render.mjs
 # Brief 016: coin packs granted before consumed; unacknowledged Remove Ads acknowledged at boot.
 node tools/test-billing.mjs
@@ -26,3 +26,31 @@ node tools/test-resume.mjs
 node tools/test-layout.mjs
 # Brief 021: web ads (H5 Games Ads): consent first, same cap/grace/cadence, reward only on adViewed, no ads in the app.
 node tools/test-web-ads.mjs
+# Premium look (2026-12-18): pooled effects (no new objects after warm-up), frame work under budget
+# at 390x844 DPR 3 and an idle-capped menu in real Chromium (that part skipped without Playwright).
+node tools/test-look.mjs
+# LOOKS picker (2026-12-18): painted orbs and worlds switch, decode before swapping, and the save remembers them
+# (catalog files always; the browser part is skipped without Playwright).
+node tools/test-looks.mjs
+# SUPER (ADR 0008): starts only at the trigger combos, lasts MIN..MAX, can't fail, ×score, cooldown, save untouched.
+node tools/test-super.mjs
+# Celebrations (2026-12-20): reward hierarchy, celebration queue never drops SUPER / NEW BEST, bounded sprite cache, all languages, 0 alloc.
+node tools/test-celebrate.mjs
+# Balance 2026-12-20: level-free difficulty, SUPER holds the combo (tiers = real PERFECTs), XP ×5/point, one early-buy price.
+node tools/test-balance.mjs
+node tools/test-audit.mjs   # audit fixes 2026-12-20: milestones, camera keeps the target on screen, gameplay PRNG, game-over words, Space, Classic tile
+node tools/test-hero.mjs
+# Release review 2026-12-20 follow-up: daily gift/streak clock guard, two tabs (one plays, merge not overwrite),
+# boot order, hero fallback (node); two real tabs, Escape, pinch-zoom on menus only (Chromium, skipped without Playwright).
+node tools/test-guards.mjs
+node tools/test-tabs.mjs
+node tools/test-performance.mjs
+
+# PR 10: session ownership, restricted storage, hosted daily clock.
+node tools/test-web-progress.mjs
+
+# Game over + Daily Orbit (2026-12-20): one day = one ring sequence everywhere, host date picks the day,
+# one counted try, practice pays nothing, share text, ?daily= links, ghost never changes a score (node);
+# chip at 360/412/1366, ghost, breakdown skip, replay by tap/Enter/Space, share copy, PNG card (Chromium, skipped without Playwright).
+node tools/test-daily.mjs
+node tools/test-gameover-daily.mjs

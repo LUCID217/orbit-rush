@@ -32,7 +32,7 @@ function stub() {
 
 // Boots the game against `local` (a Map standing in for localStorage).
 // Returns { S, CONFIG, error }; error is set if the scripts threw.
-export function boot(local = new Map(), { file, structuredClone: sc = false, seed = 12345, globals = {} } = {}) {
+export function boot(local = new Map(), { file, structuredClone: sc = false, seed = 12345, globals = {}, denyStorage = false } = {}) {
   const scripts = loadScripts(file);
   let s = seed;
   const rng = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x80000000; };
@@ -58,6 +58,7 @@ export function boot(local = new Map(), { file, structuredClone: sc = false, see
   if (sc) ctx.structuredClone = structuredClone;  // old WebViews (< 98) have none
   Object.assign(ctx, globals);                     // e.g. a fake window.Capacitor
   ctx.window = ctx; ctx.globalThis = ctx;
+  if (denyStorage) Object.defineProperty(ctx, "localStorage", { get() { throw Error("Storage denied"); } });
   vm.createContext(ctx);
   try {
     vm.runInContext(scripts.join("\n;\n") + "\n;globalThis.__T={Game,S:()=>S,CONFIG,DEFAULT_SAVE};", ctx, { filename: "index.html" });

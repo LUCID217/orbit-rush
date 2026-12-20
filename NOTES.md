@@ -8,6 +8,57 @@ The living state of the project. Each run updates it.
 - Release blockers (from README): real AdMob IDs, real in-app product IDs, launcher icon, privacy policy, Play Console forms.
 - Agent kit added: `GLOSSARY.md`, `CODING_STANDARDS.md`, `REVIEW.md`, `docs/adr/`, `_briefs/`, `_reports/`, `tools/check.sh`, `.claude/settings.json`.
 
+## Last run (2026-12-20, integration on release/or-2026-12-20, PR #10)
+Merged or/celebrate, or/looks-unify and or/gameover-daily (sections below). Seams: CLAUDE.md milestone and NOTES only (index.html auto-merged). Share text and breakdown read the tier from celebrate's `STR.words` (×2 PERFECT … ×8 LEGENDARY); `tools/test-daily.mjs` now expects "×2 PERFECT". Web home: rewards row = gift · Daily · missions chips; nav = Looks · Missions · Settings (Shop app-only); Looks NEW dot sits on the nav button, the Daily chip in the row above. Shots `_reports/shots/or-integrated-2026-12-20.jpg`.
+
+### Review 3 fixes (2026-12-20, _reports/2026-12-20-review3-fixes.md)
+E1 ETSAO: canvas layers never above device pixels (720p phone 720x1600, not 1080x2400; S24 unchanged), FX: LO caps the ratio at 1.5, `LOOK_TIERS` ladder steps resolution (0.85, 0.7) after decorations, raw-rAF governor, 120 Hz paces to 60 when it can't hold 120. E2 after a Daily the primary is BACK TO HOME, PRACTICE secondary. E3 host-date check retries with backoff. E4 a run resets pinch-zoom. No save change.
+
+### Review 2 fixes (2026-12-20, _reports/2026-12-20-release-review-2.md)
+F1 the Daily sheet opens with Close focused and a key-repeat on PLAY DAILY is swallowed; F2 the sim counts PERFECT by `Game.runPerfects`; F4 home-screen toasts sit over the hero, not the crest. Tests in `tools/test-gameover-daily.mjs`.
+
+### Balance applied (2026-12-20, Eugene 15:27, report _reports/2026-12-20-balance-applied.md)
+Merged or/balance-sim (tools only). Level-free difficulty (`*_LEVEL` knobs 0), SUPER landings hold the combo (tiers/peak/breakdown/share = real PERFECTs), `XP_PER_POINT` 5, one early-buy price level × `LOOK_COIN_PER_LEVEL` 150 for painted looks and tiers (`coinPrice`). No save change. `tools/test-balance.mjs`. LEGENDARY (Eugene 16:18): ×8 only after `LEGENDARY_STREAK` 10 real PERFECTs in a row (`Game.tierRun`/`tierRank`/`peakTier`, one rule for words, breakdown, share); casual reaches it in 12–14% of runs (11 → 9.1%, 12 → 5.7%).
+
+### Celebrations (2026-12-20, or/celebrate, report _reports/2026-12-20-celebrations.md)
+Baked bevel lettering for every praise word (`Cele`), ×2 PERFECT … ×8 LEGENDARY hierarchy with rising stingers, LEGENDARY payoff, celebration queue so SUPER / NEW BEST / combo words no longer overwrite each other. Presentation only, no save change. Outstanding: hear the tier sounds on a phone; full check.sh at integration.
+
+### One unlock system (2026-12-20, or/looks-unify, report _reports/2026-12-20-looks-unify.md)
+Looks has five tabs (Orbs, Worlds, Trails, Sounds, Effects); every look is Owned or Locked at a level (bar) with Buy early. One rule: painted looks at their `LOOK_LVL`, tiers at `tierLevel(i)` (derived from the old lifetime-XP threshold, never later); a save past the old XP threshold keeps the tier. No save change: owned[] only grows when a level-opened tier is worn or bought (so main still wears it after a rollback). The Shop is real money only (coin packs, Remove Ads, Restore) and app-only: on the web the Shop button is gone (nav = Looks, Missions, Settings). NEW dot moved to Looks. test-tabs can fail under heavy box load (two runs green on a quieter box, base green too).
+
+### Game over + Daily Orbit (2026-12-20, or/gameover-daily, report _reports/2026-12-20-gameover-daily.md)
+Ghost release marker after a miss (`Game.ghostRelease()`, presentation only). Breakdown reveals row by row: a tap skips it, the next tap / Space / Enter replays. Daily Orbit: "Daily" chip + sheet, same rings per UTC day (`Daily`, `DayRng`, `DAILY_*`), the day from `RewardClock`, one counted try, practice pays nothing, no continues in a daily. Share text/PNG card + `?daily=YYYYMMDD` links. Additive save key `daily`. Tests: `tools/test-daily.mjs`, `tools/test-gameover-daily.mjs`. Open: E1 `DAILY_SHARE_URL` for the app.
+
+## Looks is the one picker (2026-12-20, or/looks-one, report _reports/2026-12-20-looks-one.md)
+Orbs and worlds (painted catalog + the older shop skins/backgrounds) are seen, bought and worn only in Looks, grouped Owned / Buy with coins / Locked; the Shop keeps Colours, Sound, FX and Coins. One orb and one world worn: `Looks.worn(kind)` / `Looks.wear(kind,key)` ("p:<id>" painted, "s:<i>" shop). No schema change: one additive flag `looks.ownTrail` (a shop colour beats a painted world's trail once picked; a painted world picked later brings its trail back). Rollback to main tested in `tools/test-save.mjs` (10).
+## Follow-up run (2026-12-20, release review F1/F2/F4/F5 + tabs + gestures, branch or/followup, report _reports/2026-12-20-followup-fixes.md)
+Daily gift and streak XP use a clock guard (save `gift.dn/t`, `lastDn/lastT`, additive); one tab plays at a time (`Session`, key `orbitRush.tab`, PLAY HERE) and a racing write keeps progress that only goes up (`keepProgress`); Escape leaves Looks/gift/shop/game over; boot counts the streak before the home strip; hero falls back for dropped look ids; pinch-zoom allowed on menus, off in runs (`body.inrun`); old `www/assets/skins` + `www/assets/worlds` deleted (36 files, 0.97 MB). Tests: `tools/test-guards.mjs`, `tools/test-tabs.mjs` (in `check.sh`).
+
+## Earlier run (2026-12-20, audit fixes on or/fixes)
+Six audit defects fixed, see `_reports/2026-12-20-audit-fixes.md` and `tools/test-audit.mjs`. Not changed (Eugene's calls): ring spawn distance, level affecting difficulty, odds, ads, billing. Integrator: run the full `tools/check.sh` after merging lanes.
+## Earlier run (2026-12-20, home lobby, report _reports/2026-12-20-home-lobby.md, branch or/menu)
+Home recomposed as a lobby (brand, performance strip, hero showcase, rewards row, PLAY, nav: Looks/Shop/Missions/Settings);
+sound/music/FX/language/privacy moved into a Settings sheet, missions into a Missions sheet. test-look frame-time checks
+fail under heavy box load on base and branch alike: rerun on a quiet machine.
+
+## Earlier run (2026-12-18, luxe worlds removed + concept-board pass, report 030)
+Eugene 22:54: the 22 luxe material worlds are gone (files deleted; `SHIP_LUXE` in `tools/build-looks-art.py` can rebuild them from the catalog); the default is the classic sky again, and any removed world id falls back to it. Concept-board pass (`_art/concepts/grok-premium-2026-12-18/board.jpg`, commit 3f48a34): hero rings (`Look.heroRing`: dark glass floor, electric inner track = the catch radius, gold bulb band, hot-pink outer tube with gem and star studs; `RING_*`), classic orb = baked crystal sphere (`Look.bakeCrystal`), comet streak behind the flying orb (`LOOK_COMET_*`) with sparkle dust, gold sparks + purple crystal shards burst (`LOOK_BURST_*`, smaller flare `LOOK_FLARE_*`), deep navy-purple classic sky with violet nebulae, default trail Electric blue (`HAND_TRAILS[0]`). Side-by-side: `node tools/shots-concept.mjs` → `_reports/shots/concept-vs-game.jpg`. Hit sizes and VIEW_ZOOM unchanged (1.2 pushed target rings off-screen).
+
+## Earlier run (2026-12-18, brighter + luxe worlds + SUPER, report 029)
+Eugene 22:25 ("way too dark", wants a SUPER streak). 22 luxe worlds + 8 new orbs (23 orbs, 28 worlds; dropped the 3 darkest space worlds). New players start on black marble; saves from before LOOKS keep classic. Worlds are gamma-lifted at build time (`tools/build-looks-art.py`, ≤ ~200 KB each); warm soft spot over painted worlds, lighter ring lenses, brighter classic backdrop (`LOOK_LENS_ALPHA`, `LOOK_FOG_ALPHA`, `LOOK_VIGNETTE_ALPHA`, `LUX_WORLD_SPOT`). Painted orb 1.5× bigger (`ART_SKIN_SCALE` 3, drawing only). SUPER (ADR 0008, `SUPER_*`, `tools/test-super.mjs`): at combo 3 (50%) or 5 (80%), cooldown 25 s, 3–8 landings that home onto the ring (can't fail), score ×2, HUD counter, gold aura/ring glow, rising pitch, settle. www/assets is now ~5 MB (also goes into the Android app).
+
+## Earlier run (2026-12-18, LOOKS picker + luxe juice, report 028)
+Home → Looks: 15 painted orbs and 9 painted worlds (www/assets/, WebP, built by `tools/build-looks-art.py`), all free. Save field `looks:{skin,world}` ("" = classic shop look; old saves load with it). A world sets the backdrop, the three ring colours and the trail colour. Pictures load only when chosen (thumbnails only while the picker is open), decode before the swap, fall back to the procedural look if they fail. Luxe juice (Eugene 21:53, casino feel, no gambling items): gold glitter + warm flash on landings (richer on PERFECT), gold glitter in the trail, gold edge glow + drifting sparkle motes over painted worlds, glossy rim + gold glint sweep on the painted orb, glint on the picked tile; `LUX_*` in CONFIG, pooled, off under reduced motion (screen shake too). `tools/test-looks.mjs`, shots `tools/shots-looks.mjs`.
+Odd: sunstone and tiger_eye look nearly the same; comet_ice and frozen_snowflake too; amethyst_crystal, starfield and platinum_diamond share one design. A painted world overrides the shop's Colors and Worlds while picked.
+
+## Earlier run (2026-12-18, premium look pass 2 + 3/4 camera)
+- Same branch, report `_reports/2026-12-18-027-premium-pass2.md`. Gold bezel rings with gem studs (traffic light = the bezel groove), baked dark marble (CSS panels + board floor baked into the backdrop), title crest, gold-framed PLAY, filigree marble panels, gold SVG icon sprite (no emoji icons; `icHTML()` swaps emoji markers in `STR`), gem shop previews, gold shimmer sweep. 3/4 camera is the default (render-only projection `Look.pj/onFloor/upright`, `CONFIG.VIEW_*`); `?view=top` = flat. Shots `pass2-*` (`node tools/shots-look.mjs _reports/shots pass2-`).
+- Outstanding: S24 feel check of the 3/4 camera (framing numbers in `CONFIG.VIEW_*`). Ideas: real CC0/OFL display font for the title; marble veins could use a proper ridged-noise pass.
+
+## Earlier run (2026-12-18, premium look)
+- Branch `look/premium-2026-12`, report `_reports/2026-12-18-026-premium-look.md`. Look only (navy space, neon rings, crystal orb, glass/gold UI, landing bursts, streak fire); new `Look` layer in `www/index.html` (baked sprites, ETSAO-style tiers `CONFIG.LOOK_*`, idle cap). Tests: `tools/test-look.mjs`, updated `tools/test-render.mjs`; screenshots `tools/shots-look.mjs` → `_reports/shots/`.
+- Outstanding: Eugene plays the preview on the S24. Ideas: decorative orbit rings on the home screen behind the title; tie the combo flames to the music beat.
+
 ## Plan (Eugene)
 - Prime candidate for active users and ad revenue before end of 2026.
 - User acquisition: LATAM and Southeast Asia first, baseline paid-install spend US$100/day.
@@ -130,3 +181,44 @@ Web ads ship switched off. In this order, then set `CONFIG.WEB_ADS_ENABLED: true
 - "Rogue asteroid": after a couple of bad runs, randomly turn a miss into a hit. Not decided; must pass ADR 0006 (fair, never hidden rigging) before it's built.
 
 - 2026-12-13 (Eugene, in chat): review 019 E3 accepted: pause → Home may leave a doomed shot without a death (same coins, no interstitial count). Revisit only if interstitials per session come in well under plan after launch.
+
+## 2026-12-18 5x5 pass (report 031)
+- Camera: `Look.camera` close-up zoom from `VIEW_RING_FRAC`, `Game.camX` pans to the current ring, `Look.swoopT` dolly on landing. Draw only; hit logic untouched.
+- Looks: 24 orbs (+Classic) and 24 code worlds (+Classic). Unlocks by best level (`S.looks.peak`) or coins (level x `LOOK_COIN_PER_LEVEL`) or the daily gift. Old saves: starter peak `LOOK_STARTER_PEAK`, chosen looks kept.
+- Daily gift: `S.gift {day,n}`, calendar advances per claim, never resets.
+- Ideas: painted world art could return as extras later (files still in www/assets/worlds, unused); tune `LOOK_LVL_*` after seeing real level pacing.
+- Headless Chromium p95 frame work 4.2 ms at 390x844 (software renderer); measure on a device.
+
+## 2026-12-19 catalog looks (report 032)
+- LOOKS = `www/assets/catalog`: 21 orbs, 17 painted worlds (ring + trail colours from `worlds.json`), mirrored in `LOOK_SKINS`/`LOOK_WORLDS`; `tools/test-looks.mjs` checks they match. Code worlds retired.
+- New-player default world `violet_magenta_gold`, always open (`LOOK_LVL_WORLD[0]=0`); `Looks.lvl` returns -1 for ids not in the catalog.
+- Thumbs: rerun `python3 -I tools/build-catalog-thumbs.py` after the catalog changes.
+- Old `www/assets/skins` and `www/assets/worlds` are unused now (see report 032 Ideas).
+
+## 2026-12-19 auto zoom (Eugene, S24: "way too zoomed in")
+- `Look.fitZoom(vw,vh)`: closest zoom (≤ ceiling `VIEW_RING_FRAC_MAX` × short side, landscape short side = `VIEW_FIT_ASPECT` × height) that keeps the current ring, the target ring, both move ranges and `VIEW_FIT_PAD` round them inside the screen (side margin, under the HUD `VIEW_FIT_HUD_TOP`, above the level badge). Floor `VIEW_ZOOM_MIN`. Eased at `VIEW_SWOOP_RATE`, so resize/orientation and landings glide. Camera pans to the middle of both rings (`Look.fitMid`). Draw only; `?view=top` unchanged.
+- Target ring fully in view at release (headless, auto-perfect run): S24 412x915 14% → 100%; 360x740 33% → 93%; 768x1024 0% → 95%; 1920x1080 0% → 100%. Current ring width on S24 68% → 41% of the screen. Remaining misses: release before the camera finished easing.
+- `tools/test-look.mjs` idle-cap rule is flaky in a loaded cloud box (rAF at ~15 fps there, so a 30 fps cap has nothing to skip); fails on the commit before this change too.
+- 2026-12-19: `tools/test-super.mjs` "after the cooldown it can start again" failed about 1 run in 15 (the laptop hit it on faee42f): it advanced time by exactly `SUPER_COOLDOWN_S`, and with float time sums that can land a hair short of the cooldown. The test now steps one frame past it; the game is unchanged.
+
+## 2026-12-20 "stretched" + "planets too close" (Eugene, S24)
+- Stretch: canvas backing = CSS × DPR on both axes and the frame transform is uniform; the only non-uniform draw was the baked floor/vignette overlay (fixed 20 px overscan on both axes stretched it ~4% sideways on tall phones, since the premium look). Fixed: uniform overscan. The rest is the 3/4 tilt by design: rings draw as ellipses 0.77 tall (cos 40°). New playtest override `?tilt=NN` (draw only, ≤ `VIEW_TILT_URL_MAX`); 32° gives 0.85. Tilt value unchanged pending Eugene.
+- Ring closeness is placement, not drawing: rings spawn `TARGET_DIST_MIN` 170 apart, and two base rings' outer tubes reach 2 × (56 + 26 + 5) = 174, so they can touch. Headless 412x915: 16% of pairs within 3% of the screen width; 360x740: 2% overlap. Recommendation to Eugene: `TARGET_DIST_MIN` 170 → 195 (gameplay change, not made).
+
+## Rendered ring and Classic orb, 2026-12-20
+- Branch art/rendered-orbit-slice starts at 91cb751 (PR #8). The default tilt on this branch is 32°. Violet Gold uses the rendered frame and catch rail, other worlds keep their palettes. Classic uses the rendered orb. Top view retains procedural rings.
+- Rebuild from the repo root with bash _art/hero/build.sh (Blender 4.3, ImageMagick 6). ORBIT_SAVE_BLEND=1 also saves editable scenes under renders/. Only the WebPs belong under www/.
+- Node suite and local Canvas checks passed. Browser / device checks outstanding. Keep the closest-spawn cases in the visual QA set. See _reports/rendered-orbit-slice.md.
+
+## Gameplay performance, 2026-12-20
+- Branch art/rendered-orbit-slice. Add ?perf=1 to the PR #9 preview and play. Read the last second's FPS, worst frame gap and maximum accepted event-to-draw time. The final fraction counts releases above 25 ms. Values reset on a new run.
+- Both canvas layers fit at least 1080 by 1920 in either orientation within safety limits. Low FX and timing tiers preserve this floor. Only motion on the foreground now gets camera shake and punch.
+- See _reports/preview-performance.md for limits, tests and device checks. Browser frame callbacks and Canvas commands cannot certify tap-to-photon latency.
+- Live follow-up on PR #9: count immediate fatal misses in the timing overlay. The full-effects browser reached 60 FPS but dropped frames, see the report.
+
+## 2026-12-20 visual standard (or/visual)
+Rendered ring on every world (tinted), hollow precision zone, ring footprint test, run corridor, 256 px orb bake, signature PERFECT/miss, FEVER vs SUPER. Report `_reports/or-visual-standard.md`. Not yet device-tested; top view keeps procedural rings (footprint applies to the rendered ring only).
+
+## 2026-12-20 PR #10 web progress
+- Only the active tab may save. Blocked tabs cannot advance the revision on pagehide or with queued writes. Denied localStorage falls back to in-memory play.
+- Web daily gifts and streak XP use a same-origin HEAD response date plus monotonic elapsed time, rechecked after resume. First verification needs a connection. File and native builds retain local-day behaviour. See _reports/2026-12-20-web-progress.md.

@@ -148,7 +148,18 @@ const WORKLET = `class Tap extends AudioWorkletProcessor{
     return true;}}
 registerProcessor("clip-tap",Tap);`;
 
-export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = () => {} }) {
+// a take whose screenshot does not come back in FRAME_TIMEOUT_MS is failed, its browser closed,
+// and the take is filmed once more from scratch; any other error is thrown as before
+const FRAME_TIMEOUT_MS = +process.env.CLIP_FRAME_TIMEOUT_MS || 15000;
+export async function recordTake(opts) {
+  try { return await recordTakeOnce(opts); }
+  catch (e) {
+    if (!/frame \d+ screenshot did not return/.test(String(e && e.message))) throw e;
+    (opts.log || (() => {}))("frame timeout, take failed: " + e.message + " — retrying the take once from scratch");
+    return await recordTakeOnce(opts);
+  }
+}
+async function recordTakeOnce({ url, clip, outDir, timeoutMs = 75000, log = () => {} }) {
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(path.join(outDir, "frames"), { recursive: true });
   const moment = MOMENTS[clip.moment];
@@ -257,7 +268,9 @@ export async function recordTake({ url, clip, outDir, timeoutMs = 75000, log = (
       new Promise((_, rej) => setTimeout(() => rej(new Error(`step ${frames.length} did not return in 30 s; last events: ${JSON.stringify((lastState.events || []).slice(-6))}`)), 30000).unref())]);
     let lastState = {};
     const grab = async vt => {
-      const shot = await cdp.send("Page.captureScreenshot", FMT === "png" ? { format: "png", optimizeForSpeed: true } : { format: "jpeg", quality: 100 });
+      let tm;
+      const shot = await Promise.race([cdp.send("Page.captureScreenshot", FMT === "png" ? { format: "png", optimizeForSpeed: true } : { format: "jpeg", quality: 100 }),
+        new Promise((_, rej) => { tm = setTimeout(() => rej(new Error(`frame ${frames.length} screenshot did not return in ${FRAME_TIMEOUT_MS / 1000} s`)), FRAME_TIMEOUT_MS); })]).finally(() => clearTimeout(tm));
       const file = String(frames.length).padStart(5, "0") + "." + EXT;
       const buf = Buffer.from(shot.data, "base64");
       // hash of the picture: two steps in a row with the same hash are a repeated frame

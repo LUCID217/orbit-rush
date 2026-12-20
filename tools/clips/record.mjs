@@ -73,7 +73,7 @@ if (CALM) {
   // Job 261220-1830 (relaxed): SUPER may start on ANY landing 2–5 if at least two tier words showed before it.
   MOMENTS.superlook = { minGapMs: 1550, intents: ["hold", ...Array(14).fill("p")], banners: true,
     done: s => s.superLandings >= 1 && s.since("superland") > 3300,
-    fail: s => s.deaths.length > 0 || s.has("levelup") || s.has("toast") || (s.has("super") && (s.superLanding < 2 || s.superLanding > 5 || s.wordsBeforeSuper < 2)) || (s.captures >= 5 && !s.has("super") && s.since("lastCapture") > 400) };
+    fail: s => s.deaths.length > 0 || s.has("levelup") || s.has("toast") || (s.has("super") && (s.superLanding < 2 || s.superLanding > 5 || s.wordsBeforeSuper < +(process.env.CLIP_MINWORDS ?? 2))) || (s.captures >= 5 && !s.has("super") && s.since("lastCapture") > 400) };
   // newlook: one landing with the old skin, pause → Home, Shop → Skins → the new skin twice (the
   // game's two-tap buy, which also equips) → Back → PLAY, then calm perfects with the new skin.
   // 12 s standard: the shop taps a little closer together (the buy toast still reads for 1.3 s)
@@ -314,7 +314,7 @@ async function recordTakeOnce({ url, clip, outDir, timeoutMs = 75000, log = () =
       const s = summarize(state.events, state.now);
       // calm: nothing may cover the play (toasts live 3.2 s, so a look every 0.25 s sees each one)
       if (CALM && !moment.banners && (state.toasts.length || state.lvlfx)) { reason = "banner on screen: " + (state.toasts[0] || "level-up flash"); break; }
-      if (moment.fail && moment.fail(s)) { reason = "moment failed: " + JSON.stringify({ deaths: s.deaths, maxCombo: s.maxCombo, other: state.events.filter(e => ["toast", "uifail", "levelup", "banner"].includes(e.type)).map(e => e.type + " " + (e.txt || e.sel || e.level)) }); break; }
+      if (moment.fail && moment.fail(s)) { reason = "moment failed: " + JSON.stringify({ deaths: s.deaths, maxCombo: s.maxCombo, superLanding: s.superLanding, wordsBeforeSuper: s.wordsBeforeSuper, captures: s.captures, other: state.events.filter(e => ["toast", "uifail", "levelup", "banner"].includes(e.type)).map(e => e.type + " " + (e.txt || e.sel || e.level)) }); break; }
       if (moment.done(s, clip)) { ok = true; reason = "ok"; break; }
     }
     const msPerFrame = Math.round((Date.now() - realT0) / Math.max(1, frames.length));

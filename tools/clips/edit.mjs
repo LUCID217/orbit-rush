@@ -223,7 +223,7 @@ function planSuperlook(log, ev, startOK, of, all, lastFrameT, caps) {
   if (!pay.sup) return { ok: false, reason: "next landing is not a SUPER landing" };
   const wd = all("word", s, pay.t);
   const names = wd.map(w => w.txt);
-  if (wd.filter(w => w.t < sup.t - 100).length < 2) return { ok: false, reason: "fewer than two tier words before SUPER: " + names.join(" → ") };
+  if (wd.filter(w => w.t < sup.t - 100).length < +(process.env.CLIP_MINWORDS ?? 2)) return { ok: false, reason: "too few tier words before SUPER: " + names.join(" → ") };
   const gaps = []; for (let i = 1; i <= k + 1; i++) gaps.push(caps[i].t - caps[i - 1].t);
   if (gaps.some(g => g < 1400)) return { ok: false, reason: "landings too close for each word to read 1.4 s: " + gaps.map(g => Math.round(g)).join("/") };
   const end = pay.t + HOLD + LEN.endCard;

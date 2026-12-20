@@ -31,7 +31,7 @@ Shop orb tiers 1 and up, all of them: the hand-made Halo, Cube, Gem, Comet, Star
 - `test-daily` needed full git history (a shallow clone has no d37b512). I unshallowed the clone; no code change.
 
 ## Preview
-https://deploy-preview-<PR>--ets-orbit-rush.netlify.app (see PR). Screenshots are in `_reports/shots/planets-shooters/`: 6 planet/shooter/world combinations, both Looks tabs and the refund notice.
+https://deploy-preview-11--ets-orbit-rush.netlify.app (draft PR #11, https://github.com/LUCID217/orbit-rush/pull/11). Screenshots are in `_reports/shots/planets-shooters/`: 6 planet/shooter/world combinations, both Looks tabs and the refund notice.
 
 ## Page size
 `www/index.html` 438 KB → about 446 KB. No new assets.

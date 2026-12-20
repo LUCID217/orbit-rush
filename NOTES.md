@@ -197,3 +197,7 @@ Web ads ship switched off. In this order, then set `CONFIG.WEB_ADS_ENABLED: true
 
 ## 2026-12-20 visual standard (or/visual)
 Rendered ring on every world (tinted), hollow precision zone, ring footprint test, run corridor, 256 px orb bake, signature PERFECT/miss, FEVER vs SUPER. Report `_reports/or-visual-standard.md`. Not yet device-tested; top view keeps procedural rings (footprint applies to the rendered ring only).
+
+## 2026-12-20 PR #10 web progress
+- Only the active tab may save. Blocked tabs cannot advance the revision on pagehide or with queued writes. Denied localStorage falls back to in-memory play.
+- Web daily gifts and streak XP use a same-origin HEAD response date plus monotonic elapsed time, rechecked after resume. First verification needs a connection. File and native builds retain local-day behaviour. See _reports/2026-12-20-web-progress.md.

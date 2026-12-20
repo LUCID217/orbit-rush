@@ -993,6 +993,7 @@ const CONFIG = {
 
   SAVE_KEY: "orbitRush.save.v1",
   TAB_LOCK_KEY: "orbitRush.tab",  // one tab plays at a time: {id, t} of the tab that has the game (review 2026-12-20)
+  CLOCK_TIMEOUT_MS: 5000,        // daily rewards only, never block play
   TAB_LOCK_BEAT_MS: 1000,         // the playing tab refreshes its claim this often while visible
   TAB_LOCK_STALE_MS: 3500,        // a claim older than this belongs to a closed or hidden tab: a new tab takes over
   SAVE_BACKUP_KEY: "orbitRush.save.v1.bak", // raw copy of an unreadable save, kept before resetting (never overwritten)
@@ -1021,6 +1022,7 @@ const CONFIG = {
    ═══════════════════════════════════════════════════════════════════════ */
 const STR={
 en:{
+  gift_connect:"Connect to check today’s gift.",
   perf_gap:"Max gap", perf_tap:"Max tap",
   /* 5x5 looks + daily gift (2026-12-18) */
   look_new:"New look unlocked: {name}",look_how:"{name}: reach level {lvl} ({n} to go), or buy it for {c} coins.",look_buy:"Buy · {c}",gift_title:"Daily gift",gift_open:"OPEN GIFT",gift_ready:"Your gift is ready!",gift_wait:"Come back tomorrow for the next gift.",gift_day:"Day {n}",gift_look_short:"Look",gift_got_coins:"+{n} coins!",over_next:"{n} more levels to {name}",over_next_1:"1 more level to {name}",look_world_electric_violet:"Electric Violet",look_world_sunset_gold:"Magenta Gold",look_world_royal_blush:"Royal Blush",look_world_sapphire_gold:"Sapphire Gold",look_world_indigo_cyan:"Indigo Cyan",look_world_rose_gold_violet:"Rose Gold Violet",look_world_amber_deep:"Deep Amber",look_world_teal_purple:"Teal Purple",look_world_plum_gold:"Plum Gold",look_world_ultra_pink:"Ultra Pink",look_world_midnight_glitter:"Midnight Glitter",look_world_amethyst_silver:"Amethyst Silver",look_world_cobalt_magenta:"Cobalt Magenta",look_world_aurora_emerald:"Aurora Emerald",look_world_purple_sunset:"Purple Sunset",look_world_navy_pink:"Navy Pink",look_world_lavender_gold:"Lavender Gold",look_world_blue_lilac:"Blue Lilac",look_world_galaxy_gold:"Galaxy Gold",look_world_neon_sunrise:"Neon Sunrise",look_world_electric_lime:"Electric Lime",look_world_candy_violet:"Candy Violet",look_world_solar_flare:"Solar Flare",look_world_ice_fire:"Ice Fire",look_skin_rose_pearl:"Rose Pearl",
@@ -1059,6 +1061,7 @@ en:{
   crew_title:"Get Orbit Rush on Google Play first", crew_text:"Plus early access to our next games. Only launch and game news, and you can unsubscribe any time.", crew_ph:"you@email.com", crew_go:"Count me in", crew_skip:"No thanks", crew_fine:"Optional. The game stays free either way.", privacy_link:"Privacy", crew_bad:"That email doesn't look right. Check it and try again.", crew_err:"Couldn't send. Check your connection and try again.", crew_done:"✔ You're on the crew list!", crew_done_text:"We'll email you when Orbit Rush lands on Google Play.",
 },
 es:{
+  gift_connect:"Conéctate para consultar el regalo de hoy.",
   perf_gap:"Intervalo máx.", perf_tap:"Toque máx.",
   /* 5x5 looks + daily gift (2026-12-18) */
   look_new:"Nuevo estilo desbloqueado: {name}",look_how:"{name}: llega al nivel {lvl} (faltan {n}) o cómpralo por {c} monedas.",look_buy:"Comprar · {c}",gift_title:"Regalo diario",gift_open:"ABRIR REGALO",gift_ready:"¡Tu regalo está listo!",gift_wait:"Vuelve mañana por el próximo regalo.",gift_day:"Día {n}",gift_look_short:"Estilo",gift_got_coins:"¡+{n} monedas!",over_next:"{n} niveles más para {name}",over_next_1:"1 nivel más para {name}",look_world_electric_violet:"Violeta Eléctrico",look_world_sunset_gold:"Magenta Dorado",look_world_royal_blush:"Rubor Real",look_world_sapphire_gold:"Zafiro Dorado",look_world_indigo_cyan:"Índigo Cian",look_world_rose_gold_violet:"Violeta Oro Rosa",look_world_amber_deep:"Ámbar Profundo",look_world_teal_purple:"Turquesa Púrpura",look_world_plum_gold:"Ciruela Dorado",look_world_ultra_pink:"Ultra Rosa",look_world_midnight_glitter:"Brillo de Medianoche",look_world_amethyst_silver:"Amatista Plata",look_world_cobalt_magenta:"Cobalto Magenta",look_world_aurora_emerald:"Aurora Esmeralda",look_world_purple_sunset:"Atardecer Púrpura",look_world_navy_pink:"Marino Rosa",look_world_lavender_gold:"Lavanda Dorado",look_world_blue_lilac:"Azul Lila",look_world_galaxy_gold:"Galaxia Dorada",look_world_neon_sunrise:"Amanecer Neón",look_world_electric_lime:"Lima Eléctrica",look_world_candy_violet:"Violeta Dulce",look_world_solar_flare:"Llamarada Solar",look_world_ice_fire:"Hielo y Fuego",look_skin_rose_pearl:"Perla Rosa",
@@ -1097,6 +1100,7 @@ es:{
   crew_title:"Consigue Orbit Rush en Google Play antes que nadie", crew_text:"Y acceso anticipado a nuestros próximos juegos. Solo novedades de lanzamientos y juegos, y puedes darte de baja cuando quieras.", crew_ph:"tu@correo.com", crew_go:"¡Me apunto!", crew_skip:"No, gracias", crew_fine:"Opcional. El juego sigue siendo gratis igual.", privacy_link:"Privacidad", crew_bad:"Ese correo no parece correcto. Revísalo e inténtalo de nuevo.", crew_err:"No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.", crew_done:"✔ ¡Ya estás en la tripulación!", crew_done_text:"Te avisaremos por correo cuando Orbit Rush llegue a Google Play.",
 },
 "pt-BR":{
+  gift_connect:"Conecte-se para ver o presente de hoje.",
   perf_gap:"Intervalo máx.", perf_tap:"Toque máx.",
   /* 5x5 looks + daily gift (2026-12-18) */
   look_new:"Novo visual desbloqueado: {name}",look_how:"{name}: chegue ao nível {lvl} (faltam {n}) ou compre por {c} moedas.",look_buy:"Comprar · {c}",gift_title:"Presente diário",gift_open:"ABRIR PRESENTE",gift_ready:"Seu presente está pronto!",gift_wait:"Volte amanhã para o próximo presente.",gift_day:"Dia {n}",gift_look_short:"Visual",gift_got_coins:"+{n} moedas!",over_next:"Mais {n} níveis para {name}",over_next_1:"Mais 1 nível para {name}",look_world_electric_violet:"Violeta Elétrico",look_world_sunset_gold:"Magenta Dourado",look_world_royal_blush:"Rubor Real",look_world_sapphire_gold:"Safira Dourada",look_world_indigo_cyan:"Índigo Ciano",look_world_rose_gold_violet:"Violeta Ouro Rosé",look_world_amber_deep:"Âmbar Profundo",look_world_teal_purple:"Turquesa Roxo",look_world_plum_gold:"Ameixa Dourado",look_world_ultra_pink:"Ultra Rosa",look_world_midnight_glitter:"Brilho da Meia-Noite",look_world_amethyst_silver:"Ametista Prata",look_world_cobalt_magenta:"Cobalto Magenta",look_world_aurora_emerald:"Aurora Esmeralda",look_world_purple_sunset:"Pôr do Sol Roxo",look_world_navy_pink:"Marinho Rosa",look_world_lavender_gold:"Lavanda Dourado",look_world_blue_lilac:"Azul Lilás",look_world_galaxy_gold:"Galáxia Dourada",look_world_neon_sunrise:"Amanhecer Neon",look_world_electric_lime:"Limão Elétrico",look_world_candy_violet:"Violeta Doce",look_world_solar_flare:"Erupção Solar",look_world_ice_fire:"Gelo e Fogo",look_skin_rose_pearl:"Pérola Rosa",
@@ -1135,6 +1139,7 @@ es:{
   crew_title:"Tenha Orbit Rush no Google Play antes de todo mundo", crew_text:"E acesso antecipado aos nossos próximos jogos. Só novidades de lançamentos e jogos, e você pode cancelar quando quiser.", crew_ph:"voce@email.com", crew_go:"Quero!", crew_skip:"Agora não", crew_fine:"Opcional. O jogo continua grátis de qualquer jeito.", privacy_link:"Privacidade", crew_bad:"Esse e-mail não parece certo. Confira e tente de novo.", crew_err:"Não deu para enviar. Confira sua conexão e tente de novo.", crew_done:"✔ Você está na tripulação!", crew_done_text:"Vamos te avisar por e-mail quando Orbit Rush chegar ao Google Play.",
 },
 id:{
+  gift_connect:"Hubungkan ke internet untuk memeriksa hadiah hari ini.",
   perf_gap:"Jeda maks.", perf_tap:"Ketuk maks.",
   /* 5x5 looks + daily gift (2026-12-18) */
   look_new:"Tampilan baru terbuka: {name}",look_how:"{name}: capai level {lvl} (kurang {n}), atau beli seharga {c} koin.",look_buy:"Beli · {c}",gift_title:"Hadiah harian",gift_open:"BUKA HADIAH",gift_ready:"Hadiahmu sudah siap!",gift_wait:"Kembali besok untuk hadiah berikutnya.",gift_day:"Hari {n}",gift_look_short:"Tampilan",gift_got_coins:"+{n} koin!",over_next:"{n} level lagi ke {name}",over_next_1:"1 level lagi ke {name}",look_world_electric_violet:"Violet Listrik",look_world_sunset_gold:"Magenta Emas",look_world_royal_blush:"Merah Muda Agung",look_world_sapphire_gold:"Safir Emas",look_world_indigo_cyan:"Nila Sian",look_world_rose_gold_violet:"Violet Emas Mawar",look_world_amber_deep:"Amber Pekat",look_world_teal_purple:"Toska Ungu",look_world_plum_gold:"Prem Emas",look_world_ultra_pink:"Ultra Merah Muda",look_world_midnight_glitter:"Gemerlap Tengah Malam",look_world_amethyst_silver:"Ametis Perak",look_world_cobalt_magenta:"Kobalt Magenta",look_world_aurora_emerald:"Aurora Zamrud",look_world_purple_sunset:"Senja Ungu",look_world_navy_pink:"Biru Tua Merah Muda",look_world_lavender_gold:"Lavender Emas",look_world_blue_lilac:"Biru Lilac",look_world_galaxy_gold:"Galaksi Emas",look_world_neon_sunrise:"Fajar Neon",look_world_electric_lime:"Jeruk Nipis Listrik",look_world_candy_violet:"Violet Permen",look_world_solar_flare:"Letupan Surya",look_world_ice_fire:"Es dan Api",look_skin_rose_pearl:"Mutiara Mawar",
@@ -1173,6 +1178,7 @@ id:{
   crew_title:"Dapatkan Orbit Rush di Google Play lebih dulu", crew_text:"Plus akses awal ke game kami berikutnya. Hanya kabar rilis dan game, dan kamu bisa berhenti berlangganan kapan saja.", crew_ph:"kamu@email.com", crew_go:"Ikut dong", crew_skip:"Nggak dulu", crew_fine:"Opsional. Game-nya tetap gratis.", privacy_link:"Privasi", crew_bad:"Email itu sepertinya salah. Cek lagi lalu coba lagi.", crew_err:"Gagal mengirim. Cek koneksimu lalu coba lagi.", crew_done:"✔ Kamu sudah masuk daftar kru!", crew_done_text:"Kami akan kirim email saat Orbit Rush rilis di Google Play.",
 },
 fil:{
+  gift_connect:"Kumonekta para tingnan ang regalo ngayong araw.",
   perf_gap:"Max agwat", perf_tap:"Max tap",
   /* 5x5 looks + daily gift (2026-12-18) */
   look_new:"Bagong itsura: {name}",look_how:"{name}: abutin ang level {lvl} ({n} pa), o bilhin sa {c} barya.",look_buy:"Bilhin · {c}",gift_title:"Pang-araw-araw na regalo",gift_open:"BUKSAN ANG REGALO",gift_ready:"Handa na ang regalo mo!",gift_wait:"Bumalik bukas para sa susunod na regalo.",gift_day:"Araw {n}",gift_look_short:"Itsura",gift_got_coins:"+{n} barya!",over_next:"{n} level pa para sa {name}",over_next_1:"1 level pa para sa {name}",look_world_electric_violet:"Elektrik Violet",look_world_sunset_gold:"Magenta Ginto",look_world_royal_blush:"Royal Blush",look_world_sapphire_gold:"Safiro at Ginto",look_world_indigo_cyan:"Indigo Cyan",look_world_rose_gold_violet:"Violet Rose Gold",look_world_amber_deep:"Malalim na Amber",look_world_teal_purple:"Teal Lila",look_world_plum_gold:"Plum Ginto",look_world_ultra_pink:"Ultra Pink",look_world_midnight_glitter:"Kislap ng Hatinggabi",look_world_amethyst_silver:"Amatista Pilak",look_world_cobalt_magenta:"Cobalt Magenta",look_world_aurora_emerald:"Esmeraldang Aurora",look_world_purple_sunset:"Lilang Paglubog",look_world_navy_pink:"Navy Pink",look_world_lavender_gold:"Lavender Ginto",look_world_blue_lilac:"Asul na Lilac",look_world_galaxy_gold:"Galaxy Ginto",look_world_neon_sunrise:"Neon na Bukang-liwayway",look_world_electric_lime:"Electric Lime",look_world_candy_violet:"Candy Violet",look_world_solar_flare:"Solar Flare",look_world_ice_fire:"Yelo at Apoy",look_skin_rose_pearl:"Rosas na Perlas",
@@ -1340,6 +1346,46 @@ function dayNumOfKey(k){
 /* A daily reward is open only on a later local day than the last one, and
    never while the clock reads earlier than the last claim (clock moved back). */
 function dayOpen(lastDn,lastT,now){ return now>=lastT&&dayNum(now)>lastDn; }
+// On the hosted game, anchor daily rewards to the host's HTTP Date and
+// advance with monotonic elapsed time. A changed device date cannot mint
+// a new day, even after reload. Local files/native builds have no web host.
+const RewardClock={
+  hosted:/^https?:$/.test(location.protocol)&&!window.Capacitor?.isNativePlatform?.(),
+  epoch:null, origin:0, pending:null, generation:0,
+  now(){
+    if(!this.hosted) return Date.now();
+    return this.epoch===null?null:this.epoch+Math.max(0,performance.now()-this.origin);
+  },
+  // Some devices pause the monotonic timer during sleep. Discard the old
+  // anchor and any response still in flight before resuming daily rewards.
+  reset(){
+    this.epoch=null; this.pending=null; this.generation++;
+  },
+  sync(){
+    if(!this.hosted||!Session.owner||this.pending) return this.pending;
+    const generation=this.generation;
+    this.pending=this.fetchTime(generation).finally(()=>{
+      if(generation===this.generation) this.pending=null;
+    });
+    return this.pending;
+  },
+  async fetchTime(generation){
+    let timer;
+    try{
+      const ctl=new AbortController();
+      timer=setTimeout(()=>ctl.abort(),CONFIG.CLOCK_TIMEOUT_MS);
+      const res=await fetch("manifest.webmanifest",{method:"HEAD",cache:"no-store",mode:"same-origin",signal:ctl.signal});
+      const stamp=Date.parse(res.headers.get("Date"));
+      if(generation!==this.generation||!res.ok||!Number.isFinite(stamp)||stamp<=0) return;
+      this.epoch=stamp; this.origin=performance.now();
+    }catch(e){ return; }  // no device-clock fallback while offline
+    finally{ clearTimeout(timer); }
+    if(!Session.active()) return;
+    Progress.checkDaily();
+    if(!$("gift").classList.contains("hidden")) UI.renderGift();
+    else if(Game.state==="menu") UI.refreshHome();
+  }
+};
 /* A fresh deep copy of a default (JSON, not structuredClone: that needs WebView 98+). */
 function cloneDefault(v){ return JSON.parse(JSON.stringify(v)); } // a function, not a const: loadSave() runs above it at boot
 function loadSave(){
@@ -1403,6 +1449,9 @@ function saveNow(){
    whose copy is older than the stored one never writes it back: it reloads
    the stored save instead (the change it was about to write is dropped). */
 function writeSave(){
+  // A blocked page can still receive pagehide or a queued timer. It must
+  // never bump the shared revision, even before the storage event arrives.
+  if(!Session.active()){ syncSave(); return; }
   try{
     const raw=localStorage.getItem(CONFIG.SAVE_KEY);
     const stored=storedSaveCount(raw);
@@ -1460,7 +1509,19 @@ function keepProgress(into,from){
    The app (one WebView) and a browser without storage skip all of this. */
 const Session={
   id:"",owner:true,
-  on(){ return !window.Capacitor?.isNativePlatform?.()&&typeof localStorage!=="undefined"; },
+  on(){
+    try{ return !window.Capacitor?.isNativePlatform?.()&&!!window.localStorage; }
+    catch(e){ return false; }   // the getter itself can throw in restricted contexts
+  },
+  active(){
+    if(!this.owner) return false;
+    if(this.id&&this.othersFresh()){ this.block(); return false; }
+    return true;
+  },
+  lockUI(locked){
+    for(const el of document.querySelectorAll(".screen,#btn-pause,#crew")) el.inert=locked;
+    $("tabs").classList.toggle("hidden",!locked);
+  },
   read(){ try{ const l=JSON.parse(localStorage.getItem(CONFIG.TAB_LOCK_KEY)||"null"); return l&&typeof l.id==="string"&&typeof l.t==="number"?l:null; }catch(e){ return null; } },
   stamp(){ try{ localStorage.setItem(CONFIG.TAB_LOCK_KEY,JSON.stringify({id:this.id,t:Date.now()})); }catch(e){} },
   othersFresh(){ const l=this.read(); return !!(l&&l.id!==this.id&&Math.abs(Date.now()-l.t)<CONFIG.TAB_LOCK_STALE_MS); },
@@ -1468,23 +1529,28 @@ const Session={
     if(!this.on()) return;
     this.id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
     if(this.othersFresh()) this.block(); else this.claim();
-    setInterval(()=>{ if(this.owner&&!document.hidden) this.stamp(); },CONFIG.TAB_LOCK_BEAT_MS);
+    setInterval(()=>{ if(!document.hidden&&this.active()) this.stamp(); },CONFIG.TAB_LOCK_BEAT_MS);
+    // Keyboard activation of a focused button also generates a click.
+    document.addEventListener("click",e=>{
+      if(!this.owner&&!$("tabs").contains(e.target)){ e.preventDefault(); e.stopImmediatePropagation(); }
+    },true);
     window.addEventListener("storage",e=>{
       if(e.key!==CONFIG.TAB_LOCK_KEY||!this.owner) return;
       const l=this.read(); if(l&&l.id!==this.id) this.block();   // another tab pressed PLAY HERE (or opened while we were away)
     });
     $("btn-tabs-here").addEventListener("click",()=>this.takeOver());
   },
-  claim(){ this.owner=true; this.stamp(); $("tabs").classList.add("hidden"); },
+  claim(){ this.owner=true; this.stamp(); this.lockUI(false); },
   block(){
-    this.owner=false;
+    this.owner=false; RewardClock.reset();
     if(Game.state==="playing") UI.pause();
     UI.closeSheet(true);
-    $("tabs").classList.remove("hidden"); $("btn-tabs-here").focus({preventScroll:true});
+    this.lockUI(true); $("btn-tabs-here").focus({preventScroll:true});
   },
   takeOver(){
     syncSave();               // the other tab's latest save first
     this.claim(); Audio2.ui();
+    Missions.ensure(); Progress.checkDaily(); RewardClock.sync();
     if(Game.state==="menu") UI.refreshHome();
   },
   /* coming back to a hidden tab: take the game back if no other tab is playing */
@@ -1877,21 +1943,22 @@ const Looks={
     return true;
   },
   adopt(){ for(const kind of ["skin","world"]){ const id=S.looks[kind]; if(id&&this.lvl(kind,id)>0&&!this.has(kind,id)) this.grant(kind,id); } },
-  dayKey(){ const d=new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; },
-  giftReady(){ const g=S.gift; return dayOpen(typeof g.dn==="number"?g.dn:dayNumOfKey(g.day),+g.t||0,Date.now()); },
+  dayKey(now){ const d=new Date(now); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; },
+  giftReady(now=RewardClock.now()){ const g=S.gift; return now!==null&&dayOpen(typeof g.dn==="number"?g.dn:dayNumOfKey(g.day),+g.t||0,now); },
   giftToday(){ return CONFIG.GIFT_CAL[S.gift.n%CONFIG.GIFT_CAL.length]; },
   /* open today's gift once per local day: coins, and on a look day a look that is still locked (picked by the date, not luck of the draw) */
   claimGift(){
-    syncSave();               // claim on the newest save: another tab may have opened it already
-    if(!this.giftReady()) return null;
+    if(!Session.active()) return null;
+    syncSave();               // another tab may already have claimed it
+    const now=RewardClock.now();
+    if(!this.giftReady(now)) return null;
     const r=this.giftToday(), out={coins:r.coins||0,look:null};
     if(r.look){
       const lk=this.locked();
       if(lk.length){ const k=lk[Math.floor(hash01(S.gift.n*17+S.level)*lk.length)]; this.grant(k.kind,k.id); out.look=k; }
       else out.coins+=CONFIG.GIFT_LOOK_FALLBACK_COINS;
     }
-    const now=Date.now();
-    S.coins+=out.coins; S.gift.day=this.dayKey(); S.gift.dn=dayNum(now); S.gift.t=now; S.gift.n++; saveNow();
+    S.coins+=out.coins; S.gift.day=this.dayKey(now); S.gift.dn=dayNum(now); S.gift.t=now; S.gift.n++; saveNow();
     return out;
   },
 };
@@ -2197,7 +2264,9 @@ const Progress={
   },
   /* Daily streak — called once at boot. */
   checkDaily(){
-    const now=Date.now(), d=new Date(now), dn=dayNum(now);
+    const now=RewardClock.now();
+    if(now===null||!Session.active()) return;
+    const d=new Date(now), dn=dayNum(now);
     if(!dayOpen(S.lastDn,S.lastT,now)) return;     // same day, or the clock was moved back: nothing to give
     S.streak=(dn===S.lastDn+1)?S.streak+1:1;
     S.lastDay=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; S.lastDn=dn; S.lastT=now;
@@ -2417,6 +2486,7 @@ const Game={
   },
 
   startRun(){
+    if(!Session.active()) return;
     Look.loadHero();
     this.state="playing"; dropFocus();
     this.fx.hitstop=0;
@@ -4410,7 +4480,7 @@ const UI={
     $("btn-looks").addEventListener("click",()=>{ Audio2.ui(); this.showScreen("looks"); this.renderLooks(); });
     $("btn-lk-back").addEventListener("click",()=>{ Audio2.ui(); this.home(); });
     $("lk-buy").addEventListener("click",e=>{ const b=e.currentTarget; if(b.dataset.shop) this.buyShopLook(b.dataset.kind,+b.dataset.shop); else this.buyLook(b.dataset.kind,b.dataset.id); });
-    $("btn-gift").addEventListener("click",()=>{ Audio2.ui(); this.showScreen("gift"); this.renderGift(); });
+    $("btn-gift").addEventListener("click",()=>{ Audio2.ui(); this.showScreen("gift"); this.renderGift(); if(RewardClock.now()===null) RewardClock.sync(); });
     $("btn-gift-back").addEventListener("click",()=>{ Audio2.ui(); this.home(); });
     $("btn-gift-open").addEventListener("click",()=>this.openGift());
     // one listener per grid: a tile is a <button> (touch, mouse, Enter/Space)
@@ -4565,12 +4635,12 @@ const UI={
   },
   /* DAILY GIFT: one a local day, a 7-day calendar that never punishes a missed day */
   renderGift(res){
-    const ready=Looks.giftReady(), cur=S.gift.n%CONFIG.GIFT_CAL.length;
+    const verified=RewardClock.now()!==null, ready=Looks.giftReady(), cur=S.gift.n%CONFIG.GIFT_CAL.length;
     $("g-cal").innerHTML=CONFIG.GIFT_CAL.map((r,i)=>{
-      const done=i<cur||(i===cur&&!ready), now=i===cur&&ready, ic=r.look?"star":"coin";
+      const done=i<cur||(verified&&i===cur&&!ready), now=i===cur&&ready, ic=r.look?"star":"coin";
       return `<div class="gcell${now?" now":""}${done?" done":""}" role="listitem"><div>${tr("gift_day",{n:i+1})}</div><svg class="ico" aria-hidden="true"><use href="#i-${done?"check":ic}"/></svg><div>${r.look?tr("gift_look_short"):"+"+r.coins}</div></div>`;
     }).join("");
-    let msg=ready?tr("gift_ready"):tr("gift_wait");
+    let msg=!verified?tr("gift_connect"):ready?tr("gift_ready"):tr("gift_wait");
     if(res) msg=(res.coins?tr("gift_got_coins",{n:res.coins}):"")+(res.look?" "+tr("look_new",{name:Looks.name(res.look.kind,res.look.id)}):"");
     $("g-msg").textContent=msg;
     $("btn-gift-open").classList.toggle("hidden",!ready);
@@ -4701,7 +4771,7 @@ const UI={
     this.showScreen("pause");
   },
   resume(){
-    if(Game.state!=="paused") return;
+    if(Game.state!=="paused"||!Session.active()) return;
     this.showScreen(null);
     $("btn-pause").style.display="block";
     Audio2.ensure(); Awake.on();
@@ -5734,14 +5804,16 @@ function wireLifecycle(){
   // Hidden or closed: pause, and bank the run so far (best, coins) in case
   // the app is killed in the background (E5). A run resumed later pays only
   // what's new at its game over.
-  const away=()=>{ Audio2.suspend(); UI.pause(); Game.leaveRun(); saveNow(); };
+  const away=()=>{ Audio2.suspend(); UI.pause(); if(Session.active()){ Game.leaveRun(); saveNow(); } };
   // Back in the foreground counts as opening the game: daily streak and the
   // silent purchase check (brief 012 #1). Both are safe to repeat.
   let purchaseCheck=null;
   const back=()=>{
     syncSave();               // a tab coming back may have missed another tab's write
     Session.back();
-    Progress.checkDaily();
+    if(!Session.owner) return;
+    RewardClock.reset(); Progress.checkDaily(); RewardClock.sync();
+    if(RewardClock.hosted&&!$("gift").classList.contains("hidden")) UI.renderGift();
     if(Game.state==="menu") UI.refreshHome();
     if(!purchaseCheck) purchaseCheck=Promise.resolve().then(()=>Billing.reconcile(true))
       .catch(e=>console.warn("[iap] resume purchase check failed (silent)",e))
@@ -5750,7 +5822,7 @@ function wireLifecycle(){
   document.addEventListener("visibilitychange",()=>{
     if(document.hidden) away(); else back();
   });
-  window.addEventListener("pagehide",()=>{ Game.leaveRun(); saveNow(); Session.release(); });
+  window.addEventListener("pagehide",()=>{ if(Session.active()){ Game.leaveRun(); saveNow(); Session.release(); } });
   // another tab wrote the save (E4): load it rather than ever writing ours over it
   window.addEventListener("storage",e=>{ if(e.key===CONFIG.SAVE_KEY) syncSave(); });
   const App=window.Capacitor?.Plugins?.App;
@@ -5784,10 +5856,12 @@ Lang.init();
 UI.init();
 Session.init();
 Crew.init();
-Missions.ensure();
+if(Session.owner) Missions.ensure();
 Progress.checkDaily();                       // before the home strip draws: Day 1 shows Streak 1, not 0 (review F4)
 UI.refreshHome();                            // home lobby: missions list + mission chip
 wireLifecycle();
+RewardClock.sync();
+window.addEventListener("online",()=>RewardClock.sync());
 Ads.init();
 Billing.init();
 console.log("[orbit-rush] ready — level",S.level,"best",S.best);

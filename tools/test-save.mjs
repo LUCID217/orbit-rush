@@ -92,7 +92,8 @@ ok(KEY === "orbitRush.save.v1", `SAVE_KEY is unchanged (${KEY})`);
   const dec2 = r.run("dayNum(new Date(2026,11,2,9).getTime())");
   ok(loaded.lastDn === dec2 - 1 && loaded.lastT === 0, `…an old lastDay becomes its day number (${loaded.lastDn}), so the next day still continues the streak`);
   ok(loaded.looks.skin === "" && loaded.looks.world === "" && loaded.looks.have.length === 0 && loaded.looks.peak >= 4 && loaded.gift.n === 0, "…and its looks are the classic default with starter unlocks and a fresh gift calendar");
-  // and once booted on it, the first write keeps the progress and starts counting
+  // Reopen as the owner. A blocked second tab must not migrate the save.
+  r.run("Session.release()");
   const r2 = boot(local);
   const stored = JSON.parse(local.get(KEY));
   ok(stored.best === 77 && stored.coins === 1234 && stored.lifetimeXP >= 98765 && stored.removeAds === true && stored.saveCount >= 1,
@@ -139,6 +140,7 @@ const stored = local => JSON.parse(local.get(KEY));
   const best = live(A).best, coins = live(A).coins;
   B.fire("storage", { key: KEY, newValue: local.get(KEY) });
   ok(live(B).best === best && live(B).coins === coins, `the storage event reloads tab B's save (best ${live(B).best}/${best})`);
+  B.run("Session.takeOver()");
   const fx = !live(B).lowFX;
   B.run("S.lowFX=!S.lowFX; save();"); B.flushTimers();
   const st = stored(local);
@@ -162,9 +164,10 @@ const stored = local => JSON.parse(local.get(KEY));
   A.flushTimers();
   B.fire("storage", { key: KEY, newValue: local.get(KEY) });
   const coins0 = live(B).coins;
-  B.run("S.coins+=500; save();"); B.flushTimers();     // a coin pack bought in tab B
+  B.run("Session.takeOver(); S.coins+=500; save();"); B.flushTimers();     // a coin pack bought in tab B
   A.fire("storage", { key: KEY, newValue: local.get(KEY) });
   ok(live(A).coins === coins0 + 500, "tab A, mid-run, loads tab B's newer save");
+  A.run("Session.takeOver()");
   for (let i = 0; i < 4; i++) land(A, true);
   die(A); A.flushTimers();
   const G = A.Game, runPay = Math.round(G.score * A.CONFIG.COINS_PER_SCORE) + G.runPerfects * A.CONFIG.COINS_COMBO_BONUS;

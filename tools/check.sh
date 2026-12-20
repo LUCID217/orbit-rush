@@ -41,3 +41,6 @@ node tools/test-hero.mjs
 node tools/test-guards.mjs
 node tools/test-tabs.mjs
 node tools/test-performance.mjs
+
+# PR 10: session ownership, restricted storage, hosted daily clock.
+node tools/test-web-progress.mjs

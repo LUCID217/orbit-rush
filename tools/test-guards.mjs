@@ -114,14 +114,19 @@ now += 400 * DAY; ok(tryClaim(), "once real time passes the last claim, the next
   const P = boot(local2, { file: FILE, seed: 4, globals: { Date: FakeDate } });
   const Q = boot(local2, { file: FILE, seed: 5, globals: { Date: FakeDate } });
   P.flushTimers(); Q.flushTimers();
-  Q.run("S.coins+=100; save();"); Q.flushTimers();                    // Q's newer save (P never hears it)
-  Q.run("S.coins+=1; save();"); Q.flushTimers();
+  // Simulate a writer predating Session. A blocked modern Q cannot write.
+  const olderBuild = coins => {
+    const other=JSON.parse(local2.get(KEY));
+    other.coins+=coins; other.saveCount++;
+    local2.set(KEY,JSON.stringify(other));
+  };
+  olderBuild(100); olderBuild(1);
   P.run('S.best=99; S.owned.trail.push(5); S.iapGranted.push("tok-p"); save();'); P.flushTimers();
   let st = JSON.parse(local2.get(KEY));
   ok(st.best === 99 && st.owned.trail.includes(5) && st.iapGranted.includes("tok-p") && st.coins === 101,
     `a write that races keeps this tab's best, items and purchase tokens, and the other tab's coins (${st.coins})`);
   Q.fire("storage", { key: KEY, newValue: local2.get(KEY) });
-  Q.run("S.coins+=1; save();"); Q.flushTimers();                    // Q writes again; P doesn't hear it
+  olderBuild(1);
   const gift = P.run("Looks.claimGift()").coins;
   st = JSON.parse(local2.get(KEY));
   ok(st.gift.n === 1 && st.coins === 102 + gift, `the gift opens on the newest save: claimed once, both tabs' coins kept (${st.coins} = 102 + ${gift})`);

@@ -110,7 +110,7 @@ const r = await page.evaluate(() => {
 });
 ok(r.l2 && r.l3 && r.keeps && r.toast, "looks open at their level (2: Obsidian Gold, 3: Lava Magma + second world), stay after a level reset, and announce themselves");
 // coins buy a look outright
-const bought = await page.evaluate(() => { S.coins = 5000; UI.renderLooks(); UI.pickLook("skin", "tiger_eye"); document.getElementById("lk-buy").click(); return Looks.has("skin", "tiger_eye") && S.looks.skin === "tiger_eye" && S.coins === 5000 - Looks.price("skin", "tiger_eye"); });
+const bought = await page.evaluate(() => { S.coins = 50000; UI.renderLooks(); UI.pickLook("skin", "tiger_eye"); document.getElementById("lk-buy").click(); return Looks.has("skin", "tiger_eye") && S.looks.skin === "tiger_eye" && S.coins === 50000 - Looks.price("skin", "tiger_eye"); });
 ok(bought, "buying with coins unlocks and equips it, charging the price once");
 
 // everything open for the rest: pick a code world and an orb

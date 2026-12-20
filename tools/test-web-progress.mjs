@@ -95,6 +95,8 @@ for(source of ["bad","offline","error"]){
   assert.equal(claim(),null);
   assert.equal(g.run("S.streak"),0);
   g.Game.startRun(); assert.equal(g.Game.state,"playing");
+  await g.run("RewardClock.pending");                            // run start re-checks the host date (E3); still failing
+  assert.equal(claim(),null);
 }
 source="ok"; g.fire("online"); await g.run("RewardClock.pending");
 assert.ok(claim()); assert.equal(claim(),null);
@@ -111,4 +113,17 @@ source="ok"; g.fire("online"); await g.run("RewardClock.pending");
 assert.ok(claim()); assert.equal(g.run("S.streak"),2);
 assert.equal(g.run("S.gift.dn"),g.run("S.lastDn"));
 console.log("ok: waking with a suspended timer rechecks host time");
+// review 3 E3: the first check fails and nothing else happens (no online/visibility event):
+// the backoff retry still lands the host date, so the day's streak is recorded; never the device clock meanwhile
+source="offline";
+g=start(new Map(),{globals:web});
+await g.run("RewardClock.pending");
+assert.equal(g.run("RewardClock.now()"),null); assert.equal(g.run("S.streak"),0); assert.equal(claim(),null);
+assert.ok(g.run("RewardClock.retryTimer")>0,"a retry is scheduled after a failed check");
+g.flushTimers(); await g.run("RewardClock.pending");               // still offline: retried, failed, backs off again
+assert.equal(g.run("S.streak"),0); assert.equal(g.run("RewardClock.retryN"),2);
+source="ok"; g.flushTimers(); await g.run("RewardClock.pending");
+assert.equal(g.run("S.streak"),1,"the retry records the day's streak"); assert.equal(g.run("RewardClock.retryN"),0);
+assert.ok(claim());
+console.log("ok: a failed first host-date check retries with backoff and records the streak");
 console.log("WEB PROGRESS TEST: OK");

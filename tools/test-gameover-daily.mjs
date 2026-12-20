@@ -2,8 +2,8 @@
 // Game over sequence + Daily Orbit in real Chromium (2026-12-20), served over http so the
 // daily day comes from the host's Date like on Netlify. Checks: the Daily Orbit chip fits the
 // lobby at 360/412/1366; sheet → PLAY DAILY starts today's counted try; a miss shows the ghost
-// marker in the slow-mo; the breakdown reveals, a tap skips it, the next tap replays (practice);
-// Enter and Space replay; Share copies the text card (no navigator.share) with a toast; the PNG
+// marker in the slow-mo; the breakdown reveals, a tap skips it; after a Daily the primary is Home and PRACTICE is secondary (E2);
+// Enter and Space go Home after a Daily, replay after a normal run; Share copies the text card (no navigator.share) with a toast; the PNG
 // card draws; a ?daily= link for yesterday opens that day as practice; no console errors.
 // Playwright is optional: without it the test prints "skipped" and exits 0.
 // Usage: node tools/test-gameover-daily.mjs [--shots DIR]
@@ -136,10 +136,14 @@ try {
   });
   ok(card && card.w === 1080 && card.h === 1350 && card.type === "image/png", "the picture card is a 1080x1350 PNG");
   if (shots && card) fs.writeFileSync(path.join(shots, "card.png"), Buffer.from(card.url.split(",")[1], "base64"));
-  // the next tap replays: practice of the same day
+  // review 3 E2: after a Daily the primary action is Home; practice is the secondary button; a stray tap starts nothing
   await page.waitForTimeout(500);
+  ok((await page.textContent("#btn-retry")).trim() === "BACK TO HOME" && await page.isVisible("#btn-practice") && !(await page.isVisible("#btn-home")),
+     "after a Daily: primary BACK TO HOME, PRACTICE secondary");
   await page.mouse.click(206, 40);
-  ok(await page.evaluate(() => Game.state === "playing" && Game.practice()), "next tap replays at once, as practice");
+  ok(await page.evaluate(() => Game.state === "over"), "a tap on the screen after a Daily starts no unpaid practice");
+  await page.click("#btn-practice");
+  ok(await page.evaluate(() => Game.state === "playing" && Game.practice()), "PRACTICE replays the day, as practice");
   await page.waitForTimeout(300);
   await shot(page, "practice-hud", { x: 0, y: 0, width: 412, height: 915 });
   await forceMiss(page);
@@ -147,13 +151,22 @@ try {
   ok(/PRACTICE/.test(await page.textContent("#o-tag")) && await page.isVisible("#o-prac"), "practice game over is marked");
   await page.waitForTimeout(500);
   await page.keyboard.press("Enter");
-  ok(await page.evaluate(() => Game.state === "playing" && Game.practice()), "Enter replays");
+  ok(await page.evaluate(() => Game.state === "menu" && !$("start").classList.contains("hidden")), "Enter after a Daily goes Home (no practice loop)");
+  await page.evaluate(() => Game.startDaily(Daily.today()));
   await forceMiss(page);
   await page.waitForFunction(() => Game.state === "over", null, { timeout: 5000 });
   await page.waitForTimeout(500);
   await page.keyboard.press("Space");
-  ok(await page.evaluate(() => Game.state === "playing"), "Space replays");
+  ok(await page.evaluate(() => Game.state === "menu"), "Space after a Daily goes Home");
   ok(await page.evaluate(() => S.daily.day === Daily.today() && S.coins >= 0), "today's counted try kept");
+  // a normal run's game over keeps one-tap replay
+  await page.evaluate(() => Game.startRun());
+  await forceMiss(page);
+  await page.waitForFunction(() => Game.state === "over", null, { timeout: 5000 });
+  await page.waitForTimeout(500);
+  ok((await page.textContent("#btn-retry")).trim() === "TAP TO PLAY AGAIN" && await page.isVisible("#btn-home") && !(await page.isVisible("#btn-practice")), "normal game over: TAP TO PLAY AGAIN, Home");
+  await page.keyboard.press("Space");
+  ok(await page.evaluate(() => Game.state === "playing" && !Game.daily), "Space replays a normal run");
   // home: the chip shows today's score
   await page.evaluate(() => UI.home());
   ok(/^\d+$/.test((await page.textContent("#s-daily")).trim()) && !(await page.evaluate(() => $("btn-daily").classList.contains("ready"))), "after the try the chip shows today's score");

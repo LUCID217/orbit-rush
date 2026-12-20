@@ -55,6 +55,7 @@ body{
   overscroll-behavior:none;
 }
 body.inrun{touch-action:none}       /* a run: no browser gestures (scroll, zoom) at all */
+body.inrun.zoomed,body.inrun.zoomed canvas#game{touch-action:pinch-zoom}  /* still zoomed in a run (a browser that ignores the reset): let the player pinch out; taps still play */
 canvas#game{touch-action:none}      /* taps on the playfield never pan or zoom */
 canvas#board{pointer-events:none}
 canvas#board,canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block}
@@ -636,6 +637,7 @@ button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
   </div>
   <div class="orow">
     <button class="ghostbtn" id="btn-home" data-i18n="home">Home</button>
+    <button class="ghostbtn hidden" id="btn-practice" data-i18n="daily_practice">PRACTICE</button>
     <button class="ghostbtn" id="btn-share"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg> <span data-i18n="share">Share</span></button>
   </div>
 </div>
@@ -920,17 +922,21 @@ const CONFIG = {
 
   /* ── PERFORMANCE / FX ─────────────────────────────────────────────── */
   DPR_CAP: 3,                   // preferred ratio, subject to the framebuffer bounds below
-  RENDER_SHORT: 1080, RENDER_LONG: 1920,
+  RENDER_SHORT: 1080, RENDER_LONG: 1920, // Full HD floor, but never above the screen's own pixels (ETSAO, review 3 E1)
+  ETSAO_LOW_DPR: 1.5,           // FX: LO renders at most this ratio (a 720p DPR 2 phone: 540×1200, upscaled by the compositor)
+  ETSAO_PACE_MS: 12.5,          // 120 Hz screen that can't hold 120: draw every other vsync (steady 60) for the rest of the run
   RENDER_MAX_EDGE: 4096, RENDER_MAX_PIXELS: 4194304,
   TARGET_FPS: 60, TAP_BUDGET_MS: 25,
   PARTICLE_POOL: 420,           // fixed pool, zero per-frame allocation
 
   /* ── LOOK (premium presentation, 2026-12-18). Pure presentation: none
         of these touch hits, scoring, odds or difficulty. ────────────── */
-  LOOK_TIERS: [                 // keep resolution stable and shed decorative work first
-    { density:1 },
-    { density:0.6 },
-    { density:0.35 },           // also drops ring inner glow, trail motes, text glow
+  LOOK_TIERS: [                 // ETSAO ladder: shed decorations first, then render resolution (res × the layer ratio; DOM UI stays native)
+    { density:1,    res:1 },
+    { density:0.6,  res:1 },
+    { density:0.6,  res:0.85 },
+    { density:0.35, res:0.85, lean:true },   // lean: drops ring inner glow, trail motes, text glow
+    { density:0.35, res:0.7,  lean:true },
   ],
   LOOK_WINDOW: 30,              // frames per frame-time window (sampled during a run only)
   LOOK_STEP_DOWN_AT: 1.12,      // window p90 over budget×this…
@@ -1075,7 +1081,10 @@ const CONFIG = {
 
   SAVE_KEY: "orbitRush.save.v1",
   TAB_LOCK_KEY: "orbitRush.tab",  // one tab plays at a time: {id, t} of the tab that has the game (review 2026-12-20)
+  ZOOM_RESET_ABOVE: 1.01,       // a run starting with the page pinch-zoomed past this scale snaps back to 1 (review 3 E4)
+  ZOOM_RESTORE_MS: 400,         // …then menus get pinch-zoom back after this long
   CLOCK_TIMEOUT_MS: 5000,        // daily rewards only, never block play
+  CLOCK_RETRY_MS: [2000,5000,15000,30000,60000],   // a failed host-date check retries with this backoff (last value repeats) until it lands (review 3 E3)
   TAB_LOCK_BEAT_MS: 1000,         // the playing tab refreshes its claim this often while visible
   TAB_LOCK_STALE_MS: 3500,        // a claim older than this belongs to a closed or hidden tab: a new tab takes over
   SAVE_BACKUP_KEY: "orbitRush.save.v1.bak", // raw copy of an unreadable save, kept before resetting (never overwritten)
@@ -1153,7 +1162,7 @@ en:{
   combo:"COMBO ×{n}", next:"next ▸ {n}",
   head_new_best:"★ NEW BEST! ★", head_first:"★ FIRST SCORE! ★", head_tied:"TIED YOUR BEST!", head_only:"Only {n} from your best!",
   head_calm:"Best {n} — you've got this", head_zero:"Line up the ring, then tap!", just_early:"Just early!", just_late:"Just late!", too_early:"Too early", too_late:"Too late", tip_green:"tap when the ring glows green", tip_aim:"tap when you point at the ring",
-  daily_chip:"Daily", daily_chip_done:"✔ {n}", daily_title:"Daily Orbit", daily_info:"Same rings for everyone today. Your first run counts; replays are practice.", daily_info_past:"This day has ended. Play it as practice.", daily_connect:"Connect to check today’s date.", daily_wait:"Checking today’s date…", daily_today:"Today’s score: {n}", daily_line:"Best combo ×{c} · Perfects {p}/{r}", daily_play:"PLAY DAILY", daily_practice:"PRACTICE", daily_practice_note:"Practice: no coins or XP", daily_tag:"DAILY ORBIT · {d}", daily_head_done:"Daily Orbit done!", daily_head_practice:"Today’s score {n}", share:"Share", share_copied:"Copied! Paste it anywhere.", share_fail:"Couldn’t share. Try again.", share_daily:"ORBIT RUSH: DAILY ORBIT {d}\n🏆 Score {s}\n🔥 Best combo ×{c} {t}\n🎯 Perfects {p}/{r}\nCan you beat me? {link}", share_run:"ORBIT RUSH\n🏆 Score {s}\n🔥 Best combo ×{c} {t}\n🎯 Perfects {p}/{r}\nCan you beat me? {link}", share_practice:"{n} (practice)", bd_combo:"Best combo", bd_perfects:"Perfects", ghost_here:"release here",
+  daily_chip:"Daily", daily_chip_done:"✔ {n}", daily_title:"Daily Orbit", daily_info:"Same rings for everyone today. Your first run counts; replays are practice.", daily_info_past:"This day has ended. Play it as practice.", daily_connect:"Connect to check today’s date.", daily_wait:"Checking today’s date…", daily_today:"Today’s score: {n}", daily_line:"Best combo ×{c} · Perfects {p}/{r}", daily_play:"PLAY DAILY", daily_practice:"PRACTICE", daily_practice_note:"Practice: no coins or XP", daily_over_home:"BACK TO HOME", daily_tag:"DAILY ORBIT · {d}", daily_head_done:"Daily Orbit done!", daily_head_practice:"Today’s score {n}", share:"Share", share_copied:"Copied! Paste it anywhere.", share_fail:"Couldn’t share. Try again.", share_daily:"ORBIT RUSH: DAILY ORBIT {d}\n🏆 Score {s}\n🔥 Best combo ×{c} {t}\n🎯 Perfects {p}/{r}\nCan you beat me? {link}", share_run:"ORBIT RUSH\n🏆 Score {s}\n🔥 Best combo ×{c} {t}\n🎯 Perfects {p}/{r}\nCan you beat me? {link}", share_practice:"{n} (practice)", bd_combo:"Best combo", bd_perfects:"Perfects", ghost_here:"release here",
   m_score:"Score {n} in one run", m_perfectRow:"{n} PERFECTs in a row", m_rings:"Pass {n} rings (total)", m_runs:"Play {n} runs",
   m_level:"Reach level {n}", m_rebirth_once:"Rebirth once", m_rebirth_again:"Rebirth again",
   words:["","PERFECT!","GREAT!","AWESOME!","AMAZING!","INCREDIBLE!","UNSTOPPABLE!","LEGENDARY!"],
@@ -1193,7 +1202,7 @@ es:{
   combo:"COMBO ×{n}", next:"meta ▸ {n}",
   head_new_best:"★ ¡NUEVO RÉCORD! ★", head_first:"★ ¡PRIMERA PUNTUACIÓN! ★", head_tied:"¡IGUALASTE TU RÉCORD!", head_only:"¡A solo {n} de tu récord!",
   head_calm:"Récord {n} — tú puedes", head_zero:"¡Apunta al anillo y toca!", just_early:"¡Un pelín pronto!", just_late:"¡Un pelín tarde!", too_early:"Muy pronto", too_late:"Muy tarde", tip_green:"toca cuando el anillo brille verde", tip_aim:"toca cuando apuntes al anillo",
-  daily_chip:"Diaria", daily_chip_done:"✔ {n}", daily_title:"Órbita diaria", daily_info:"Los mismos anillos para todos hoy. Cuenta tu primera partida; las demás son práctica.", daily_info_past:"Este día ya terminó. Juégalo como práctica.", daily_connect:"Conéctate para comprobar la fecha de hoy.", daily_wait:"Comprobando la fecha de hoy…", daily_today:"Puntuación de hoy: {n}", daily_line:"Mejor combo ×{c} · Perfectos {p}/{r}", daily_play:"JUGAR DIARIA", daily_practice:"PRÁCTICA", daily_practice_note:"Práctica: sin monedas ni XP", daily_tag:"ÓRBITA DIARIA · {d}", daily_head_done:"¡Órbita diaria hecha!", daily_head_practice:"Puntuación de hoy {n}", share:"Compartir", share_copied:"¡Copiado! Pégalo donde quieras.", share_fail:"No se pudo compartir. Inténtalo de nuevo.", share_daily:"ORBIT RUSH: ÓRBITA DIARIA {d}\n🏆 Puntos {s}\n🔥 Mejor combo ×{c} {t}\n🎯 Perfectos {p}/{r}\n¿Me superas? {link}", share_run:"ORBIT RUSH\n🏆 Puntos {s}\n🔥 Mejor combo ×{c} {t}\n🎯 Perfectos {p}/{r}\n¿Me superas? {link}", share_practice:"{n} (práctica)", bd_combo:"Mejor combo", bd_perfects:"Perfectos", ghost_here:"suelta aquí",
+  daily_chip:"Diaria", daily_chip_done:"✔ {n}", daily_title:"Órbita diaria", daily_info:"Los mismos anillos para todos hoy. Cuenta tu primera partida; las demás son práctica.", daily_info_past:"Este día ya terminó. Juégalo como práctica.", daily_connect:"Conéctate para comprobar la fecha de hoy.", daily_wait:"Comprobando la fecha de hoy…", daily_today:"Puntuación de hoy: {n}", daily_line:"Mejor combo ×{c} · Perfectos {p}/{r}", daily_play:"JUGAR DIARIA", daily_practice:"PRÁCTICA", daily_practice_note:"Práctica: sin monedas ni XP", daily_over_home:"VOLVER AL INICIO", daily_tag:"ÓRBITA DIARIA · {d}", daily_head_done:"¡Órbita diaria hecha!", daily_head_practice:"Puntuación de hoy {n}", share:"Compartir", share_copied:"¡Copiado! Pégalo donde quieras.", share_fail:"No se pudo compartir. Inténtalo de nuevo.", share_daily:"ORBIT RUSH: ÓRBITA DIARIA {d}\n🏆 Puntos {s}\n🔥 Mejor combo ×{c} {t}\n🎯 Perfectos {p}/{r}\n¿Me superas? {link}", share_run:"ORBIT RUSH\n🏆 Puntos {s}\n🔥 Mejor combo ×{c} {t}\n🎯 Perfectos {p}/{r}\n¿Me superas? {link}", share_practice:"{n} (práctica)", bd_combo:"Mejor combo", bd_perfects:"Perfectos", ghost_here:"suelta aquí",
   m_score:"Haz {n} puntos en una partida", m_perfectRow:"{n} PERFECTOS seguidos", m_rings:"Pasa {n} anillos (en total)", m_runs:"Juega {n} partidas",
   m_level:"Llega al nivel {n}", m_rebirth_once:"Renace una vez", m_rebirth_again:"Renace otra vez",
   words:["","¡PERFECTO!","¡GENIAL!","¡TREMENDO!","¡INCREÍBLE!","¡BRUTAL!","¡IMPARABLE!","¡LEGENDARIO!"],
@@ -1233,7 +1242,7 @@ es:{
   combo:"COMBO ×{n}", next:"meta ▸ {n}",
   head_new_best:"★ NOVO RECORDE! ★", head_first:"★ PRIMEIRA PONTUAÇÃO! ★", head_tied:"EMPATOU SEU RECORDE!", head_only:"Só {n} do seu recorde!",
   head_calm:"Recorde {n} — você consegue", head_zero:"Mire no anel e toque!", just_early:"Um pouquinho cedo!", just_late:"Um pouquinho tarde!", too_early:"Cedo demais", too_late:"Tarde demais", tip_green:"toque quando o anel brilhar verde", tip_aim:"toque quando apontar para o anel",
-  daily_chip:"Diária", daily_chip_done:"✔ {n}", daily_title:"Órbita diária", daily_info:"Os mesmos anéis para todos hoje. Sua primeira partida vale; as outras são treino.", daily_info_past:"Este dia já acabou. Jogue como treino.", daily_connect:"Conecte-se para conferir a data de hoje.", daily_wait:"Conferindo a data de hoje…", daily_today:"Pontuação de hoje: {n}", daily_line:"Melhor combo ×{c} · Perfeitos {p}/{r}", daily_play:"JOGAR DIÁRIA", daily_practice:"TREINO", daily_practice_note:"Treino: sem moedas nem XP", daily_tag:"ÓRBITA DIÁRIA · {d}", daily_head_done:"Órbita diária feita!", daily_head_practice:"Pontuação de hoje {n}", share:"Compartilhar", share_copied:"Copiado! Cole onde quiser.", share_fail:"Não deu para compartilhar. Tente de novo.", share_daily:"ORBIT RUSH: ÓRBITA DIÁRIA {d}\n🏆 Pontos {s}\n🔥 Melhor combo ×{c} {t}\n🎯 Perfeitos {p}/{r}\nConsegue me vencer? {link}", share_run:"ORBIT RUSH\n🏆 Pontos {s}\n🔥 Melhor combo ×{c} {t}\n🎯 Perfeitos {p}/{r}\nConsegue me vencer? {link}", share_practice:"{n} (treino)", bd_combo:"Melhor combo", bd_perfects:"Perfeitos", ghost_here:"solte aqui",
+  daily_chip:"Diária", daily_chip_done:"✔ {n}", daily_title:"Órbita diária", daily_info:"Os mesmos anéis para todos hoje. Sua primeira partida vale; as outras são treino.", daily_info_past:"Este dia já acabou. Jogue como treino.", daily_connect:"Conecte-se para conferir a data de hoje.", daily_wait:"Conferindo a data de hoje…", daily_today:"Pontuação de hoje: {n}", daily_line:"Melhor combo ×{c} · Perfeitos {p}/{r}", daily_play:"JOGAR DIÁRIA", daily_practice:"TREINO", daily_practice_note:"Treino: sem moedas nem XP", daily_over_home:"VOLTAR AO INÍCIO", daily_tag:"ÓRBITA DIÁRIA · {d}", daily_head_done:"Órbita diária feita!", daily_head_practice:"Pontuação de hoje {n}", share:"Compartilhar", share_copied:"Copiado! Cole onde quiser.", share_fail:"Não deu para compartilhar. Tente de novo.", share_daily:"ORBIT RUSH: ÓRBITA DIÁRIA {d}\n🏆 Pontos {s}\n🔥 Melhor combo ×{c} {t}\n🎯 Perfeitos {p}/{r}\nConsegue me vencer? {link}", share_run:"ORBIT RUSH\n🏆 Pontos {s}\n🔥 Melhor combo ×{c} {t}\n🎯 Perfeitos {p}/{r}\nConsegue me vencer? {link}", share_practice:"{n} (treino)", bd_combo:"Melhor combo", bd_perfects:"Perfeitos", ghost_here:"solte aqui",
   m_score:"Faça {n} pontos numa partida", m_perfectRow:"{n} PERFEITOS seguidos", m_rings:"Passe {n} anéis (no total)", m_runs:"Jogue {n} partidas",
   m_level:"Chegue ao nível {n}", m_rebirth_once:"Renasça uma vez", m_rebirth_again:"Renasça de novo",
   words:["","PERFEITO!","ÓTIMO!","DEMAIS!","INCRÍVEL!","SENSACIONAL!","IMPARÁVEL!","LENDÁRIO!"],
@@ -1273,7 +1282,7 @@ id:{
   combo:"KOMBO ×{n}", next:"target ▸ {n}",
   head_new_best:"★ REKOR BARU! ★", head_first:"★ SKOR PERTAMA! ★", head_tied:"SAMA DENGAN REKORMU!", head_only:"Tinggal {n} lagi ke rekormu!",
   head_calm:"Terbaik {n} — kamu pasti bisa", head_zero:"Bidik cincinnya, lalu ketuk!", just_early:"Sedikit kecepatan!", just_late:"Sedikit telat!", too_early:"Terlalu cepat", too_late:"Terlalu telat", tip_green:"ketuk saat cincin menyala hijau", tip_aim:"ketuk saat mengarah ke cincin",
-  daily_chip:"Harian", daily_chip_done:"✔ {n}", daily_title:"Orbit Harian", daily_info:"Cincin yang sama untuk semua orang hari ini. Main pertamamu dihitung; selanjutnya latihan.", daily_info_past:"Hari ini sudah lewat. Mainkan sebagai latihan.", daily_connect:"Sambungkan internet untuk cek tanggal hari ini.", daily_wait:"Mengecek tanggal hari ini…", daily_today:"Skor hari ini: {n}", daily_line:"Kombo terbaik ×{c} · Perfect {p}/{r}", daily_play:"MAIN HARIAN", daily_practice:"LATIHAN", daily_practice_note:"Latihan: tanpa koin dan XP", daily_tag:"ORBIT HARIAN · {d}", daily_head_done:"Orbit Harian selesai!", daily_head_practice:"Skor hari ini {n}", share:"Bagikan", share_copied:"Tersalin! Tempel di mana saja.", share_fail:"Gagal membagikan. Coba lagi.", share_daily:"ORBIT RUSH: ORBIT HARIAN {d}\n🏆 Skor {s}\n🔥 Kombo terbaik ×{c} {t}\n🎯 Perfect {p}/{r}\nBisa kalahkan aku? {link}", share_run:"ORBIT RUSH\n🏆 Skor {s}\n🔥 Kombo terbaik ×{c} {t}\n🎯 Perfect {p}/{r}\nBisa kalahkan aku? {link}", share_practice:"{n} (latihan)", bd_combo:"Kombo terbaik", bd_perfects:"Perfect", ghost_here:"lepas di sini",
+  daily_chip:"Harian", daily_chip_done:"✔ {n}", daily_title:"Orbit Harian", daily_info:"Cincin yang sama untuk semua orang hari ini. Main pertamamu dihitung; selanjutnya latihan.", daily_info_past:"Hari ini sudah lewat. Mainkan sebagai latihan.", daily_connect:"Sambungkan internet untuk cek tanggal hari ini.", daily_wait:"Mengecek tanggal hari ini…", daily_today:"Skor hari ini: {n}", daily_line:"Kombo terbaik ×{c} · Perfect {p}/{r}", daily_play:"MAIN HARIAN", daily_practice:"LATIHAN", daily_practice_note:"Latihan: tanpa koin dan XP", daily_over_home:"KEMBALI KE BERANDA", daily_tag:"ORBIT HARIAN · {d}", daily_head_done:"Orbit Harian selesai!", daily_head_practice:"Skor hari ini {n}", share:"Bagikan", share_copied:"Tersalin! Tempel di mana saja.", share_fail:"Gagal membagikan. Coba lagi.", share_daily:"ORBIT RUSH: ORBIT HARIAN {d}\n🏆 Skor {s}\n🔥 Kombo terbaik ×{c} {t}\n🎯 Perfect {p}/{r}\nBisa kalahkan aku? {link}", share_run:"ORBIT RUSH\n🏆 Skor {s}\n🔥 Kombo terbaik ×{c} {t}\n🎯 Perfect {p}/{r}\nBisa kalahkan aku? {link}", share_practice:"{n} (latihan)", bd_combo:"Kombo terbaik", bd_perfects:"Perfect", ghost_here:"lepas di sini",
   m_score:"Raih {n} poin dalam satu main", m_perfectRow:"{n} SEMPURNA beruntun", m_rings:"Lewati {n} cincin (total)", m_runs:"Main {n} kali",
   m_level:"Capai level {n}", m_rebirth_once:"Lahir ulang sekali", m_rebirth_again:"Lahir ulang lagi",
   words:["","SEMPURNA!","MANTAP!","KEREN!","LUAR BIASA!","GOKIL!","TAK TERBENDUNG!","LEGENDARIS!"],
@@ -1313,7 +1322,7 @@ fil:{
   combo:"COMBO ×{n}", next:"susunod ▸ {n}",
   head_new_best:"★ BAGONG RECORD! ★", head_first:"★ UNANG ISKOR! ★", head_tied:"KAPANTAY NG RECORD MO!", head_only:"{n} na lang sa record mo!",
   head_calm:"Record {n} — kaya mo 'yan", head_zero:"Itutok sa singsing, saka i-tap!", just_early:"Medyo maaga!", just_late:"Medyo huli!", too_early:"Masyadong maaga", too_late:"Masyadong huli", tip_green:"i-tap kapag berde na ang singsing", tip_aim:"i-tap kapag nakatutok ka sa singsing",
-  daily_chip:"Daily", daily_chip_done:"✔ {n}", daily_title:"Daily Orbit", daily_info:"Pare-pareho ang singsing ng lahat ngayon. Bilang ang una mong laro; practice na ang mga kasunod.", daily_info_past:"Tapos na ang araw na ito. Laruin bilang practice.", daily_connect:"Kumonekta para ma-check ang petsa ngayon.", daily_wait:"Tinitingnan ang petsa ngayon…", daily_today:"Score ngayon: {n}", daily_line:"Best combo ×{c} · Perfect {p}/{r}", daily_play:"LARUIN ANG DAILY", daily_practice:"PRACTICE", daily_practice_note:"Practice: walang coins o XP", daily_tag:"DAILY ORBIT · {d}", daily_head_done:"Tapos na ang Daily Orbit!", daily_head_practice:"Score ngayon {n}", share:"I-share", share_copied:"Nakopya! I-paste kahit saan.", share_fail:"Hindi ma-share. Subukan ulit.", share_daily:"ORBIT RUSH: DAILY ORBIT {d}\n🏆 Score {s}\n🔥 Best combo ×{c} {t}\n🎯 Perfect {p}/{r}\nKaya mo ba akong talunin? {link}", share_run:"ORBIT RUSH\n🏆 Score {s}\n🔥 Best combo ×{c} {t}\n🎯 Perfect {p}/{r}\nKaya mo ba akong talunin? {link}", share_practice:"{n} (practice)", bd_combo:"Best combo", bd_perfects:"Perfect", ghost_here:"bitaw dito",
+  daily_chip:"Daily", daily_chip_done:"✔ {n}", daily_title:"Daily Orbit", daily_info:"Pare-pareho ang singsing ng lahat ngayon. Bilang ang una mong laro; practice na ang mga kasunod.", daily_info_past:"Tapos na ang araw na ito. Laruin bilang practice.", daily_connect:"Kumonekta para ma-check ang petsa ngayon.", daily_wait:"Tinitingnan ang petsa ngayon…", daily_today:"Score ngayon: {n}", daily_line:"Best combo ×{c} · Perfect {p}/{r}", daily_play:"LARUIN ANG DAILY", daily_practice:"PRACTICE", daily_practice_note:"Practice: walang coins o XP", daily_over_home:"BUMALIK SA HOME", daily_tag:"DAILY ORBIT · {d}", daily_head_done:"Tapos na ang Daily Orbit!", daily_head_practice:"Score ngayon {n}", share:"I-share", share_copied:"Nakopya! I-paste kahit saan.", share_fail:"Hindi ma-share. Subukan ulit.", share_daily:"ORBIT RUSH: DAILY ORBIT {d}\n🏆 Score {s}\n🔥 Best combo ×{c} {t}\n🎯 Perfect {p}/{r}\nKaya mo ba akong talunin? {link}", share_run:"ORBIT RUSH\n🏆 Score {s}\n🔥 Best combo ×{c} {t}\n🎯 Perfect {p}/{r}\nKaya mo ba akong talunin? {link}", share_practice:"{n} (practice)", bd_combo:"Best combo", bd_perfects:"Perfect", ghost_here:"bitaw dito",
   m_score:"Makakuha ng {n} puntos sa isang laro", m_perfectRow:"{n} PERPEKTO nang sunod-sunod", m_rings:"Lampasan ang {n} singsing (kabuuan)", m_runs:"Maglaro nang {n} beses",
   m_level:"Umabot sa level {n}", m_rebirth_once:"Isilang muli nang isang beses", m_rebirth_again:"Isilang muli ulit",
   words:["","PERPEKTO!","GALING!","ASTIG!","ANG LUPET!","GRABE!","DI MAPIGILAN!","ALAMAT!"],
@@ -1460,7 +1469,7 @@ function dayOpen(lastDn,lastT,now){ return now>=lastT&&dayNum(now)>lastDn; }
 // a new day, even after reload. Local files/native builds have no web host.
 const RewardClock={
   hosted:/^https?:$/.test(location.protocol)&&!window.Capacitor?.isNativePlatform?.(),
-  epoch:null, origin:0, pending:null, generation:0,
+  epoch:null, origin:0, pending:null, generation:0, retryN:0, retryTimer:0,
   now(){
     if(!this.hosted) return Date.now();
     return this.epoch===null?null:this.epoch+Math.max(0,performance.now()-this.origin);
@@ -1474,9 +1483,19 @@ const RewardClock={
     if(!this.hosted||!Session.owner||this.pending) return this.pending;
     const generation=this.generation;
     this.pending=this.fetchTime(generation).finally(()=>{
-      if(generation===this.generation) this.pending=null;
+      if(generation!==this.generation) return;
+      this.pending=null;
+      if(this.epoch===null) this.retry(); else this.retryN=0;
     });
     return this.pending;
+  },
+  /* review 3 E3: one failed check at load must not lose the day's streak.
+     Retry with backoff while there's no host date (also on visibility,
+     online, run start and game over); never fall back to the device clock. */
+  retry(){
+    if(!this.hosted||this.retryTimer) return;
+    const d=CONFIG.CLOCK_RETRY_MS, ms=d[Math.min(this.retryN++,d.length-1)];
+    this.retryTimer=setTimeout(()=>{ this.retryTimer=0; if(this.epoch===null) this.sync(); },ms);
   },
   async fetchTime(generation){
     let timer;
@@ -2554,7 +2573,7 @@ const Game={
   safeTop:0, safeBottom:0,             // safe-area + banner, in virtual units
   state:"menu",                        // menu | playing | dying | over | paused
   camY:0, camX:0,
-  time:0, lastT:0, running:false,
+  time:0, lastT:0, rawT:0, running:false,
 
   // run state
   score:0, combo:1, perfectRow:0, revived:false,  // revived = ad-continue used
@@ -2613,16 +2632,16 @@ const Game={
       // a focused button / field gets its own Space (activate, type); a held key never repeats a release
       if(e.code==="Space"&&(e.repeat||keyOwnsSpace(e.target))){ if(e.repeat&&!keyOwnsSpace(e.target)) e.preventDefault(); return; }
       if(e.code==="Space"){e.preventDefault();
-        if(this.state==="over"&&performance.now()-(UI.overShownAt||0)>450){ Ads.reviveDeclined(); this.replay(); }
+        if(this.state==="over"&&performance.now()-(UI.overShownAt||0)>450){ Ads.reviveDeclined(); this.overPrimary(); }
         else this.onTap(e.timeStamp);}
       // Enter on game over = replay too (a focused button keeps its own Enter)
       if((e.code==="Enter"||e.code==="NumpadEnter")&&this.state==="over"&&!e.repeat&&!keyOwnsSpace(e.target)&&!UI.openSheetEl()
-         &&performance.now()-(UI.overShownAt||0)>450){ e.preventDefault(); Ads.reviveDeclined(); this.replay(); }
+         &&performance.now()-(UI.overShownAt||0)>450){ e.preventDefault(); Ads.reviveDeclined(); this.overPrimary(); }
       if(e.code==="Escape"&&this.state==="playing") UI.pause();
       // desktop Escape = the Android back button off the menus (a home sheet closes itself first)
       else if(e.code==="Escape"&&!e.defaultPrevented&&UI.backHome()) e.preventDefault();
     });
-    this.lastT=performance.now();
+    this.lastT=this.rawT=performance.now();
     this.nextFrame=this.frame.bind(this);
     requestAnimationFrame(this.nextFrame);
   },
@@ -2634,18 +2653,26 @@ const Game={
     // last good size and wait for the next real resize event.
     if(!(cssW>0&&cssH>0)) return;
     this.cssW=cssW; this.cssH=cssH;
-    this.dpr=Look.dpr(cssW,cssH);
-    const w=Math.max(1,Math.round(cssW*this.dpr)), h=Math.max(1,Math.round(cssH*this.dpr));
-    if(this.canvas.width!==w) this.canvas.width=w;
-    if(this.canvas.height!==h) this.canvas.height=h;
-    if(this.board.width!==w) this.board.width=w;
-    if(this.board.height!==h) this.board.height=h;
+    this.sizeStores(true);
     // Fit by width on phones (portrait), but never let the view get
     // shorter than VIRTUAL_MIN_H — on tablets/landscape/desktop the world
     // widens instead, so the next ring can't spawn off the top edge.
     this.fit(cssW,cssH);
     this.buildStars();
     if(typeof Cele!=="undefined") Cele.warm();      // lettering baked for the new screen scale now, not mid-run
+  },
+  /* both canvas layers at the ETSAO ratio (Look.dpr). A governor resolution
+     step comes here directly: same view, same stars, nothing paused; the
+     lettering is re-baked and sprites primed at once (no first-use hitch). */
+  sizeStores(fromResize){
+    if(!(this.cssW>0&&this.cssH>0)) return;
+    this.dpr=Look.dpr(this.cssW,this.cssH);
+    const w=Math.max(1,Math.round(this.cssW*this.dpr)), h=Math.max(1,Math.round(this.cssH*this.dpr));
+    if(this.canvas.width!==w) this.canvas.width=w;
+    if(this.canvas.height!==h) this.canvas.height=h;
+    if(this.board.width!==w) this.board.width=w;
+    if(this.board.height!==h) this.board.height=h;
+    if(!fromResize){ if(typeof Cele!=="undefined") Cele.warm(); Look.prime(this.ctx); }
   },
   /* fit the view again for the current state (no new canvas); new stars only if the width changed */
   refit(){
@@ -2714,7 +2741,13 @@ const Game={
     this.dailyNext={day,counted:Daily.counts(day)};
     this.startRun();
   },
-  /* one-tap replay from game over (tap, Space, Enter, the button): a daily replays its day as practice */
+  /* game over's primary action (Space, Enter, the big button). After a Daily
+     it is Home: practice of the day is the secondary button, so a new player
+     never loops through unpaid practice (review 3 E2). Otherwise one-tap replay. */
+  overPrimary(){
+    if(this.daily) UI.home(); else this.replay();
+  },
+  /* replay (tap, practice button): a daily replays its day as practice */
   replay(){
     if(this.daily) this.startDaily(this.daily.day); else this.startRun();
   },
@@ -2727,6 +2760,8 @@ const Game={
     this.daily=this.dailyNext; this.dailyNext=null;   // a run is a daily only when it was started as one
     this.rel.on=false; this.ghost.on=false;
     if(Perf.enabled) Perf.reset();
+    Look.runStart();
+    if(RewardClock.now()===null) RewardClock.sync();   // no host date yet: try again now (E3)
     // a new run takes the play area's width from the screen as it is now
     this.playW=0; this.refit();
     this.playW=this.vw;
@@ -3098,8 +3133,9 @@ const Game={
   /* ── main loop ──────────────────────────────────────────────────── */
   frame(t){
     requestAnimationFrame(this.nextFrame);
-    if(Look.capped(t)) return;             // idle menus: LOOK_IDLE_FPS (dt carries over)
-    Look.sample(t-this.lastT);             // frame-time tiers (during a run)
+    const raw=t-this.rawT; this.rawT=t;    // raw rAF interval, before any cap skips a frame
+    Look.sample(raw);                      // ETSAO governor (during a run)
+    if(Look.capped(t)) return;             // idle menus: LOOK_IDLE_FPS; 120 Hz paced to 60 (dt carries over)
     let dt=(t-this.lastT)/1000; this.lastT=t;
     if(dt>0.1) dt=0.1;                     // tab-switch spike guard
     if(this.state==="paused") return;      // loop halted while paused
@@ -3279,12 +3315,35 @@ function segPointDist(ax,ay,bx,by,cx,cy){
      backdrop are painted ONCE into small offscreen canvases (no shadowBlur,
      no per-frame gradients) and stamped with drawImage. Pre-warmed at boot
      and when the player equips something, so first use never hitches.
-   · ETSAO-style tiers: frame times are sampled during a run; a phone that
-     can't hold its frame budget steps down effect density (LOOK_TIERS)
-     and steps back up when there's headroom.
+   · ETSAO (ETS Adaptive Optimisation): canvas layers never exceed the
+     screen's device pixels (Look.dpr, Look.budget); FX: LO caps the ratio;
+     raw rAF intervals are sampled during a run; a 120 Hz screen that can't
+     hold 120 paces to a steady 60; a phone that can't hold its budget steps
+     down the LOOK_TIERS ladder (effect density, then render resolution,
+     upscaled by the compositor with the DOM UI kept native) and steps back
+     up only after a long run of calm windows.
    · Idle cap: menus run at LOOK_IDLE_FPS once nothing has been touched for
      LOOK_IDLE_AFTER_MS, and jump to full rate on the next touch.
    ═══════════════════════════════════════════════════════════════════════ */
+/* Review 3 E4: menus allow pinch-zoom, a run turns gestures off, so a run
+   started while zoomed in would be stuck zoomed. Entering a run snaps the page
+   back to scale 1 (maximum-scale=1 for a moment, then the original viewport
+   tag so menus can zoom again). If a browser ignores that, body.zoomed lets
+   the player pinch out during the run; taps still play. */
+const Zoom={
+  base:null,
+  scale(){ const v=window.visualViewport; return v&&v.scale>0?v.scale:1; },
+  reset(){
+    const m=document.querySelector('meta[name="viewport"]');
+    if(!m||!(this.scale()>CONFIG.ZOOM_RESET_ABOVE)) return this.mark();
+    if(this.base===null) this.base=m.getAttribute("content");
+    m.setAttribute("content",this.base+", maximum-scale=1");
+    setTimeout(()=>{ if(this.base!==null){ m.setAttribute("content",this.base); this.base=null; } this.mark(); },CONFIG.ZOOM_RESTORE_MS);
+    return this.mark();
+  },
+  mark(){ const z=this.scale()>CONFIG.ZOOM_RESET_ABOVE; document.body.classList.toggle("zoomed",z); return z; },
+  init(){ const v=window.visualViewport; if(v&&v.addEventListener) v.addEventListener("resize",()=>this.mark()); }
+};
 const PAL={electric:"#2f9bff",bulb:"#fff3c4",shard:"#b45cff",navy:"#050818",cyan:"#22e6ff",magenta:"#ff2bd6",gold:"#ffcf4a",white:"#ffffff",violet:"#9b5cff",ember:"#ff7a1f",ice:"#d8ecff"};
 const CONFETTI=[PAL.gold,PAL.magenta,PAL.cyan,PAL.white,PAL.violet];
 const LIGHT={perfect:"#3dfc8a",hit:"#ffd54d",miss:"#ff5e4d"};   // traffic-light colours (fixed meaning)
@@ -3306,19 +3365,31 @@ const Look={
   T(){ return CONFIG.LOOK_TIERS[Math.min(this.tier,CONFIG.LOOK_TIERS.length-1)]; },
   /* particle count scaled by the tier's effect density (≥1 when n>0) */
   dense(n){ return n>0?Math.max(1,Math.round(n*this.T().density)):0; },
-  /* Fit Full HD in either orientation, including Low FX. Extreme split
-     windows and large monitors must still fit a mobile canvas budget. */
+  /* ETSAO render ratio for both canvas layers (review 3 E1). Never above the
+     screen's own device pixels (a 720p phone draws 720×1600, not 1080×2400);
+     Full HD floor only where the screen has the pixels; FX: LO caps the ratio
+     at ETSAO_LOW_DPR; the governor's tier scales it (res) and the compositor
+     upscales the canvas, while the DOM UI stays at native sharpness. Extreme
+     split windows and large monitors still fit a mobile canvas budget. */
   dpr(w,h){
-    const short=Math.min(w,h), long=Math.max(w,h);
+    const dev=window.devicePixelRatio||1, short=Math.min(w,h), long=Math.max(w,h);
     const floor=Math.max(CONFIG.RENDER_SHORT/short,CONFIG.RENDER_LONG/long);
-    const preferred=S.lowFX?1:Math.min(window.devicePixelRatio||1,CONFIG.DPR_CAP);
-    return Math.min(Math.max(floor,preferred),CONFIG.RENDER_MAX_EDGE/long,
-                    Math.sqrt(CONFIG.RENDER_MAX_PIXELS/(w*h)));
+    let d=Math.min(Math.max(floor,Math.min(dev,CONFIG.DPR_CAP)),dev);
+    if(S.lowFX) d=Math.min(d,CONFIG.ETSAO_LOW_DPR);
+    d*=this.T().res||1;
+    return Math.min(d,CONFIG.RENDER_MAX_EDGE/long,Math.sqrt(CONFIG.RENDER_MAX_PIXELS/(w*h)));
   },
-  rich(){ return this.tier<CONFIG.LOOK_TIERS.length-1&&!S.lowFX; },
+  /* backing-store pixels per frame, every canvas layer counted, against the screen's own */
+  budget(){
+    const c=Game.canvas, b=Game.board, dev=window.devicePixelRatio||1;
+    const game=c.width*c.height, board=b.width*b.height;
+    return {game,board,total:game+board,device:Math.round((Game.cssW||0)*dev)*Math.round((Game.cssH||0)*dev)};
+  },
+  rich(){ return !this.T().lean&&!S.lowFX; },
 
   init(){
     this.win=new Float32Array(CONFIG.LOOK_WINDOW);
+    Zoom.init();
     this.view3=CONFIG.VIEW_3D&&!/[?&]view=top\b/.test(location.search||"");
     // test override for playtests: ?tilt=32 sets VIEW_TILT_DEG for this page load only (draw only, clamped)
     const tiltQ=/[?&]tilt=(\d+)/.exec(location.search||""); if(tiltQ) CONFIG.VIEW_TILT_DEG=Math.min(CONFIG.VIEW_TILT_URL_MAX,+tiltQ[1]);
@@ -3774,13 +3845,25 @@ const Look={
   /* true = skip this frame (idle menu, capped). Never during a run. */
   capped(t){
     const st=Game.state;
+    if((st==="playing"||st==="dying")&&this.pace60){       // steady 60 on a 120 Hz screen that can't hold 120
+      if(t-this.lastDraw<CONFIG.ETSAO_PACE_MS) return true;
+      this.lastDraw=t; return false;
+    }
     if(st==="playing"||st==="dying"||this.alive>0||Game.fx.flash>0||performance.now()-this.lastInput<CONFIG.LOOK_IDLE_AFTER_MS){
       this.lastDraw=t; return false;
     }
     if(t-this.lastDraw<1000/CONFIG.LOOK_IDLE_FPS-2) return true;
     this.lastDraw=t; return false;
   },
-  /* frame-time sampling during a run → tier steps (one hitch never steps) */
+  /* ETSAO governor. ms = the RAW requestAnimationFrame interval (Game.frame
+     measures it before any idle cap or 60 pacing skips a frame, so the
+     governor never reads its own throttling as slowness). Sampled during a
+     run; one hitch never steps. A 120 Hz screen that can't hold 120 first
+     paces to a steady 60 (for the rest of the run); then the ladder steps
+     down (decorations, then render resolution) after LOOK_STEP_DOWN_WINDOWS
+     slow windows, and back up only after LOOK_STEP_UP_WINDOWS calm ones. */
+  pace60:false, steps:0,
+  runStart(){ this.pace60=false; this.wn=0; this.slow=0; this.calm=0; },
   sample(ms){
     if(Game.state!=="playing"||!(ms>0&&ms<250)) return;
     this.win[this.wn++]=ms;
@@ -3788,7 +3871,10 @@ const Look={
     this.wn=0; this.win.sort();
     const n=this.win.length, median=this.win[n>>1], p90=this.win[Math.floor(n*0.9)];
     if(median>0&&median<10.5) this.hz=120;
-    const budget=1000/CONFIG.TARGET_FPS;
+    const budget=1000/CONFIG.TARGET_FPS, fast=1000/120;
+    if(this.hz===120&&!this.pace60){
+      if(p90>fast*CONFIG.LOOK_STEP_DOWN_AT){ this.calm=0; if(++this.slow>=CONFIG.LOOK_STEP_DOWN_WINDOWS){ this.slow=0; this.pace60=true; } return; }
+    }
     if(p90>budget*CONFIG.LOOK_STEP_DOWN_AT){ this.calm=0; if(++this.slow>=CONFIG.LOOK_STEP_DOWN_WINDOWS){ this.slow=0; this.setTier(this.tier+1); } }
     else if(p90<budget*CONFIG.LOOK_STEP_UP_AT){ this.slow=0; if(++this.calm>=CONFIG.LOOK_STEP_UP_WINDOWS){ this.calm=0; this.setTier(this.tier-1); } }
     else { this.slow=0; this.calm=0; }
@@ -3796,7 +3882,9 @@ const Look={
   setTier(i){
     const t=clamp(i,0,CONFIG.LOOK_TIERS.length-1);
     if(t===this.tier) return;
-    this.tier=t; this.bodyClass();
+    const res=this.T().res;
+    this.tier=t; this.steps++; this.wn=0; this.bodyClass();
+    if(this.T().res!==res&&Game.canvas) Game.sizeStores();   // render resolution step: both layers, board redrawn once
   },
   bodyClass(){ document.body.classList.toggle("lofx",S.lowFX||!this.rich()); },
 
@@ -5004,8 +5092,9 @@ const UI={
     $("btn-play").addEventListener("click",()=>{ Audio2.ensure(); Audio2.ui(); Game.startRun(); });
     // Leaving the over screen = revive declined → a pending interstitial
     // (3rd-death cadence) may fire now, never earlier.
-    $("btn-retry").addEventListener("click",()=>{ Ads.reviveDeclined(); Audio2.ui(); Game.replay(); });
+    $("btn-retry").addEventListener("click",()=>{ Ads.reviveDeclined(); Audio2.ui(); Game.overPrimary(); });
     $("btn-home").addEventListener("click",()=>{ Ads.reviveDeclined(); Audio2.ui(); this.home(); });
+    $("btn-practice").addEventListener("click",()=>{ Ads.reviveDeclined(); Audio2.ui(); Game.replay(); });
     // one-tap retry: any tap on the over screen that isn't a button.
     // A short guard stops the tap that caused the death from skipping it.
     // The first tap while the breakdown is still revealing skips it instead.
@@ -5013,6 +5102,7 @@ const UI={
       if(e.target.closest("button")) return;
       if(this.overSeqOn()){ this.skipOver(); return; }
       if(performance.now()-(this.overShownAt||0)<450) return;
+      if(Game.daily) return;                 // after a Daily a stray tap never starts unpaid practice: the buttons decide
       Ads.reviveDeclined(); Audio2.ui(); Game.replay();
     });
     $("btn-share").addEventListener("click",()=>this.share(this.lastResult));
@@ -5338,6 +5428,7 @@ const UI={
     if(name==="start"||name==="over") Ads.onSafeScreen(); // a consent form that had to wait
     if(name!==null) $("btn-pause").style.display="none";
     document.body.classList.toggle("inrun",name===null);   // gestures off only while a run is on screen
+    if(name===null) Zoom.reset();
   },
   home(){
     Game.leaveRun();          // pause → Home (button or hardware back) banks the run
@@ -5423,6 +5514,7 @@ const UI={
   gameOver(){
     Game.state="over";
     Awake.off();
+    if(RewardClock.now()===null) RewardClock.sync();   // E3: the streak lands as soon as the host date does
     const score=Game.score, dl=Game.daily, practice=Game.practice();
     // the best as it was before this run banked part of itself (pause, hidden);
     // a daily compares with that day's counted score and never sets the normal best
@@ -5451,6 +5543,9 @@ const UI={
     tag.classList.toggle("hidden",!dl);
     if(dl) tag.textContent=tr("daily_tag",{d:Daily.label(dl.day)})+(practice?" · "+tr("daily_practice"):"");
     $("o-prac").classList.toggle("hidden",!practice);
+    // after a Daily: primary = Home, practice the secondary choice (E2)
+    const rb=$("btn-retry"); rb.dataset.i18n=dl?"daily_over_home":"play_again"; rb.textContent=tr(rb.dataset.i18n);
+    $("btn-home").classList.toggle("hidden",!!dl); $("btn-practice").classList.toggle("hidden",!dl);
     // breakdown: best combo (with its praise tier) and PERFECT landings of all landings
     const tier=Daily.tier(Game.peakTier);
     $("o-bd-combo").textContent=`×${Game.peakCombo}`+(tier?" "+tier:"");

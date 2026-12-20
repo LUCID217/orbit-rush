@@ -88,6 +88,28 @@ const shown = (p, id) => p.evaluate(i => !document.getElementById(i).classList.c
   await ctx.close();
 }
 
+// 4. Review 3 E4: pinch in on Home, then PLAY: the run never starts stuck zoomed in.
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const p = await ctx.newPage(); p.on("pageerror", e => errors.push(e.message));
+  await p.goto(url); await ready(p);
+  const cdp = await ctx.newCDPSession(p);
+  await cdp.send("Input.synthesizePinchGesture", { x: 195, y: 300, scaleFactor: 2.2, gestureSourceType: "mouse" }).catch(e => errors.push("pinch: " + e.message));
+  await p.waitForTimeout(300);
+  const z0 = await p.evaluate(() => visualViewport.scale);
+  if (z0 > 1.05) {
+    await p.evaluate(() => $("btn-play").click());
+    await p.waitForFunction(() => Game.state === "playing", null, { timeout: 4000 }).catch(() => {});
+    await p.waitForFunction(() => visualViewport.scale <= 1.01, null, { timeout: 2000 }).catch(() => {});
+    const z1 = await p.evaluate(() => ({ s: Game.state, z: visualViewport.scale }));
+    ok(z1.s === "playing" && z1.z <= 1.01, `pinched to ${z0.toFixed(2)}x on Home, PLAY starts the run at scale 1 (${JSON.stringify(z1)})`);
+    await p.waitForTimeout(600);
+    const vp = await p.getAttribute('meta[name="viewport"]', "content");
+    ok(!/maximum-scale/.test(vp), `menus get pinch-zoom back after the reset (${vp})`);
+  } else console.log(`skip: this Chromium did not pinch-zoom (scale ${z0}); the reset is covered by the code path only`);
+  await ctx.close();
+}
+
 ok(errors.length === 0, `no page errors${errors.length ? ": " + errors.join(" | ") : ""}`);
 await browser.close();
 console.log(fails ? "TABS TEST: FAIL" : "TABS TEST: OK");

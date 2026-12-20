@@ -11,6 +11,9 @@ The living state of the project. Each run updates it.
 ## Last run (2026-12-20, integration on release/or-2026-12-20, PR #10)
 Merged or/celebrate, or/looks-unify and or/gameover-daily (sections below). Seams: CLAUDE.md milestone and NOTES only (index.html auto-merged). Share text and breakdown read the tier from celebrate's `STR.words` (×2 PERFECT … ×8 LEGENDARY); `tools/test-daily.mjs` now expects "×2 PERFECT". Web home: rewards row = gift · Daily · missions chips; nav = Looks · Missions · Settings (Shop app-only); Looks NEW dot sits on the nav button, the Daily chip in the row above. Shots `_reports/shots/or-integrated-2026-12-20.jpg`.
 
+### Review 3 fixes (2026-12-20, _reports/2026-12-20-review3-fixes.md)
+E1 ETSAO: canvas layers never above device pixels (720p phone 720x1600, not 1080x2400; S24 unchanged), FX: LO caps the ratio at 1.5, `LOOK_TIERS` ladder steps resolution (0.85, 0.7) after decorations, raw-rAF governor, 120 Hz paces to 60 when it can't hold 120. E2 after a Daily the primary is BACK TO HOME, PRACTICE secondary. E3 host-date check retries with backoff. E4 a run resets pinch-zoom. No save change.
+
 ### Review 2 fixes (2026-12-20, _reports/2026-12-20-release-review-2.md)
 F1 the Daily sheet opens with Close focused and a key-repeat on PLAY DAILY is swallowed; F2 the sim counts PERFECT by `Game.runPerfects`; F4 home-screen toasts sit over the hero, not the crest. Tests in `tools/test-gameover-daily.mjs`.
 

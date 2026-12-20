@@ -130,6 +130,15 @@ export const RULES = {
   /* glowup (job 261221-0720): first release within 0.1 s, PERFECT landings 1-4 with no SUPER on
      landing 2 (the combo-3 roll misses) and SUPER on landing 4 (combo 5, the game's only other
      trigger), then ONE homed SUPER landing (landing 5); taps at the earliest PERFECT moment (gap 0) */
+  glowlog: {   // job 261221-0806: log the run up to 7 s past landing 1 (or a death); glowPlan() judges offline
+    find: { minFirst: 0, gap: 0, superGap: 16 },
+    judge(evs, k) {
+      if (evs.some(e => ["death", "over"].includes(e.type))) return "end: death";
+      const l = evs.find(e => e.type === "landing");
+      if (!l) return k > 120 ? "end: no landing" : null;
+      return k - l.f > 7 * FPS ? "end: 7 s" : null;
+    },
+  },
   glowup: {
     find: { minFirst: 0, gap: 0, superGap: 14 },
     judge(evs, k) {
@@ -148,6 +157,48 @@ export const RULES = {
     },
   },
 };
+
+/* glowup with capped orbit waits (job 261221-0806): the search logs every seed's events (find mode,
+   taps at the first PERFECT chance, SUPER shots superGap frames after each landing) and glowPlan()
+   picks the clip window offline, so every relax tier is judged on the same runs.
+   tier { maxWait, minLand, superAts, superMore }: after every landing up to the clip's last one the
+   next release comes within maxWait frames; landings 1..superAt PERFECT; SUPER starts on landing
+   superAt (4 = combo 5, 2 = combo 3) and at least superMore landings follow it, all in SUPER; the clip
+   has at most 7 landings (8 looks); landing 1 is 18-36 frames after the clip's first frame; play
+   (clip start to 0.3 s after the last landing) is 5.0-6.8 s. */
+export const GLOW_TIERS = [
+  { name: "as asked", maxWait: 18, minLand: 7, superAts: [4], superMore: 3 },
+  { name: "max wait 24", maxWait: 24, minLand: 7, superAts: [4], superMore: 3 },
+  { name: "max wait 24, 6 landings", maxWait: 24, minLand: 6, superAts: [4], superMore: 3 },
+  { name: "max wait 24, 6 landings, SUPER on combo 3 or 5", maxWait: 24, minLand: 6, superAts: [4, 2], superMore: 4 },
+];
+export const GLOW = { tail: 18, firstMin: 18, firstMax: 36, startMin: 6, playMin: 300, playMax: 408, maxLand: 7, superGap: 16 };
+export function glowPlan(evs, tier, playMin = GLOW.playMin) {
+  const lands = evs.filter(e => e.type === "landing"), taps = evs.filter(e => e.type === "tap");
+  const sup = evs.find(e => e.type === "super");
+  if (!sup || !tier.superAts.includes(sup.at) || lands.length < sup.at) return null;
+  for (let i = 0; i < sup.at; i++) if (!lands[i].perfect) return null;
+  const L1 = lands[0].f;
+  let best = null;
+  for (let n = Math.max(tier.minLand, sup.at + tier.superMore); n <= Math.min(GLOW.maxLand, sup.at + sup.left, lands.length); n++) {
+    const Ln = lands[n - 1].f, endPic = Ln + GLOW.tail;
+    if (evs.some(e => ["death", "save", "over", "levelup", "toast"].includes(e.type) && e.f <= endPic)) break;
+    let waits = [], ok = true;
+    for (let i = 0; i < n - 1; i++) {
+      const t = taps.find(t => t.f > lands[i].f); const w = t ? t.f - lands[i].f : 1e9;
+      waits.push(w); if (w > tier.maxWait) { ok = false; break; }
+    }
+    if (!ok) break;
+    for (let x = GLOW.firstMin; x <= GLOW.firstMax; x++) {
+      const s = L1 - x, play = endPic - s + 1;
+      if (s < GLOW.startMin || play < playMin || play > GLOW.playMax) continue;
+      const tot = play + 66, supFrac = (lands[sup.at - 1].f - s) / tot;
+      const c = { n, start: s, firstLook: x, endPic, play, playS: +(play / FPS).toFixed(2), waits, superAt: sup.at, superLeft: sup.left, supFrac: +supFrac.toFixed(3) };
+      if (!best || c.supFrac > best.supFrac) best = c;
+    }
+  }
+  return best;
+}
 
 async function playOnce(browser, url, { seed, save, mode, taps, find, endFrame, judge, maxFrames = 900 }) {
   const { ctx, page, errors } = await bootPage(browser, url, save);
@@ -195,7 +246,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     `--force-device-scale-factor=${scale}`, `--window-size=${VIEW.width},${VIEW.height}`] });
   let commit = null; try { commit = execSync("git rev-parse --short HEAD", { cwd: www }).toString().trim(); } catch (e) {}
   try {
-    if (arg("replay")) {
+    if (arg("max-wait")) {
+      await glowSearch(browser, url, arg, commit);
+    } else if (arg("replay")) {
       const sc = JSON.parse(fs.readFileSync(arg("replay"), "utf8"));
       const n = +arg("n", 3), logs = [];
       for (let i = 0; i < n; i++) {
@@ -268,4 +321,64 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
       console.log("wrote " + out + "\n" + JSON.stringify({ seed, taps, endFrame, clip: script.clip, summary: script.summary }, null, 1)); }
     }
   } finally { await browser.close(); srv.close(); }
+}
+
+/* glowup --max-wait search (job 261221-0806). Seeds run --jobs at a time (each in its own context on the
+   frozen clock, so parallel runs can't touch each other); every log goes to --log (JSON lines) */
+async function glowSearch(browser, url, arg, commit) {
+  const [a, b] = arg("seeds", "1-400").split("-").map(Number);
+  const skip = String(arg("skip", "")).split(",").map(Number);
+  const save = superlookSave({ level: +arg("level", 10), skin: arg("skin", "lava_magma"), world: arg("world", "purple_orange_sunset") });
+  const tiers = GLOW_TIERS.map(t => ({ ...t, maxWait: t.name === "as asked" ? +arg("max-wait") : t.maxWait }));
+  const logFile = arg("log", "output/glowup-r2/search.jsonl"), jobs = +arg("jobs", 6);
+  fs.mkdirSync(path.dirname(logFile), { recursive: true });
+  const done = new Map();   // a retry keeps the seeds an earlier try logged
+  if (fs.existsSync(logFile)) for (const l of fs.readFileSync(logFile, "utf8").split("\n")) if (l.trim()) { const r = JSON.parse(l); done.set(r.seed, r); }
+  const seeds = []; for (let s = a; s <= b; s++) if (!skip.includes(s) && !done.has(s)) seeds.push(s);
+  let next = 0;
+  const work = async () => {
+    while (next < seeds.length) {
+      const seed = seeds[next++];
+      const r = await playOnce(browser, url, { seed, save, mode: "find", find: RULES.glowlog.find, judge: RULES.glowlog.judge });
+      const rec = { seed, verdict: r.verdict, taps: r.taps, events: r.events };
+      fs.appendFileSync(logFile, JSON.stringify(rec) + "\n"); done.set(seed, rec);
+      const p = glowPlan(r.events, tiers[0]);
+      console.log(`seed ${seed}: ${p ? "MEETS " + JSON.stringify(p) : r.verdict} · ${summary(r.events)}`);
+    }
+  };
+  await Promise.all(Array.from({ length: jobs }, work));
+  const all = [...done.values()].filter(r => r.seed >= a && r.seed <= b && !skip.includes(r.seed)).sort((x, y) => x.seed - y.seed);
+  let pick = null;
+  for (const t of tiers) {
+    for (const r of all) { const p = glowPlan(r.events, t); if (p) { pick = { tier: t, r, p }; break; } }
+    console.log(`tier "${t.name}": ${pick ? "seed " + pick.r.seed : "no seed"} of ${all.length}`);
+    if (pick) break;
+  }
+  if (!pick) {
+    // what stops it: the longest play any seed reaches when every other rule of the loosest tier holds
+    const t = tiers[tiers.length - 1]; let near = null;
+    for (const r of all) { const p = glowPlan(r.events, t, 0); if (p && (!near || p.play > near.p.play)) near = { r, p }; }
+    console.log("NO SEED. Longest play meeting every other rule (loosest tier): " + (near ? `seed ${near.r.seed} ${JSON.stringify(near.p)}` : "none"));
+    const flights = []; for (const r of all) { const ev = r.events; for (const tp of ev.filter(e => e.type === "tap")) { const l = ev.find(e => e.type === "landing" && e.f > tp.f); if (l) flights.push(l.f - tp.f); } }
+    flights.sort((x, y) => x - y);
+    console.log(`flight frames (tap to landing) over ${flights.length} shots: min ${flights[0]} median ${flights[flights.length >> 1]} max ${flights[flights.length - 1]}`);
+    process.exitCode = 2; return;
+  }
+  const { tier, r, p } = pick, seed = r.seed;
+  const lands = r.events.filter(e => e.type === "landing");
+  const taps = r.taps.filter(f => f <= lands[p.n - 1].f), endFrame = p.endPic + 30;
+  const full = await playOnce(browser, url, { seed, save, mode: "play", taps, endFrame });
+  const bad = full.events.find(e => ["death", "save", "over", "levelup", "toast"].includes(e.type));
+  if (bad) throw new Error("the frozen script meets " + bad.type + " before its end frame");
+  const script = { moment: "glowup", seed, taps, endFrame, tier: tier.name, plan: p,
+    frameZero: "frame 0 = first __clock.step() after PLAY has started the run (record.mjs installs the script there); a tap on frame k is dispatched just before step k",
+    clip: { startFrame: p.start, endFrame: p.endPic, seconds: p.playS, firstRelease: taps[0] },
+    game: { repo: "LUCID217/orbit-rush", commit: commit || "868d43f", file: "www/index.html" },
+    view: { width: VIEW.width, height: VIEW.height, deviceScale: +VIEW.scale.toFixed(4), lang: arg("lang", "en") },
+    save, saveNote: `level ${save.level} save; the look (looks.skin/world) is swapped per take, gameplay identical (replay-checked per look)`,
+    summary: { landings: full.events.filter(e => e.type === "landing").map(e => e.f), line: summary(full.events) },
+    expect: full.events };
+  const out = arg("out", path.join(here, "scripts", "glowup", "or-glowup-sample-r2.json"));
+  fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, JSON.stringify(script, null, 1));
+  console.log("wrote " + out + "\n" + JSON.stringify({ seed, tier: tier.name, taps, plan: p, summary: script.summary }, null, 1));
 }

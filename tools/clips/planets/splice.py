@@ -7,13 +7,22 @@ Beats (planned on a 100 ms timeline, written to <out>.beats.txt before encoding)
   payoff  the last look (the combo list's last = the most striking) gets the last 2-3 landings, to 0.5 s past the last
   CTA     CTA_FRAMES moving end card: the planets used turning in a ring, the shooters used orbiting inside it
 With fewer landings than 5 looks need, the later looks are dropped (minimum 3); a hold is never shortened.
-usage: python splice.py <clip dir> <out_EN.mp4> <out_clean.mp4> <skins dir> --hook "text" --planets 21 --worlds 17"""
+usage: python splice.py <clip dir> <out_EN.mp4> <out_clean.mp4> <skins dir> --hook "text" --planets 21 --worlds 17
+Final language cuts (job 261221-1615): --lang EN|ES|PT-BR sets the end card's words (counts from the game's own
+STR words, last line from strings.json bio), --pill <PNG> burns the yellow CTA pill (make.mjs/overlay.html look,
+rendered per language) from --pill-from s until the end card starts, in the same one encode as the hook.
+<out_clean.mp4> "-" skips the clean file (the existing clean stays as it is)."""
 import sys, os, json, glob, math, shutil, subprocess, argparse
 from PIL import Image, ImageFilter, ImageDraw, ImageFont, ImageStat
 ap = argparse.ArgumentParser(); ap.add_argument("dir"); ap.add_argument("out"); ap.add_argument("clean"); ap.add_argument("skins")
 ap.add_argument("--hook", required=True); ap.add_argument("--planets", type=int, default=21); ap.add_argument("--worlds", type=int, default=17)
 ap.add_argument("--lead", type=int, default=24); ap.add_argument("--cta", type=int, default=54); ap.add_argument("--tail", type=int, default=30)
+ap.add_argument("--lang", default="EN", choices=["EN", "ES", "PT-BR"]); ap.add_argument("--pill"); ap.add_argument("--pill-from", type=float, default=3.0)
 a = ap.parse_args(); G = a.dir
+# end card words: the game's own STR words (looks_planets, looks_shooters, looks_worlds) in lower case; last line per language
+CARD = {"EN": ("planets", "shooters", "worlds", "Play free · link in bio"),
+        "ES": ("planetas", "disparadores", "mundos", "Juega gratis · enlace en el perfil"),
+        "PT-BR": ("planetas", "atiradores", "mundos", "Jogue grátis · link na bio")}[a.lang]
 takes = sorted(glob.glob(os.path.join(G, "take-*")))
 looks = [json.load(open(os.path.join(G, "look-%s.json" % os.path.basename(t)[5:]))) for t in takes]
 sc = json.load(open(os.path.join(G, "script-01.json")))
@@ -97,8 +106,8 @@ for j in range(a.cta):
         put(im, o, 540 + 130 * math.cos(an), 960 + 130 * math.sin(an), 1, al)
     d = ImageDraw.Draw(im); ai = int(255 * al)
     ctext(d, 380, "ORBIT RUSH", f1, (255, 215, 90, ai))
-    ctext(d, 1330, f"{a.planets} planets · {a.planets + 1} shooters · {a.worlds} worlds", f3, (255, 255, 255, ai))
-    ctext(d, 1440, "Play free · link in bio", f2, (255, 255, 255, ai))
+    ctext(d, 1330, f"{a.planets} {CARD[0]} · {a.planets + 1} {CARD[1]} · {a.worlds} {CARD[2]}", f3, (255, 255, 255, ai))
+    ctext(d, 1440, CARD[3], f2, (255, 255, 255, ai))
     im.convert("RGB").save(os.path.join(seq, "%05d.png" % k)); k += 1
 total = k
 # --- sound: the payoff take's game audio from picture S on (identical play in every take) ---
@@ -109,15 +118,22 @@ ctx0 = (frs[S]["ts"] - am["epochOfCtxFrame0"]) / 1000 * sr
 c0 = am["chunks"][0]; st = int(round(ctx0 - c0["f0"] + c0["at"])); n = int(total / 60 * sr)
 wav = os.path.join(G, "_sound.f32"); open(wav, "wb").write(raw[st * 8:(st + n) * 8])
 hook = a.hook.replace(":", "\\:").replace("'", "\u2019")
-vf = (f"drawtext=fontfile='C\\:/Windows/Fonts/ariblk.ttf':text='{hook}':fontsize=80:fontcolor=white:borderw=6:bordercolor=0x140a2a:"
-      f"x=(w-tw)/2:y=330:alpha='if(lt(n,6),1-pow(1-(n+1)/6,2),if(lt(t,1.3),1,max(0,1-(t-1.3)/0.25)))':enable='lt(t,1.6)'")
-for out, filt in ((a.out, ["-vf", vf]), (a.clean, [])):
+# shrink-to-fit (job 261221-1615): 80 px unless the line is wider than 1000 px (the frame is 1080; longer hooks were cut off)
+hsz = min(80, int(80 * 1000 / ImageFont.truetype("C:/Windows/Fonts/ariblk.ttf", 80).getlength(a.hook)))
+vf = (f"drawtext=fontfile='C\\:/Windows/Fonts/ariblk.ttf':text='{hook}':fontsize={hsz}:fontcolor=white:borderw=6:bordercolor=0x140a2a:"
+      f"x=(w-tw)/2:y={330 + (80 - hsz) // 2}:alpha='if(lt(n,6),1-pow(1-(n+1)/6,2),if(lt(t,1.3),1,max(0,1-(t-1.3)/0.25)))':enable='lt(t,1.6)'")
+pf, pe = a.pill_from, play / 60 - 0.001      # pill: from pill_from to the frame before the end card
+filt = (["-loop", "1", "-framerate", "60", "-i", a.pill, "-filter_complex",
+         f"[0:v]{vf}[h];[2:v]format=rgba,fade=in:st={pf}:d=0.15:alpha=1[p];[h][p]overlay=enable='between(t,{pf},{pe:.3f})':shortest=1[v]",
+         "-map", "[v]", "-map", "1:a"] if a.pill else ["-vf", vf])
+for out, filt in ((a.out, filt), (a.clean, [])):
+    if out == "-": continue
     subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-framerate", "60", "-i", os.path.join(seq, "%05d.png"),
                     "-f", "f32le", "-ar", str(sr), "-ac", "2", "-i", wav, *filt,
                     "-af", f"afade=t=out:st={total / 60 - 0.4:.3f}:d=0.4", "-c:v", "libx264", "-preset", "slow", "-crf", "15", "-pix_fmt", "yuv420p",
                     "-r", "60", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], check=True)
 info = {"seed": sc["seed"], "window_landings": W, "start_pic": S, "end_pic": E, "cuts_pic": cuts,
         "pivots_s": [round(fr(c), 3) for c in cuts], "landings_s": [round(fr(f - 1), 3) for f in W],
-        "holds_s": [round(h, 3) for h in holds], "play_frames": play, "cta_frames": a.cta, "total_frames": total, "total_s": round(total / 60, 3),
+        "holds_s": [round(h, 3) for h in holds], "play_frames": play, "cta_frames": a.cta, "lang": a.lang, "pill": [a.pill_from, round(play / 60, 3)] if a.pill else None, "total_frames": total, "total_s": round(total / 60, 3),
         "looks": [looks[u] for u in use]}
 json.dump(info, open(os.path.splitext(a.out)[0] + ".json", "w"), indent=1); print(json.dumps(info))

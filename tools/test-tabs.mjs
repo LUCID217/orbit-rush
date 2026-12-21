@@ -6,18 +6,16 @@
 //   · phone emulation: menus allow pinch-zoom (no user-scalable=no; touch-action keeps pinch-zoom),
 //     a run turns every browser gesture off and a tap on the playfield still plays at once
 // Usage: node tools/test-tabs.mjs   (exit 1 on failure)
-import path from "node:path";
 import { createRequire } from "node:module";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { serveWww } from "./serve-www.mjs";
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? "ok:   " : "FAIL: ") + msg); if (!cond) fails++; };
 let chromium;
 try { ({ chromium } = createRequire(import.meta.url)("playwright")); }
 catch { console.log("tabs browser test skipped: Playwright not installed"); console.log("TABS TEST: OK"); process.exit(0); }
 
-const url = pathToFileURL(path.join(root, "www/index.html")).href;
+const { url, close } = await serveWww();   // http, not file://: file:// can lose the save on a reload
 const browser = await chromium.launch();
 const errors = [];
 const ready = p => p.waitForFunction(() => typeof UI === "object" && typeof Session === "object");
@@ -111,6 +109,6 @@ const shown = (p, id) => p.evaluate(i => !document.getElementById(i).classList.c
 }
 
 ok(errors.length === 0, `no page errors${errors.length ? ": " + errors.join(" | ") : ""}`);
-await browser.close();
+await browser.close(); close();
 console.log(fails ? "TABS TEST: FAIL" : "TABS TEST: OK");
 process.exit(fails ? 1 : 0);

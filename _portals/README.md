@@ -1,6 +1,6 @@
 # Orbit Rush on web portals: itch.io and CrazyGames (Basic Launch)
 
-Requirements checked on 17 Dec 2026 against each portal's own developer docs (links below). Re-check them before each upload; portals change their rules.
+File, size and path limits re-checked on 22 Dec 2026 (the rest on 17 Dec 2026) against each portal's own developer docs (links below). Re-check them before each upload; portals change their rules.
 
 ## Make the upload zip
 
@@ -10,17 +10,19 @@ In Git Bash, from the `orbit-rush` folder:
 node tools/build-portal.mjs
 ```
 
-It writes `dist-portal/orbit-rush-web.zip` (git-ignored, about 90 KB) and the same files unzipped in `dist-portal/orbit-rush-web/` for a quick look. The same zip goes to both portals.
+It writes `dist-portal/orbit-rush-web.zip` (git-ignored, about 2.4 MB, 82 files) and the same files unzipped in `dist-portal/orbit-rush-web/` for a quick look. The same zip goes to both portals.
 
 What the build does to a copy of `www/index.html` (the source is never changed):
 
-- `index.html` at the zip root, with `icons/favicon-32.png` and `icons/icon-192.png` beside it.
+- `index.html` at the zip root, with `icons/favicon-32.png`, `icons/icon-192.png` and all the game's art (`assets/`) beside it.
 - Relative paths only: the `/icons/...` links become `icons/...`. Both portals break on paths starting with `/`.
-- The Add to Home Screen manifest and apple-touch-icon links are dropped. The portal runs the game in its own frame.
+- The Add to Home Screen manifest, tags and apple-touch-icon links are dropped. The portal runs the game in its own frame.
+- The daily clock (gift, streak, Daily Orbit) reads the date from the favicon, because the manifest it reads on our own site isn't in the zip. If a portal's server sends no date, those three stay closed; check the Daily button after each upload.
+- No links out: the email invite's site and privacy link are blanked, and shared text carries no link (on a portal the page address is the portal's inner frame).
 - Ads off: `ADS_ENABLED: false`, and the Google ad script address is blanked. Web ads (`WEB_ADS_ENABLED`) and the email invite (`CREW_ENABLED`) must already be off in the source, or the build stops.
 - It stops with a message if any absolute path, external script or unexpected web address is left, or if `www/index.html` changed in a way the build doesn't recognise.
 
-`bash tools/check.sh` runs `tools/test-portal.mjs`. It builds the zip into a temp folder, boots the game from it with every ad switch off, and opens it in Chromium (when Playwright is installed) to confirm zero requests to other sites and zero console errors.
+`bash tools/check.sh` runs `tools/test-portal.mjs`. It builds the zip into a temp folder, boots the game from it with every ad switch off, and opens it in Chromium (when Playwright is installed) at phone size inside another site's frame. There it lands five rings, loses, plays again, opens Looks and every picture, and confirms no buy or ad buttons, no missing files, zero requests to other sites and zero console errors.
 
 ## itch.io (HTML5)
 
@@ -29,8 +31,8 @@ Docs: [itch.io HTML5 games](https://itch.io/docs/creators/html5)
 | Rule | itch.io | This zip |
 |---|---|---|
 | Entry point | a ZIP with `index.html` (no .rar, .tar.gz or .7z) | yes, at the root |
-| Files | at most 1,000 after extraction | 3 |
-| Total size | at most 500 MB unzipped, 200 MB a file | about 220 KB |
+| Files | at most 1,000 after extraction | 82 |
+| Total size | at most 500 MB unzipped, 200 MB a file | about 2.6 MB |
 | Paths | relative and case sensitive; full path under 240 characters | yes |
 | Requests to other domains | HTTPS only | none |
 | SDK | none | none |
@@ -51,8 +53,8 @@ Docs: [requirements overview](https://docs.crazygames.com/requirements/intro/), 
 | SDK | optional for Basic Launch; required only if picked for Full Launch | not added |
 | Ads | none: "No external ads", and CrazyGames monetisation is off | `ADS_ENABLED: false` |
 | Revenue | none in Basic Launch (revenue share starts at Full Launch) | n/a |
-| Total size | at most 250 MB (50 MB without the SDK); initial download at most 50 MB, at most 20 MB for the mobile homepage | about 220 KB |
-| Files | at most 1,500 | 3 |
+| Total size | at most 250 MB (50 MB without the SDK); initial download at most 50 MB, at most 20 MB for the mobile homepage | about 2.6 MB |
+| Files | at most 1,500 | 82 |
 | Paths | relative only | yes |
 | Orientation | portrait allowed (set it in the submission; the site shows black bars on desktop and asks phones to rotate) | portrait |
 | Fullscreen | CrazyGames adds its own; custom fullscreen buttons are not allowed | the game has none |
@@ -71,7 +73,7 @@ Preview video: 15 to 20 seconds, 50 MB at most, no sound, no fast-forward. Both 
 
 Metadata: a game description and the controls (tap to launch, tap to land).
 
-**Reviewer risk to know about:** on the web, the coin-pack and Remove Ads buttons show the toast "Purchases work in the Android build", and the privacy button says ad options are in the Android build. A reviewer could read that as pointing players to another platform. The zip does not change it. If CrazyGames flags it, a small build brief can hide those buttons in the portal copy. That fix isn't done now because the zip is meant to change only switches and paths, not the game.
+**Buy buttons:** since 20 Dec 2026 the web game hides the Shop, the ad buttons and the privacy button, so the old "Purchases work in the Android build" messages can no longer be reached.
 
 ## Cover art still needed (not made here)
 

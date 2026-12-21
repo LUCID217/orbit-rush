@@ -3,8 +3,8 @@
 // Writes dist-portal/orbit-rush-web.zip (git-ignored) plus the unzipped folder dist-portal/orbit-rush-web/.
 // The source www/index.html is never changed: the portal copy is made from it, and every edit below must
 // match exactly once (or the build stops), so a later change to the game can't slip through unnoticed.
-// Portal copy = relative paths, index.html at the zip root, ads off, no Add to Home Screen manifest,
-// no Google ad script address, nothing that calls another site (checked at the end). See _portals/README.md.
+// Portal copy = relative paths, index.html at the zip root, all the game's art (www/assets), ads off, no Add to
+// Home Screen, no Google ad script address, no links to other sites (checked at the end). See _portals/README.md.
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
@@ -15,20 +15,32 @@ export const OUT_DIR = path.join(root, "dist-portal");
 export const NAME = "orbit-rush-web";
 // Copied next to index.html (the page links the first; icon-192 is the 192 px favicon line).
 const ICONS = ["icons/favicon-32.png", "icons/icon-192.png"];
+// Every picture the game can load. The two catalog lists (.json) are build notes the game never reads.
+function assetFiles(dir = "assets") {
+  return fs.readdirSync(path.join(root, "www", dir), { withFileTypes: true })
+    .sort((a, b) => (a.name < b.name ? -1 : 1))
+    .flatMap(e => e.isDirectory() ? assetFiles(`${dir}/${e.name}`) : e.name.endsWith(".json") ? [] : [`${dir}/${e.name}`]);
+}
 
 // [what, pattern, replacement, expected count]
 const EDITS = [
   ["drop the manifest link (portals run the game in their own frame)", /<link rel="manifest" href="\/manifest\.webmanifest">\r?\n/g, "", 1],
   ["drop the apple-touch-icon link", /<link rel="apple-touch-icon"[^>]*>\r?\n/g, "", 1],
+  ["drop the Add to Home Screen tags", /<meta name="(?:apple-)?mobile-web-app-[^>]*>\r?\n/g, "", 4],
   ["icon links relative (a path starting with / breaks on itch.io and CrazyGames)", /href="\/icons\//g, 'href="icons/', 2],
   ["ads off: master switch (CrazyGames Basic Launch allows no ads; itch.io has none)", /\bADS_ENABLED: true,/g, "ADS_ENABLED: false,", 1],
   ["no Google ad script address in the file", /WEB_ADS_SCRIPT_URL: "https:\/\/[^"]*"/g, 'WEB_ADS_SCRIPT_URL: ""', 1],
+  ["no studio site address (the email invite is off)", /CREW_SITE: "https:\/\/[^"]*"/g, 'CREW_SITE: ""', 1],
+  ["no link out (the invite's hidden privacy link)", / href="https:\/\/ets-games\.netlify\.app\/privacy\/" target="_blank" rel="noopener"/g, "", 1],
+  ["daily clock asks a file that is in the zip (the manifest is not; without a date the gift, streak and Daily never open)",
+    /fetch\("manifest\.webmanifest",/g, 'fetch("icons/favicon-32.png",', 1],
+  ["share text without a link (this page's address is the portal's inner frame)",
+    /const base=CONFIG\.DAILY_SHARE_URL\|\|\(RewardClock\.hosted\?[^;\n]*;/g, "const base=CONFIG.DAILY_SHARE_URL;", 1],
 ];
 // Must already be true in the source (the portal build does not switch these on or off).
 const MUST_HAVE = [/\bWEB_ADS_ENABLED: false,/, /\bCREW_ENABLED: false,/];
-// The only absolute web addresses allowed to stay in the file: the switched-off email invite's site and
-// its privacy link (never contacted with CREW_ENABLED false).
-const ALLOWED_URLS = new Set(["https://ets-games.netlify.app", "https://ets-games.netlify.app/privacy/"]);
+// The only absolute web address allowed to stay in the file: the SVG namespace name (never contacted).
+const ALLOWED_URLS = new Set(["http://www.w3.org/2000/svg"]);
 
 export function portalHtml(src) {
   let html = src;
@@ -73,7 +85,7 @@ export function zip(files) {
 
 export function build(outDir = OUT_DIR) {
   const html = portalHtml(fs.readFileSync(path.join(root, "www/index.html"), "utf8"));
-  const files = [["index.html", Buffer.from(html, "utf8")], ...ICONS.map(f => [f, fs.readFileSync(path.join(root, "www", f))])];
+  const files = [["index.html", Buffer.from(html, "utf8")], ...[...ICONS, ...assetFiles()].map(f => [f, fs.readFileSync(path.join(root, "www", f))])];
   const folder = path.join(outDir, NAME);
   fs.rmSync(folder, { recursive: true, force: true });
   for (const [name, data] of files) { fs.mkdirSync(path.dirname(path.join(folder, name)), { recursive: true }); fs.writeFileSync(path.join(folder, name), data); }
@@ -87,6 +99,6 @@ export function build(outDir = OUT_DIR) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const r = build();
   const kb = n => (n / 1024).toFixed(0) + " KB";
-  console.log(`wrote ${path.relative(root, r.zipFile)} (${kb(r.zipBytes)} zipped, ${kb(r.totalBytes)} unzipped, ${r.files.length} files: ${r.files.join(", ")})`);
+  console.log(`wrote ${path.relative(root, r.zipFile)} (${kb(r.zipBytes)} zipped, ${kb(r.totalBytes)} unzipped, ${r.files.length} files)`);
   console.log("limits: itch.io 1,000 files / 500 MB / 200 MB a file; CrazyGames Basic 1,500 files / 50 MB without the SDK. Ads off, relative paths, index.html at the root.");
 }

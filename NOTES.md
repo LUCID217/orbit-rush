@@ -8,7 +8,10 @@ The living state of the project. Each run updates it.
 - Release blockers (from README): real AdMob IDs, real in-app product IDs, launcher icon, privacy policy, Play Console forms.
 - Agent kit added: `GLOSSARY.md`, `CODING_STANDARDS.md`, `REVIEW.md`, `docs/adr/`, `_briefs/`, `_reports/`, `tools/check.sh`, `.claude/settings.json`.
 
-## Last run (2026-12-20, integration on release/or-2026-12-20, PR #10)
+## Last run (2026-12-22, portal package, or/portal-2026-12-22, report _reports/2026-12-22-portal-package.md)
+PR #7 (portal packaging) merged into the live planets + shooters game; `www/` unchanged. The PR #7 builder packed only 3 files and stopped on the new game; it now packs all of `www/assets`, removes links out, and points the daily clock at a file that is in the zip. No CrazyGames SDK and no ads (Basic Launch). To confirm on the real portals: the Daily button opens (needs a date from the portal's server) and progress is kept after a reload.
+
+## Earlier run (2026-12-20, integration on release/or-2026-12-20, PR #10)
 Merged or/celebrate, or/looks-unify and or/gameover-daily (sections below). Seams: CLAUDE.md milestone and NOTES only (index.html auto-merged). Share text and breakdown read the tier from celebrate's `STR.words` (×2 PERFECT … ×8 LEGENDARY); `tools/test-daily.mjs` now expects "×2 PERFECT". Web home: rewards row = gift · Daily · missions chips; nav = Looks · Missions · Settings (Shop app-only); Looks NEW dot sits on the nav button, the Daily chip in the row above. Shots `_reports/shots/or-integrated-2026-12-20.jpg`.
 
 ### Review 3 fixes (2026-12-20, _reports/2026-12-20-review3-fixes.md)

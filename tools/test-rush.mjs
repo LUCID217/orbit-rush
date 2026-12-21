@@ -201,6 +201,66 @@ assert.deepEqual(trace(7, true), trace(7, false), "FX cannot change RUSH outcome
   assert.equal(route.mix, 1);
 }
 
+// Cruise is unranked. Even repeatedly missing the same planet cannot spend
+// a shield, change the target or open the score/revive screen.
+{
+  const g=start(7, 90), { Game: G, S, CONFIG: C }=g, route=g.run("Route");
+  const records=()=>JSON.stringify([S.best,S.lastRun,S.coins,S.lifetimeXP,S.runsPlayed,S.daily,S.missions,S.deaths]);
+  const before=records();
+  G.startRun(true);
+  assert.ok(G.cruise && G.practice() && G.lesson());
+  assert.equal(G.orbitSpeed(35), C.CRUISE_ORBIT_CAP);
+  assert.equal(G.moveSpeed(100), C.CRUISE_MOVE_CAP);
+  assert.equal(G.targetR(100), C.CRUISE_RADIUS_MIN);
+  const miss=()=>{
+    const cur=G.cur, next=G.next, n=G.rings, score=G.score;
+    wait(G,()=>G.predictRelease()==="miss");
+    assert.equal(fire(G),"miss");
+    assert.equal(G.state,"playing");
+    assert.equal(G.cur,cur); assert.equal(G.next,next);
+    assert.equal(G.rings,n); assert.equal(G.score,score);
+    assert.equal(G.savesLeft,C.FREE_SAVES_PER_RUN);
+    assert.equal(G.momentum,0);
+  };
+  land(G); miss(); miss(); miss();
+  const names=g.run('tr("route_names")');
+  let movingMiss=false;
+  for (let n=2;n<=101;n++){
+    if(!movingMiss && G.next.moveAmp>0 && !G.rushing){
+      miss(); miss(); movingMiss=true;
+    }
+    wait(G,()=>G.predictRelease()==="perfect");
+    assert.equal(fire(G),"perfect");
+    if(C.ROUTE_GATES.includes(n)){
+      assert.equal(route.titleLeft,C.ROUTE_TITLE_S);
+      assert.equal(route.arrival,names[C.ROUTE_GATES.indexOf(n)]);
+      assert.equal(route.mix,0);
+    }
+    if(n===35){
+      assert.equal(route.arrival,"Crimson Nebula");
+      assert.equal(route.label,"15 to Frozen Expanse");
+    }
+  }
+  assert.ok(movingMiss);
+  wait(G,()=>route.titleLeft===0);
+  assert.equal(route.mix,1);
+  assert.equal(route.arrival,"Event Horizon");
+  assert.ok(G.score>S.best);
+  G.bankRun(); G.leaveRun();
+  assert.equal(records(),before,"Cruise never banks or changes progression");
+  G.replay(); assert.ok(G.cruise && !G.rings && !route.titleLeft && !route.section);
+  G.startRun();
+  assert.ok(!G.cruise && !G.practice() && !G.guided);
+  assert.equal(G.orbitSpeed(35),3.2);
+  G.startRun(true); G.startDaily(20600);
+  assert.ok(!G.cruise && !G.guided && G.daily);
+  assert.equal(G.orbitSpeed(35),3.2);
+  const classic=start(7,90,"?classic=1");
+  classic.Game.startRun(true);
+  assert.ok(!classic.Game.cruise && !classic.Game.rushMode);
+  console.log("Cruise OK • static and moving retries, six arrivals, unranked, restart, Play, Classic and Daily isolation");
+}
+
 // Delays from the first green frame of each orbit, not a model of human behaviour.
 const { Game: G } = start(1);
 for (const frames of [15, 21, 27]) {

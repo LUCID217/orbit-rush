@@ -24,7 +24,15 @@ Keep the early manual targets closer to the centre of the approach and taper the
 
 ## Journey
 
-Change scenery at 10, 25, 50, 75 and 100 landings. After the opening lesson, show the next destination and progress towards it. Count successful landings so the distance stays consistent across different combos and multipliers. Preserve the chosen background. Bake the six illustrations once with a separate seed. Reduced motion skips the drifting and the crossfade.
+Change scenery at 10, 25, 50, 75 and 100 landings. Each crossing gets a numbered arrival title in the score area for 2.6 seconds. Keep the score, combo, release cue and RUSH countdown visible. After the lesson, show the current zone above the remaining distance to the next one. At ring 35 the player is in Crimson Nebula, with 15 landings to Frozen Expanse. Render each zone using a translucent sky and distant planet over the selected world. Bake the six scenes at startup from independent seeds. Reduced motion skips the drift and crossfade.
+
+Add ETS and the zone reached to the picture card when a player chooses Share. Sharing stays optional. Keep the challenge link and Daily format.
+
+## Cruise playtest
+
+Keep the standard and Daily difficulty curves. Cruise is a separate unranked option with unlimited returns to the same planet. Manual orbit speed tops out at 2.1 rad/s, target movement at 1.25 rad/s and radius stays at least 44 world units. Keep flips and gold RUSH. A miss still breaks the charge. Pause offers Restart or Home. Restart keeps Cruise, Home exits it.
+
+Cruise has no saved checkpoint, best, coins, XP, mission credit or counted Daily try. The explainer states the reward rules before the player starts. The score is local to the current run. These are playtest defaults.
 
 ## Before any production change
 

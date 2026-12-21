@@ -38,6 +38,17 @@ At 350 ms the third landing took about 4.1 seconds of simulated play on average.
 - In mobile Chromium at 390 × 844, seed 12 with an existing best of 50 and the lesson switch hit RUSH on tap three. Six gold taps took the score from 9 to 57, holding the ×4 combo. A manual miss used the shield immediately afterwards.
 - The first render test detected one canvas created mid-run. Preparing the gold inner glow during startup brought that count to zero.
 
+## Zone and Cruise playtest
+
+- From Home choose Cruise, then Explore. Miss twice at the same planet, then aim for three consecutive landings. After the gold countdown expires, watch the first large arrival at ring 10. There is no pause or input lock.
+- At ring 35 the normal orbit takes 1.96 seconds and Cruise takes 2.99 seconds, measured outside auto-lock. At ring 50, look for the change from red stars to cyan auroras.
+- Pause and restart to try Cruise again. Pause and choose Home, then Play to check that standard challenge returns.
+- The regression suite takes Cruise through 101 landings with repeated misses against static and moving planets and checks that records and rewards stay unchanged. It checks the arrival text, replay, Classic and Daily isolation.
+- A separate simulation compared 7e0f6f9 with this build over 315 standard landings and 315 Daily and practice landings. At each landing the timing, score, ring count, combo, speed, direction, next target, charge, lock count and shields matched. The runs released on the first available Perfect.
+- To isolate timing, stage a manual orbit at each ring count with the shooter at its settled radius. At 60 Hz for seeds 1–100, count frames from the first Perfect indication until the release would miss. At rings 35, 50 and 75 the median windows in Play were about 108, 83 and 67 ms. Cruise gave about 167 ms in all three samples. These are synthetic windows with a fixed initial angle. They cannot predict human reactions or retention.
+- The optional share image includes the zone artwork and an ETS credit. Tested local PNG generation on an HTTP origin. No sharing action was taken.
+- Before release, watch first-time players without explaining the route. Ask which zone they are in and where they are heading. Check whether they return voluntarily after missing. No retention data was collected.
+
 ## Playbook
 
 Test a timing bonus using actions that would fail without it. Check the last protected shot and the first unprotected one separately.

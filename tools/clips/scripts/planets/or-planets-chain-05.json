@@ -1,0 +1,419 @@
+{
+ "moment": "planets-chain",
+ "seed": 47,
+ "taps": [
+  58,
+  113,
+  151,
+  182,
+  226,
+  271,
+  315,
+  350,
+  397,
+  455,
+  492
+ ],
+ "endFrame": 547,
+ "tier": "every wait <= 55 frames",
+ "plan": {
+  "seed": 47,
+  "start": 0,
+  "n": 11,
+  "lands": [
+   68,
+   126,
+   157,
+   201,
+   246,
+   290,
+   325,
+   366,
+   407,
+   467,
+   502
+  ],
+  "waits": [
+   45,
+   25,
+   25,
+   25,
+   25,
+   25,
+   25,
+   31,
+   48,
+   25
+  ],
+  "flights": [
+   13,
+   6,
+   19,
+   20,
+   19,
+   10,
+   16,
+   10,
+   12,
+   10
+  ],
+  "maxWait": 48,
+  "frames": 434,
+  "superAt": 2
+ },
+ "frameZero": "frame 0 = first __clock.step() after PLAY has started the run; a tap on frame k is dispatched just before step k; picture i = after step i+1",
+ "game": {
+  "repo": "LUCID217/orbit-rush",
+  "branch": "or/planets-shooters-2026-12-21",
+  "commit": "63d49d7",
+  "file": "www/index.html"
+ },
+ "view": {
+  "width": 390,
+  "height": 693,
+  "deviceScale": 2.7692,
+  "lang": "en"
+ },
+ "save": {
+  "v": 2,
+  "level": 60,
+  "xpInLevel": 15,
+  "lifetimeXP": 983064,
+  "rebirths": 0,
+  "best": 400,
+  "lastRun": 240,
+  "runsPlayed": 40,
+  "ringsTotal": 900,
+  "perfectsTotal": 300,
+  "deaths": 40,
+  "streak": 1,
+  "lastDay": "2026-12-21",
+  "missions": [],
+  "missionSeed": 1,
+  "coins": 0,
+  "removeAds": false,
+  "iapGranted": [],
+  "owned": {
+   "trail": [
+    0
+   ],
+   "skin": [
+    0
+   ],
+   "bg": [
+    0
+   ],
+   "sound": [
+    0
+   ],
+   "fx": [
+    0
+   ]
+  },
+  "equip": {
+   "trail": 0,
+   "skin": 0,
+   "bg": 0,
+   "sound": 0,
+   "fx": 0
+  },
+  "shopSeen": {
+   "trail": 99,
+   "skin": 99,
+   "bg": 99,
+   "sound": 99,
+   "fx": 99
+  },
+  "looks": {
+   "skin": "pearl_moonlight",
+   "world": "violet_magenta_gold",
+   "planet": "obsidian_gold",
+   "have": [],
+   "peak": 60,
+   "ownTrail": false
+  },
+  "gift": {
+   "day": "2026-12-21",
+   "n": 1,
+   "dn": -1,
+   "t": 0
+  },
+  "muted": false,
+  "lowFX": false,
+  "musicOn": true,
+  "lang": "",
+  "crew": {
+   "sess": 0,
+   "last": -99,
+   "closes": 2,
+   "done": true
+  },
+  "saveCount": 1,
+  "refund": null,
+  "daily": {
+   "day": -1,
+   "t": 0,
+   "score": 0,
+   "combo": 1,
+   "tier": 0,
+   "perf": 0,
+   "rings": 0,
+   "best": 0
+  }
+ },
+ "saveNote": "level 60 save, schema 2; looks.planet/skin/world swapped per take (draw only), checked per take against expect",
+ "summary": {
+  "landings": [
+   68,
+   126,
+   157,
+   201,
+   246,
+   290,
+   325,
+   366,
+   407,
+   467,
+   502
+  ],
+  "line": "68:landingP 82:word PERFECT! 126:landingP 126:super x6 126:word SUPER! 157:landingPS1 201:landingPS2 215:word GREAT! 246:landingPS3 260:word GREAT! 290:landingPS4 304:word GREAT! 325:landingPS5 339:word GREAT! 366:landingPS6 366:superEnd 366:word BRILLIANT! 407:landingP 421:word AWESOME! 467:landingP 483:word AMAZING! 502:landingP 518:word INCREDIBLE!"
+ },
+ "expect": [
+  {
+   "f": 58,
+   "type": "tap",
+   "ring": 0
+  },
+  {
+   "f": 68,
+   "type": "landing",
+   "n": 1,
+   "perfect": true,
+   "combo": 2,
+   "tier": 2,
+   "score": 2,
+   "super": 0
+  },
+  {
+   "f": 82,
+   "type": "word",
+   "txt": "PERFECT!",
+   "style": "t2"
+  },
+  {
+   "f": 113,
+   "type": "tap",
+   "ring": 1
+  },
+  {
+   "f": 126,
+   "type": "landing",
+   "n": 2,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 5,
+   "super": 0
+  },
+  {
+   "f": 126,
+   "type": "super",
+   "left": 6,
+   "at": 2
+  },
+  {
+   "f": 126,
+   "type": "word",
+   "txt": "SUPER!",
+   "style": "super"
+  },
+  {
+   "f": 151,
+   "type": "tap",
+   "ring": 2
+  },
+  {
+   "f": 157,
+   "type": "landing",
+   "n": 3,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 11,
+   "super": 1
+  },
+  {
+   "f": 182,
+   "type": "tap",
+   "ring": 3
+  },
+  {
+   "f": 201,
+   "type": "landing",
+   "n": 4,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 17,
+   "super": 2
+  },
+  {
+   "f": 215,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 226,
+   "type": "tap",
+   "ring": 4
+  },
+  {
+   "f": 246,
+   "type": "landing",
+   "n": 5,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 23,
+   "super": 3
+  },
+  {
+   "f": 260,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 271,
+   "type": "tap",
+   "ring": 5
+  },
+  {
+   "f": 290,
+   "type": "landing",
+   "n": 6,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 29,
+   "super": 4
+  },
+  {
+   "f": 304,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 315,
+   "type": "tap",
+   "ring": 6
+  },
+  {
+   "f": 325,
+   "type": "landing",
+   "n": 7,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 35,
+   "super": 5
+  },
+  {
+   "f": 339,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 350,
+   "type": "tap",
+   "ring": 7
+  },
+  {
+   "f": 366,
+   "type": "landing",
+   "n": 8,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 41,
+   "super": 6
+  },
+  {
+   "f": 366,
+   "type": "superEnd",
+   "at": 8
+  },
+  {
+   "f": 366,
+   "type": "word",
+   "txt": "BRILLIANT!",
+   "style": "end"
+  },
+  {
+   "f": 397,
+   "type": "tap",
+   "ring": 8
+  },
+  {
+   "f": 407,
+   "type": "landing",
+   "n": 9,
+   "perfect": true,
+   "combo": 4,
+   "tier": 4,
+   "score": 45,
+   "super": 0
+  },
+  {
+   "f": 421,
+   "type": "word",
+   "txt": "AWESOME!",
+   "style": "t4"
+  },
+  {
+   "f": 455,
+   "type": "tap",
+   "ring": 9
+  },
+  {
+   "f": 467,
+   "type": "landing",
+   "n": 10,
+   "perfect": true,
+   "combo": 5,
+   "tier": 5,
+   "score": 50,
+   "super": 0
+  },
+  {
+   "f": 483,
+   "type": "word",
+   "txt": "AMAZING!",
+   "style": "t5"
+  },
+  {
+   "f": 492,
+   "type": "tap",
+   "ring": 10
+  },
+  {
+   "f": 502,
+   "type": "landing",
+   "n": 11,
+   "perfect": true,
+   "combo": 6,
+   "tier": 6,
+   "score": 56,
+   "super": 0
+  },
+  {
+   "f": 518,
+   "type": "word",
+   "txt": "INCREDIBLE!",
+   "style": "t6"
+  }
+ ]
+}

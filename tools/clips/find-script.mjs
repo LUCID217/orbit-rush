@@ -77,6 +77,18 @@ export async function bootSteps(page) {
     if (i === 199) throw new Error("the game did not reach its menu with the clock frozen at step 0");
   }
   await page.waitForTimeout(300);   // let page loads (pictures) settle; they never touch gameplay
+  // planets build (job 261221-1425): wait (real time) until the save's painted planet, shooter and world are baked,
+  // so frame 1 already shows them. Older builds (no Look.planetArtId) skip this.
+  for (let i = 0; i < 100; i++) {
+    const ok = await page.evaluate(() => {
+      if (typeof Look === "undefined" || !("planetArtId" in Look)) return true;
+      const L = S.looks, want = (id, list) => (id && list.find(e => e.id === id) ? id : "");
+      return Look.planetArtId === want(L.planet, LOOK_SKINS) && Look.skinArtId === want(L.skin, LOOK_SKINS) && Look.worldArtId === want(L.world, LOOK_WORLDS);
+    });
+    if (ok) break;
+    if (i === 99) throw new Error("the save's planet/shooter/world art did not load in 10 s");
+    await page.waitForTimeout(100);
+  }
   for (let i = 0; i < BOOT_STEPS; i++) await page.evaluate(() => window.__clock.step());
   if (!(await page.evaluate(() => Game.state === "menu"))) throw new Error("not on the menu after the boot steps");
 }
@@ -200,7 +212,7 @@ export function glowPlan(evs, tier, playMin = GLOW.playMin) {
   return best;
 }
 
-async function playOnce(browser, url, { seed, save, mode, taps, find, endFrame, judge, maxFrames = 900 }) {
+export async function playOnce(browser, url, { seed, save, mode, taps, find, endFrame, judge, maxFrames = 900 }) {
   const { ctx, page, errors } = await bootPage(browser, url, save);
   try {
     const step = () => page.evaluate(() => window.__clock.step());
@@ -220,7 +232,7 @@ async function playOnce(browser, url, { seed, save, mode, taps, find, endFrame, 
   } finally { await ctx.close(); }
 }
 
-function serve(dir) {
+export function serve(dir) {
   const types = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".css": "text/css" };
   return new Promise(res => {
     const srv = http.createServer((req, r) => {

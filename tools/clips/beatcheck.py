@@ -1,14 +1,17 @@
 """Beat check (job 261221-0720): is every 100 ms of a clip alive?
 Activity = mean absolute difference from the previous frame on a 135x240 grey copy (ffmpeg scale flags=area,
 the same box filter as OpenCV INTER_AREA; no numpy/cv2 needed), averaged per 100 ms (6 frames at 60 fps).
-Rules (job 261221-0900): (a) first slice >= 0.5 and some slice >= 3.0 within the first 0.6 s; (b) before the
-CTA, no run longer than 400 ms with activity < 1.0; (c) removed (no SUPER timing rule); (d) every CTA slice >= 1.0. Writes a 10-column grid of 100 ms thumbnails labelled time + activity
+Rules (job 261221-1425): (a) first slice >= 0.5 and some slice >= 3.0 within the first 0.6 s; (b) before the
+CTA, no slice under 0.1 (a frozen frame) and no run longer than 800 ms with activity < 1.0 (--low-run-ms; an orbit wait
+reads 0.5-0.9, so a normal wait passes); (c) removed (no SUPER timing rule); (d) every CTA slice >= 1.0;
+(e) with --holds (seconds each look is on screen, from the splice's .json): every look >= 1.2 s. Writes a 10-column grid of 100 ms thumbnails labelled time + activity
 (green >= 3, amber 1-3, red < 1). Low reading/text moments are reported with timestamps, never hidden.
-usage: python beatcheck.py clip.mp4 grid.jpg --cta <s from the end> [--super <s>, logged only] [--fps 60]"""
+usage: python beatcheck.py clip.mp4 grid.jpg --cta <s from the end> [--holds 1.6,1.3,...] [--low-run-ms 800] [--super <s>] [--fps 60]"""
 import sys, subprocess, json, argparse
 from PIL import Image, ImageDraw, ImageFont
 ap = argparse.ArgumentParser(); ap.add_argument("clip"); ap.add_argument("grid")
 ap.add_argument("--super", type=float, default=None); ap.add_argument("--cta", type=float, required=True); ap.add_argument("--fps", type=int, default=60)
+ap.add_argument("--holds", default=None); ap.add_argument("--low-run-ms", type=int, default=800)
 a = ap.parse_args(); W, H, N = 135, 240, a.fps // 10
 raw = subprocess.run(["ffmpeg", "-v", "error", "-i", a.clip, "-vf", f"scale={W}:{H}:flags=area,format=gray", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
 fs = W * H; frames = [raw[i:i + fs] for i in range(0, len(raw) - fs + 1, fs)]
@@ -26,10 +29,14 @@ for i, v in enumerate(sl[:ncta]):
     else:
         if cur: runs.append(cur); cur = None
 if cur: runs.append(cur)
-long = [(r[0] / 10, (r[1] + 1) / 10) for r in runs if (r[1] - r[0] + 1) > 4]
-res["b_no_low_run_over_400ms"] = (not long, "; ".join(f"{s:.1f}-{e:.1f}s" for s, e in long) or "none")
+long = [(r[0] / 10, (r[1] + 1) / 10) for r in runs if (r[1] - r[0] + 1) * 100 > a.low_run_ms]
+frozen = [i / 10 for i, v in enumerate(sl[:ncta]) if v < 0.1]
+res["b_no_frozen_no_low_run"] = (not long and not frozen, f"frozen slices: {', '.join(f'{t:.1f}s' for t in frozen) or 'none'}; low runs > {a.low_run_ms} ms: " + ("; ".join(f"{s:.1f}-{e:.1f}s" for s, e in long) or "none"))
 low = [i / 10 for i, v in enumerate(sl[ncta:], ncta) if v < 1.0]
 res["d_cta_slices_ge_1"] = (not low, ", ".join(f"{t:.1f}s" for t in low) or "none")
+if a.holds:
+    hs = [float(x) for x in a.holds.split(",")]
+    res["e_every_look_ge_1.2s"] = (all(h >= 1.2 for h in hs), " / ".join(f"{h:.2f}" for h in hs) + " s")
 ok = all(v[0] for v in res.values())
 # grid of thumbnails
 tw, th = 108, 192; cols = 10

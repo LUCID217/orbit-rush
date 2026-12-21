@@ -1,0 +1,41 @@
+{
+ "worlds": 17,
+ "clips": [
+  {"nn": "01", "hook": "One tap. 17 worlds.", "looks": [
+   ["obsidian_gold", "pearl_moonlight", "violet_magenta_gold"],
+   ["deep_sea", "sunstone", "purple_orange_sunset"],
+   ["ruby_fire", "frozen_snowflake", "indigo_cyan"],
+   ["toxic_neon", "amethyst_crystal", "royal_purple_pink"],
+   ["galaxy_spiral", "tiger_eye", "galaxy_violet_gold"]]},
+  {"nn": "02", "hook": "Pick your planet.", "looks": [
+   ["lava_magma", "deep_sea", "cobalt_magenta"],
+   ["frozen_snowflake", "ruby_fire", "plum_gold_dust"],
+   ["jade_gold_veins", "cherry_blossom", "ultraviolet_pink"],
+   ["sunstone", "starfield", "navy_pink"],
+   ["black_hole", "prism_rainbow", "blue_lilac_starburst"]]},
+  {"nn": "03", "hook": "Every landing, a new look.", "looks": [
+   ["amethyst_crystal", "sunstone", "electric_blue_violet"],
+   ["copper_clockwork", "aurora", "purple_teal"],
+   ["pearl_moonlight", "black_hole", "magenta_gold"],
+   ["electric_storm", "lava_magma", "deep_blue_amber"],
+   ["prism_rainbow", "obsidian_gold", "violet_emerald"]]},
+  {"nn": "04", "hook": "Which shooter is yours?", "looks": [
+   ["starfield", "", "sapphire_gold"],
+   ["sunstone", "toxic_neon", "violet_rose_gold"],
+   ["deep_sea", "ruby_fire", "indigo_cyan"],
+   ["cherry_blossom", "electric_storm", "galaxy_violet_gold"],
+   ["lava_magma", "galaxy_spiral", "ultraviolet_pink"]]},
+  {"nn": "05", "hook": "Play free in your browser.", "looks": [
+   ["platinum_diamond", "copper_clockwork", "royal_purple_pink"],
+   ["tiger_eye", "deep_sea", "navy_pink"],
+   ["aurora", "rose_gold_filigree", "purple_orange_sunset"],
+   ["ruby_fire", "platinum_diamond", "sapphire_gold"],
+   ["electric_storm", "sunstone", "blue_lilac_starburst"]]},
+  {"nn": "06", "hook": "How long can you hold a streak?", "looks": [
+   ["rose_gold_filigree", "jade_gold_veins", "violet_magenta_gold"],
+   ["black_hole", "pearl_moonlight", "deep_blue_amber"],
+   ["toxic_neon", "copper_clockwork", "cobalt_magenta"],
+   ["frozen_snowflake", "tiger_eye", "magenta_gold"],
+   ["aurora", "prism_rainbow", "galaxy_violet_gold"]]}
+ ]
+}

@@ -1,0 +1,448 @@
+{
+ "moment": "planets-chain",
+ "seed": 68,
+ "taps": [
+  38,
+  109,
+  165,
+  211,
+  249,
+  291,
+  326,
+  369,
+  423,
+  467,
+  511,
+  574
+ ],
+ "endFrame": 631,
+ "tier": "every wait <= 55 frames",
+ "plan": {
+  "seed": 68,
+  "start": 1,
+  "n": 11,
+  "lands": [
+   120,
+   178,
+   224,
+   266,
+   301,
+   344,
+   384,
+   437,
+   476,
+   525,
+   586
+  ],
+  "waits": [
+   45,
+   33,
+   25,
+   25,
+   25,
+   25,
+   39,
+   30,
+   35,
+   49
+  ],
+  "flights": [
+   13,
+   13,
+   17,
+   10,
+   18,
+   15,
+   14,
+   9,
+   14,
+   12
+  ],
+  "maxWait": 49,
+  "frames": 466,
+  "superAt": 3
+ },
+ "frameZero": "frame 0 = first __clock.step() after PLAY has started the run; a tap on frame k is dispatched just before step k; picture i = after step i+1",
+ "game": {
+  "repo": "LUCID217/orbit-rush",
+  "branch": "or/planets-shooters-2026-12-21",
+  "commit": "63d49d7",
+  "file": "www/index.html"
+ },
+ "view": {
+  "width": 390,
+  "height": 693,
+  "deviceScale": 2.7692,
+  "lang": "en"
+ },
+ "save": {
+  "v": 2,
+  "level": 60,
+  "xpInLevel": 15,
+  "lifetimeXP": 983064,
+  "rebirths": 0,
+  "best": 400,
+  "lastRun": 240,
+  "runsPlayed": 40,
+  "ringsTotal": 900,
+  "perfectsTotal": 300,
+  "deaths": 40,
+  "streak": 1,
+  "lastDay": "2026-12-21",
+  "missions": [],
+  "missionSeed": 1,
+  "coins": 0,
+  "removeAds": false,
+  "iapGranted": [],
+  "owned": {
+   "trail": [
+    0
+   ],
+   "skin": [
+    0
+   ],
+   "bg": [
+    0
+   ],
+   "sound": [
+    0
+   ],
+   "fx": [
+    0
+   ]
+  },
+  "equip": {
+   "trail": 0,
+   "skin": 0,
+   "bg": 0,
+   "sound": 0,
+   "fx": 0
+  },
+  "shopSeen": {
+   "trail": 99,
+   "skin": 99,
+   "bg": 99,
+   "sound": 99,
+   "fx": 99
+  },
+  "looks": {
+   "skin": "pearl_moonlight",
+   "world": "violet_magenta_gold",
+   "planet": "obsidian_gold",
+   "have": [],
+   "peak": 60,
+   "ownTrail": false
+  },
+  "gift": {
+   "day": "2026-12-21",
+   "n": 1,
+   "dn": -1,
+   "t": 0
+  },
+  "muted": false,
+  "lowFX": false,
+  "musicOn": true,
+  "lang": "",
+  "crew": {
+   "sess": 0,
+   "last": -99,
+   "closes": 2,
+   "done": true
+  },
+  "saveCount": 1,
+  "refund": null,
+  "daily": {
+   "day": -1,
+   "t": 0,
+   "score": 0,
+   "combo": 1,
+   "tier": 0,
+   "perf": 0,
+   "rings": 0,
+   "best": 0
+  }
+ },
+ "saveNote": "level 60 save, schema 2; looks.planet/skin/world swapped per take (draw only), checked per take against expect",
+ "summary": {
+  "landings": [
+   49,
+   120,
+   178,
+   224,
+   266,
+   301,
+   344,
+   384,
+   437,
+   476,
+   525,
+   586
+  ],
+  "line": "49:landingP 63:word PERFECT! 120:landingP 134:word GREAT! 178:landingP 192:word AWESOME! 224:landingP 224:super x4 224:word SUPER! 266:landingPS1 291:word AMAZING! 301:landingPS2 317:word AMAZING! 344:landingPS3 360:word AMAZING! 384:landingPS4 384:superEnd 384:word BRILLIANT! 437:landingP 453:word INCREDIBLE! 476:landingP 492:word UNSTOPPABLE! 525:landingP 541:word UNSTOPPABLE! 586:landingP 602:word UNSTOPPABLE!"
+ },
+ "expect": [
+  {
+   "f": 38,
+   "type": "tap",
+   "ring": 0
+  },
+  {
+   "f": 49,
+   "type": "landing",
+   "n": 1,
+   "perfect": true,
+   "combo": 2,
+   "tier": 2,
+   "score": 2,
+   "super": 0
+  },
+  {
+   "f": 63,
+   "type": "word",
+   "txt": "PERFECT!",
+   "style": "t2"
+  },
+  {
+   "f": 109,
+   "type": "tap",
+   "ring": 1
+  },
+  {
+   "f": 120,
+   "type": "landing",
+   "n": 2,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 5,
+   "super": 0
+  },
+  {
+   "f": 134,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 165,
+   "type": "tap",
+   "ring": 2
+  },
+  {
+   "f": 178,
+   "type": "landing",
+   "n": 3,
+   "perfect": true,
+   "combo": 4,
+   "tier": 4,
+   "score": 9,
+   "super": 0
+  },
+  {
+   "f": 192,
+   "type": "word",
+   "txt": "AWESOME!",
+   "style": "t4"
+  },
+  {
+   "f": 211,
+   "type": "tap",
+   "ring": 3
+  },
+  {
+   "f": 224,
+   "type": "landing",
+   "n": 4,
+   "perfect": true,
+   "combo": 5,
+   "tier": 5,
+   "score": 14,
+   "super": 0
+  },
+  {
+   "f": 224,
+   "type": "super",
+   "left": 4,
+   "at": 4
+  },
+  {
+   "f": 224,
+   "type": "word",
+   "txt": "SUPER!",
+   "style": "super"
+  },
+  {
+   "f": 249,
+   "type": "tap",
+   "ring": 4
+  },
+  {
+   "f": 266,
+   "type": "landing",
+   "n": 5,
+   "perfect": true,
+   "combo": 5,
+   "tier": 5,
+   "score": 24,
+   "super": 1
+  },
+  {
+   "f": 291,
+   "type": "word",
+   "txt": "AMAZING!",
+   "style": "t5"
+  },
+  {
+   "f": 291,
+   "type": "tap",
+   "ring": 5
+  },
+  {
+   "f": 301,
+   "type": "landing",
+   "n": 6,
+   "perfect": true,
+   "combo": 5,
+   "tier": 5,
+   "score": 34,
+   "super": 2
+  },
+  {
+   "f": 317,
+   "type": "word",
+   "txt": "AMAZING!",
+   "style": "t5"
+  },
+  {
+   "f": 326,
+   "type": "tap",
+   "ring": 6
+  },
+  {
+   "f": 344,
+   "type": "landing",
+   "n": 7,
+   "perfect": true,
+   "combo": 5,
+   "tier": 5,
+   "score": 44,
+   "super": 3
+  },
+  {
+   "f": 360,
+   "type": "word",
+   "txt": "AMAZING!",
+   "style": "t5"
+  },
+  {
+   "f": 369,
+   "type": "tap",
+   "ring": 7
+  },
+  {
+   "f": 384,
+   "type": "landing",
+   "n": 8,
+   "perfect": true,
+   "combo": 5,
+   "tier": 5,
+   "score": 54,
+   "super": 4
+  },
+  {
+   "f": 384,
+   "type": "superEnd",
+   "at": 8
+  },
+  {
+   "f": 384,
+   "type": "word",
+   "txt": "BRILLIANT!",
+   "style": "end"
+  },
+  {
+   "f": 423,
+   "type": "tap",
+   "ring": 8
+  },
+  {
+   "f": 437,
+   "type": "landing",
+   "n": 9,
+   "perfect": true,
+   "combo": 6,
+   "tier": 6,
+   "score": 60,
+   "super": 0
+  },
+  {
+   "f": 453,
+   "type": "word",
+   "txt": "INCREDIBLE!",
+   "style": "t6"
+  },
+  {
+   "f": 467,
+   "type": "tap",
+   "ring": 9
+  },
+  {
+   "f": 476,
+   "type": "landing",
+   "n": 10,
+   "perfect": true,
+   "combo": 7,
+   "tier": 7,
+   "score": 67,
+   "super": 0
+  },
+  {
+   "f": 492,
+   "type": "word",
+   "txt": "UNSTOPPABLE!",
+   "style": "t7"
+  },
+  {
+   "f": 511,
+   "type": "tap",
+   "ring": 10
+  },
+  {
+   "f": 525,
+   "type": "landing",
+   "n": 11,
+   "perfect": true,
+   "combo": 8,
+   "tier": 7,
+   "score": 75,
+   "super": 0
+  },
+  {
+   "f": 541,
+   "type": "word",
+   "txt": "UNSTOPPABLE!",
+   "style": "t7"
+  },
+  {
+   "f": 574,
+   "type": "tap",
+   "ring": 11
+  },
+  {
+   "f": 586,
+   "type": "landing",
+   "n": 12,
+   "perfect": true,
+   "combo": 8,
+   "tier": 7,
+   "score": 83,
+   "super": 0
+  },
+  {
+   "f": 602,
+   "type": "word",
+   "txt": "UNSTOPPABLE!",
+   "style": "t7"
+  }
+ ]
+}

@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { boot } from "./boot-game.mjs";
 
-function start(seed, best = 0, classic = false) {
-  const g = boot(new Map(), { globals: { location: { protocol: "file:", search: classic ? "?classic=1" : "" } } });
+function start(seed, best = 0, search = "") {
+  const g = boot(new Map(), { globals: { location: { protocol: "file:", search } } });
   if (g.error) throw g.error;
   g.S.best = best;
   const G = g.Game;
@@ -91,7 +91,7 @@ function activate(G) {
   assert.equal(G.lapAngle, 0);
 }
 {
-  const { Game: G } = start(1, 0, true);
+  const { Game: G } = start(1, 0, "?classic=1&lesson=1");
   assert.equal(G.rushMode, false);
   assert.equal(G.guided, false);
   G.startDaily(20600);
@@ -114,15 +114,70 @@ function trace(seed, low) {
 }
 assert.deepEqual(trace(7, true), trace(7, false), "FX cannot change RUSH outcomes");
 
-// Test a fixed delay from the first green frame, not a model of human behaviour.
-const sample = start(1);
-const G = sample.Game;
-for (let seed = 1; seed <= 100; seed++) {
-  G.runSeed = seed; G.startRun();
-  assert.ok(G.guideEnd > G.guideStart);
-  wait(G, () => G.guideReady);
-  for (let i = 0; i < 15; i++) step(G);
-  assert.equal(G.guideReady, true);
-  assert.equal(fire(G), "perfect");
+{
+  const { Game: G } = start(7, 8);
+  assert.ok(G.lesson());
+  for (let i = 0; i < 3; i++) {
+    wait(G, () => G.predictRelease() === "hit");
+    assert.equal(fire(G), "hit");
+  }
+  assert.equal(G.runPerfects, 0);
+  assert.equal(G.score, 3);
+  assert.ok(G.rushing && !G.lesson() && G.coaching());
+  for (let i = 0; i < 2; i++) {
+    wait(G, () => G.predictRelease() === "perfect");
+    fire(G);
+  }
+  assert.equal(G.coaching(), false);
+  G.startRun();
+  land(G); land(G);
+  wait(G, () => G.predictRelease() === "miss");
+  assert.equal(fire(G), "miss");
+  assert.equal(G.momentum, 0);
+  assert.ok(G.lesson());
+  for (let i = 1; i <= 3; i++) {
+    wait(G, () => G.predictRelease() === "perfect");
+    fire(G);
+    assert.equal(G.rushing, i === 3);
+  }
 }
-console.log("RUSH OK • 100/100 guided openings at 250 ms, charge, decay, score, flight, miss, revive, daily and seeded FX parity");
+{
+  const { Game: G, S } = start(1, 90, "?lesson=1");
+  assert.ok(G.lesson());
+  assert.equal(S.best, 90);
+  G.startDaily(20600);
+  assert.equal(G.guided, false);
+}
+{
+  const g = start(7, 9), G = g.Game, route = g.run("Route");
+  assert.equal(G.guided, false);
+  const gates = [0, 10, 25, 50, 75, 100];
+  for (let n = 1; n <= 101; n++) {
+    wait(G, () => G.predictRelease() === "perfect");
+    fire(G);
+    assert.equal(route.section, gates.filter(gate => gate <= n).length - 1);
+    assert.ok(route.arrival && route.label);
+  }
+  G.startRun();
+  assert.equal(route.section, 0);
+  assert.equal(route.mix, 1);
+}
+
+// Delays from the first green frame of each orbit, not a model of human behaviour.
+const { Game: G } = start(1);
+for (const frames of [15, 21, 27]) {
+  for (let seed = 1; seed <= 100; seed++) {
+    G.runSeed = seed; G.startRun();
+    assert.ok(G.guideEnd > G.guideStart);
+    for (let tap = 1; tap <= 3; tap++) {
+      wait(G, () => G.guideReady);
+      for (let i = 0; i < frames; i++) step(G);
+      if (tap === 1 && frames === 15) assert.equal(G.guideReady, true);
+      const result = fire(G);
+      assert.notEqual(result, "miss");
+      if (tap === 1 && frames === 15) assert.equal(result, "perfect");
+      assert.equal(G.rushing, tap === 3);
+    }
+  }
+}
+console.log("RUSH OK • 100 seeds × 3 delays through tap three, lesson exit, route, charge, decay, score, flight, miss, revive, daily and FX parity");

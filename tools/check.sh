@@ -60,3 +60,6 @@ node tools/test-gameover-daily.mjs
 # landings, scores and SUPER triggers as main 46d4348, with or without painted looks.
 node tools/test-planets.mjs
 node tools/test-replay.mjs
+
+# Portal package (itch.io / CrazyGames Basic Launch): the upload zip builds, ads off, relative paths, no outside calls.
+node tools/test-portal.mjs

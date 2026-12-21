@@ -11,7 +11,7 @@ import { boot } from "./boot-game.mjs";
 
 let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? "ok:   " : "FAIL: ") + msg); if (!cond) fails++; };
-const g = boot(new Map(), { seed: 11 });
+const g = boot(new Map(), { seed: 11, globals: { location: { protocol: "file:", search: "?classic=1" } } });
 if (g.error) { console.log("FAIL: game didn't boot: " + g.error.message); process.exit(1); }
 const { Game, S, CONFIG } = g;
 const Cele = g.run("Cele"), STR = g.run("STR"), KEYS = g.run("CELE_TIER_KEYS"), STY = g.run("CELE_STYLES"), Lang = g.run("Lang");

@@ -2,6 +2,10 @@
 
 The living state of the project. Each run updates it.
 
+## Playtest · 22 December 2026
+
+The momentum preview replaces random homing with earned RUSH and adds a guided opening. Compare ordinary Play with `?classic=1`. See [playtest notes](_reports/2026-12-22-rush-preview.md) and [ADR 0009](docs/adr/0009-momentum-preview.md). Production remains on the released rules.
+
 ## State (2026-11-27)
 - Web build live on Netlify from `main`. Android wrapper (Capacitor 7) set up; not yet on Play.
 - Five languages: en, es, pt-BR, id, fil. Store listing text in `fastlane/metadata/android/`.

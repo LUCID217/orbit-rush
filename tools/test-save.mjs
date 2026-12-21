@@ -80,7 +80,13 @@ ok(KEY === "orbitRush.save.v1", `SAVE_KEY is unchanged (${KEY})`);
   const r = boot(local);
   local.set(KEY, JSON.stringify(old));
   const loaded = r.run("loadSave()");
-  const same = Object.keys(old).filter(k => JSON.stringify(loaded[k]) === JSON.stringify(old[k]));
+  // 2026-12-21 (save v2, planets + shooters): the retired shape orb (skin 1) is refunded once: v, coins, owned.skin
+  // and equip.skin are the four fields the v1 → v2 step changes; everything else loads exactly as before
+  const V2 = ["v", "coins", "owned", "equip"];
+  const same = Object.keys(old).filter(k => V2.includes(k) || JSON.stringify(loaded[k]) === JSON.stringify(old[k]));
+  ok(loaded.v === 2 && loaded.coins === 1234 + r.run("shapeRefund(1)") && loaded.owned.skin.join() === "0" && loaded.equip.skin === 0 &&
+    JSON.stringify({ ...loaded.owned, skin: [0, 1] }) === JSON.stringify(old.owned) && JSON.stringify({ ...loaded.equip, skin: 1 }) === JSON.stringify(old.equip),
+    "…the v1 → v2 step: shape orb 1 refunded (coins up by its price), Classic worn, every other owned and worn item kept");
   ok(same.length === Object.keys(old).length,
     `an old save with no counter loads with every field as before (${same.length}/${Object.keys(old).length} same${same.length < Object.keys(old).length ? "; differ: " + Object.keys(old).filter(k => !same.includes(k)).join(", ") : ""})`);
   ok(loaded.saveCount === 0, "…and its save counter counts as 0");
@@ -89,7 +95,8 @@ ok(KEY === "orbitRush.save.v1", `SAVE_KEY is unchanged (${KEY})`);
   // 2026-12-18 (5x5): `gift` (daily gift calendar) too
   // 2026-12-20 (clock guard): `lastDn`/`lastT`, the daily streak's day number and time, taken from `lastDay`
   // 2026-12-20 (Daily Orbit): `daily`, today's counted try (additive; an old save gets the default: today's try open)
-  ok(keys.length === 6 && ["saveCount", "looks", "gift", "lastDn", "lastT", "daily"].every(k => keys.includes(k)), `…and the only new fields are saveCount, looks, gift, lastDn, lastT and daily (${keys.join(", ")})`);
+  // 2026-12-21 (save v2): `refund`, the one-time refund record for retired shape orbs
+  ok(keys.length === 7 && ["saveCount", "looks", "gift", "lastDn", "lastT", "daily", "refund"].every(k => keys.includes(k)), `…and the only new fields are saveCount, looks, gift, lastDn, lastT, daily and refund (${keys.join(", ")})`);
   ok(JSON.stringify(loaded.daily) === JSON.stringify({day:-1,t:0,score:0,combo:1,tier:0,perf:0,rings:0,best:0}), "…and an old save's daily is the safe default");
   const dec2 = r.run("dayNum(new Date(2026,11,2,9).getTime())");
   ok(loaded.lastDn === dec2 - 1 && loaded.lastT === 0, `…an old lastDay becomes its day number (${loaded.lastDn}), so the next day still continues the streak`);
@@ -98,7 +105,7 @@ ok(KEY === "orbitRush.save.v1", `SAVE_KEY is unchanged (${KEY})`);
   r.run("Session.release()");
   const r2 = boot(local);
   const stored = JSON.parse(local.get(KEY));
-  ok(stored.best === 77 && stored.coins === 1234 && stored.lifetimeXP >= 98765 && stored.removeAds === true && stored.saveCount >= 1,
+  ok(stored.best === 77 && stored.coins === 1234 + r.run("shapeRefund(1)") && stored.v === 2 && stored.lifetimeXP >= 98765 && stored.removeAds === true && stored.saveCount >= 1,
     "booting on the old save writes the same progress back with a save counter");
 }
 
@@ -198,29 +205,30 @@ const stored = local => JSON.parse(local.get(KEY));
   };
   const local = new Map([[KEY, JSON.stringify(mainShaped)]]);
   const r = boot(local);
-  ok(!r.error && r.run('Looks.worn("skin")') === "s:4" && r.run('Looks.worn("world")') === "s:2" && r.S.looks.ownTrail === false,
-    "a save from main wears the shop orb and world it showed (s:4, s:2)");
+  ok(!r.error && r.run('Looks.worn("skin")') === "s:0" && r.run('Looks.worn("world")') === "s:2" && r.S.looks.ownTrail === false,
+    "a save from main wears its shop world (s:2); its retired shape orb falls back to Classic (v2)");
   ok(r.run("UI.trailColor()") === r.run("trailItem(3).c"), "…and its shop trail colour");
   // PR #10 shape: a painted orb and world worn over owned shop items
   const pr10 = { ...mainShaped, looks: { skin: "aurora", world: "magenta_gold", have: [], peak: 60 } };
   const l2 = new Map([[KEY, JSON.stringify(pr10)]]);
   const r2 = boot(l2);
   ok(r2.run('Looks.worn("skin")') === "p:aurora" && r2.run('Looks.worn("world")') === "p:magenta_gold", "a PR #10 save wears its painted orb and world (painted wins, as drawn)");
-  ok(r2.run('Looks.wear("skin","s:1")') === true && r2.S.looks.skin === "" && r2.S.equip.skin === 1 && r2.run('Looks.worn("skin")') === "s:1",
-    "wearing an owned shop orb takes the painted one off: one orb worn");
+  ok(r2.run('Looks.wear("skin","s:1")') === false && r2.S.looks.skin === "aurora" && r2.S.equip.skin === 0,
+    "a retired shape orb can't be worn any more, even one the save owned (v2)");
+  ok(r2.run('Looks.wear("skin","s:0")') === true && r2.S.looks.skin === "" && r2.run('Looks.worn("skin")') === "s:0", "wearing Classic takes the painted shooter off: one shooter worn");
   ok(r2.run('Looks.wear("world","s:2")') === true && r2.S.looks.world === "" && r2.run('Looks.worn("world")') === "s:2", "…and the same for worlds");
-  ok(r2.run('Looks.wear("skin","s:200")') === false && r2.run('Looks.worn("skin")') === "s:1", "a shop orb the player neither owns nor has reached can't be worn");
+  ok(r2.run('Looks.wear("skin","s:200")') === false && r2.run('Looks.worn("skin")') === "s:0", "a shop orb the player neither owns nor has reached can't be worn");
   r2.run('Looks.wear("skin","p:lava_magma"); S.looks.ownTrail=true; Looks.wear("world","p:indigo_cyan");');
-  ok(r2.S.equip.skin === 1 && r2.S.owned.skin.join() === "0,1,4" && r2.S.looks.ownTrail === false,
+  ok(r2.S.equip.skin === 0 && r2.S.owned.bg.join() === "0,2" && r2.S.looks.ownTrail === false,
     "wearing a painted look keeps every shop item owned; a painted world brings back its own trail");
   // a painted id a later build dropped: the shop orb shows, and Looks marks that one
   const l3 = new Map([[KEY, JSON.stringify({ ...pr10, looks: { skin: "rose_pearl", world: "black_marble_gold", have: [], peak: 9 } })]]);
   const r3 = boot(l3);
-  ok(r3.run('Looks.worn("skin")') === "s:4" && r3.run('Looks.worn("world")') === "s:2", "a dropped painted id wears the shop orb/world the game draws");
+  ok(r3.run('Looks.worn("skin")') === "s:0" && r3.run('Looks.worn("world")') === "s:2", "a dropped painted id wears Classic / the shop world, as the game draws");
   // round trip + rollback: a save written by this build loads in main's code (when git has main)
   r2.run("save();"); r2.flushTimers();
   const written = JSON.parse(l2.get(KEY));
-  ok(written.looks.ownTrail === false && written.equip.skin === 1 && written.looks.skin === "lava_magma", "the written save keeps both fields and the new trail flag");
+  ok(written.looks.ownTrail === false && written.equip.skin === 0 && written.looks.skin === "lava_magma" && written.v === 2, "the written save keeps both fields and the new trail flag");
   let mainFile = null;
   try {
     const { execSync } = await import("node:child_process");
@@ -231,8 +239,8 @@ const stored = local => JSON.parse(local.get(KEY));
   if (mainFile) {
     const lm = new Map([[KEY, l2.get(KEY)]]);
     const rm = bootGame(lm, { file: mainFile });
-    ok(!rm.error && rm.S.equip.skin === 1 && rm.S.owned.skin.join() === "0,1,4" && rm.S.coins === written.coins,
-      `rolling back to main: main loads this build's save, shop items and coins kept${rm.error ? " (threw: " + rm.error.message + ")" : ""}`);
+    ok(!rm.error && rm.S.equip.skin === 0 && rm.S.owned.bg.join() === "0,2" && rm.S.coins === written.coins && rm.S.v === 2 && rm.S.looks.skin === "lava_magma",
+      `rolling back to main: main loads this build's v2 save (keeps v2), shop items and coins kept${rm.error ? " (threw: " + rm.error.message + ")" : ""}`);
   }
 }
 
@@ -263,13 +271,13 @@ const stored = local => JSON.parse(local.get(KEY));
   const lost = r.run(`(()=>{ const o=[]; for(const c of SHOP_CATS) for(let i=0;i<=${oldOpen};i++) if(!tierHas(c,i)) o.push(c+i);
       for(const c of SHOP_CATS) for(const i of ${JSON.stringify(old.owned)}[c]) if(!tierHas(c,i)) o.push(c+i); return o; })()`);
   ok(!r.error && lost.length === 0, `old XP-tier save: every tier it had unlocked (0-${oldOpen}) and every item it owned is still usable${lost.length ? " (lost " + lost.join() + ")" : ""}`);
-  ok(JSON.stringify(r.S.equip) === JSON.stringify(old.equip) && r.S.coins === 900 && r.run('Looks.worn("skin")') === "s:5" && r.run('Looks.worn("world")') === "s:2",
-    "…it wears exactly what it wore, coins unchanged");
-  ok(Object.keys(old.owned).every(c => old.owned[c].every(i => r.S.owned[c].includes(i))), "…owned lists only ever grow");
+  ok(JSON.stringify(r.S.equip) === JSON.stringify({ ...old.equip, skin: 0 }) && r.S.coins === 900 + r.run("shapeRefund(5)") && r.run('Looks.worn("skin")') === "s:0" && r.run('Looks.worn("world")') === "s:2",
+    "…it wears exactly what it wore, except the retired shape orb (Classic now, its price refunded)");
+  ok(Object.keys(old.owned).every(c => c === "skin" || old.owned[c].every(i => r.S.owned[c].includes(i))), "…owned lists only ever grow (shape orbs retired)");
   // wearing a tier opened by level writes it into owned[], so main (before this) still wears it after a rollback
   const t = r.run("unlockedCount()-1");
   r.run(`UI.useTier("trail",${t}); UI.useTier("skin",${t});`); r.flushTimers();
-  ok(r.S.equip.trail === t && r.S.owned.trail.includes(t) && r.S.equip.skin === t && r.S.owned.skin.includes(t), `wearing an opened tier (${t}) records it as owned`);
+  ok(r.S.equip.trail === t && r.S.owned.trail.includes(t) && r.S.equip.skin === 0 && !r.S.owned.skin.includes(t), `wearing an opened tier (${t}) records it as owned; shape orbs can't be worn (v2)`);
   let mainFile = null;
   try {
     const { execSync } = await import("node:child_process");
@@ -279,7 +287,7 @@ const stored = local => JSON.parse(local.get(KEY));
   } catch { console.log("rollback check skipped: no origin/main in git"); }
   if (mainFile) {
     const rm = bootGame(new Map([[KEY, local.get(KEY)]]), { file: mainFile });
-    ok(!rm.error && rm.S.equip.trail === t && rm.S.equip.skin === t && rm.S.coins === r.S.coins,
+    ok(!rm.error && rm.S.equip.trail === t && rm.S.equip.skin === 0 && rm.S.coins === r.S.coins,
       `rolling back to main: main wears the level-opened tiers this build wore, coins kept${rm.error ? " (threw: " + rm.error.message + ")" : ""}`);
   }
 }

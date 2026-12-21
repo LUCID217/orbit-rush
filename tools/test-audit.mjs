@@ -171,9 +171,9 @@ for (const [w, h] of [[412, 915], [360, 740]]) {
   const UI = run("UI");
   S.equip.skin = 0;
   ok(/assets\/hero\/orb\.webp/.test(UI.classicOrbPic()), "default skin: the Classic tile shows the rendered Classic orb the game draws");
-  // 2026-12-20: shop orbs have their own Looks tiles, so Classic is always shop orb 0 and a shop orb shows its own gem
+  // 2026-12-21 (v2): shape orbs are retired, so Classic is the only shop orb and every orb tile path shows the Classic orb
   S.equip.skin = 3;
-  ok(/assets\/hero\/orb\.webp/.test(UI.classicOrbPic()) && !/hero\/orb/.test(UI.shopPic("skin", 3)), "Classic is always the Classic orb; a shop orb's tile shows that orb's own gem");
+  ok(/assets\/hero\/orb\.webp/.test(UI.classicOrbPic()) && /hero\/orb/.test(UI.shopPic("skin", 0)), "Classic is always the Classic orb (shape orbs retired)");
 }
 
 console.log(fails ? "AUDIT TEST: FAIL" : "AUDIT TEST: OK");

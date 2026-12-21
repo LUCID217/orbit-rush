@@ -222,3 +222,12 @@ Rendered ring on every world (tinted), hollow precision zone, ring footprint tes
 ## 2026-12-20 PR #10 web progress
 - Only the active tab may save. Blocked tabs cannot advance the revision on pagehide or with queued writes. Denied localStorage falls back to in-memory play.
 - Web daily gifts and streak XP use a same-origin HEAD response date plus monotonic elapsed time, rechecked after resume. First verification needs a connection. File and native builds retain local-day behaviour. See _reports/2026-12-20-web-progress.md.
+
+## 2026-12-21 planets + shooters (or/planets-shooters-2026-12-21, report `_reports/2026-12-21-planets-shooters.md`)
+- Every ring holds a painted PLANET (`Look.drawPlanet`, `PLANET_*`, save `looks.planet`, "" = Classic); the player's orb is the SHOOTER (`SHOOTER_R` 17, a third of `PLANET_R` 51; planet capped at 0.9 × ring radius). Looks tabs: Planets, Shooters, Worlds, Trails, Sounds, Effects (3 × 2 grid). Draw only.
+- Save schema 2 (`SAVE_SCHEMA`, `MIGRATIONS`, `migrateSave`): shape orbs (shop skin tiers 1+) retired; owned ones refunded once at max(old price 90·i^1.35, current coinPrice(i)); `S.refund` {coins,names,free,seen}; notice sheet `sh-refund` once. At boot the step runs after the look tables exist (`migrationsReady`), then the save is written.
+- `REFUND_FREE_ORB` (default false): also grant the lowest locked painted orb to old-shape owners.
+- Replay determinism: `tools/test-replay.mjs` + `tools/replay-golden.json` (recorded on main 46d4348). Re-record only for an intended gameplay change, and say so in the report.
+- Shots: `node tools/shots-planets.mjs` → `_reports/shots/planets-shooters/`.
+- Ideas: the home hero could show the planet with the shooter orbiting it; a planet "Saturn" pass (near rail drawn over the planet) would need the ring art split in two layers.
+- Follow-up (Eugene, 21 Dec): `LOOK_LVL_SKIN[0]` = 0, `PLANET_DEFAULT` obsidian_gold is every new save's planet (Classic shooter). 17-world readability sheet: `node tools/shots-planets-worlds.mjs`; no world needed a fix.

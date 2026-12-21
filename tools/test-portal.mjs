@@ -55,7 +55,7 @@ else {
     const missing = [];
     const server = http.createServer((req, res) => {
       const url = decodeURIComponent(req.url.split("?")[0]);
-      if (url === "/portal") { res.setHeader("content-type", "text/html"); return res.end(`<body style="margin:0"><iframe src="http://localhost:${server.address().port}/html/123/index.html" style="border:0;width:100vw;height:100vh;display:block" allow="autoplay; fullscreen"></iframe>`); }
+      if (url === "/portal") { res.setHeader("content-type", "text/html"); return res.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0"><iframe src="http://localhost:${server.address().port}/html/123/index.html" style="border:0;width:100vw;height:100vh;display:block" allow="autoplay; fullscreen"></iframe>`); }
       const f = url.startsWith("/html/123/") ? url.slice(10) : null;
       if (!f || !r.files.includes(f)) { if (url !== "/favicon.ico") missing.push(url); res.statusCode = 404; return res.end(); }
       res.setHeader("content-type", TYPES[path.extname(f)]); res.end(req.method === "HEAD" ? undefined : fs.readFileSync(path.join(r.folder, f)));
@@ -75,6 +75,7 @@ else {
     const noDeadEnds = async where => { const v = await visible(); ok(!v.some(id => banned.includes(id)), `${where}: a buy, ad or outside button is on screen: ` + v.join(", ")); };
     await game.waitForFunction(() => Game.state === "menu" && RewardClock.now() !== null, null, { timeout: 20000 })
       .catch(() => ok(false, "no home screen with a daily date (gift, streak and Daily would never open)"));
+    ok(await game.evaluate(() => innerWidth) === 390, "the frame is not laid out at phone width");
     await page.waitForTimeout(1200);
     await noDeadEnds("home"); await shot("1-home");
 

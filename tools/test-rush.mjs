@@ -21,8 +21,9 @@ function wait(G, predicate, limit = 800) {
 }
 function fire(G) {
   const rings = G.rings, p = G.runPerfects, expected = G.predictRelease();
+  const locked = G.rushing;
   G.onTap();
-  assert.equal(G.dot.home, false, "RUSH never steers a shot");
+  assert.equal(G.dot.home, locked, "only active RUSH shots home");
   wait(G, () => G.dot.mode === "orbit" || G.state !== "playing");
   const actual = G.rings === rings ? "miss" : G.runPerfects > p ? "perfect" : "hit";
   assert.equal(actual, expected, "light agrees with flight");
@@ -38,7 +39,7 @@ function activate(G) {
     land(G);
     assert.equal(G.momentum, (i+1)*3);
     assert.equal(G.rushing, i === 2);
-    assert.equal(G.superLeft, 0);
+    assert.equal(G.superLeft > 0, G.rushing);
   }
   assert.equal(G.score, 9, "trigger landing is not doubled");
   assert.equal(G.rushEntries, 1);
@@ -49,10 +50,26 @@ function activate(G) {
   const keys = Object.keys(S);
   activate(G);
   assert.equal(G.dot.omega, G.orbitSpeed(3)*C.RUSH_SPEED);
-  land(G);
-  assert.equal(G.score, 19);
-  assert.equal(G.runPerfects, 4);
-  assert.equal(G.rushLandings, 1);
+  const count = G.superLeft;
+  assert.ok(count >= C.SUPER_HITS_MIN && count <= C.SUPER_HITS_MAX);
+  assert.equal(G.coaching(), false);
+  for (let i = 0; i < count; i++) {
+    if (!i) wait(G, () => G.lapAngle >= 4*Math.PI);
+    assert.equal(G.superLeft, count-i, "waiting does not consume a shot");
+    assert.ok(G.lockHint.includes(String(count-i)));
+    assert.equal(fire(G), "perfect");
+    assert.equal(G.rushLandings, i+1);
+    assert.equal(G.superLeft, count-i-1);
+    assert.equal(G.score, 9+4*C.SUPER_SCORE_MULT*(i+1));
+    assert.equal(G.combo, 4);
+    assert.equal(G.tierRun, 3);
+    assert.equal(G.runPerfects, 4+i);
+    assert.equal(G.savesLeft, 1);
+  }
+  assert.equal(G.rushing, false);
+  assert.equal(G.momentum, 0);
+  assert.equal(G.lockHint, "");
+  assert.equal(G.dot.omega, G.orbitSpeed(G.rings));
   wait(G, () => G.predictRelease() === "miss");
   assert.equal(fire(G), "miss");
   assert.equal(G.savesLeft, 0);
@@ -71,15 +88,16 @@ function activate(G) {
   land(G, "perfect", 2); assert.equal(G.momentum, 3);
   land(G, "perfect", 3); assert.equal(G.momentum, 3);
   G.startRun(); activate(G);
-  wait(G, () => !G.rushing);
-  assert.ok(G.lapAngle >= 2*Math.PI);
-  assert.equal(G.momentum, 0);
-  assert.equal(G.dot.omega, G.orbitSpeed(G.rings));
-  assert.equal(G.state, "playing");
-  assert.equal(G.savesLeft, 1);
+  while (G.rushing) fire(G);
+  const before = G.score;
   land(G, "perfect", 2);
-  assert.equal(G.score, 14, "second lap is not doubled");
+  assert.equal(G.score, before+5, "manual scoring resumes after the final lock");
+  assert.equal(G.momentum, 1);
   G.startRun(); activate(G);
+  G.startRun();
+  assert.equal(G.superLeft, 0, "restart clears locks");
+  assert.equal(G.rushing, false);
+  land(G);
   G.savesLeft = 0;
   wait(G, () => G.predictRelease() === "miss");
   assert.equal(fire(G), "miss");
@@ -97,6 +115,12 @@ function activate(G) {
   G.startDaily(20600);
   assert.equal(G.rushMode, true);
   assert.equal(G.guided, false);
+  activate(G);
+  const locks = G.superLeft;
+  while (G.rushing) assert.equal(fire(G), "perfect");
+  G.startDaily(20600);
+  activate(G);
+  assert.equal(G.superLeft, locks, "Daily practice repeats the same reward");
 }
 function trace(seed, low) {
   const g = start(seed, 100), G = g.Game;
@@ -106,7 +130,7 @@ function trace(seed, low) {
   for (let i = 0; i < 35; i++) {
     wait(G, () => G.predictRelease() === "perfect");
     fire(G);
-    assert.equal(G.superLeft, 0);
+    assert.equal(G.superLeft > 0, G.rushing);
     out.push([G.rings,G.score,G.momentum,G.rushEntries,G.rushLandings,G.dot.dir]);
   }
   assert.ok(G.rushLandings > 0);
@@ -123,7 +147,7 @@ assert.deepEqual(trace(7, true), trace(7, false), "FX cannot change RUSH outcome
   }
   assert.equal(G.runPerfects, 0);
   assert.equal(G.score, 3);
-  assert.ok(G.rushing && !G.lesson() && G.coaching());
+  assert.ok(G.rushing && !G.lesson() && !G.coaching());
   for (let i = 0; i < 2; i++) {
     wait(G, () => G.predictRelease() === "perfect");
     fire(G);
@@ -152,12 +176,26 @@ assert.deepEqual(trace(7, true), trace(7, false), "FX cannot change RUSH outcome
   const g = start(7, 9), G = g.Game, route = g.run("Route");
   assert.equal(G.guided, false);
   const gates = [0, 10, 25, 50, 75, 100];
+  let wrongWay = 0, moving = 0;
   for (let n = 1; n <= 101; n++) {
-    wait(G, () => G.predictRelease() === "perfect");
-    fire(G);
+    if (G.rushing) {
+      // Release with the orbit tangent pointing away from the target.
+      if (G.next.moveAmp > 0) moving++;
+      wait(G, () => {
+        const d = G.dot;
+        return d.dir * ((G.next.y-d.y)*Math.cos(d.angle) - (G.next.x-d.x)*Math.sin(d.angle)) < 0;
+      });
+      wrongWay++;
+    } else {
+      wait(G, () => G.predictRelease() === "perfect");
+    }
+    assert.equal(fire(G), "perfect");
+    assert.equal(G.savesLeft, 1);
     assert.equal(route.section, gates.filter(gate => gate <= n).length - 1);
     assert.ok(route.arrival && route.label);
   }
+  assert.ok(wrongWay > 0 && moving > 0);
+  console.log("Auto-lock landed", wrongWay, "wrong-way releases including", moving, "moving targets");
   G.startRun();
   assert.equal(route.section, 0);
   assert.equal(route.mix, 1);
@@ -180,4 +218,4 @@ for (const frames of [15, 21, 27]) {
     }
   }
 }
-console.log("RUSH OK • 100 seeds × 3 delays through tap three, lesson exit, route, charge, decay, score, flight, miss, revive, daily and FX parity");
+console.log("RUSH OK • 100 seeds × 3 delays through tap three, lesson exit, route, charge, lock countdown, score, flight, miss, revive, daily and FX parity");

@@ -854,8 +854,6 @@ const CONFIG = {
   RUSH_FIRST_HIT: 2,
   RUSH_SECOND: 1,
   RUSH_SPEED: 1.14,
-  RUSH_POINTS: 2,
-  RUSH_CATCH_PX: 4,           // outer catch only, never a wider PERFECT
   RUSH_PULL: 0.075,
   RUSH_TRAIL: 1.55,
   ROUTE_GATES: [0,10,25,50,75,100], // successful landings, independent of points
@@ -1186,7 +1184,7 @@ const CONFIG = {
 const STR={
 en:{
   route_names:["Inner Worlds", "Asteroid Belt", "Crimson Nebula", "Frozen Expanse", "Stellar Graveyard", "Event Horizon"],
-  guide_wait:"Wait for green · RUSH {n}/{total}", guide_tip:"Land {n} in a row to start RUSH", guide_tap:"TAP NOW", rush_first:"First lap builds RUSH", rush_keep:"Keep landing on lap one", rush_second:"Second lap · less charge", rush_late:"Take your time · no charge", rush_tip:"Tap on green · build RUSH on lap one", rush:"RUSH", rush_live:"RUSH  ×{n}",
+  guide_wait:"Wait for green · RUSH {n}/{total}", guide_tip:"Land {n} in a row to start RUSH", guide_tap:"TAP NOW", rush_first:"First lap builds RUSH", rush_lock:"AUTO-LOCK · {n} left · Tap anytime", rush_second:"Second lap · less charge", rush_late:"Take your time · no charge", rush_tip:"Tap on green · build RUSH on lap one", rush:"RUSH", rush_live:"RUSH  ×{n}",
   gift_connect:"Connect to check today’s gift.",
   perf_gap:"Max gap", perf_tap:"Max tap",
   /* 5x5 looks + daily gift (2026-12-18) */
@@ -1228,7 +1226,7 @@ en:{
 },
 es:{
   route_names:["Mundos interiores", "Cinturón de asteroides", "Nebulosa carmesí", "Extensión helada", "Cementerio estelar", "Horizonte de sucesos"],
-  guide_wait:"Espera el verde · RUSH {n}/{total}", guide_tip:"Consigue {n} aciertos seguidos para RUSH", guide_tap:"TOCA YA", rush_first:"La primera vuelta carga RUSH", rush_keep:"Aterriza en la primera vuelta", rush_second:"Segunda vuelta · menos carga", rush_late:"Sin prisa · sin carga", rush_tip:"Toca en verde · carga RUSH en la primera vuelta", rush:"RUSH", rush_live:"RUSH  ×{n}",
+  guide_wait:"Espera el verde · RUSH {n}/{total}", guide_tip:"Consigue {n} aciertos seguidos para RUSH", guide_tap:"TOCA YA", rush_first:"La primera vuelta carga RUSH", rush_lock:"FIJACIÓN AUTO · Quedan {n} · Toca ya", rush_second:"Segunda vuelta · menos carga", rush_late:"Sin prisa · sin carga", rush_tip:"Toca en verde · carga RUSH en la primera vuelta", rush:"RUSH", rush_live:"RUSH  ×{n}",
   gift_connect:"Conéctate para consultar el regalo de hoy.",
   perf_gap:"Intervalo máx.", perf_tap:"Toque máx.",
   /* 5x5 looks + daily gift (2026-12-18) */
@@ -1270,7 +1268,7 @@ es:{
 },
 "pt-BR":{
   route_names:["Mundos internos", "Cinturão de asteroides", "Nebulosa carmesim", "Imensidão gelada", "Cemitério estelar", "Horizonte de eventos"],
-  guide_wait:"Espere o verde · RUSH {n}/{total}", guide_tip:"Acerte {n} vezes seguidas para ativar RUSH", guide_tap:"TOQUE AGORA", rush_first:"A primeira volta carrega RUSH", rush_keep:"Pouse na primeira volta", rush_second:"Segunda volta · menos carga", rush_late:"Sem pressa · sem carga", rush_tip:"Toque no verde · carregue RUSH na primeira volta", rush:"RUSH", rush_live:"RUSH  ×{n}",
+  guide_wait:"Espere o verde · RUSH {n}/{total}", guide_tip:"Acerte {n} vezes seguidas para ativar RUSH", guide_tap:"TOQUE AGORA", rush_first:"A primeira volta carrega RUSH", rush_lock:"MIRA AUTO · Faltam {n} · Toque já", rush_second:"Segunda volta · menos carga", rush_late:"Sem pressa · sem carga", rush_tip:"Toque no verde · carregue RUSH na primeira volta", rush:"RUSH", rush_live:"RUSH  ×{n}",
   gift_connect:"Conecte-se para ver o presente de hoje.",
   perf_gap:"Intervalo máx.", perf_tap:"Toque máx.",
   /* 5x5 looks + daily gift (2026-12-18) */
@@ -1312,7 +1310,7 @@ es:{
 },
 id:{
   route_names:["Dunia Dalam", "Sabuk Asteroid", "Nebula Merah", "Hamparan Es", "Makam Bintang", "Cakrawala Peristiwa"],
-  guide_wait:"Tunggu hijau · RUSH {n}/{total}", guide_tip:"Mendarat {n} kali beruntun untuk RUSH", guide_tap:"KETUK SEKARANG", rush_first:"Putaran pertama mengisi RUSH", rush_keep:"Mendarat di putaran pertama", rush_second:"Putaran kedua · daya berkurang", rush_late:"Santai saja · tanpa daya", rush_tip:"Ketuk saat hijau · isi RUSH di putaran pertama", rush:"RUSH", rush_live:"RUSH  ×{n}",
+  guide_wait:"Tunggu hijau · RUSH {n}/{total}", guide_tip:"Mendarat {n} kali beruntun untuk RUSH", guide_tap:"KETUK SEKARANG", rush_first:"Putaran pertama mengisi RUSH", rush_lock:"KUNCI OTOMATIS · Sisa {n} · Ketuk saja", rush_second:"Putaran kedua · daya berkurang", rush_late:"Santai saja · tanpa daya", rush_tip:"Ketuk saat hijau · isi RUSH di putaran pertama", rush:"RUSH", rush_live:"RUSH  ×{n}",
   gift_connect:"Hubungkan ke internet untuk memeriksa hadiah hari ini.",
   perf_gap:"Jeda maks.", perf_tap:"Ketuk maks.",
   /* 5x5 looks + daily gift (2026-12-18) */
@@ -1354,7 +1352,7 @@ id:{
 },
 fil:{
   route_names:["Mga Daigdig sa Loob", "Sinturon ng Asteroid", "Pulang Nebula", "Kalawakan ng Yelo", "Libingan ng mga Tala", "Hangganan ng Liwanag"],
-  guide_wait:"Hintayin ang berde · RUSH {n}/{total}", guide_tip:"Lumapag nang {n} sunod-sunod para sa RUSH", guide_tap:"I-TAP NA", rush_first:"Unang ikot para sa RUSH", rush_keep:"Lumapag sa unang ikot", rush_second:"Ikalawang ikot · mas kaunting lakas", rush_late:"Dahan-dahan lang · walang dagdag", rush_tip:"I-tap sa berde · ipunin ang RUSH sa unang ikot", rush:"RUSH", rush_live:"RUSH  ×{n}",
+  guide_wait:"Hintayin ang berde · RUSH {n}/{total}", guide_tip:"Lumapag nang {n} sunod-sunod para sa RUSH", guide_tap:"I-TAP NA", rush_first:"Unang ikot para sa RUSH", rush_lock:"AUTO-LOCK · {n} pa · Pumindot na", rush_second:"Ikalawang ikot · mas kaunting lakas", rush_late:"Dahan-dahan lang · walang dagdag", rush_tip:"I-tap sa berde · ipunin ang RUSH sa unang ikot", rush:"RUSH", rush_live:"RUSH  ×{n}",
   gift_connect:"Kumonekta para tingnan ang regalo ngayong araw.",
   perf_gap:"Max agwat", perf_tap:"Max tap",
   /* 5x5 looks + daily gift (2026-12-18) */
@@ -1475,6 +1473,8 @@ const GRng={
    from here (seeded from the day), apart from GRng's SUPER and revive rolls, so
    how a player plays never changes the rings they are dealt. Normal runs never use it. */
 const DayRng=Object.assign({},GRng);
+// Draw lock lengths independently so earning a RUSH cannot change the course.
+const RushRng=Object.assign({},GRng);
 const TAU=Math.PI*2;
 /* Deterministic hash → [0,1). Used to procedurally generate unlock styles,
    milestone titles etc. so they're stable across sessions with no data. */
@@ -2703,8 +2703,9 @@ const Game={
   payoutCoins:0, payoutXP:0,           // what the latest game over added
   runXPBonus:0, doubleXPUsed:false,    // rewarded 2× XP: once per run
   bestBeforeBank:null,                 // S.best before bankRun() raised it mid-run (game-over headline)
-  momentum:0, rushing:false, rushMode:false, lapAngle:0, rushEntries:0, rushLandings:0,
-  guided:false, guideStart:0, guideEnd:0, guideReady:false, rushLabel:"",
+  get rushing(){ return this.rushMode&&this.superLeft>0; },
+  momentum:0, rushMode:false, lapAngle:0, rushEntries:0, rushLandings:0,
+  guided:false, guideStart:0, guideEnd:0, guideReady:false, rushLabel:"", lockHint:"",
   superLeft:0, superHits:0, superEndT:-1e9, // SUPER: landings left, landings so far, game time it last ended
   daily:null, dailyNext:null, ringOX:0,          // Daily Orbit: this run's {day, counted} (null = a normal run); the next run's
   rel:{on:false,t:0,a:0,dir:1,omega:0,orbR:0,home:false},   // the last release (ghost marker after a miss)
@@ -2900,14 +2901,15 @@ const Game={
     this.rushMode=CONFIG.RUSH_ENABLED&&(!classicPreview||!!this.daily);
     this.guided=this.rushMode&&!this.daily&&needsGuide();
     this.guideReady=false; this.guideStart=this.guideEnd=0;
-    this.rushLabel=tr("rush_live",{n:CONFIG.RUSH_POINTS});
+    this.rushLabel=tr("rush_live",{n:CONFIG.SUPER_SCORE_MULT});
     this.rushEntries=this.rushLandings=this.momentum=this.lapAngle=0;
-    this.rushing=false;
+    this.lockHint="";
     this.lessonHint=this.guideText();
     Route.reset();
     // this run's gameplay stream: a fixed seed (tests, Game.runSeed) or a fresh one
     this.seedUsed=this.daily?Daily.seed(this.daily.day):this.runSeed!=null?this.runSeed>>>0:(Math.random()*4294967296)>>>0;
     GRng.seed(this.seedUsed);
+    RushRng.seed(this.seedUsed^0x52555348);
     this.ringOX=this.daily?(this.playW-CONFIG.VIRTUAL_W)/2:0;   // a daily's design-width ring frame, centred in the play area
     if(this.daily){
       DayRng.seed(Daily.seed(this.daily.day,CONFIG.DAILY_RING_SALT));
@@ -2964,7 +2966,7 @@ const Game={
     return this.guided&&this.rushEntries===0&&n<CONFIG.EASY_RINGS;
   },
   coaching(){
-    return this.guided&&this.rings<CONFIG.GUIDE_SPEED.length&&this.rings<CONFIG.EASY_RINGS;
+    return this.guided&&!this.rushing&&this.rings<CONFIG.GUIDE_SPEED.length&&this.rings<CONFIG.EASY_RINGS;
   },
   // Integrate angle actually travelled. A pause, hit-stop, flight or slow
   // instructional pass cannot consume any extra part of a lap.
@@ -2974,21 +2976,19 @@ const Game={
     d.angle+=d.dir*delta;
     if(!this.rushMode) return;
     this.lapAngle+=delta;
-    if(this.rushing&&this.lapAngle>=TAU){
-      this.resetMomentum();
-      Audio2.thunk();
-    }
   },
   resetMomentum(){
-    this.momentum=0; this.rushing=false; this.guideReady=false;
+    this.momentum=0; this.superLeft=0; this.lockHint=""; this.guideReady=false;
     if(this.lesson()) this.lessonHint=this.guideText();
     this.dot.omega=this.orbitSpeed(this.rings);
   },
-  // lapAngle freezes at launch, so a shot released just before the lap
-  // ends still counts. No random draw, no steering, no synthetic PERFECT.
+  // Charge is earned at release. Once locked, landings spend shots
+  // instead of recharging, even if the player waits several revolutions.
   chargeRush(perfect,ring){
     if(this.rushing){
       this.rushLandings++;
+      this.superStep(ring);
+      if(!this.superLeft) this.resetMomentum();
     }else{
       const gain=this.lesson(this.rings-1)?CONFIG.RUSH_CHARGE/CONFIG.GUIDE_LANDINGS
         :this.lapAngle<TAU?(perfect?CONFIG.RUSH_FIRST_PERFECT:CONFIG.RUSH_FIRST_HIT)
@@ -2996,10 +2996,11 @@ const Game={
       this.momentum=Math.min(CONFIG.RUSH_CHARGE,this.momentum+gain);
       if(this.lesson()) this.lessonHint=this.guideText();
       if(this.momentum===CONFIG.RUSH_CHARGE){
-        this.rushing=true; this.rushEntries++;
-        Juice.superStart(ring,tr("rush"));
+        this.rushEntries++;
+        this.startLock(ring,RushRng,tr("rush"));
       }
     }
+    if(this.rushing) this.lockHint=tr("rush_lock",{n:this.superLeft});
     this.lapAngle=0;
     this.guideReady=false;
   },
@@ -3032,7 +3033,7 @@ const Game={
     if(Perf.enabled) Perf.tap(stamp);
     // Release: fly along the orbit tangent, in fixed steps from now.
     this.launch(d);
-    const r=this.rel; r.on=true; r.t=this.time; r.a=d.angle; r.dir=d.dir; r.omega=d.omega; r.orbR=d.orbR; r.home=d.home; r.catchExtra=d.catchExtra;
+    const r=this.rel; r.on=true; r.t=this.time; r.a=d.angle; r.dir=d.dir; r.omega=d.omega; r.orbR=d.orbR; r.home=d.home;
     this.guideReady=false;
     this.missEarly=this.releasedEarly();
     d.mode="fly"; d.simT=this.time; d.acc=0; d.trail.length=0;   // a fresh comet trail per shot
@@ -3065,7 +3066,6 @@ const Game={
   launch(f){
     const d=this.dot, top=this.camTarget();
     launchFlight(f,d.x,d.y,d.angle,d.dir);
-    f.catchExtra=this.rushing?CONFIG.RUSH_CATCH_PX:0;
     f.home=this.superLeft>0;          // SUPER: the shot homes onto the ring (flightStep)
     f.offL=-CONFIG.FLIGHT_OFF_SIDE_PX; f.offR=this.playW+CONFIG.FLIGHT_OFF_SIDE_PX;
     f.offT=top-CONFIG.FLIGHT_OFF_TOP_PX; f.offB=top+this.vh+CONFIG.FLIGHT_OFF_BOTTOM_PX;
@@ -3103,7 +3103,6 @@ const Game={
       const edgePx=Math.round(ring.r-perp);
       this.float(ring.x,ring.y+ring.r+30,edgePx<8?tr("clipped"):this.combo>1?tr("combo_kept",{n:this.combo}):`+1`,"#ffffff",16);
     }
-    if(this.rushing) points*=CONFIG.RUSH_POINTS;
     const scoreBefore=this.score;
     this.score+=points;
     this.fx.scorePop=1;
@@ -3147,10 +3146,13 @@ const Game={
     const i=CONFIG.SUPER_TRIGGER_COMBOS.indexOf(this.combo);
     if(i<0||this.time-this.superEndT<CONFIG.SUPER_COOLDOWN_S) return false;
     if(GRng.next()>=CONFIG.SUPER_CHANCE[i]) return false;
-    this.superLeft=CONFIG.SUPER_HITS_MIN+Math.floor(GRng.next()*(CONFIG.SUPER_HITS_MAX-CONFIG.SUPER_HITS_MIN+1));
-    this.superHits=0;
-    Juice.superStart(ring);
+    this.startLock(ring,GRng,tr("super"));
     return true;
+  },
+  startLock(ring,rng,label){
+    this.superLeft=CONFIG.SUPER_HITS_MIN+Math.floor(rng.next()*(CONFIG.SUPER_HITS_MAX-CONFIG.SUPER_HITS_MIN+1));
+    this.superHits=0;
+    Juice.superStart(ring,label);
   },
   superStep(ring){
     this.superHits++; this.superLeft--;
@@ -3242,7 +3244,7 @@ const Game={
   ghostTry(off,keep){
     const r=this.rel, g=this.ghost, ring=this.next, c=this.cur, f=this.ghostSim, h=CONFIG.FLIGHT_STEP_S, top=this.camTarget();
     const t0=r.t+off, a=r.a+r.dir*r.omega*off, x=ringXAt(c,t0)+Math.cos(a)*r.orbR, y=c.y+Math.sin(a)*r.orbR;
-    launchFlight(f,x,y,a,r.dir); f.home=false; f.catchExtra=r.catchExtra;
+    launchFlight(f,x,y,a,r.dir); f.home=false;
     f.offL=-CONFIG.FLIGHT_OFF_SIDE_PX; f.offR=this.playW+CONFIG.FLIGHT_OFF_SIDE_PX;
     f.offT=top-CONFIG.FLIGHT_OFF_TOP_PX; f.offB=top+this.vh+CONFIG.FLIGHT_OFF_BOTTOM_PX;
     let t=t0, res=FLIGHT_FLYING;
@@ -3408,7 +3410,7 @@ const Game={
         const res=flightStep(d,ring,d.simT,h);
         if(res===FLIGHT_CAPTURE){ this.capture(d.perp); break; }
         if(res===FLIGHT_MISS){
-          const margin=Math.max(0,d.minDist-ring.r-d.catchExtra);
+          const margin=Math.max(0,d.minDist-ring.r);
           if(this.savesLeft>0) this.freeSave(margin); else this.die(margin);
           break;
         }
@@ -3471,7 +3473,7 @@ function ringXAt(ring,t){
 function launchFlight(f,x,y,angle,dir){
   f.x=x; f.y=y;
   f.vx=-Math.sin(angle)*dir*CONFIG.FLY_SPEED; f.vy=Math.cos(angle)*dir*CONFIG.FLY_SPEED;
-  f.minDist=1e9; f.perp=0; f.catchExtra=0;
+  f.minDist=1e9; f.perp=0;
 }
 /* advance flight f by one step of h seconds, ending at game time t.
    Returns FLIGHT_CAPTURE (f.perp = closest approach to the ring's centre),
@@ -3486,7 +3488,7 @@ function flightStep(f,ring,t,h){
   const rx=ringXAt(ring,t), ry=ring.y;
   const segd=segPointDist(px,py,f.x,f.y,rx,ry);
   f.minDist=Math.min(f.minDist,segd);
-  if(segd<=ring.r+f.catchExtra){
+  if(segd<=ring.r){
     // perpendicular (closest-approach) distance of the flight line:
     // the "how centred was that" metric, |cross(T, C−P)| with T unit
     const vlen=Math.hypot(f.vx,f.vy);
@@ -3494,10 +3496,11 @@ function flightStep(f,ring,t,h){
     f.perp=Math.min(perp,f.minDist);
     return FLIGHT_CAPTURE;
   }
+  if(f.home) return FLIGHT_FLYING;  // Locked shots follow even a moving target to contact.
   // off screen: only ever ends a flight that can no longer reach the ring
   if(f.x<f.offL||f.x>f.offR||f.y<f.offT||f.y>f.offB) return FLIGHT_MISS;
   const movingAway=((rx-f.x)*f.vx+(ry-f.y)*f.vy)<0;
-  if(movingAway&&Math.hypot(f.x-rx,f.y-ry)>ring.r+f.catchExtra+CONFIG.MISS_SLACK_PX) return FLIGHT_MISS;
+  if(movingAway&&Math.hypot(f.x-rx,f.y-ry)>ring.r+CONFIG.MISS_SLACK_PX) return FLIGHT_MISS;
   return FLIGHT_FLYING;
 }
 /* perfect or hit for a captured flight's closest approach */
@@ -3799,7 +3802,7 @@ const Look={
     if(fx.hue!==undefined) this.glow(`hsl(${fx.hue} 90% 65%)`);
     this.bakeMarble(); this.bezel0(); this.band(); this.haze("#000000");
     for(const c of [PAL.violet,PAL.electric,PAL.magenta]) this.gem(c);
-    this.star(PAL.gold); this.bakeCrystal(); this.inner(PAL.electric); this.inner(PAL.magenta);
+    this.star(PAL.gold); this.bakeCrystal(); this.inner(PAL.electric); this.inner(PAL.magenta); this.inner(PAL.gold);
     if(Game.vw>0) this.background(Game.vw,Game.vh);
     this.prime(Game.ctx);
     Cele.warm();
@@ -4815,8 +4818,8 @@ Game.render=function(){
         ctx.strokeStyle="#081026"; ctx.lineWidth=11; ctx.stroke();
         ctx.strokeStyle=LIGHT.perfect; ctx.lineWidth=7; ctx.stroke();
       }else if(this.rushing){
-        // A shrinking gold wake tracks the time remaining on this orbit.
-        ctx.beginPath(); ctx.arc(0,0,d.orbRT,d.angle,d.angle+d.dir*(TAU-this.lapAngle),d.dir<0);
+        // Auto-lock lasts for a count of shots, independent of orbit time.
+        ctx.beginPath(); ctx.arc(0,0,d.orbRT,0,TAU);
         ctx.strokeStyle="#28143e"; ctx.lineWidth=6; ctx.stroke();
         ctx.strokeStyle=PAL.gold; ctx.lineWidth=3; ctx.stroke();
       }
@@ -4835,8 +4838,7 @@ Game.render=function(){
     // reads on every backdrop without repainting it.
     let tint=null;
     if(CONFIG.TRAFFIC_LIGHT_ASSIST&&this.state==="playing"&&d.mode==="orbit"){
-      const res=this.predictRelease();
-      tint=LIGHT[res]||LIGHT.miss;
+      tint=this.rushing?PAL.gold:(LIGHT[this.predictRelease()]||LIGHT.miss);
     }
     L.onFloor(ctx,n.x,n.y-cam);
     L.heroRing(ctx,n.r+prox*2,n.r,-this.time,tint,0.7+prox*0.9);
@@ -4848,11 +4850,6 @@ Game.render=function(){
       L.ring(ctx,0,0,n.r+3,PAL.gold,1.4,3);
     }
     ctx.restore();
-    if(this.rushing){
-      L.onFloor(ctx,n.x,n.y-cam);
-      ctx.strokeStyle=PAL.gold; ctx.lineWidth=2; ctx.beginPath();
-      ctx.arc(0,0,n.r+CONFIG.RUSH_CATCH_PX,0,TAU); ctx.stroke(); ctx.restore();
-    }
     L.drawPlanet(ctx,n,cam,1);                                       // the target's PLANET, under its PERFECT zone
     L.onFloor(ctx,n.x,n.y-cam);
     L.aperture(ctx,n.r*n.pf,prox);                                   // hollow precision zone on every world, over the planet
@@ -4868,7 +4865,7 @@ Game.render=function(){
         L.pj(d.x-ux*Lc*t0,d.y-uy*Lc*t0-cam); const x0=L.px, y0=L.py-lift*L.ps*L.sinT, k=L.ps;
         L.pj(d.x-ux*Lc*t1,d.y-uy*Lc*t1-cam);
         ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(L.px,L.py-lift*L.ps*L.sinT);
-        ctx.strokeStyle=this.superLeft>0||this.rushing?PAL.gold:L.tint&&L.hasHero()?L.tint.trail:trailC;
+        ctx.strokeStyle=this.superLeft>0?PAL.gold:L.tint&&L.hasHero()?L.tint.trail:trailC;
         ctx.globalAlpha=a*0.28; ctx.lineWidth=(6+a*30)*k; ctx.stroke();   // wide glow…
         ctx.globalAlpha=a*0.75; ctx.lineWidth=(2+a*12)*k; ctx.stroke();   // …bright body…
         ctx.strokeStyle="#ffffff"; ctx.globalAlpha=a*0.9; ctx.lineWidth=(0.8+a*4)*k; ctx.stroke(); // …white-hot core
@@ -4878,10 +4875,10 @@ Game.render=function(){
 
     // SUPER homing guide: a gold dotted line from the orb to the target's centre
     // (where SUPER steers every shot); faint while orbiting, bright in flight
-    if(this.superLeft>0&&!this.lowFX()){
+    if(this.superLeft>0&&(this.rushing||!this.lowFX())){
       L.pj(d.x,d.y-cam); const hx=L.px, hy=L.py-lift*L.ps*L.sinT;
       L.pj(n.x,n.y-cam);
-      ctx.globalAlpha=d.mode==="fly"?0.85:0.4; ctx.strokeStyle=PAL.gold; ctx.lineWidth=2.5; ctx.lineCap="round";
+      ctx.globalAlpha=d.mode==="fly"||this.rushing?0.85:0.4; ctx.strokeStyle=PAL.gold; ctx.lineWidth=2.5; ctx.lineCap="round";
       ctx.setLineDash(L.DASH); ctx.beginPath(); ctx.moveTo(hx,hy); ctx.lineTo(L.px,L.py); ctx.stroke();
       ctx.setLineDash(L.NODASH); ctx.globalAlpha=1;
     }
@@ -4889,7 +4886,7 @@ Game.render=function(){
     // aim hint while orbiting: tangent line showing launch direction.
     // Long at level 1 for onboarding, shrinks smoothly with level to a
     // floor (INDICATOR_LEN_BASE/MIN — independent of TARGET_R_MIN).
-    if(d.mode==="orbit"){
+    if(d.mode==="orbit"&&!this.rushing){
       const len=clamp(CONFIG.INDICATOR_LEN_BASE-CONFIG.INDICATOR_SHRINK*Math.sqrt(Math.max(this.lvl()-1,0)),
         CONFIG.INDICATOR_LEN_MIN,CONFIG.INDICATOR_LEN_BASE);
       const tx=-Math.sin(d.angle)*d.dir, ty=Math.cos(d.angle)*d.dir;
@@ -4914,6 +4911,13 @@ Game.render=function(){
     if(this.state!=="dying"){                // a miss shatters the orb (Juice.fracture): no ball left to draw
       L.upright(ctx,d.x,d.y-cam,lift);
       this.drawDot(ctx,0,0,cam);
+      if(this.rushing){
+        // Preserve the shooter's painted highlights under the gold lock.
+        ctx.beginPath(); ctx.arc(0,0,CONFIG.SHOOTER_R,0,TAU);
+        ctx.globalCompositeOperation="color"; ctx.fillStyle=PAL.gold; ctx.fill();
+        ctx.globalCompositeOperation="source-over"; ctx.fillStyle="rgba(255,188,22,.32)"; ctx.fill();
+        ctx.strokeStyle=PAL.gold; ctx.lineWidth=2; ctx.stroke();
+      }
       ctx.restore();
     }
   }
@@ -4959,7 +4963,7 @@ Game.render=function(){
    of a full planet. Draw only: the hit radius stays DOT_R. The old shape orbs are retired (save v2). */
 Game.drawDot=function(ctx,x,y,cam){
   const R=CONFIG.SHOOTER_R;
-  if(this.superLeft>0||this.rushing){     // SUPER or RUSH: pulsing gold aura around the orb
+  if(this.superLeft>0){     // SUPER or RUSH: pulsing gold aura around the orb
     const A=R*(2.6+0.4*Math.sin(this.time*9));
     ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.85;
     ctx.drawImage(Look.glow(PAL.gold),x-A,y-A,A*2,A*2);
@@ -4987,28 +4991,29 @@ Game.drawDot=function(ctx,x,y,cam){
    the board stays clean. All offset by safe-area + banner. */
 Game.drawMomentum=function(ctx,top,bot){
   const mid=this.vw/2, y=top+119, active=this.rushing, lesson=this.lesson();
-  const n=lesson?CONFIG.GUIDE_LANDINGS:CONFIG.RUSH_CHARGE;
+  const n=active?this.superLeft+this.superHits:lesson?CONFIG.GUIDE_LANDINGS:CONFIG.RUSH_CHARGE;
+  const filled=active?this.superLeft:this.momentum*n/CONFIG.RUSH_CHARGE;
   const col=active?PAL.gold:PAL.cyan, width=114, stride=width/n;
   ctx.save();
   Look.pill(ctx,mid-108,y-14,216,28);
   ctx.textAlign="center"; ctx.font="900 15px "+LOOK_FONT; ctx.fillStyle=col;
   ctx.fillText(active?this.rushLabel:tr("rush"),mid-65,y+5,74);
   for(let i=0;i<n;i++){
-    ctx.fillStyle=i*CONFIG.RUSH_CHARGE<this.momentum*n?col:"#424460";
+    ctx.fillStyle=i<filled?col:"#424460";
     Look.rrect(ctx,mid-22+i*stride,y-4,stride-3,8,3); ctx.fill();
   }
   if(this.dot.mode==="orbit"){
     const early=this.coaching(), ready=early&&this.guideReady;
     const hint=ready?tr("guide_tap"):lesson?this.lessonHint
-      :active?(this.rushLandings<CONFIG.EASY_RINGS?tr("rush_keep"):""):this.lapAngle>=TAU*2?tr("rush_late")
+      :active?this.lockHint:this.lapAngle>=TAU*2?tr("rush_late")
       :this.lapAngle>=TAU?tr("rush_second"):this.rings<CONFIG.EASY_RINGS?tr("rush_first"):"";
     if(hint){
       ctx.font="900 "+(ready?22:17)+"px "+LOOK_FONT;
       const w=Math.min(this.vw-40,ctx.measureText(hint).width+42), cy=bot-87;
       Look.rrect(ctx,mid-w/2,cy-20,w,40,20);
-      ctx.fillStyle=ready?LIGHT.perfect:"#0a0929eb"; ctx.fill();
+      ctx.fillStyle=active?PAL.gold:ready?LIGHT.perfect:"#0a0929eb"; ctx.fill();
       ctx.lineWidth=1.5; ctx.strokeStyle=ready?"#effff8":active?PAL.gold:"#767cb0"; ctx.stroke();
-      ctx.fillStyle=ready?"#041a29":active?PAL.gold:PAL.white;
+      ctx.fillStyle=active||ready?"#041a29":PAL.white;
       ctx.fillText(hint,mid,cy+(ready?8:6),w-22);
     }
   }
@@ -5056,7 +5061,7 @@ Game.drawHUD=function(ctx){
     if(!this.lesson()) Route.hud(ctx,bot);
   }
   // SUPER: visible counter of the landings left
-  if(this.superLeft>0){
+  if(this.superLeft>0&&!this.rushMode){
     const sp=1+Math.sin(this.time*10)*0.06;
     Look.goldText(ctx,tr("super_left",{n:this.superLeft}),vw/2,top+124,20*sp,1,PAL.gold);
   }
@@ -5410,7 +5415,7 @@ const Juice={
     Audio2.superRiser(); Haptics.perfect();
   },
   superHit(ring,n){
-    Game.float(ring.x,ring.y-ring.r-26,tr("super_hit",{n}),PAL.gold,24);
+    Game.float(ring.x,ring.y-ring.r-26,Game.rushing?Game.rushLabel:tr("super_hit",{n}),PAL.gold,24);
     Look.luxLanding(ring,CONFIG.COMBO_MAX,true);
     Audio2.superHit(n);
   },
@@ -5493,7 +5498,7 @@ const Juice={
   drawScreen(ctx,vw,vh,inRun){
     // FEVER (combo state): pulsing magenta edge glow. SUPER (gold power-up) replaces it
     // with a slower gold glow, so the two never read alike.
-    const sup=Game.superLeft>0||Game.rushing;
+    const sup=Game.superLeft>0;
     if(inRun&&(sup||this.fever())&&Look.rich()){
       const pulse=sup?0.09+0.03*Math.sin(Game.time*5):0.07+0.04*Math.sin(Game.time*10);
       // cached, one per colour: rebuilt only when the screen size changes (SUPER ↔ FEVER switches build nothing)

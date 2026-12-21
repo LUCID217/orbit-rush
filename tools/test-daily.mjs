@@ -177,7 +177,7 @@ const web = {
     // re-fly the ghost's own release through the scoring code (launchFlight, flightStep, classifyShot): it lands as marked
     if (G.ghost.on) {
       const res = g.run(`(()=>{const gh=Game.ghost,r=Game.rel,ring=Game.next,h=CONFIG.FLIGHT_STEP_S,f={},top=Game.camTarget();
-        launchFlight(f,gh.x,gh.y,gh.a,r.dir); f.home=false; f.catchExtra=r.catchExtra; f.offL=-CONFIG.FLIGHT_OFF_SIDE_PX; f.offR=Game.playW+CONFIG.FLIGHT_OFF_SIDE_PX;
+        launchFlight(f,gh.x,gh.y,gh.a,r.dir); f.home=false; f.offL=-CONFIG.FLIGHT_OFF_SIDE_PX; f.offR=Game.playW+CONFIG.FLIGHT_OFF_SIDE_PX;
         f.offT=top-CONFIG.FLIGHT_OFF_TOP_PX; f.offB=top+Game.vh+CONFIG.FLIGHT_OFF_BOTTOM_PX;
         let t=gh.t; for(let i=0;i<2000;i++){ t+=h; const q=flightStep(f,ring,t,h); if(q===FLIGHT_CAPTURE) return classifyShot(f.perp,ring); if(q===FLIGHT_MISS) return "miss"; } return "miss"; })()`);
       assert.equal(res, G.ghost.perfect ? "perfect" : "hit", "the ghost's release lands as marked");

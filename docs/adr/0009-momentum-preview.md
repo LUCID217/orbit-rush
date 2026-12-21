@@ -6,7 +6,13 @@ Test whether first-lap rewards make the one-tap game more compelling while still
 
 A full revolution is the absolute angle travelled since capture, even after a flip. Measure the lap at release. Outside the opening lesson, a first-lap Perfect adds three segments, any other first-lap landing adds two, a second-lap landing adds one and later landings add none. Stored charge lasts until a miss or activation.
 
-Nine segments start RUSH on the next orbit. Each first-lap landing keeps it going and pays double, including plain hits. Orbit speed increases 14%. The gold catch rim adds four world units to the outer target and leaves the Perfect zone unchanged. Every shot follows its actual tangent. The first full revolution without release ends RUSH, with no loss of life. A miss clears momentum even when a shield catches it. Reviving never restores charge.
+Nine segments start RUSH on the next orbit. A miss clears momentum even when a shield catches it. Reviving never restores charge.
+
+## Gold auto-lock
+
+Keep the reward from ADR 0008. Earning RUSH starts a burst of three to eight guaranteed hits. A separate random stream seeded at run start chooses the length, so a lock cannot change upcoming planets. The same Daily seed reproduces the same sequence of reward lengths.
+
+The shooter turns gold and a dotted line points to the next planet. Each release tracks its centre through the ordinary flight simulation, including when the target moves. Waiting costs nothing. Each landing consumes one lock, counts as a Perfect and pays twice the held combo. Orbit speed increases by 14% while locked. No locked hit raises the combo tier or charges another RUSH. After the final landing, the meter empties and manual aim returns.
 
 ## Opening lesson
 
@@ -14,7 +20,7 @@ On ordinary Play, a best below nine points at run start enables the lesson. Nine
 
 Show three slots until the first activation or the fifth landing. Each successful landing in this stretch fills one slot regardless of lap or accuracy. A shielded miss clears all three slots. The score and Perfect count always reflect the real shot. Once RUSH starts, normal RUSH rules apply and the three-slot lesson cannot return that run.
 
-Keep the first five static targets closer to the centre of the approach and taper the slowdown across them, even in RUSH. Only the opening planet has a fixed green arc. The live cue uses the same shot prediction as the indicator. Pausing and hit-stop freeze the lap clock. The preview adds no persisted fields. The preview switch `?lesson=1` keeps the guide available on every ordinary run. Classic takes precedence over the lesson. Daily ignores both switches.
+Keep the early manual targets closer to the centre of the approach and taper the slowdown until RUSH activates or the fifth landing. During RUSH, show the gold countdown in place of the green timing cue. Only the opening planet has a fixed green arc. The live cue uses the same shot prediction as the indicator. Pausing and hit-stop freeze the lap clock. The preview adds no persisted fields. The preview switch `?lesson=1` keeps the guide available on every ordinary run. Classic takes precedence over the lesson. Daily ignores both switches.
 
 ## Journey
 

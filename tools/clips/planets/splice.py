@@ -11,18 +11,21 @@ usage: python splice.py <clip dir> <out_EN.mp4> <out_clean.mp4> <skins dir> --ho
 Final language cuts (job 261221-1615): --lang EN|ES|PT-BR sets the end card's words (counts from the game's own
 STR words, last line from strings.json bio), --pill <PNG> burns the yellow CTA pill (make.mjs/overlay.html look,
 rendered per language) from --pill-from s until the end card starts, in the same one encode as the hook.
-<out_clean.mp4> "-" skips the clean file (the existing clean stays as it is)."""
+<out_clean.mp4> "-" skips the clean file (the existing clean stays as it is).
+Waiting series (job 261222-1435): --hook "" draws no hook, --card-line replaces the end card's last line."""
 import sys, os, json, glob, math, shutil, subprocess, argparse
 from PIL import Image, ImageFilter, ImageDraw, ImageFont, ImageStat
 ap = argparse.ArgumentParser(); ap.add_argument("dir"); ap.add_argument("out"); ap.add_argument("clean"); ap.add_argument("skins")
 ap.add_argument("--hook", required=True); ap.add_argument("--planets", type=int, default=21); ap.add_argument("--worlds", type=int, default=17)
 ap.add_argument("--lead", type=int, default=24); ap.add_argument("--cta", type=int, default=54); ap.add_argument("--tail", type=int, default=30)
 ap.add_argument("--lang", default="EN", choices=["EN", "ES", "PT-BR"]); ap.add_argument("--pill"); ap.add_argument("--pill-from", type=float, default=3.0)
+ap.add_argument("--card-line")
 a = ap.parse_args(); G = a.dir
 # end card words: the game's own STR words (looks_planets, looks_shooters, looks_worlds) in lower case; last line per language
 CARD = {"EN": ("planets", "shooters", "worlds", "Play free · link in bio"),
         "ES": ("planetas", "disparadores", "mundos", "Juega gratis · enlace en el perfil"),
         "PT-BR": ("planetas", "atiradores", "mundos", "Jogue grátis · link na bio")}[a.lang]
+if a.card_line: CARD = CARD[:3] + (a.card_line,)
 takes = sorted(glob.glob(os.path.join(G, "take-*")))
 looks = [json.load(open(os.path.join(G, "look-%s.json" % os.path.basename(t)[5:]))) for t in takes]
 sc = json.load(open(os.path.join(G, "script-01.json")))
@@ -87,7 +90,9 @@ sh = [ld(looks[u]["shooter"], 96) if looks[u]["shooter"] else None for u in use]
 f1, f2, f3 = (ImageFont.truetype("C:/Windows/Fonts/ariblk.ttf", 118), ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 64),
               ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 48))
 def ctext(d, y, s, f, fill):
-    w = d.textlength(s, font=f); d.text(((1080 - w) / 2, y), s, font=f, fill=fill, stroke_width=4, stroke_fill=(10, 6, 30))
+    w = d.textlength(s, font=f)
+    if w > 1000: f = f.font_variant(size=int(f.size * 1000 / w)); w = d.textlength(s, font=f); y += 6   # shrink to fit (Waiting series)
+    d.text(((1080 - w) / 2, y), s, font=f, fill=fill, stroke_width=4, stroke_fill=(10, 6, 30))
 def put(im, o, cx, cy, s, al):
     oo = o.resize((max(1, int(o.width * s)), max(1, int(o.height * s))), Image.LANCZOS)
     if al < 1: oo.putalpha(oo.getchannel("A").point(lambda v: int(v * al)))
@@ -119,9 +124,10 @@ c0 = am["chunks"][0]; st = int(round(ctx0 - c0["f0"] + c0["at"])); n = int(total
 wav = os.path.join(G, "_sound.f32"); open(wav, "wb").write(raw[st * 8:(st + n) * 8])
 hook = a.hook.replace(":", "\\:").replace("'", "\u2019")
 # shrink-to-fit (job 261221-1615): 80 px unless the line is wider than 1000 px (the frame is 1080; longer hooks were cut off)
-hsz = min(80, int(80 * 1000 / ImageFont.truetype("C:/Windows/Fonts/ariblk.ttf", 80).getlength(a.hook)))
+hsz = 80 if not a.hook else min(80, int(80 * 1000 / ImageFont.truetype("C:/Windows/Fonts/ariblk.ttf", 80).getlength(a.hook)))
 vf = (f"drawtext=fontfile='C\\:/Windows/Fonts/ariblk.ttf':text='{hook}':fontsize={hsz}:fontcolor=white:borderw=6:bordercolor=0x140a2a:"
       f"x=(w-tw)/2:y={330 + (80 - hsz) // 2}:alpha='if(lt(n,6),1-pow(1-(n+1)/6,2),if(lt(t,1.3),1,max(0,1-(t-1.3)/0.25)))':enable='lt(t,1.6)'")
+if not a.hook: vf = "null"
 pf, pe = a.pill_from, play / 60 - 0.001      # pill: from pill_from to the frame before the end card
 filt = (["-loop", "1", "-framerate", "60", "-i", a.pill, "-filter_complex",
          f"[0:v]{vf}[h];[2:v]format=rgba,fade=in:st={pf}:d=0.15:alpha=1[p];[h][p]overlay=enable='between(t,{pf},{pe:.3f})':shortest=1[v]",

@@ -49,12 +49,12 @@ function rings(g, startCode, n = 40, style = () => 0) {
   console.log("ok: one day = one ring sequence (FX, 360/480/1366 wide, level 1/60, play style, SUPER); the next day differs");
 }
 
-// 2. normal runs deal exactly what the previous build dealt (same seed, same level, same screen)
+// 2. After the opening lesson (best 100), normal runs deal exactly what the previous build dealt (same seed, same level, same screen)
 {
   const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "or-main-")), "index.html");
   fs.writeFileSync(tmp, execFileSync("git", ["-C", root, "show", "d37b512:www/index.html"]));
   for (const lvl of [1, 25]) {
-    const code = `S.level=${lvl}; Game.runSeed=4242; Game.startRun()`;
+    const code = `S.level=${lvl}; S.best=100; Game.runSeed=4242; Game.startRun()`;
     const ringsOld = g => { g.run(code); const G = g.Game, out = []; for (let i = 0; i < 40; i++) { const r = G.next; out.push([r.x, r.y, r.r, r.moveAmp, r.movePhase, G.dot.dir].join(",")); G.capture(i % 2 ? r.r * 0.95 : 0); } return out.join("|"); };
     // 2026-12-20 balance: player level no longer changes difficulty, so the old build is compared with its level knobs at 0
     const old = start(new Map(), { file: tmp }); old.run("CONFIG.ORBIT_SPEED_LEVEL=0; CONFIG.TARGET_R_LEVEL=0; CONFIG.FLIP_CHANCE_LEVEL=0");
@@ -62,7 +62,7 @@ function rings(g, startCode, n = 40, style = () => 0) {
   }
   const g = start(); g.run("Game.startRun()");
   assert.equal(g.Game.daily, null); assert.equal(g.run("Game.lvl()"), g.run("S.level"));
-  console.log("ok: a normal run deals the same rings as d37b512 (level 1 and 25); daily mode only when started as one");
+  console.log("ok: an unguided normal run deals the same rings as d37b512 (level 1 and 25); daily mode only when started as one");
 }
 
 // 3. the day comes from the host's Date on the web: device clock changes can't open another day

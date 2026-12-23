@@ -60,3 +60,10 @@ node tools/test-gameover-daily.mjs
 # landings, scores and SUPER triggers as main 46d4348, with or without painted looks.
 node tools/test-planets.mjs
 node tools/test-replay.mjs
+
+# Momentum, RUSH and opening timing, plus classic control and Daily isolation.
+node tools/test-rush.mjs
+# Portal package (itch.io / CrazyGames Basic Launch): the upload zip builds, ads off, relative paths, no outside calls.
+node tools/test-portal.mjs
+# iPhone sound (2026-12-23): Safari's "interrupted" state resumes; every other state as before.
+node tools/test-iphone-sound.mjs

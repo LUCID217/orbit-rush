@@ -206,7 +206,7 @@ if (/\bstructuredClone\(/.test(html)) fail("structuredClone() is used (needs Web
   };
   const regions = {
     "difficulty (perfectFrac…moveSpeed)": region("perfectFrac(n){", "makeRing("),
-    "spawnNext()": region("spawnNext(){", "startRun(){"),
+    "spawnNext()": region("spawnNext(){", "  startRun("),
     "Missions.gen()/ensure()": region("gen(seed){", "save();", "const Missions"),
     "Progress.checkDaily()": region("checkDaily(){", "save();", "const Progress"),
     "Game.update() flight": region("}else{ // fly:", "// trail:"),

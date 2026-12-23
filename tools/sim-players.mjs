@@ -33,7 +33,10 @@ const FRAME = 1 / 60;
 const RUN_OVERHEAD_S = 4;      // death slow-mo + game over + tap to retry (not simulated; added for "minutes of play")
 const RING_CAP = 600;          // a run reaching this many rings is counted "endless" and stopped
 
-const g = boot(new Map(), { seed: 4242 });
+// This simulator advances its own constant-speed orbit. Keep it on the
+// classic control until it models RUSH expiry and the opening coach.
+const g = boot(new Map(), { seed: 4242, globals: { location: { protocol: "file:", search: "?classic=1" } } });
+console.error("Classic rules only. For the momentum preview use tools/test-rush.mjs.");
 if (g.error) { console.error("game didn't boot: " + g.error.message); process.exit(1); }
 const { Game: G, CONFIG, S } = g;
 const flightStep = g.run("flightStep"), ringXAt = g.run("ringXAt");
@@ -245,7 +248,7 @@ function career(P, maxMin, cfg) {
 // ───────────────────────────────── main
 const t00 = Date.now();
 const lap = m => process.stderr.write(`${m}  [${((Date.now() - t00) / 1000).toFixed(0)} s]\n`);
-const out = { profiles: PROFILES, ringCap: RING_CAP, overheadS: RUN_OVERHEAD_S, fixed: {}, hazard: {}, spacing: {}, careers: {}, counts: {} };
+const out = { rules: "classic", profiles: PROFILES, ringCap: RING_CAP, overheadS: RUN_OVERHEAD_S, fixed: {}, hazard: {}, spacing: {}, careers: {}, counts: {} };
 let total = 0;
 const K = QUICK ? 0.05 : 1;
 const N = { Beginner: 6000, Casual: 5000, Good: 2500, Expert: 1200, Bot: 30 };

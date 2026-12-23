@@ -11,7 +11,7 @@ import { boot } from "./boot-game.mjs";
 
 let fails = 0;
 const ok = (cond, msg) => { console.log((cond ? "ok:   " : "FAIL: ") + msg); if (!cond) fails++; };
-const g = boot(new Map(), { seed: 7 });
+const g = boot(new Map(), { seed: 7, globals: { location: { protocol: "file:", search: "?classic=1" } } });
 if (g.error) { console.log("FAIL: game didn't boot: " + g.error.message); process.exit(1); }
 const { Game, S, CONFIG } = g;
 const step = n => { for (let i = 0; i < n; i++) { Game.time += 1 / 60; Game.update(1 / 60); } };

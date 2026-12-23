@@ -1,0 +1,25 @@
+TITLE
+Orbit Rush
+
+PROJECT URL
+orbit-rush
+
+SHORT DESCRIPTION
+One tap. Let go at the right moment and land in the next ring.
+
+DESCRIPTION
+Your orb circles a planet. Tap to let go, fly across the gap and land in the next ring. Miss, and the run is over.
+
+Land in the bright middle zone for a PERFECT. String them together to build your combo.
+
+- One-tap controls: phone, tablet or PC
+- A new Daily Orbit challenge every day
+- Planets, shooters, worlds and trails to unlock as you play
+- Plays in your browser, nothing to install
+
+HOW TO PLAY
+Phone or tablet: tap anywhere.
+PC: click, or press Space.
+
+TAGS
+one-button, arcade, casual, space, high-score, singleplayer

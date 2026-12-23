@@ -28,7 +28,7 @@ const SCRIPTS = [
 ];
 
 function play(script, looks) {
-  const g = boot(new Map(), { seed: 1 });
+  const g = boot(new Map(), { seed: 1, globals: { location: { protocol: "file:", search: "?classic=1" } } });
   if (g.error) throw g.error;
   const { Game, S, CONFIG } = g;
   if (looks) {

@@ -63,3 +63,5 @@ node tools/test-replay.mjs
 
 # Portal package (itch.io / CrazyGames Basic Launch): the upload zip builds, ads off, relative paths, no outside calls.
 node tools/test-portal.mjs
+# iPhone sound (2026-12-23): Safari's "interrupted" state resumes; every other state as before.
+node tools/test-iphone-sound.mjs

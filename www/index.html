@@ -1802,6 +1802,8 @@ const Audio2={
       this.master.connect(this.ctx.destination);
     }
     if(this.ctx.state==="suspended") this.ctx.resume();
+    // iPhone only: a call or the lock screen leaves Safari's own state "interrupted"; the next tap brings the sound back.
+    else if(this.ctx.state==="interrupted") this.ctx.resume().catch(()=>{});
     return this.ctx;
   },
   suspend(){ if(this.ctx&&this.ctx.state==="running") this.ctx.suspend(); },

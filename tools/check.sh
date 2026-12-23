@@ -60,3 +60,5 @@ node tools/test-gameover-daily.mjs
 # landings, scores and SUPER triggers as main 46d4348, with or without painted looks.
 node tools/test-planets.mjs
 node tools/test-replay.mjs
+# iPhone sound (2026-12-23): Safari's "interrupted" state resumes; every other state as before.
+node tools/test-iphone-sound.mjs

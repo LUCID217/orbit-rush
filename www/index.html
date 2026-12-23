@@ -3849,8 +3849,8 @@ const Route={
   scene(ctx,w,h,i,alpha){
     if(alpha<=0) return;
     const side=i%2?-1:1, span=Math.min(w,h*.85);
-    ctx.globalAlpha=alpha;
-    ctx.drawImage(this.fields[i],-w*.06,-h*.06,w*1.12,h*1.12);
+    // the sky is a second full-screen layer: slow phones (stepped-down tiers) keep the planet and drop it
+    if(Look.rich()){ ctx.globalAlpha=alpha; ctx.drawImage(this.fields[i],-w*.06,-h*.06,w*1.12,h*1.12); }
     const inset=span*(i===0?.105:.165);
     const x=side>0?w-inset:inset;
     const origin=i===this.section?this.origin:this.previousOrigin;

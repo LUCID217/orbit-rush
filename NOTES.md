@@ -2,6 +2,9 @@
 
 The living state of the project. Each run updates it.
 
+## 2026-12-23: iPhone sound (branch or/iphone-sound-2026-12-23)
+- `Audio2.ensure()` also resumes Safari's "interrupted" state (a call, the lock screen). No other browser reports it; `tools/test-iphone-sound.mjs`. No save, score or look change. `tools/check.sh` passes.
+
 ## State (2026-11-27)
 - Web build live on Netlify from `main`. Android wrapper (Capacitor 7) set up; not yet on Play.
 - Five languages: en, es, pt-BR, id, fil. Store listing text in `fastlane/metadata/android/`.

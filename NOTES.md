@@ -2,9 +2,15 @@
 
 The living state of the project. Each run updates it.
 
+
+## Release 2026-12-23 (`release/or-2026-12-23`)
+Earned RUSH, guided opening, zones and Cruise (PR #12) + iPhone sound fix (PR #13) + portal package (PR #7 line), on `main` c8c3f49. The `?classic=1` / `?lesson=1` switches answer only in tests and on deploy previews. No save change. Simulated players (same timing, 60 runs each) earn about 1.75-1.85x the coins per minute of the old rules (casual 276 -> 487), because locked hits pay double: looks open sooner; left as is, `COINS_PER_SCORE` / `XP_PER_POINT` are the knobs.
+
 ## Playtest · 22 December 2026
 
 The momentum preview replaces random homing with earned RUSH and adds a guided opening. Compare ordinary Play with `?classic=1`. See [playtest notes](_reports/2026-12-22-rush-preview.md) and [ADR 0009](docs/adr/0009-momentum-preview.md). Production remains on the released rules.
+## 2026-12-23: iPhone sound (branch or/iphone-sound-2026-12-23)
+- `Audio2.ensure()` also resumes Safari's "interrupted" state (a call, the lock screen). No other browser reports it; `tools/test-iphone-sound.mjs`. No save, score or look change. `tools/check.sh` passes.
 
 ## State (2026-11-27)
 - Web build live on Netlify from `main`. Android wrapper (Capacitor 7) set up; not yet on Play.
@@ -12,7 +18,11 @@ The momentum preview replaces random homing with earned RUSH and adds a guided o
 - Release blockers (from README): real AdMob IDs, real in-app product IDs, launcher icon, privacy policy, Play Console forms.
 - Agent kit added: `GLOSSARY.md`, `CODING_STANDARDS.md`, `REVIEW.md`, `docs/adr/`, `_briefs/`, `_reports/`, `tools/check.sh`, `.claude/settings.json`.
 
-## Last run (2026-12-20, integration on release/or-2026-12-20, PR #10)
+## Last run (2026-12-22, portal package, or/portal-2026-12-22, report _reports/2026-12-22-portal-package.md)
+PR #7 (portal packaging) merged into the live planets + shooters game; `www/` unchanged. The PR #7 builder packed only 3 files and stopped on the new game; it now packs all of `www/assets`, removes links out, and points the daily clock at a file that is in the zip. No CrazyGames SDK and no ads (Basic Launch). To confirm on the real portals: the Daily button opens (needs a date from the portal's server) and progress is kept after a reload.
+Check blocker solved (tests only): `test-looks` "after a reload: no second notice, no second refund" failed now and then because headless Chromium can lose a `file://` page's storage on a reload (a blank page does it too; never seen over http). The game's refund is paid once. `test-looks` and `test-tabs` now use `tools/serve-www.mjs` (http); any test that saves and reloads must too.
+
+## Earlier run (2026-12-20, integration on release/or-2026-12-20, PR #10)
 Merged or/celebrate, or/looks-unify and or/gameover-daily (sections below). Seams: CLAUDE.md milestone and NOTES only (index.html auto-merged). Share text and breakdown read the tier from celebrate's `STR.words` (×2 PERFECT … ×8 LEGENDARY); `tools/test-daily.mjs` now expects "×2 PERFECT". Web home: rewards row = gift · Daily · missions chips; nav = Looks · Missions · Settings (Shop app-only); Looks NEW dot sits on the nav button, the Daily chip in the row above. Shots `_reports/shots/or-integrated-2026-12-20.jpg`.
 
 ### Review 3 fixes (2026-12-20, _reports/2026-12-20-review3-fixes.md)

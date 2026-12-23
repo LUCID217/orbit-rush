@@ -1,6 +1,6 @@
-# 0009 · Earned RUSH preview
+# 0009 · Earned RUSH
 
-22 December 2026 · Proposed for playtesting
+22 December 2026 · Accepted for release 23 December 2026 (Eugene: "latest versions"). The `?classic=1` and `?lesson=1` switches work only in tests and on deploy previews.
 
 Test whether first-lap rewards make the one-tap game more compelling while still letting cautious players wait. Keep ADR 0008 available as a control on the preview with `?classic=1`. Daily always uses the same RUSH rules, with no coach.
 

@@ -865,7 +865,7 @@ const CONFIG = {
   MOVE_SPEED_MAX: 2.2,          // CLAMP
   MOVE_SPEED_GROWTH: 0.02,      // + rad/s per ring passed
 
-  // Momentum preview. A charge is measured in segments, a lap in radians.
+  // Earned RUSH (ADR 0009). A charge is measured in segments, a lap in radians.
   RUSH_ENABLED: true,
   RUSH_CHARGE: 9,
   RUSH_FIRST_PERFECT: 3,
@@ -1877,6 +1877,8 @@ const Audio2={
       this.master.connect(this.ctx.destination);
     }
     if(this.ctx.state==="suspended") this.ctx.resume();
+    // iPhone only: a call or the lock screen leaves Safari's own state "interrupted"; the next tap brings the sound back.
+    else if(this.ctx.state==="interrupted") this.ctx.resume().catch(()=>{});
     return this.ctx;
   },
   suspend(){ if(this.ctx&&this.ctx.state==="running") this.ctx.suspend(); },
@@ -2711,9 +2713,14 @@ const Perf={
        "\n"+tr("perf_tap")+" "+(this.count?this.maxTap.toFixed(1):"—")+" ms  >"+CONFIG.TAP_BUDGET_MS+" ms "+this.late+"/"+this.count;
   }
 };
-// A comparison switch for the preview. Daily always has one common ruleset.
+// Comparison switches (?classic=1, ?lesson=1) for tests and deploy previews only: a player's link on the live site or
+// a portal can't change the rules. Daily always has one common ruleset.
 function previewFlag(key){
-  try{return new URLSearchParams(location.search).get(key)==="1";}catch{return false;}
+  try{
+    const h=location.hostname||"";
+    if(location.protocol!=="file:"&&!/^(localhost|127\.0\.0\.1)$|^deploy-preview-\d+--/.test(h)) return false;
+    return new URLSearchParams(location.search).get(key)==="1";
+  }catch{return false;}
 }
 const classicPreview=previewFlag("classic"), lessonPreview=previewFlag("lesson");
 function needsGuide(){ return lessonPreview||S.best<CONFIG.GUIDE_MAX_BEST; }

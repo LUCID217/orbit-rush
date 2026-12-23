@@ -13,7 +13,8 @@
 import path from "node:path";
 import fs from "node:fs";
 import { createRequire } from "node:module";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { serveWww } from "./serve-www.mjs";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 let fails = 0;
@@ -44,7 +45,7 @@ let chromium;
 try { ({ chromium } = createRequire(import.meta.url)("playwright")); }
 catch { console.log("looks browser test skipped: Playwright not installed"); console.log(fails ? "LOOKS TEST: FAIL" : "LOOKS TEST: OK"); process.exit(fails ? 1 : 0); }
 
-const url = pathToFileURL(path.join(root, "www/index.html")).href;
+const { url, close } = await serveWww();   // http, not file://: file:// can lose the save on a reload
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const page = await ctx.newPage();
@@ -269,6 +270,6 @@ await pg3.waitForFunction(() => Look.worldCol && Look.worldCol.id === "magenta_g
 ok(await pg3.evaluate(() => !S.looks.ownTrail && UI.trailColor() === Look.worldCol.trail), "picking a painted world later brings back its own trail");
 ok(errors.length === 0, `no page errors (old shop save)${errors.length ? ": " + errors.join(" | ") : ""}`);
 
-await browser.close();
+await browser.close(); close();
 console.log(fails ? "LOOKS TEST: FAIL" : "LOOKS TEST: OK");
 process.exit(fails ? 1 : 0);

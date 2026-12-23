@@ -11,6 +11,12 @@ function start(seed, best = 0, search = "") {
   G.startRun();
   return g;
 }
+// The comparison switches only answer in tests and on deploy previews: never on the live site or a portal.
+for (const [hostname, on] of [["ets-orbit-rush.netlify.app", false], ["html-classic.itch.zone", false], ["evil-deploy-preview-1--x.example", false], ["deploy-preview-12--ets-orbit-rush.netlify.app", true], ["localhost", true]]) {
+  const g = boot(new Map(), { globals: { location: { protocol: "https:", hostname, search: "?classic=1&lesson=1" } } });
+  g.Game.runSeed = 1; g.S.best = 90; g.Game.startRun();
+  assert.equal(g.Game.rushMode, !on, "classic switch on " + hostname);
+}
 function step(G, dt = 1/60) { G.time += dt; G.update(dt); G.fx.hitstop = 0; }
 function wait(G, predicate, limit = 800) {
   for (let i = 0; i < limit; i++) {

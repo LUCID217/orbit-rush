@@ -96,7 +96,8 @@ else {
       const cv = document.getElementById("game"), t0 = performance.now();
       (function step() {
         if (Game.state === "over" || performance.now() - t0 > 60000) return done(Game.state);
-        if (Game.state === "playing" && Game.dot.mode === "orbit" && Game.predictRelease() === "miss")
+        // a gold RUSH shot can't miss: spend it, then let go at the wrong moment
+        if (Game.state === "playing" && Game.dot.mode === "orbit" && (Game.rushing || Game.predictRelease() === "miss"))
           cv.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, clientX: 190, clientY: 600 }));
         requestAnimationFrame(step);
       })();

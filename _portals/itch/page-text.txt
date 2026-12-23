@@ -5,14 +5,15 @@ PROJECT URL
 orbit-rush
 
 SHORT DESCRIPTION
-One tap. Let go at the right moment and land in the next ring.
+One tap. Let go, land on the next planet, and see how far out you can get.
 
 DESCRIPTION
-Your orb circles a planet. Tap to let go, fly across the gap and land in the next ring. Miss, and the run is over.
+You're circling a planet. Tap to let go, fly across the gap and land on the next one. Miss, and the run is over.
 
-Land in the bright middle zone for a PERFECT. String them together to build your combo.
+Land in the bright middle zone for a PERFECT. Chain them to fill the RUSH bar, and for a few seconds every tap lands for double points.
 
 - One-tap controls: phone, tablet or PC
+- Fly from the Inner Worlds to the Asteroid Belt and the zones beyond it
 - A new Daily Orbit challenge every day
 - Planets, shooters, worlds and trails to unlock as you play
 - Plays in your browser, nothing to install

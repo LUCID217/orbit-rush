@@ -38,3 +38,20 @@ every landing (SUPER shots too). Raw log: `output/planets-chain/search.jsonl`; s
 - **Whole-frame activity (100 ms slices):** the planets build's camera swoops between rings, so play during SUPER reads
   3 to 13 almost all the time; the quiet slices are orbit waits before SUPER (0.5 to 2.5). Landing flash 9 to 20.
 - Filming: ~180 ms a frame with 3 takes at once (≈ 60 ms a frame overall), 574 frames a take.
+
+## Live build (origin/main b3df47e, earned RUSH), measured 25 Dec 2026 by job 261225-1220
+Level-60 save (schema 2), seeds 121-260 (140), headless stepped clock, `tools/clips/live/search.mjs` (no filming).
+Two tap policies: A = PERFECT preferred, a plain hit after 32 frames of waiting (20-frame floor); B = first capture after
+16 frames (RUSH floor 18). Runs are counted from landing 1 until the first wait over 45 frames.
+Raw log: `output/live-chain/search.jsonl`; scripts for the ten best: `tools/clips/scripts/live/`.
+- **SUPER is gone from ordinary Play. RUSH replaces it:** 9 meter segments, earned by landings (first-lap PERFECT 3, hit 2),
+  then 3-8 auto-locked shots. In the ten best runs it starts on landing 4 or 5.
+- **Most runs cannot hold 45-frame waits:** A: 134 of 140 seeds stop at 1-3 landings; B (139 finished): 126 stop at 1-4.
+  9 landings or more: 13 seeds (either policy). No run of 13 landings was found.
+- **Inside RUSH every wait is the floor** (18 or 20 frames). The long waits are before RUSH and after it ends.
+- **First landing** is 40 frames or more after PLAY in every run, so "landing 1 inside 0.5 s" needs the clip to start
+  near the first release (flight 12-17 frames in the ten best).
+- **Zones:** landing 10 crosses into Asteroid Belt: a title card covers the top of the screen for 2.6 s and the sky
+  changes. Runs of 10 or more will show it.
+- Older facts above about SUPER on combo 3 or 5 do not apply to this build.
+- Not measured: filming speed, beatcheck activity, look swaps (planet/shooter/world) on this build.

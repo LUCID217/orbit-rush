@@ -20,7 +20,8 @@ F=$(($(date +%s) - T0)); cat "$D/film.log"
 grep -q "NOT ON THE NVIDIA CARD" "$D/film.log" && finish 42 "the browser is not on the NVIDIA card"
 [ $rc = 0 ] || finish 1 "a take failed, see logs/a.log"
 T1=$(date +%s)
+# --cuts: the look changes on the same pictures as the laptop's film of 22 Dec (109, 187, 267 and 349 frames in)
 python3 "$KIT/planets/splice.py" "$D" "$D/_base.mp4" - "$WWW/assets/catalog/skins" --hook "" --tail "$(node -p "require('$CFG').defaults.tail")" \
-  --card-line "$(node -p "require('$CFG').defaults.card_line")" --planets 21 --worlds 17 || finish 1 "splice failed"
+  --card-line "$(node -p "require('$CFG').defaults.card_line")" --planets 21 --worlds 17 --cuts 158,236,316,398 || finish 1 "splice failed"
 python3 "$KIT/waiting/board.py" "$D" "$D/_base.json" flight "$D/${B}_EN.mp4" --pill "$PILL" --clean "$D/${B}_clean.mp4" || finish 1 "departures board failed"
 E=$(($(date +%s) - T1)); finish 0 ""

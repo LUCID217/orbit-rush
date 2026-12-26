@@ -22,6 +22,7 @@ ap.add_argument("--hook", required=True); ap.add_argument("--planets", type=int,
 ap.add_argument("--lead", type=int, default=24); ap.add_argument("--cta", type=int, default=54); ap.add_argument("--tail", type=int, default=30)
 ap.add_argument("--lang", default="EN", choices=["EN", "ES", "PT-BR"]); ap.add_argument("--pill"); ap.add_argument("--pill-from", type=float, default=3.0)
 ap.add_argument("--card-line")
+ap.add_argument("--cuts", help="picture numbers of the look changes, fixed in advance; without it the brightest of 8 pictures is picked, which can move with the renderer")
 a = ap.parse_args(); G = a.dir
 # end card words: the game's own STR words (looks_planets, looks_shooters, looks_worlds) in lower case; last line per language
 CARD = {"EN": ("planets", "shooters", "worlds", "Play free · link in bio"),
@@ -56,6 +57,10 @@ for j, li in enumerate(piv):
     p0 = W[li] - 1
     cand = [(lum(use[j], i) + lum(use[j + 1], i), i) for i in range(p0, p0 + 8)]
     cuts.append(max(cand)[1])
+if a.cuts:
+    fixed = [int(x) for x in a.cuts.split(",")]
+    assert len(fixed) == len(piv) and all(W[li] - 1 <= c < W[li] + 7 for li, c in zip(piv, fixed)), f"--cuts {fixed} don't sit on the landings (picked: {cuts})"
+    cuts = fixed
 E = max(E, cuts[-1] + HOLD + 3 - 1)   # the payoff look also holds >= 1.2 s (the take runs 75 frames past the last landing)
 bounds = [S] + cuts + [E + 1]
 holds = [(bounds[k + 1] - bounds[k]) / 60 for k in range(NL)]

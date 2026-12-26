@@ -26,7 +26,8 @@ if [ -z "${FILM_INNER:-}" ]; then
   rm -rf "$R/work" "$R/films" "$R/logs" "$R/results.json" "$R/FINISHED" "$R/state"; mkdir -p "$R/work" "$R/films" "$R/logs" "$R/state"
   export FILM_T0; FILM_T0="$(date +%s)"
   FILM_INNER=1 timeout --signal=TERM --kill-after=20 "$((MIN * 60))" bash "$SELF" "${ARGS[@]}"; RC=$?
-  pkill -TERM -f "$R/(work|tools|state)" 2>/dev/null   # nothing of this run stays behind (only its own folder is matched)
+  # nothing of this run stays behind: only its own node, ffmpeg and python, never a shell someone is watching from
+  pkill -TERM -f "^([^ ]*/)?(node|ffmpeg|python3) .*$R/(work|tools|state)" 2>/dev/null
   case $RC in 0) S=ok;; 3) S=partial;; 4) S=two-failures;; 42) S=no-nvidia;; 5) S=setup-failed;; 124|137|143) S=hard-stop;; *) S="error-$RC";; esac
   echo "$S" > "$R/state/status"
   NODE="$(command -v "$R/tools/node/bin/node" || command -v node || true)"
@@ -142,7 +143,7 @@ else
     prove || { echo "the browser can't draw on the NVIDIA card, see state/gpu.json" > "$R/state/why"; exit 42; }
   fi
   eval "$(node -e 'const p=require(process.argv[1]).pick;console.log(`export CLIP_ANGLE=${p.way}`);if(p.icd)console.log(`export VK_ICD_FILENAMES="${p.icd}" VK_DRIVER_FILES="${p.icd}"`)' "$R/state/gpu.json")"
-  nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used,power.draw --format=csv -l 5 > "$R/logs/gpu-use.csv" 2>/dev/null &
+  nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used,power.draw --format=csv -l 5 > "$R/logs/gpu-use.csv" 2>/dev/null & trap "kill $! 2>/dev/null" EXIT
 fi
 OV="$W/overlays"; FILM="$CLOUD/film-clip.mjs"; WEEK=or-newlook-v3
 node "$FILM" --week $WEEK --overlays "$OV" --overlays-only > "$R/logs/overlays.log" 2>&1 || setup_failed "text pictures, see logs/overlays.log"

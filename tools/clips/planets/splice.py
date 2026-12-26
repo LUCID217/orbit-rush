@@ -14,6 +14,8 @@ rendered per language) from --pill-from s until the end card starts, in the same
 <out_clean.mp4> "-" skips the clean file (the existing clean stays as it is).
 Waiting series (job 261222-1435): --hook "" draws no hook, --card-line replaces the end card's last line."""
 import sys, os, json, glob, math, shutil, subprocess, argparse
+# Linux: cloud/film-hour.sh names free stand-ins for the Windows fonts; unset = the laptop's own
+BLACK = os.environ.get("FILM_FONT_BLACK", "C:/Windows/Fonts/ariblk.ttf"); BOLD = os.environ.get("FILM_FONT_BOLD", "C:/Windows/Fonts/segoeuib.ttf")
 from PIL import Image, ImageFilter, ImageDraw, ImageFont, ImageStat
 ap = argparse.ArgumentParser(); ap.add_argument("dir"); ap.add_argument("out"); ap.add_argument("clean"); ap.add_argument("skins")
 ap.add_argument("--hook", required=True); ap.add_argument("--planets", type=int, default=21); ap.add_argument("--worlds", type=int, default=17)
@@ -87,8 +89,8 @@ bg = last.filter(ImageFilter.GaussianBlur(28)).point(lambda v: int(v * 0.42))
 ld = lambda sk, s: Image.open(os.path.join(a.skins, sk + ".webp")).convert("RGBA").resize((s, s), Image.LANCZOS)
 pl = [ld(looks[u]["planet"], 190) for u in use]
 sh = [ld(looks[u]["shooter"], 96) if looks[u]["shooter"] else None for u in use]
-f1, f2, f3 = (ImageFont.truetype("C:/Windows/Fonts/ariblk.ttf", 118), ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 64),
-              ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 48))
+f1, f2, f3 = (ImageFont.truetype(BLACK, 118), ImageFont.truetype(BOLD, 64),
+              ImageFont.truetype(BOLD, 48))
 def ctext(d, y, s, f, fill):
     w = d.textlength(s, font=f)
     if w > 1000: f = f.font_variant(size=int(f.size * 1000 / w)); w = d.textlength(s, font=f); y += 6   # shrink to fit (Waiting series)
@@ -124,8 +126,8 @@ c0 = am["chunks"][0]; st = int(round(ctx0 - c0["f0"] + c0["at"])); n = int(total
 wav = os.path.join(G, "_sound.f32"); open(wav, "wb").write(raw[st * 8:(st + n) * 8])
 hook = a.hook.replace(":", "\\:").replace("'", "\u2019")
 # shrink-to-fit (job 261221-1615): 80 px unless the line is wider than 1000 px (the frame is 1080; longer hooks were cut off)
-hsz = 80 if not a.hook else min(80, int(80 * 1000 / ImageFont.truetype("C:/Windows/Fonts/ariblk.ttf", 80).getlength(a.hook)))
-vf = (f"drawtext=fontfile='C\\:/Windows/Fonts/ariblk.ttf':text='{hook}':fontsize={hsz}:fontcolor=white:borderw=6:bordercolor=0x140a2a:"
+hsz = 80 if not a.hook else min(80, int(80 * 1000 / ImageFont.truetype(BLACK, 80).getlength(a.hook)))
+vf = (f"drawtext=fontfile='{BLACK.replace(":", chr(92) + ":")}':text='{hook}':fontsize={hsz}:fontcolor=white:borderw=6:bordercolor=0x140a2a:"
       f"x=(w-tw)/2:y={330 + (80 - hsz) // 2}:alpha='if(lt(n,6),1-pow(1-(n+1)/6,2),if(lt(t,1.3),1,max(0,1-(t-1.3)/0.25)))':enable='lt(t,1.6)'")
 if not a.hook: vf = "null"
 pf, pe = a.pill_from, play / 60 - 0.001      # pill: from pill_from to the frame before the end card

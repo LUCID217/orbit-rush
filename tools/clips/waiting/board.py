@@ -32,7 +32,7 @@ def layout(text_len, max_w, cell_h):
     """cell width/height and font size so text_len cells fit max_w; letters ~0.62 of the cell height."""
     gap = max(3, cell_h // 22); cw = min(int(cell_h * 0.66), (max_w - gap * (text_len - 1)) // text_len)
     return cw, cell_h, gap
-FONT = ST["font"]
+FONT = os.environ.get("FILM_FONT_NARROW") if os.environ.get("FILM_FONT_NARROW") and "Narrow" in ST["font"] else ST["font"]   # Linux: the same Liberation Sans Narrow, from its own package
 def font_for(cw, ch):
     size = int(ch * 0.86)
     f = ImageFont.truetype(FONT, size)

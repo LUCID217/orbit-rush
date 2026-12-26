@@ -65,7 +65,7 @@ if [ $INSTALL = 1 ]; then
   ASOUND=libasound2; apt-cache show libasound2t64 >/dev/null 2>&1 && ASOUND=libasound2t64
   { timeout 240 $SUDO apt-get -o Acquire::Retries=3 update && [ -n "$(apt-cache policy libasound2t64 2>/dev/null | grep Candidate)" ] && ASOUND=libasound2t64
     timeout 420 $SUDO apt-get -o Acquire::Retries=3 install -y --no-install-recommends ca-certificates curl git unzip xz-utils ffmpeg python3 python3-pil fontconfig \
-      fonts-noto-color-emoji fonts-dejavu-core libvulkan1 libegl1 libglx0 libgl1 libopengl0 libgles2 libglvnd0 libx11-6 libxext6 libx11-xcb1 libxcb1 \
+      fonts-noto-color-emoji fonts-dejavu-core fonts-liberation-sans-narrow libvulkan1 libegl1 libglx0 libgl1 libopengl0 libgles2 libglvnd0 libx11-6 libxext6 libx11-xcb1 libxcb1 \
       libnss3 libnspr4 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libatspi2.0-0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libxkbcommon0 libcairo2 libpango-1.0-0 $ASOUND
   } > "$R/logs/apt.log" 2>&1 || setup_failed "apt, see logs/apt.log"
 fi
@@ -92,6 +92,8 @@ EOF
 export FONTCONFIG_FILE="$T/fonts.conf"; fc-cache -f > /dev/null 2>&1
 case "$(fc-match 'Segoe UI:weight=210')" in *OpenSans*ExtraBold*) ;; *) setup_failed "text font: $(fc-match 'Segoe UI:weight=210')";; esac
 export FILM_FONT_BLACK="$T/fonts/ArchivoBlack_400Regular.ttf" FILM_FONT_BOLD="$T/fonts/OpenSans_700Bold.ttf" CLIP_FONT="$T/fonts/OpenSans_700Bold.ttf"
+FILM_FONT_NARROW="$(find /usr/share/fonts -name LiberationSansNarrow-Bold.ttf | head -1)"; export FILM_FONT_NARROW   # A's departures board, same font as the laptop
+[ -n "$FILM_FONT_NARROW" ] || setup_failed "Liberation Sans Narrow is missing"
 if [ -z "${FILM_BROWSERS:-}" ]; then
   say "browser"; export PLAYWRIGHT_BROWSERS_PATH="$T/browsers"
   timeout 300 node "$T/node_modules/playwright/cli.js" install chromium-headless-shell > "$R/logs/browser.log" 2>&1 || setup_failed "browser download, see logs/browser.log"
@@ -160,7 +162,7 @@ A="$CLOUD/film-a.sh"
 if [ $DO_A = 1 ] && [ -f "$A" ]; then
   mark a; say "A: Flight delayed, English, seed 83"; mkdir -p "$R/films/a"
   export FILM_CPUS=$CPUS
-  timeout --kill-after=10 $((LIMIT * 2)) bash "$A" "$W/game-a/www" "$W/a" > "$R/logs/a.log" 2>&1; rc=$?
+  timeout --kill-after=10 $((LIMIT * 2)) bash "$A" "$W/game-a/www" "$W/a" "$OV/EN_pill.png" > "$R/logs/a.log" 2>&1; rc=$?
   keep "$W/a" "$R/films/a"; count $rc A; report
 elif [ $DO_A = 1 ]; then say "A: NOT READY, its code is not in this branch"; echo "A not ready" > "$R/state/a-missing"; fi
 

@@ -7,7 +7,7 @@ reads 0.5-0.9, so a normal wait passes); (c) removed (no SUPER timing rule); (d)
 (e) with --holds (seconds each look is on screen, from the splice's .json): every look >= 1.2 s. Writes a 10-column grid of 100 ms thumbnails labelled time + activity
 (green >= 3, amber 1-3, red < 1). Low reading/text moments are reported with timestamps, never hidden.
 usage: python beatcheck.py clip.mp4 grid.jpg --cta <s from the end> [--holds 1.6,1.3,...] [--low-run-ms 800] [--super <s>] [--fps 60]"""
-import sys, subprocess, json, argparse
+import sys, os, subprocess, json, argparse
 from PIL import Image, ImageDraw, ImageFont
 ap = argparse.ArgumentParser(); ap.add_argument("clip"); ap.add_argument("grid")
 ap.add_argument("--super", type=float, default=None); ap.add_argument("--cta", type=float, required=True); ap.add_argument("--fps", type=int, default=60)
@@ -44,7 +44,7 @@ tw, th = 108, 192; cols = 10
 rgb = subprocess.run(["ffmpeg", "-v", "error", "-i", a.clip, "-vf", f"scale={tw}:{th}:flags=area,format=rgb24", "-f", "rawvideo", "-"], capture_output=True, check=True).stdout
 cs = tw * th * 3; cframes = [rgb[i:i + cs] for i in range(0, len(rgb) - cs + 1, cs)]; rows = (len(sl) + cols - 1) // cols
 grid = Image.new("RGB", (cols * tw, rows * (th + 22)), (20, 20, 20)); d = ImageDraw.Draw(grid)
-font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 14)
+font = ImageFont.truetype(os.environ.get("FILM_FONT_BOLD", "C:/Windows/Fonts/segoeuib.ttf"), 14)
 for i, v in enumerate(sl):
     fi = min(len(frames) - 1, i * N + N // 2)
     t = Image.frombytes("RGB", (tw, th), cframes[min(fi, len(cframes) - 1)])

@@ -420,7 +420,11 @@ export function burn(master, ov, outFile, plan) {
   fs.rmSync(endStill, { force: true });
 }
 
-export function ff(args) { execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", ...args], { stdio: ["ignore", "inherit", "inherit"] }); }
+// CLIP_FF_THREADS: a rented container shows all the host's cores but may only use a few of them
+export function ff(args) {
+  const th = process.env.CLIP_FF_THREADS ? ["-threads", process.env.CLIP_FF_THREADS] : [];
+  execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", ...args.slice(0, -1), ...th, args[args.length - 1]], { stdio: ["ignore", "inherit", "inherit"] });
+}
 
 function writeWav(file, f32, sr) {
   const n = f32.length, b = Buffer.alloc(44 + n * 2);

@@ -33,14 +33,36 @@ export function clipScript(clip) {
 
 export const VIEW = { width: 390, height: 693, scale: 1080 / 390 };   // 1080 × 1920 device px
 // CLIP_PROFILE=calm-hd: beginner save, natural pace, no FEVER,
-// GPU flags (CLIP_GPU=headless|headed|off, default headless). Default profile unchanged.
+// GPU flags (CLIP_GPU=headless|headed|off|software, default headless). Default profile unchanged.
 export const CALM = process.env.CLIP_PROFILE === "calm-hd";
 const GPU = process.env.CLIP_GPU || (CALM ? "headless" : "off");
 export const GPU_ARGS = ["--use-angle=d3d11", "--enable-gpu-rasterization", "--ignore-gpu-blocklist", "--enable-zero-copy", "--disable-frame-rate-limit"];
-export function launchOpts(extra = []) {
+// Linux (film/linux-gpu, 26 Dec 2026): CLIP_GPU=headless films on the NVIDIA card through ANGLE. CLIP_ANGLE picks the
+// way in (cloud/prove-gpu.mjs tries them and names the one that works). CLIP_GPU=software is the CPU renderer, for
+// rehearsal only. The headless shell is used on purpose: full Chromium's window can't be narrower than 500 px.
+export const LINUX_GPU_WAYS = {
+  vulkan: ["--use-angle=vulkan", "--enable-features=Vulkan", "--disable-vulkan-surface"],
+  "gl-egl": ["--use-gl=angle", "--use-angle=gl-egl"],
+};
+const LINUX_GPU_BASE = ["--enable-gpu", "--ignore-gpu-blocklist", "--enable-gpu-rasterization", "--disable-software-rasterizer", "--disable-frame-rate-limit"];
+export function launchOpts(extra = [], way = process.env.CLIP_ANGLE || "vulkan") {
   const args = [...extra];
-  if (GPU !== "off") args.push(...GPU_ARGS.filter(a => process.platform === "win32" || !a.startsWith("--use-angle")));
+  if (GPU === "software") args.push("--use-angle=swiftshader", "--disable-frame-rate-limit");
+  else if (GPU !== "off" && process.platform === "linux") {
+    if (!LINUX_GPU_WAYS[way]) throw new Error("CLIP_ANGLE must be one of " + Object.keys(LINUX_GPU_WAYS).join(", "));
+    args.push(...LINUX_GPU_BASE, ...LINUX_GPU_WAYS[way]);
+  } else if (GPU !== "off") args.push(...GPU_ARGS.filter(a => process.platform === "win32" || !a.startsWith("--use-angle")));
   return { headless: GPU !== "headed", ...(process.env.CLIP_CHANNEL ? { channel: process.env.CLIP_CHANNEL } : {}), args };
+}
+/* Linux GPU mode films on an NVIDIA card or not at all: judged from the renderer the browser itself reports and
+   its own list of what runs on the card. Returns the reason to stop, or null. */
+export function notNvidia(g) {
+  if (GPU === "software" || GPU === "off" || process.platform !== "linux") return null;
+  const r = String(g.renderer || "none");
+  if (/swiftshader|llvmpipe|softpipe|lavapipe|software|basic render/i.test(r) || !/nvidia/i.test(r)) return `browser renderer is not NVIDIA: ${r}`;
+  const f = g.features || {};
+  for (const k of ["2d_canvas", "gpu_compositing", "rasterization"]) if (!/^enabled/.test(f[k] || "")) return `${k} is not on the card (${f[k] || "unknown"}), renderer ${r}`;
+  return null;
 }
 // calm taps: perfects, with a plain landing ("h") after each run of perfects so the combo
 // never reaches FEVER (combo 5; a perfect adds 1, a plain landing takes 2)
@@ -169,7 +191,7 @@ const FRAME_TIMEOUT_MS = +process.env.CLIP_FRAME_TIMEOUT_MS || 15000;
 export async function recordTake(opts) {
   try { return await recordTakeOnce(opts); }
   catch (e) {
-    if (!/frame \d+ screenshot did not return/.test(String(e && e.message))) throw e;
+    if (process.env.CLIP_ONE_TAKE === "1" || !/frame \d+ screenshot did not return/.test(String(e && e.message))) throw e;   // CLIP_ONE_TAKE: paid machine, no second try
     (opts.log || (() => {}))("frame timeout, take failed: " + e.message + " — retrying the take once from scratch");
     return await recordTakeOnce(opts);
   }
@@ -185,6 +207,8 @@ async function recordTakeOnce({ url, clip, outDir, timeoutMs = 75000, log = () =
     `--force-device-scale-factor=${VIEW.scale}`, `--window-size=${VIEW.width},${VIEW.height}`]));
   try {
     if (CALM && !recordTake.gpu) { recordTake.gpu = await gpuReport(browser); log(`renderer: ${recordTake.gpu.renderer} · canvas: ${recordTake.gpu.canvas} · GPU ${recordTake.gpu.gpu ? "yes" : "NO"}`); }
+    const stop = CALM ? notNvidia(recordTake.gpu) : null;
+    if (stop) throw Object.assign(new Error("NOT ON THE NVIDIA CARD: " + stop), { code: "NO_NVIDIA" });
     const ctx = await browser.newContext({ viewport: null, hasTouch: true });
     // nothing leaves the machine: no stats hits, no fonts, no ads
     await ctx.route(u => !u.href.startsWith(origin), r => r.abort());
@@ -420,6 +444,14 @@ export async function gpuReport(browser) {
       const x = g.getExtension("WEBGL_debug_renderer_info");
       return { vendor: x ? g.getParameter(x.UNMASKED_VENDOR_WEBGL) : g.getParameter(g.VENDOR), renderer: x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER) };
     });
+    if (process.platform === "linux") {
+      // the headless shell has no chrome://gpu page: ask the browser process itself
+      const c = await browser.newBrowserCDPSession(), i = await c.send("SystemInfo.getInfo");
+      const f = i.gpu.featureStatus || {}, aux = i.gpu.auxAttributes || {}, dev = (i.gpu.devices || [])[0] || {};
+      await c.detach().catch(() => {});
+      return { ...gl, canvas: f["2d_canvas"] || "?", webgl: f.webgl || "?", rasterization: f.rasterization || "?", gpu: /nvidia/i.test(gl.renderer || "") && /^enabled/.test(f["2d_canvas"] || ""),
+        processRenderer: aux.glRenderer || "", driver: dev.driverVersion || "", browser: browser.version(), features: f };
+    }
     let features = {};
     try {
       await p.goto("chrome://gpu");

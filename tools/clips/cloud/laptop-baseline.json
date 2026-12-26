@@ -1,0 +1,57 @@
+{
+ "_note": "The laptop's own films (RTX 5070, D3D11), measured by check-clip.mjs, to compare with a rented machine's results.json. sharpness = mean |Laplacian| at 0.5, 2.5 and 5 s.",
+ "or-newlook-v3-01": {
+  "frames": 600,
+  "mbps": 14.27,
+  "sharpness": [
+   5.4,
+   5.68,
+   5.3
+  ]
+ },
+ "or-newlook-v3-02": {
+  "frames": 600,
+  "mbps": 12.6,
+  "sharpness": [
+   5.16,
+   5.64,
+   5.3
+  ]
+ },
+ "or-newlook-v3-03": {
+  "frames": 600,
+  "mbps": 11.5,
+  "sharpness": [
+   5.33,
+   5.77,
+   5.39
+  ]
+ },
+ "or-newlook-v3-04": {
+  "frames": 600,
+  "mbps": 14.37,
+  "sharpness": [
+   5.21,
+   5.77,
+   5.48
+  ]
+ },
+ "or-newlook-v3-05": {
+  "frames": 600,
+  "mbps": 11.49,
+  "sharpness": [
+   4.91,
+   5.21,
+   5.77
+  ]
+ },
+ "or-newlook-v3-06": {
+  "frames": 600,
+  "mbps": 12.73,
+  "sharpness": [
+   4.71,
+   5.64,
+   5.95
+  ]
+ }
+}

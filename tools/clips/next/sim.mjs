@@ -39,7 +39,7 @@ function fstep(f, r, t) {
 const P = {}, FAR = { res: "far", n: 0 };
 export function predict(s) {
   launch(s, P); const r = s.next, ax = r.baseX - P.x, ay = r.y - P.y;
-  if (ax * P.vx + ay * P.vy < 0 || Math.abs(ax * P.vy - ay * P.vx) / FLY > r.r + r.amp + 16) return FAR;   // nowhere near: skip
+  if (ax * P.vx + ay * P.vy < 0 || Math.abs(ax * P.vy - ay * P.vx) / FLY > r.r + r.amp + 48) return FAR;   // nowhere near: skip
   let t = s.time;
   for (let i = 1; i <= 720; i++) { t += H; const q = fstep(P, r, t); if (q === 1) return { res: P.perp <= r.r * r.pf ? "perfect" : "hit", edge: r.r - P.perp }; if (q === 2) return { res: "miss", miss: Math.max(0, P.minDist - r.r) }; }
   return FAR;

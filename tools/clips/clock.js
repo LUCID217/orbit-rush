@@ -113,13 +113,13 @@
     }
   }
 
-  function tick() { n++; vt = n * STEP; }
+  function tick() { if (window.__sub) { vt += STEP / window.__sub; return; } n++; vt = n * STEP; }   // __sub: slow-motion pictures (next/shootslow.mjs); unset = as before
   async function step() {
     tick();
     await audioTo();
     runTimers();
     runRaf();
-    stepAnims(STEP);
+    stepAnims(window.__sub ? STEP / window.__sub : STEP);
     await new Promise(r => real.raf(() => r()));     // let the frame paint before the grab
     return vt;
   }

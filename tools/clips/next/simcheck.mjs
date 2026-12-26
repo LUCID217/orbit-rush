@@ -1,0 +1,3 @@
+import fs from "node:fs"; import { run, start } from "./sim.mjs";
+if (process.argv[2]) { const s = start(+process.argv[2]); console.log(JSON.stringify({ time: s.time, d: s.d, cur: s.cur, next: s.next, g: s.g, lap: s.lap })); }
+for (const f of fs.readdirSync("tools/clips/scripts/live")) { const j = JSON.parse(fs.readFileSync("tools/clips/scripts/live/" + f)); const ev = run(j.seed, j.taps, j.endFrame), a = ev.map(e => `${e.f}${e.perf}${e.combo}/${e.tier}/${e.score}`).join(" "), b = j.expect.filter(e => e.type === "landing").map(e => `${e.f}${e.perfect}${e.combo}/${e.tier}/${e.score}`).join(" "); console.log(j.seed, a === b ? "same" : "DIFF\n" + a + "\n" + b, ev.filter(e => e.rush).map(e => "rush@" + e.n + "x" + e.rush).join()); }

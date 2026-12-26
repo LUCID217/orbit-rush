@@ -1,0 +1,212 @@
+{
+ "note": "Waiting series (job 261222-1435). One entry per clip; make.sh <id> builds it from its takes. Words are EN only. strip_y = top of the slim strip (px, 1080x1920 frame); the band just above the PLAY FREE pill (1556-1678) was the free one on seed 83 (the target ring rises to y~285, so the band under the score is not free). looks = planet:shooter:world, the last is the payoff look. chime = two synthesised notes (Hz). seed = search seed (output/planets-chain/search.jsonl); only 72 and 83 had unfilmed 11-landing windows on 2026-12-22, so school/smoko reuse them unless a new search (planets/search.mjs --seeds 121-200) finds more. The strip band must be re-checked per seed.",
+ "defaults": {
+  "strip_y": 1556,
+  "strip_h": 122,
+  "big_y": 330,
+  "shrink_at": 0.95,
+  "shrink_end": 1.2,
+  "then_after": 1.2,
+  "tail": 70,
+  "card_line": "Stuck waiting? Play free in your browser",
+  "pill_from": 3.0
+ },
+ "clips": {
+  "flight": {
+   "opening": "FLIGHT DELAYED",
+   "strips": [
+    "DELAYED 20 MIN",
+    "DELAYED 1 HOUR",
+    "DELAYED 3 HOURS"
+   ],
+   "payoff": "NOW BOARDING",
+   "then": "...ONE MORE GO",
+   "style": {
+    "name": "split-flap departures board",
+    "kind": "flap",
+    "panel": [
+     14,
+     14,
+     16
+    ],
+    "cell": [
+     32,
+     32,
+     35
+    ],
+    "ink": [
+     255,
+     176,
+     40
+    ],
+    "payoff_ink": [
+     70,
+     230,
+     110
+    ],
+    "rule": [
+     0,
+     0,
+     0
+    ],
+    "font": "C:/Windows/Fonts/LiberationSansNarrow-Bold.ttf"
+   },
+   "chime": [
+    784,
+    523
+   ],
+   "looks": [
+    "sunstone:platinum_diamond:sapphire_gold",
+    "lava_magma:pearl_moonlight:purple_teal",
+    "ruby_fire:aurora:deep_blue_amber",
+    "frozen_snowflake:cherry_blossom:magenta_gold",
+    "prism_rainbow:toxic_neon:violet_emerald"
+   ],
+   "seed": 83
+  },
+  "dentist": {
+   "opening": "THE DENTIST IS RUNNING LATE",
+   "strips": [
+    "5 MORE MINUTES",
+    "5 MORE MINUTES",
+    "5 MORE MINUTES"
+   ],
+   "payoff": "THE DENTIST WILL SEE YOU NOW",
+   "then": "...ONE MORE GO",
+   "style": {
+    "name": "waiting-room number display",
+    "kind": "led",
+    "panel": [
+     8,
+     8,
+     8
+    ],
+    "cell": [
+     20,
+     6,
+     6
+    ],
+    "ink": [
+     255,
+     60,
+     50
+    ],
+    "payoff_ink": [
+     90,
+     255,
+     120
+    ],
+    "rule": null,
+    "font": "C:/Windows/Fonts/consolab.ttf"
+   },
+   "chime": [
+    988,
+    988
+   ],
+   "looks": [
+    "platinum_diamond:ruby_fire:indigo_cyan",
+    "deep_sea:toxic_neon:violet_rose_gold",
+    "tiger_eye:frozen_snowflake:cobalt_magenta",
+    "aurora:copper_clockwork:plum_gold_dust",
+    "galaxy_spiral:prism_rainbow:violet_emerald"
+   ],
+   "seed": 72
+  },
+  "school": {
+   "opening": "PARKED. EARLY. AGAIN.",
+   "strips": [
+    "3:00",
+    "3:05",
+    "3:11"
+   ],
+   "payoff": "HERE THEY COME",
+   "then": "...ONE MORE GO",
+   "style": {
+    "name": "school-gate clock",
+    "kind": "clock",
+    "panel": [
+     235,
+     235,
+     228
+    ],
+    "cell": [
+     250,
+     250,
+     245
+    ],
+    "ink": [
+     20,
+     20,
+     24
+    ],
+    "payoff_ink": [
+     200,
+     30,
+     40
+    ],
+    "rule": null,
+    "font": "C:/Windows/Fonts/LiberationSansNarrow-Bold.ttf"
+   },
+   "chime": [
+    659,
+    784
+   ],
+   "looks": [
+    "cherry_blossom:sunstone:sapphire_gold",
+    "toxic_neon:obsidian_gold:deep_blue_amber",
+    "jade_gold_veins:platinum_diamond:purple_teal",
+    "electric_storm:pearl_moonlight:galaxy_violet_gold",
+    "prism_rainbow:ruby_fire:ultraviolet_pink"
+   ],
+   "seed": 72
+  },
+  "smoko": {
+   "opening": "10 MINUTE BREAK",
+   "strips": [
+    "7:00 LEFT",
+    "3:00 LEFT",
+    "0:20 LEFT"
+   ],
+   "payoff": "BACK TO WORK",
+   "then": "...ONE MORE GO",
+   "style": {
+    "name": "kitchen timer LCD",
+    "kind": "lcd",
+    "panel": [
+     240,
+     120,
+     30
+    ],
+    "cell": [
+     170,
+     190,
+     150
+    ],
+    "ink": [
+     25,
+     35,
+     25
+    ],
+    "payoff_ink": [
+     150,
+     20,
+     20
+    ],
+    "rule": null,
+    "font": "C:/Windows/Fonts/consolab.ttf"
+   },
+   "chime": [
+    1046,
+    1046
+   ],
+   "looks": [
+    "lava_magma:tiger_eye:sapphire_gold",
+    "frozen_snowflake:sunstone:royal_purple_pink",
+    "starfield:cherry_blossom:violet_emerald",
+    "copper_clockwork:toxic_neon:navy_pink",
+    "galaxy_spiral:platinum_diamond:magenta_gold"
+   ],
+   "seed": 83
+  }
+ }
+}

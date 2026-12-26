@@ -46,6 +46,14 @@ window.__clipScript = function (cfg) {
     const res = Game.predictRelease(), ring = Game.next;
     const go = res === "perfect" && (Game.sim.perp <= ring.r * ring.pf * 0.6 || sc.lastPerp !== null);
     sc.lastPerp = res === "perfect" ? Game.sim.perp : null;
+    // opt-in (live-build search, job 261225-1220): past f.hitAfter frames of waiting (f.firstHitAfter before
+    // landing 1) take a plain hit too, on the second frame in a row that captures. Never a miss.
+    if (f.hitAfter != null) {
+      const waited = sc.lastLand < 0 ? sc.k : sc.k - sc.lastLand, from = sc.lastLand < 0 ? f.firstHitAfter : f.hitAfter;
+      const captures = res === "hit" || res === "perfect", second = captures && sc.lastCap === sc.k - 1;
+      sc.lastCap = captures ? sc.k : null;
+      if (!go && res === "hit" && second && waited >= from) return true;
+    }
     return go;
   }
 

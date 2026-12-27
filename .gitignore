@@ -9,3 +9,4 @@ keystore.properties
 
 # clip tool output (brief 014)
 output/
+dist-portal/

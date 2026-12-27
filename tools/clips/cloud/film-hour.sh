@@ -40,7 +40,7 @@ fi
 
 # ── pinned versions ─────────────────────────────────────────────────────────────────────────────
 PLAYWRIGHT=1.63.0            # brings Chrome Headless Shell 153.0.8010.12 (build 1243)
-LIVE_COMMIT=b3df47e98d580531411382e8131ee92cea6afb25   # the live game, 27 Dec 2026: --takes were found and rehearsed on it
+LIVE_COMMIT=90bd5f8d8ef72a943af93aa1b081f8972e29cced   # what --takes film: the live game (b3df47e) with the new in-play lettering (PR #16), same rules
 B_COMMIT=868d43f685f6a97aa791009e3705ae8f2cfa3219    # the build or-newlook-v3-01..06 were staged on
 A_COMMIT=63d49d7d086742ed37bf3dcc0e57e87cb8217e4b    # the planets build, "Flight delayed" was staged on it
 NPM=https://registry.npmjs.org

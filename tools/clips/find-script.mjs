@@ -89,6 +89,12 @@ export async function bootSteps(page) {
     if (i === 99) throw new Error("the save's planet/shooter/world art did not load in 10 s");
     await page.waitForTimeout(100);
   }
+  // prism lettering build (27 Dec 2026): its letters come from a font file; wait (real time) so no label is drawn in a stand-in
+  for (let i = 0; i < 100; i++) {
+    if (await page.evaluate(() => typeof Prism === "undefined" || [...document.fonts].filter(f => /Orbit Prism/.test(f.family)).every(f => f.status === "loaded"))) break;
+    if (i === 99) throw new Error("the game's lettering font did not load in 10 s");
+    await page.waitForTimeout(100);
+  }
   for (let i = 0; i < BOOT_STEPS; i++) await page.evaluate(() => window.__clock.step());
   if (!(await page.evaluate(() => Game.state === "menu"))) throw new Error("not on the menu after the boot steps");
 }

@@ -82,7 +82,8 @@
   "repo": "LUCID217/orbit-rush",
   "branch": "main",
   "commit": "b3df47e",
-  "file": "www/index.html"
+  "file": "www/index.html",
+  "filmOn": "90bd5f8 (new lettering, PR #16)"
  },
  "view": {
   "width": 390,

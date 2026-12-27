@@ -1,0 +1,583 @@
+{
+ "variant": {},
+ "level": 1,
+ "runs": 1250,
+ "res": {
+  "Beginner": {
+   "now": {
+    "scoreMed": 62,
+    "ringsMed": 15,
+    "secsMed": 34.7,
+    "perfectRate": 0.724,
+    "superPerRun": 0.925,
+    "runsWithSuper": 0.874,
+    "legendaryPerRun": 0.012,
+    "runsWithLegendary": 0.012,
+    "coinsPerMin": 139.9,
+    "xpPerMin": 514,
+    "hazard": {
+     "ring a 0-4 (warm-up)": {
+      "shots": 6459,
+      "missPct": 7.2
+     },
+     "ring b 5-7": {
+      "shots": 3526,
+      "missPct": 3.72
+     },
+     "ring c 8-10 (moving starts)": {
+      "shots": 3441,
+      "missPct": 10.35
+     },
+     "ring d 11-14": {
+      "shots": 3722,
+      "missPct": 17.79
+     },
+     "ring e 15-24": {
+      "shots": 3395,
+      "missPct": 23.21
+     },
+     "ring f 25-39": {
+      "shots": 387,
+      "missPct": 25.32
+     },
+     "x rings 15-39, after a flip": {
+      "shots": 565,
+      "missPct": 26.73
+     },
+     "x rings 15-39, no flip": {
+      "shots": 3217,
+      "missPct": 22.85
+     },
+     "y r 40-46": {
+      "shots": 1308,
+      "missPct": 25
+     },
+     "y r 46+": {
+      "shots": 9637,
+      "missPct": 16.36
+     },
+     "z after a flip": {
+      "shots": 993,
+      "missPct": 22.16
+     },
+     "z no flip": {
+      "shots": 12298,
+      "missPct": 14.54
+     }
+    }
+   },
+   "variant": {
+    "scoreMed": 64,
+    "ringsMed": 15,
+    "secsMed": 34.8,
+    "perfectRate": 0.725,
+    "superPerRun": 0.904,
+    "runsWithSuper": 0.854,
+    "legendaryPerRun": 0.02,
+    "runsWithLegendary": 0.02,
+    "coinsPerMin": 141.4,
+    "xpPerMin": 520,
+    "hazard": {
+     "ring a 0-4 (warm-up)": {
+      "shots": 6425,
+      "missPct": 7.19
+     },
+     "ring b 5-7": {
+      "shots": 3519,
+      "missPct": 4.01
+     },
+     "ring c 8-10 (moving starts)": {
+      "shots": 3411,
+      "missPct": 9.7
+     },
+     "ring d 11-14": {
+      "shots": 3771,
+      "missPct": 16.89
+     },
+     "ring e 15-24": {
+      "shots": 3424,
+      "missPct": 24.53
+     },
+     "ring f 25-39": {
+      "shots": 340,
+      "missPct": 26.18
+     },
+     "x rings 15-39, after a flip": {
+      "shots": 506,
+      "missPct": 27.08
+     },
+     "x rings 15-39, no flip": {
+      "shots": 3258,
+      "missPct": 24.31
+     },
+     "y r 40-46": {
+      "shots": 1206,
+      "missPct": 26.12
+     },
+     "y r 46+": {
+      "shots": 9740,
+      "missPct": 16.24
+     },
+     "z after a flip": {
+      "shots": 892,
+      "missPct": 21.75
+     },
+     "z no flip": {
+      "shots": 12399,
+      "missPct": 14.61
+     }
+    }
+   }
+  },
+  "Casual": {
+   "now": {
+    "scoreMed": 116,
+    "ringsMed": 23,
+    "secsMed": 43.9,
+    "perfectRate": 0.767,
+    "superPerRun": 1.173,
+    "runsWithSuper": 0.953,
+    "legendaryPerRun": 0.14,
+    "runsWithLegendary": 0.14,
+    "coinsPerMin": 197,
+    "xpPerMin": 745,
+    "hazard": {
+     "ring a 0-4 (warm-up)": {
+      "shots": 6339,
+      "missPct": 2.07
+     },
+     "ring b 5-7": {
+      "shots": 3743,
+      "missPct": 1.23
+     },
+     "ring c 8-10 (moving starts)": {
+      "shots": 3781,
+      "missPct": 3.25
+     },
+     "ring d 11-14": {
+      "shots": 4924,
+      "missPct": 7.23
+     },
+     "ring e 15-24": {
+      "shots": 9079,
+      "missPct": 12.31
+     },
+     "ring f 25-39": {
+      "shots": 4048,
+      "missPct": 16.9
+     },
+     "ring g 40-59": {
+      "shots": 130,
+      "missPct": 32.31
+     },
+     "x rings 15-39, after a flip": {
+      "shots": 2458,
+      "missPct": 14.2
+     },
+     "x rings 15-39, no flip": {
+      "shots": 10669,
+      "missPct": 13.62
+     },
+     "y r 34-40": {
+      "shots": 43,
+      "missPct": 39.53
+     },
+     "y r 40-46": {
+      "shots": 7908,
+      "missPct": 15.55
+     },
+     "y r 46+": {
+      "shots": 14011,
+      "missPct": 7.68
+     },
+     "z after a flip": {
+      "shots": 2971,
+      "missPct": 13.26
+     },
+     "z no flip": {
+      "shots": 21481,
+      "missPct": 9.1
+     }
+    }
+   },
+   "variant": {
+    "scoreMed": 117,
+    "ringsMed": 23,
+    "secsMed": 44.1,
+    "perfectRate": 0.765,
+    "superPerRun": 1.19,
+    "runsWithSuper": 0.958,
+    "legendaryPerRun": 0.12,
+    "runsWithLegendary": 0.118,
+    "coinsPerMin": 196.8,
+    "xpPerMin": 743,
+    "hazard": {
+     "ring a 0-4 (warm-up)": {
+      "shots": 6332,
+      "missPct": 1.5
+     },
+     "ring b 5-7": {
+      "shots": 3764,
+      "missPct": 0.88
+     },
+     "ring c 8-10 (moving starts)": {
+      "shots": 3824,
+      "missPct": 3.32
+     },
+     "ring d 11-14": {
+      "shots": 5044,
+      "missPct": 7.51
+     },
+     "ring e 15-24": {
+      "shots": 9288,
+      "missPct": 12.09
+     },
+     "ring f 25-39": {
+      "shots": 4062,
+      "missPct": 16.96
+     },
+     "ring g 40-59": {
+      "shots": 142,
+      "missPct": 38.03
+     },
+     "x rings 15-39, after a flip": {
+      "shots": 2475,
+      "missPct": 13.94
+     },
+     "x rings 15-39, no flip": {
+      "shots": 10875,
+      "missPct": 13.49
+     },
+     "y r 34-40": {
+      "shots": 44,
+      "missPct": 43.18
+     },
+     "y r 40-46": {
+      "shots": 7990,
+      "missPct": 15.82
+     },
+     "y r 46+": {
+      "shots": 14326,
+      "missPct": 7.6
+     },
+     "z after a flip": {
+      "shots": 3071,
+      "missPct": 13.12
+     },
+     "z no flip": {
+      "shots": 21802,
+      "missPct": 9.16
+     }
+    }
+   }
+  },
+  "Good": {
+   "now": {
+    "scoreMed": 234,
+    "ringsMed": 39,
+    "secsMed": 61.5,
+    "perfectRate": 0.812,
+    "superPerRun": 1.469,
+    "runsWithSuper": 0.97,
+    "legendaryPerRun": 0.639,
+    "runsWithLegendary": 0.594,
+    "coinsPerMin": 273.3,
+    "xpPerMin": 1062,
+    "hazard": {
+     "ring a 0-4 (warm-up)": {
+      "shots": 6268,
+      "missPct": 0.34
+     },
+     "ring b 5-7": {
+      "shots": 3759,
+      "missPct": 0.32
+     },
+     "ring c 8-10 (moving starts)": {
+      "shots": 3767,
+      "missPct": 0.56
+     },
+     "ring d 11-14": {
+      "shots": 5047,
+      "missPct": 1.25
+     },
+     "ring e 15-24": {
+      "shots": 12554,
+      "missPct": 3.42
+     },
+     "ring f 25-39": {
+      "shots": 14808,
+      "missPct": 7.73
+     },
+     "ring g 40-59": {
+      "shots": 4831,
+      "missPct": 16.1
+     },
+     "ring h 60+": {
+      "shots": 99,
+      "missPct": 32.32
+     },
+     "x rings 15-39, after a flip": {
+      "shots": 6248,
+      "missPct": 6.51
+     },
+     "x rings 15-39, no flip": {
+      "shots": 21114,
+      "missPct": 5.52
+     },
+     "y r 34-40": {
+      "shots": 3207,
+      "missPct": 18.09
+     },
+     "y r 40-46": {
+      "shots": 22752,
+      "missPct": 7.21
+     },
+     "y r 46+": {
+      "shots": 15147,
+      "missPct": 1.63
+     },
+     "z after a flip": {
+      "shots": 8423,
+      "missPct": 8.04
+     },
+     "z no flip": {
+      "shots": 35192,
+      "missPct": 5.12
+     }
+    }
+   },
+   "variant": {
+    "scoreMed": 231,
+    "ringsMed": 39,
+    "secsMed": 61.5,
+    "perfectRate": 0.812,
+    "superPerRun": 1.476,
+    "runsWithSuper": 0.966,
+    "legendaryPerRun": 0.651,
+    "runsWithLegendary": 0.591,
+    "coinsPerMin": 272.6,
+    "xpPerMin": 1060,
+    "hazard": {
+     "ring a 0-4 (warm-up)": {
+      "shots": 6271,
+      "missPct": 0.33
+     },
+     "ring b 5-7": {
+      "shots": 3759,
+      "missPct": 0.24
+     },
+     "ring c 8-10 (moving starts)": {
+      "shots": 3782,
+      "missPct": 0.87
+     },
+     "ring d 11-14": {
+      "shots": 5054,
+      "missPct": 1.35
+     },
+     "ring e 15-24": {
+      "shots": 12486,
+      "missPct": 3.29
+     },
+     "ring f 25-39": {
+      "shots": 14532,
+      "missPct": 7.74
+     },
+     "ring g 40-59": {
+      "shots": 4806,
+      "missPct": 16.96
+     },
+     "ring h 60+": {
+      "shots": 78,
+      "missPct": 23.08
+     },
+     "x rings 15-39, after a flip": {
+      "shots": 6101,
+      "missPct": 6.13
+     },
+     "x rings 15-39, no flip": {
+      "shots": 20917,
+      "missPct": 5.56
+     },
+     "y r 34-40": {
+      "shots": 3129,
+      "missPct": 18.98
+     },
+     "y r 40-46": {
+      "shots": 22470,
+      "missPct": 7.17
+     },
+     "y r 46+": {
+      "shots": 15139,
+      "missPct": 1.74
+     },
+     "z after a flip": {
+      "shots": 8259,
+      "missPct": 7.88
+     },
+     "z no flip": {
+      "shots": 34986,
+      "missPct": 5.22
+     }
+    }
+   }
+  },
+  "Expert": {
+   "now": {
+    "scoreMed": 402,
+    "ringsMed": 62,
+    "secsMed": 82.8,
+    "perfectRate": 0.855,
+    "superPerRun": 1.646,
+    "runsWithSuper": 0.963,
+    "legendaryPerRun": 1.503,
+    "runsWithLegendary": 0.985,
+    "coinsPerMin": 353.9,
+    "xpPerMin": 1394,
+    "hazard": {
+     "ring a 0-4 (warm-up)": {
+      "shots": 6252,
+      "missPct": 0.03
+     },
+     "ring b 5-7": {
+      "shots": 3751,
+      "missPct": 0.03
+     },
+     "ring c 8-10 (moving starts)": {
+      "shots": 3753,
+      "missPct": 0.08
+     },
+     "ring d 11-14": {
+      "shots": 5009,
+      "missPct": 0.18
+     },
+     "ring e 15-24": {
+      "shots": 12528,
+      "missPct": 0.27
+     },
+     "ring f 25-39": {
+      "shots": 18865,
+      "missPct": 1.65
+     },
+     "ring g 40-59": {
+      "shots": 21057,
+      "missPct": 5.3
+     },
+     "ring h 60+": {
+      "shots": 8380,
+      "missPct": 12.22
+     },
+     "x rings 15-39, after a flip": {
+      "shots": 7688,
+      "missPct": 1.33
+     },
+     "x rings 15-39, no flip": {
+      "shots": 23705,
+      "missPct": 1.03
+     },
+     "y r 34-40": {
+      "shots": 24706,
+      "missPct": 7.48
+     },
+     "y r 40-46": {
+      "shots": 28795,
+      "missPct": 1.57
+     },
+     "y r 46+": {
+      "shots": 15025,
+      "missPct": 0.17
+     },
+     "y r <34": {
+      "shots": 1066,
+      "missPct": 15.95
+     },
+     "z after a flip": {
+      "shots": 18266,
+      "missPct": 4.21
+     },
+     "z no flip": {
+      "shots": 53826,
+      "missPct": 3.21
+     }
+    }
+   },
+   "variant": {
+    "scoreMed": 399,
+    "ringsMed": 62,
+    "secsMed": 82.3,
+    "perfectRate": 0.855,
+    "superPerRun": 1.653,
+    "runsWithSuper": 0.97,
+    "legendaryPerRun": 1.468,
+    "runsWithLegendary": 0.984,
+    "coinsPerMin": 351.7,
+    "xpPerMin": 1385,
+    "hazard": {
+     "ring a 0-4 (warm-up)": {
+      "shots": 6250,
+      "missPct": 0
+     },
+     "ring b 5-7": {
+      "shots": 3752,
+      "missPct": 0.05
+     },
+     "ring c 8-10 (moving starts)": {
+      "shots": 3752,
+      "missPct": 0.05
+     },
+     "ring d 11-14": {
+      "shots": 5001,
+      "missPct": 0.02
+     },
+     "ring e 15-24": {
+      "shots": 12542,
+      "missPct": 0.33
+     },
+     "ring f 25-39": {
+      "shots": 18803,
+      "missPct": 1.53
+     },
+     "ring g 40-59": {
+      "shots": 21255,
+      "missPct": 5.5
+     },
+     "ring h 60+": {
+      "shots": 8056,
+      "missPct": 12.35
+     },
+     "x rings 15-39, after a flip": {
+      "shots": 7633,
+      "missPct": 1.15
+     },
+     "x rings 15-39, no flip": {
+      "shots": 23712,
+      "missPct": 1.02
+     },
+     "y r 34-40": {
+      "shots": 24430,
+      "missPct": 7.69
+     },
+     "y r 40-46": {
+      "shots": 28778,
+      "missPct": 1.48
+     },
+     "y r 46+": {
+      "shots": 15021,
+      "missPct": 0.14
+     },
+     "y r <34": {
+      "shots": 1180,
+      "missPct": 14.58
+     },
+     "z after a flip": {
+      "shots": 18205,
+      "missPct": 4.61
+     },
+     "z no flip": {
+      "shots": 53706,
+      "missPct": 3.09
+     }
+    }
+   }
+  }
+ }
+}

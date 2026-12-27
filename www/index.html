@@ -2782,7 +2782,7 @@ const Game={
     this.canvas=$("game");
     this.ctx=this.canvas.getContext("2d");
     this.board=$("board");
-    for(let i=0;i<12;i++) this.floats.push({on:false,x:0,y:0,txt:"",life:0,maxLife:1,color:"#fff",size:16,world:true,art:null});
+    for(let i=0;i<12;i++) this.floats.push({on:false,x:0,y:0,txt:"",life:0,maxLife:1,color:"#fff",size:16,world:true,art:null,num:""});
     this.resize();
     // A screen-size change mid-run (rotation, split screen, desktop window)
     // pauses the run; the play area keeps its width until the run ends (E7).
@@ -3228,7 +3228,7 @@ const Game={
   checkScoreMilestone(prev=this.score){
     const hit=this.milestonesCrossed(prev,this.score);
     for(let i=0;i<hit.length;i++){
-      this.float(this.cur.x,this.cur.y+this.cur.r+58+i*CONFIG.MILESTONE_STACK_PX,`— ${hit[i]} —`,"#ffd23f",CONFIG.PRISM_MARK_PX,"mark");
+      this.float(this.cur.x,this.cur.y+this.cur.r+58+i*CONFIG.MILESTONE_STACK_PX,`— ${hit[i]} —`,"#ffd23f",CONFIG.PRISM_MARK_PX,"number");
       this.milestonesFired++;
     }
     if(hit.length){
@@ -3388,7 +3388,7 @@ const Game={
 
   float(x,y,txt,color,size,kind){   // kind: a Prism label (baked), else plain text
     for(const f of this.floats){
-      if(!f.on){f.on=true;f.x=x;f.y=y;f.txt=icStrip(txt);f.color=color;f.size=size;f.art=kind?Prism.get(kind,f.txt):null;f.life=f.maxLife=1.1;return;}
+      if(!f.on){f.on=true;f.x=x;f.y=y;f.txt=icStrip(txt);f.color=color;f.size=size;f.num=kind==="number"?txt.slice(2,-2):"";f.art=kind&&!f.num?Prism.get(kind,f.txt):null;f.life=f.maxLife=1.1;return;}
     }
   },
 
@@ -5102,6 +5102,7 @@ Game.render=function(){
     if(!f.on) continue;
     ctx.globalAlpha=Math.min(1,f.life/f.maxLife*1.6);
     Look.pj(f.x,f.y-cam);
+    if(f.num){ Prism.mark(ctx,f.num,Look.px,Look.py-f.size*0.36); continue; }
     if(f.art){ Prism.stamp(ctx,f.art,Look.px,Look.py-f.size*0.36); continue; }
     ctx.font=`italic 900 ${f.size}px ${PRISM_FONT}`;
     ctx.lineWidth=5; ctx.lineJoin="round"; ctx.strokeStyle="rgba(5,8,24,.85)";
@@ -5323,7 +5324,8 @@ const Prism={
     mark:{px:CONFIG.PRISM_MARK_PX,map:new Map()}, flip:{px:CONFIG.PRISM_FLIP_PX,map:new Map()}, left:{px:CONFIG.PRISM_LEFT_PX,map:new Map()},
     combo:{px:CONFIG.PRISM_COMBO_PX,map:new Map()}, hud:{px:CONFIG.PRISM_HUD_PX,map:new Map()}, charge:{px:CONFIG.PRISM_HUD_PX,map:new Map(),flat:true}, plate:{px:CONFIG.PRISM_PLATE_PX[0],map:new Map(),plate:true},
   },
-  k:0, lang:"", vw:0, meas:null,
+  glyphs:new Map(),   // the — 25 — marks: dashes and digits, so no score ever needs a new sprite
+  k:0, lang:"", meas:null,
   font(px){ return "italic 900 "+px+"px "+PRISM_FONT; },
   get(kind,txt){
     const K=this.kinds[kind]; let s=K.map.get(txt); if(s) return s;
@@ -5339,18 +5341,42 @@ const Prism={
   },
   width(txt,px){ this.meas.font=this.font(px); return this.meas.measureText(txt).width||px; },
   spectrum(x,x0,x1,cols){ const g=x.createLinearGradient(x0,0,x1,0); for(let i=0;i<cols.length;i++) g.addColorStop(i/(cols.length-1),cols[i]); return g; },
-  bakeLabel(txt,px,flat){
+  /* part: "edge" = dark edge and rim only, "face" = letters only, none = both. cols = face colours, left to right */
+  bakeLabel(txt,px,flat,part,cols=["#8deaff","#b3b6ff","#ff9fe9","#ffd3b0"],rim=["#2f9dff","#7a4dff","#e23fd0"]){
     const k=this.k, tw=this.width(txt,px), W=tw+px, H=px*1.9, c=Look.canvas(Math.ceil(W*k),Math.ceil(H*k)), x=c.getContext("2d");
     x.setTransform(k,0,0,k,W*k/2,H*k/2); x.font=this.font(px); x.textAlign="center"; x.textBaseline="middle"; x.lineJoin="round";
     const y=px*0.06, h=px*0.36;
-    x.fillStyle=x.strokeStyle="#05051e"; x.lineWidth=px*0.3; x.strokeText(txt,0,y+px*0.07); x.strokeText(txt,0,y);      // dark edge
-    if(!flat){ x.lineWidth=px*0.13; x.strokeStyle=this.spectrum(x,-tw/2,tw/2,["#2f9dff","#7a4dff","#e23fd0"]); x.strokeText(txt,0,y+px*0.03); }   // glass rim
-    x.fillStyle=flat?PAL.cyan:this.spectrum(x,-tw/2,tw/2,["#8deaff","#b3b6ff","#ff9fe9","#ffd3b0"]); x.fillText(txt,0,y);
+    if(part!=="face"){
+      x.strokeStyle="#05051e"; x.lineWidth=px*0.3; x.strokeText(txt,0,y+px*0.07); x.strokeText(txt,0,y);      // dark edge
+      if(!flat){ x.lineWidth=px*0.13; x.strokeStyle=this.spectrum(x,-tw/2,tw/2,rim); x.strokeText(txt,0,y+px*0.03); }   // glass rim
+      if(part) return {c,w:W,h:H,tw};
+    }
+    x.fillStyle=flat?PAL.cyan:this.spectrum(x,-tw/2,tw/2,cols); x.fillText(txt,0,y);
     if(!flat){                                                                                                                    // light from above
       const g=x.createLinearGradient(0,y-h,0,y+h); g.addColorStop(0,"#ffffff"); g.addColorStop(0.44,"#ffffffd0"); g.addColorStop(0.56,"#ffffff10"); g.addColorStop(1,"#ffffff70");
       x.fillStyle=g; x.fillText(txt,0,y);
     }
     return {c,w:W,h:H,tw};
+  },
+  bakeGlyphs(){
+    const px=CONFIG.PRISM_MARK_PX, add=(key,t,cols,rim)=>this.glyphs.set(key,{edge:this.bakeLabel(t,px,false,"edge",cols,rim),face:this.bakeLabel(t,px,false,"face",cols,rim)});
+    this.glyphs.clear();
+    for(let d=0;d<10;d++) add(String(d),String(d),["#c3bcff","#e6b4f6"],["#6a55ff","#a24df0"]);
+    add("<","—",["#8deaff","#a9d4ff"],["#2f9dff","#4f7dff"]); add(">","—",["#ffa6ea","#ffd3b0"],["#d43fd8","#e23fd0"]);
+  },
+  /* — 25 — : a dash, the digits, a dash; edges first so no letter's edge covers its neighbour */
+  mark(ctx,num,x,y){
+    const L=this.glyphs.get("<"), R=this.glyphs.get(">"); if(!L) return;
+    const gap=CONFIG.PRISM_MARK_PX*0.24; let w=L.face.tw+R.face.tw+gap*2;
+    for(let i=0;i<num.length;i++) w+=this.glyphs.get(num[i]).face.tw;
+    for(let pass=0;pass<2;pass++){
+      let at=x-w/2;
+      for(let i=-1;i<=num.length;i++){
+        const g=i<0?L:i===num.length?R:this.glyphs.get(num[i]), sp=pass?g.face:g.edge;
+        ctx.drawImage(sp.c,at+sp.tw/2-sp.w/2,y-sp.h/2,sp.w,sp.h);
+        at+=sp.tw+(i<0||i===num.length-1?gap:0);
+      }
+    }
   },
   /* the PLAY FREE plate of the clips: "AUTO-LOCK" big, "3 left · Tap anytime" under it */
   bakePlate(txt){
@@ -5380,13 +5406,14 @@ const Prism={
     this.get("hud",live); this.get("charge",tr("rush")); this.get("mark",live); this.get("flip","⟳ "+flip); this.get("flip","⟲ "+flip);
     for(let n=1;n<=CONFIG.SUPER_HITS_MAX;n++){ this.get("plate",tr("rush_lock",{n})); this.get("mark",tr("super_hit",{n})); this.get("left",tr("super_left",{n})); }
     for(let n=2;n<=CONFIG.COMBO_MAX;n++) this.get("combo",tr("combo",{n}));
-    for(let m=Game.nextMilestone(0),i=0;i<8;i++,m=Game.nextMilestone(m)) this.get("mark",`— ${m} —`);
+    this.bakeGlyphs();
     this.prime(Game.ctx);
   },
   prime(ctx){
     if(!ctx||!ctx.drawImage) return;
     ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=0.004;
     for(const n in this.kinds) for(const s of this.kinds[n].map.values()) ctx.drawImage(s.c,0,0,2,2);
+    for(const g of this.glyphs.values()){ ctx.drawImage(g.edge.c,0,0,2,2); ctx.drawImage(g.face.c,0,0,2,2); }
     ctx.restore();
   },
   /* the letters come from a file: draw the set again once it has loaded (the fallback font until then) */

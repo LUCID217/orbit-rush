@@ -51,7 +51,7 @@ else {
   try { browser = await chromium.launch(); }
   catch (e) { ok(false, "Playwright is installed but Chromium didn't start: " + e.message.split("\n")[0]); }
   if (browser) {
-    const TYPES = { ".html": "text/html", ".png": "image/png", ".webp": "image/webp" };
+    const TYPES = { ".html": "text/html", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2" };
     const missing = [];
     const server = http.createServer((req, res) => {
       const url = decodeURIComponent(req.url.split("?")[0]);

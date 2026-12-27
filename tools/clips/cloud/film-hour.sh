@@ -11,12 +11,14 @@
 # itself at 50 minutes. It sends nothing anywhere, holds no secrets and does NOT delete the machine.
 # Rehearsal without a card (CPU drawing, never for a finished film):  film-hour.sh --software
 # Options: --only 01,02   some of B    --no-a   --no-side   --minutes 50   --no-install (tools are already here)
+# --takes or-next-565,or-next-380  clean scripted takes of the live game instead of A and B (cloud/film-next.sh sets this up)
 # The machine must be created with NVIDIA_DRIVER_CAPABILITIES=all (graphics, not just compute). 40 GB disk or more.
 set -uo pipefail
 SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/film-hour.sh"
-ARGS=("$@"); SOFT=0; ONLY="01,02,03,04,05,06"; DO_A=1; DO_SIDE=1; MIN=50; INSTALL=1
+ARGS=("$@"); SOFT=0; ONLY="01,02,03,04,05,06"; DO_A=1; DO_SIDE=1; MIN=50; INSTALL=1; TAKES=""; WIDTH=1080
 while [ $# -gt 0 ]; do case "$1" in
   --software) SOFT=1;; --only) ONLY="$2"; shift;; --no-a) DO_A=0;; --no-side) DO_SIDE=0;; --minutes) MIN="$2"; shift;; --no-install) INSTALL=0;;
+  --takes) TAKES="$2"; DO_A=0; DO_SIDE=0; shift;; --width) WIDTH="$2"; shift;;
   *) echo "unknown option $1"; exit 2;; esac; shift; done
 if [ -z "${FILM_ROOT:-}" ]; then [ -d /workspace ] && FILM_ROOT=/workspace/film-hour || FILM_ROOT="$HOME/film-hour"; fi
 export FILM_ROOT; R="$FILM_ROOT"
@@ -38,6 +40,7 @@ fi
 
 # ── pinned versions ─────────────────────────────────────────────────────────────────────────────
 PLAYWRIGHT=1.63.0            # brings Chrome Headless Shell 153.0.8010.12 (build 1243)
+LIVE_COMMIT=b3df47e98d580531411382e8131ee92cea6afb25   # the live game, 27 Dec 2026: --takes were found and rehearsed on it
 B_COMMIT=868d43f685f6a97aa791009e3705ae8f2cfa3219    # the build or-newlook-v3-01..06 were staged on
 A_COMMIT=63d49d7d086742ed37bf3dcc0e57e87cb8217e4b    # the planets build, "Flight delayed" was staged on it
 NPM=https://registry.npmjs.org
@@ -58,7 +61,7 @@ SUDO=""; [ "$(id -u)" = 0 ] || SUDO="sudo"
 
 # ── 1. install ──────────────────────────────────────────────────────────────────────────────────
 mark install
-FREE=$(df -BG --output=avail "$R" | tail -1 | tr -dc 0-9); say "free disk ${FREE} GB"; [ "$FREE" -ge 25 ] || setup_failed "only ${FREE} GB free, need 25"
+FREE=$(df -BG --output=avail "$R" | tail -1 | tr -dc 0-9); say "free disk ${FREE} GB"; NEED=25; [ -n "$TAKES" ] && NEED=6; [ "$FREE" -ge $NEED ] || setup_failed "only ${FREE} GB free, need $NEED"
 if [ $INSTALL = 1 ]; then
   say "system packages"
   export DEBIAN_FRONTEND=noninteractive
@@ -101,8 +104,9 @@ if [ -z "${FILM_BROWSERS:-}" ]; then
 else export PLAYWRIGHT_BROWSERS_PATH="$FILM_BROWSERS"; fi
 say "game builds"
 build() { [ -d "$W/$1/www" ] || { { git -C "$REPO" cat-file -e "$2^{commit}" 2>/dev/null || git -C "$REPO" fetch -q --depth 1 origin "$2"; } && git -C "$REPO" archive --prefix="$1/" "$2" www | tar x -C "$W"; }; [ -f "$W/$1/www/index.html" ]; }
+if [ -n "$TAKES" ]; then build game-live $LIVE_COMMIT > "$R/logs/git.log" 2>&1 || setup_failed "game build $LIVE_COMMIT"; else
 build game-b $B_COMMIT > "$R/logs/git.log" 2>&1 || setup_failed "game build $B_COMMIT"
-build game-a $A_COMMIT >> "$R/logs/git.log" 2>&1 || setup_failed "game build $A_COMMIT"
+build game-a $A_COMMIT >> "$R/logs/git.log" 2>&1 || setup_failed "game build $A_COMMIT"; fi
 
 # how many processors this container may really use (nproc shows the whole host)
 CPUS=$(nproc); if [ -r /sys/fs/cgroup/cpu.max ]; then read -r q p < /sys/fs/cgroup/cpu.max; [ "$q" != max ] && CPUS=$((q / p)); elif [ -r /sys/fs/cgroup/cpu/cpu.cfs_quota_us ]; then q=$(cat /sys/fs/cgroup/cpu/cpu.cfs_quota_us); [ "$q" -gt 0 ] && CPUS=$((q / $(cat /sys/fs/cgroup/cpu/cpu.cfs_period_us))); fi
@@ -146,7 +150,7 @@ else
   nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used,power.draw --format=csv -l 5 > "$R/logs/gpu-use.csv" 2>/dev/null & trap "kill $! 2>/dev/null" EXIT
 fi
 OV="$W/overlays"; FILM="$CLOUD/film-clip.mjs"; WEEK=or-newlook-v3
-node "$FILM" --week $WEEK --overlays "$OV" --overlays-only > "$R/logs/overlays.log" 2>&1 || setup_failed "text pictures, see logs/overlays.log"
+[ -n "$TAKES" ] || node "$FILM" --week $WEEK --overlays "$OV" --overlays-only > "$R/logs/overlays.log" 2>&1 || setup_failed "text pictures, see logs/overlays.log"
 report
 
 # ── films ───────────────────────────────────────────────────────────────────────────────────────
@@ -159,6 +163,12 @@ count() {  # <exit code> <name>: log a failure; the second one ends the run
 LIMIT=300; [ $SOFT = 1 ] && LIMIT=1500        # longest one film may take, seconds
 one() { timeout --kill-after=10 $LIMIT node "$FILM" --week $WEEK --nn "$1" --www "$W/game-b/www" --overlays "$OV" --out "$W/$2/$1" > "$R/logs/$2-$1.log" 2>&1; }
 
+if [ -n "$TAKES" ]; then      # clean takes: one after another, one go each
+  mark takes
+  for n in ${TAKES//,/ }; do say "take $n"; timeout --kill-after=10 $((LIMIT * 2)) node "$CLOUD/film-take.mjs" "$W/game-live/www" "$KIT/scripts/next/$n.json" "$W/takes/$n" --width $WIDTH > "$R/logs/take-$n.log" 2>&1; rc=$?
+    tail -1 "$R/logs/take-$n.log"; [ $rc = 0 ] && cp -rf "$W/takes/$n/$n.layers" "$W/takes/$n/${n}_strip.jpg" "$R/films/"; count $rc "$n"; report; done
+  ( cd "$R/films" && find . -type f ! -name films.sha256 -exec sha256sum {} + > films.sha256 ); mark end; [ $FAILS = 0 ] && exit 0; exit 3
+fi
 A="$CLOUD/film-a.sh"
 if [ $DO_A = 1 ] && [ -f "$A" ]; then
   mark a; say "A: Flight delayed, English, seed 83"; mkdir -p "$R/films/a"

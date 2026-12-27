@@ -15,6 +15,7 @@ const out = {
   status, why: rd("state/why"), software_rehearsal: g ? g.software : null, minutes: +(now / 60).toFixed(1), step_seconds: steps, machine: (rd("state/machine") || "").split("\n"),
   gpu: g && g.pick ? { way: g.pick.way, renderer: g.pick.renderer, driver: g.pick.driver, browser: g.pick.browser, canvas: g.pick.canvas } : g,
   skipped: (rd("state/skipped") || "").split("\n").filter(Boolean),
+  takes: films("work/takes"),
   A: a || (rd("state/a-missing") ? { ok: false, reason: "not ready" } : null),
   B_alone: { films: alone.length, ok: good(alone), seconds: +sum.toFixed(1), films_per_hour: good(alone) ? +(good(alone) * 3600 / sum).toFixed(1) : null, clips: alone },
   B_side: { at_once: +rd("state/side") || null, films: side.length, ok: good(side), seconds: sideSec, films_per_hour: good(side) && sideSec ? +(good(side) * 3600 / sideSec).toFixed(1) : null, clips: side },

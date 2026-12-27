@@ -22,7 +22,17 @@
  "clip": {
   "startFrame": 2193,
   "note": "clip frame = script frame - startFrame, 60 a second",
-  "playFrames": 360
+  "playFrames": 360,
+  "cardFrames": 120,
+  "hook": {
+   "text": "Wait for the end.",
+   "frames": [
+    0,
+    84
+   ],
+   "y": 352
+  },
+  "bigFinish": 301
  },
  "game": {
   "repo": "LUCID217/orbit-rush",

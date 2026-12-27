@@ -2,8 +2,10 @@
 //   node film-take.mjs <www> <script.json> <out dir> [--width 1080]
 // Out: <name>.layers/clean.mp4, sfx.wav (the game's own sound), mix.wav (finished: -14 LUFS, plays on under the card), layers.json,
 // <name>_strip.jpg, result.json. The script's `clip` says where the film starts, how long it plays, the hook and the card.
+// Every picture is compared with the approved rough (scripts/next/look/<name>.mp4, 54x96, made with: ffmpeg -i ROUGH -vf scale=54:96:flags=area
+// -c:v libx264 -pix_fmt yuv444p -crf 14). A film with wrongly drawn pictures, or with no rough to compare, fails; the film is kept to look at.
 // Exit 0 ok, 1 failed (also when the run differs from the script in any event), 42 not on the NVIDIA card. One go, no retry.
-import { createRequire } from "node:module"; import fs from "node:fs"; import path from "node:path"; import crypto from "node:crypto"; import { execFileSync, spawnSync } from "node:child_process";
+import { createRequire } from "node:module"; import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url"; import crypto from "node:crypto"; import { execFileSync, spawnSync } from "node:child_process";
 import { bootPage, startScripted, freshSave } from "../find-script.mjs"; import { serve } from "../planets/serve.mjs"; import { launchOpts, gpuReport, notNvidia } from "../record.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright"), [www, sf, outRoot] = process.argv.slice(2), at = process.argv.indexOf("--width"), WIDTH = at > 0 ? +process.argv[at + 1] : 1080, HEIGHT = WIDTH * 16 / 9;
 const j = JSON.parse(fs.readFileSync(sf)), C = j.clip, name = path.basename(sf, ".json"), out = path.resolve(outRoot), lay = path.join(out, `${name}.layers`), fr = path.join(out, "frames"), from = C.startFrame, play = C.playFrames, card = C.cardFrames, to = from + play - 1;
@@ -40,7 +42,10 @@ try {
   const n = execFileSync("ffprobe", ["-v", "error", "-count_packets", "-select_streams", "v", "-show_entries", "stream=width,height,r_frame_rate,nb_read_packets", "-of", "csv=p=0", clean], { encoding: "utf8" }).trim(); if (n !== `${WIDTH},${HEIGHT},60/1,${play}`) throw new Error(`film is ${n}, wanted ${WIDTH},${HEIGHT},60/1,${play}`);
   fs.writeFileSync(path.join(lay, "layers.json"), JSON.stringify({ hook_line: { text: C.hook.text, frames: C.hook.frames, y: C.hook.y }, card: { frames: [play, play + card] }, big_finish: C.bigFinish }, null, 1));
   ff(...[0, .25, .5, .9, 1.4, 2.2, 3, 4, 5.1, 5.9].flatMap(s => ["-ss", String(s), "-i", clean]), "-filter_complex", [...Array(10).keys()].map(i => `[${i}]scale=216:384[a${i}];`).join("") + [...Array(10).keys()].map(i => `[a${i}]`).join("") + "hstack=inputs=10", "-frames:v", "1", "-update", "1", path.join(out, `${name}_strip.jpg`));
+  const look = path.join(path.dirname(sf), "look", `${name}.mp4`), soft = process.env.CLIP_GPU === "software";
+  if (fs.existsSync(look)) { const q = spawnSync("python3", ["-I", fileURLToPath(new URL("same-as-rough.py", import.meta.url)), clean, look, path.join(lay, "look.json")], { encoding: "utf8" }); res.look = (q.stdout || q.stderr || String(q.error)).trim(); if (q.status !== 0) throw new Error(res.look); }
+  else if (soft) res.look = "rehearsal, no rough yet"; else throw new Error(`NO APPROVED ROUGH TO COMPARE WITH (${look})`);
   res.seconds.pack = sec(t3); res.ok = true; code = 0;
 } catch (e) { res.reason = String(e.message || e); if (e.code === "NO_NVIDIA") code = 42; }
 if (b) await b.close().catch(() => {}); if (srv) srv.close(); if (!process.env.FILM_KEEP_FRAMES) fs.rmSync(fr, { recursive: true, force: true }); fs.rmSync(path.join(out, "s.f32"), { force: true });
-res.seconds.total = sec(T0); fs.writeFileSync(path.join(out, "result.json"), JSON.stringify(res, null, 1)); log(`${res.ok ? "OK" : "FAILED " + res.reason} ${res.seconds.total} s, ${res.msPerPicture} ms a picture, ${res.events} events as scripted, ${res.repeats} repeats, ${res.lufs} LUFS, ${res.renderer}`); process.exit(code);
+res.seconds.total = sec(T0); fs.writeFileSync(path.join(out, "result.json"), JSON.stringify(res, null, 1)); log(`${res.ok ? "OK" : "FAILED " + res.reason} ${res.seconds.total} s, ${res.msPerPicture} ms a picture, ${res.events} events as scripted, ${res.repeats} repeats, ${res.lufs} LUFS, ${res.look}, ${res.renderer}`); process.exit(code);

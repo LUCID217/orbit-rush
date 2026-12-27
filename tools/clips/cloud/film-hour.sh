@@ -168,7 +168,7 @@ one() { timeout --kill-after=10 $LIMIT node "$FILM" --week $WEEK --nn "$1" --www
 if [ -n "$TAKES" ]; then      # clean takes: one after another, one go each
   mark takes
   for n in ${TAKES//,/ }; do say "take $n"; timeout --kill-after=10 $((LIMIT * 2)) node "$CLOUD/film-take.mjs" "$W/game-live/www" "$KIT/scripts/next/$n.json" "$W/takes/$n" --width $WIDTH > "$R/logs/take-$n.log" 2>&1; rc=$?
-    tail -1 "$R/logs/take-$n.log"; [ $rc = 0 ] && cp -rf "$W/takes/$n/$n.layers" "$W/takes/$n/${n}_strip.jpg" "$R/films/"; count $rc "$n"; report; done
+    tail -1 "$R/logs/take-$n.log"; D="$R/films"; [ $rc = 0 ] || D="$R/films/FAILED"; mkdir -p "$D"; cp -rf "$W/takes/$n/$n.layers" "$W/takes/$n/${n}_strip.jpg" "$D/" 2>/dev/null; count $rc "$n"; report; done
   ( cd "$R/films" && find . -type f ! -name films.sha256 -exec sha256sum {} + > films.sha256 ); mark end; [ $FAILS = 0 ] && exit 0; exit 3
 fi
 A="$CLOUD/film-a.sh"

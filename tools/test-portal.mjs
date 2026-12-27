@@ -51,7 +51,7 @@ else {
   try { browser = await chromium.launch(); }
   catch (e) { ok(false, "Playwright is installed but Chromium didn't start: " + e.message.split("\n")[0]); }
   if (browser) {
-    const TYPES = { ".html": "text/html", ".png": "image/png", ".webp": "image/webp" };
+    const TYPES = { ".html": "text/html", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2" };
     const missing = [];
     const server = http.createServer((req, res) => {
       const url = decodeURIComponent(req.url.split("?")[0]);
@@ -121,7 +121,7 @@ else {
     await page.waitForTimeout(400);
     await game.click("#btn-looks"); await page.waitForTimeout(1200);
     await noDeadEnds("Looks"); await shot("7-looks");
-    const pics = r.files.filter(f => f.startsWith("assets/"));
+    const pics = r.files.filter(f => f.startsWith("assets/") && !f.endsWith(".woff2"));
     const bad = await game.evaluate(async list => (await Promise.all(list.map(u => { const i = new Image(); i.src = u; return i.decode().then(() => null, () => u); }))).filter(Boolean), pics);
     ok(bad.length === 0, "pictures that don't open: " + bad.join(", "));
     ok(missing.length === 0, "files asked for but not in the zip: " + missing.join(", "));

@@ -3,6 +3,10 @@
 The living state of the project. Each run updates it.
 
 
+## Title lettering 2026-12-27 (`or/lettering-2026-12-27`, from `b3df47e`)
+- The gold shield title is now the approved prism lettering: `www/assets/logo/stacked.webp` (800 px, 84 KB) on the start screen and the share card, `line.webp` (one line, 30 KB) on screens under 700 px tall. The words stay in the h1. Panel headings (Paused, Looks, Gift, Shop) keep the gold type. No save, score or rule change.
+- Not done: the itch.io cover (`_portals/itch/orbit-rush-itch-cover.png`) still shows the old shield; `tools/check.sh` not run in full (check, layout, game over/daily, guards, hero and portal tests pass).
+
 ## Release 2026-12-23 (`release/or-2026-12-23`)
 Earned RUSH, guided opening, zones and Cruise (PR #12) + iPhone sound fix (PR #13) + portal package (PR #7 line), on `main` c8c3f49. The `?classic=1` / `?lesson=1` switches answer only in tests and on deploy previews. No save change. Simulated players (same timing, 60 runs each) earn about 1.75-1.85x the coins per minute of the old rules (casual 276 -> 487), because locked hits pay double: looks open sooner; left as is, `COINS_PER_SCORE` / `XP_PER_POINT` are the knobs.
 

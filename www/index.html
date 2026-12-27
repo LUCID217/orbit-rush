@@ -92,7 +92,7 @@ canvas#board,canvas#game{position:absolute; inset:0; width:100%; height:100%; di
 .screen>.fit{flex-shrink:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
 .screen.hidden{display:none}
 
-/* Title: bold modern sans in a metallic gold gradient with a soft glow */
+/* Panel headings: bold modern sans in a metallic gold gradient with a soft glow */
 h1.logo{
   font-size:clamp(38px,11vw,64px); font-weight:900; letter-spacing:.05em; line-height:1.02;
   background:var(--goldtext); -webkit-background-clip:text; background-clip:text;
@@ -100,11 +100,13 @@ h1.logo{
   filter:drop-shadow(0 3px 0 #4a2c00) drop-shadow(0 0 16px #ffc94a59);
   animation:logoFloat 3.2s ease-in-out infinite;   /* subtle live menu motion */
 }
-/* title crest: dark shield with a gold bezel (inline SVG), gold title inside */
-.crest{position:relative;width:min(320px,84vw);aspect-ratio:300/172;display:flex;align-items:flex-start;justify-content:center;
-  padding-top:5.5%;animation:logoFloat 3.2s ease-in-out infinite;filter:drop-shadow(0 8px 18px #000c) drop-shadow(0 0 22px #ffc94a33)}
-.crest-bg{position:absolute;inset:0;width:100%;height:100%}
-.crest h1.logo{position:relative;font-size:clamp(34px,10.5vw,50px);line-height:.98;max-width:5.2em;animation:none;letter-spacing:.04em}
+/* Title: the game's own lettering (assets/logo/), prism glass. Short screens get the one-line version.
+   The words stay in the h1 for screen readers. */
+.crest{position:relative;width:min(320px,84vw);aspect-ratio:800/474;
+  animation:logoFloat 3.2s ease-in-out infinite;filter:drop-shadow(0 8px 18px #000a)}
+.crest img{display:block;width:100%;height:100%;object-fit:contain}
+.crest h1.logo{margin:0;width:100%;height:100%;animation:none;filter:none}
+.crest h1.logo span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body.lofx .crest{animation:none}
 @keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .tag{color:#9feeff;font-size:13px;margin-top:-8px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
@@ -396,9 +398,7 @@ body.lofx h1.logo,body.lofx button.primary::after{animation:none}
   .bcell b{font-size:13px}
   .orow button{padding:6px 14px}
   h1.logo{font-size:clamp(28px,6vh,48px)}
-  .crest{width:auto;aspect-ratio:auto;padding:0}   /* short screens: the shield gives way, the gold title stays */
-  .crest-bg{display:none}
-  .crest h1.logo{font-size:clamp(28px,6vh,48px);max-width:none}
+  .crest{width:min(270px,70vw);aspect-ratio:700/124}   /* short screens: the one-line title */
   .tag{margin-top:-3px;font-size:11px}
   .statline{font-size:13px}
   .stat{padding:5px 4px 6px}
@@ -434,8 +434,7 @@ body.inrun #lvlfx .num{font-size:36px}
    height that is left. Wide landscape: hero on the left, the rest beside it. */
 #start{--gap:11px;padding-left:calc(env(safe-area-inset-left,0px) + 16px);padding-right:calc(env(safe-area-inset-right,0px) + 16px)}
 #start .brand{display:flex;flex-direction:column;align-items:center;gap:8px}
-#start .crest{width:min(270px,64vw,calc(19vh * 1.744))}
-#start .crest h1.logo{font-size:clamp(26px,min(9.6vw,5.4vh),46px)}
+#start .crest{width:min(270px,64vw,calc(19vh * 1.688))}
 #start .tag{margin-top:0;font-size:clamp(10px,3vw,12px);letter-spacing:.1em}
 .pcell b .ico{width:.95em;height:.95em;vertical-align:-.12em}
 .perf{width:min(380px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) minmax(0,.8fr);row-gap:7px;padding:8px 8px 9px}
@@ -510,8 +509,7 @@ button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
 /* short phones (16:9 once bars and banner are taken) */
 @media (max-height:700px){
   #start{--gap:7px}
-  #start .crest{width:auto}
-  #start .crest h1.logo{font-size:clamp(26px,5.6vh,40px)}
+  #start .crest{width:min(270px,70vw)}
   .pcell b{font-size:16px}
   .perf{padding:6px 6px 7px;row-gap:5px}
   button.navbtn{min-height:48px;font-size:10.5px;gap:1px}
@@ -534,7 +532,7 @@ button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
   #start>.homenav{grid-area:nav;margin-top:16px;width:100%}
   #start>.hero{grid-area:hero;align-self:center;justify-self:end;width:min(100%,72vh,560px);height:min(72vh,560px);max-height:none}
   #start>.hero .stage{max-width:none}
-  #start .crest{width:min(300px,30vw,calc(26vh * 1.744))}
+  #start .crest{width:min(300px,30vw,calc(26vh * 1.688))}
 }
 
 /* gold inline-SVG icons (sprite #icons) */
@@ -566,7 +564,7 @@ button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
   <!-- Home lobby (2026-12-20): brand · performance strip · hero showcase · rewards · PLAY · nav.
        Sound, music, effects, language and privacy live in the Settings sheet; missions in their own sheet. -->
   <div class="brand">
-  <div class="crest"><svg class="crest-bg" viewBox="0 0 300 172" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d0"/><stop offset=".3" stop-color="#e0a12a"/><stop offset=".55" stop-color="#7a4a10"/><stop offset=".8" stop-color="#ffd76a"/><stop offset="1" stop-color="#8a5a14"/></linearGradient><linearGradient id="cf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1238"/><stop offset="1" stop-color="#05060f"/></linearGradient></defs><path d="M14 8H286L272 42Q266 92 232 114L150 166 68 114Q34 92 28 42Z" fill="url(#cf)" stroke="url(#cg)" stroke-width="6"/><path d="M30 18H270L260 44Q255 86 226 105L150 153 74 105Q45 86 40 44Z" fill="none" stroke="#f2c75c" stroke-opacity=".55" stroke-width="1.4"/><path d="M118 146q32 -26 64 0" fill="none" stroke="url(#cg)" stroke-width="3"/><path d="M178 132l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z" fill="url(#cg)"/></svg><h1 class="logo" data-i18n="title">ORBIT RUSH</h1></div>
+  <div class="crest"><h1 class="logo"><picture><source media="(max-height:700px)" srcset="assets/logo/line.webp" width="700" height="124"><img id="title-art" src="assets/logo/stacked.webp" width="800" height="474" alt="" fetchpriority="high"></picture><span data-i18n="title">ORBIT RUSH</span></h1></div>
     <div class="tag" data-i18n="tagline">tap to release · land in the next ring</div>
   </div>
   <div class="glass perf" id="s-perf">
@@ -6317,7 +6315,7 @@ const UI={
     try{ await navigator.clipboard.writeText(text); this.toast(tr("share_copied")); }
     catch(e){ this.toast(tr("share_fail")); }
   },
-  /* the picture card: crest, mode and date, score, combo tier and perfects over the equipped world
+  /* the picture card: title, mode and date, score, combo tier and perfects over the equipped world
      (drawn synchronously so the share keeps its tap; null where a canvas can't be read) */
   shareCard(r){
     if(typeof File!=="function"||typeof Path2D!=="function") return null;
@@ -6342,13 +6340,14 @@ const UI={
     x.fillStyle=g; x.fillRect(0,0,W,H);
     const gold=x.createLinearGradient(0,0,0,H*.4);
     gold.addColorStop(0,"#fff6d0"); gold.addColorStop(.45,"#e0a12a"); gold.addColorStop(1,"#ffd76a");
-    // crest (the lobby's shield) with the title
-    x.save(); x.translate(W/2-W*.3,H*.04); x.scale(W*.6/300,W*.6/300);
-    const crest=new Path2D("M14 8H286L272 42Q266 92 232 114L150 166 68 114Q34 92 28 42Z");
-    x.fillStyle="#120c2c"; x.fill(crest); x.strokeStyle="#e0a12a"; x.lineWidth=6; x.stroke(crest); x.restore();
     x.textAlign="center"; x.textBaseline="middle"; x.lineJoin="round";
     const text=(t,y,size,fill,weight=900)=>{ x.font=`${weight} ${size}px ${LOOK_FONT}`; x.lineWidth=size*.12; x.strokeStyle="rgba(5,8,24,.9)"; x.strokeText(t,W/2,y,W*.93); x.fillStyle=fill; x.fillText(t,W/2,y,W*.93); };
-    text(tr("title"),H*.12,W*.075,gold);
+    // the title as on the lobby (words in gold if the picture isn't there)
+    const art=document.getElementById("title-art");
+    if(art&&art.complete&&art.naturalWidth){
+      const k=Math.min(W*.62/art.naturalWidth,H*.25/art.naturalHeight), aw=art.naturalWidth*k, ah=art.naturalHeight*k;
+      x.drawImage(art,(W-aw)/2,H*.165-ah/2,aw,ah);
+    } else text(tr("title"),H*.12,W*.075,gold);
     const mode=r.day!=null?tr("daily_tag",{d:Daily.label(r.day)}):routeCard?tr("zone_number",{n:String(zone+1).padStart(2,"0")}):tr("title");
     text(mode,H*.33,W*.045,routeCard?Route.accents[zone]:PAL.cyan,800);
     if(r.practice) text(tr("daily_practice"),H*.38,W*.036,PAL.ice,800);

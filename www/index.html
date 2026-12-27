@@ -19,6 +19,7 @@
 <meta name="apple-mobile-web-app-title" content="Orbit Rush">
 <meta name="application-name" content="Orbit Rush">
 <style>
+@font-face{font-family:"Orbit Prism";src:url(assets/logo/type.woff2) format("woff2");font-style:italic;font-weight:900;font-display:swap}
 /* ═══════════════════════════════════════════════════════════════════════
    ORBIT RUSH — styles. Premium look (2026-12-18): deep navy space, electric
    cyan + hot magenta neon, luxury gold; glass panels with thin gold borders.
@@ -937,6 +938,14 @@ const CONFIG = {
   CELE_MINOR_WAIT_S: 0.5,       // a minor word waiting behind a major is dropped after this (merged)
   CELE_QUEUE_MAX: 4,            // major celebrations waiting (pooled)
   CELE_CACHE_MAX: 24,           // baked word sprites kept (≈ one language's set ×2)
+  PRISM_MARK_PX: 24,            // small in-play lettering (Prism): RUSH ×2, SUPER ×3 and the — 25 — marks
+  PRISM_FLIP_PX: 17,            // FLIP over a ring that turns you round
+  PRISM_LEFT_PX: 20,            // SUPER · 3 left under the combo
+  PRISM_COMBO_PX: 22,           // COMBO ×4 under the score
+  PRISM_HUD_PX: 15,             // RUSH in the charge pill
+  PRISM_PLATE_PX: [19, 15],     // auto-lock plate: big line, small line
+  PRISM_PLATE_H: 50,            // auto-lock plate height
+  PRISM_CACHE_MAX: 24,          // baked labels kept per kind
   CELE_BAKE_OVERSCALE: 1.25,    // sprites are baked this much larger than rest size: sharp at the overshoot peak
   CELE_SKEW: 0.12,              // arcade italic
   CELE_SWEEP_S: 0.5,            // travelling reflection: one pass takes this long…
@@ -2773,7 +2782,7 @@ const Game={
     this.canvas=$("game");
     this.ctx=this.canvas.getContext("2d");
     this.board=$("board");
-    for(let i=0;i<12;i++) this.floats.push({on:false,x:0,y:0,txt:"",life:0,maxLife:1,color:"#fff",size:16,world:true});
+    for(let i=0;i<12;i++) this.floats.push({on:false,x:0,y:0,txt:"",life:0,maxLife:1,color:"#fff",size:16,world:true,art:null});
     this.resize();
     // A screen-size change mid-run (rotation, split screen, desktop window)
     // pauses the run; the play area keeps its width until the run ends (E7).
@@ -3175,7 +3184,7 @@ const Game={
     // random rotation flip — the trap that keeps veterans honest
     if(this.ringRng().next()<this.flipChance(this.rings)){
       d.dir*=-1; this.flipsSeen++;
-      this.float(ring.x,ring.y,(d.dir>0?"⟳ ":"⟲ ")+tr("flip"),"#ffc94d",17);
+      this.float(ring.x,ring.y,(d.dir>0?"⟳ ":"⟲ ")+tr("flip"),"#ffc94d",CONFIG.PRISM_FLIP_PX,"flip");
       Audio2.blip(500,300,0.12,"square",0.2);
     }
   },
@@ -3219,7 +3228,7 @@ const Game={
   checkScoreMilestone(prev=this.score){
     const hit=this.milestonesCrossed(prev,this.score);
     for(let i=0;i<hit.length;i++){
-      this.float(this.cur.x,this.cur.y+this.cur.r+58+i*CONFIG.MILESTONE_STACK_PX,`— ${hit[i]} —`,"#ffd23f",24);
+      this.float(this.cur.x,this.cur.y+this.cur.r+58+i*CONFIG.MILESTONE_STACK_PX,`— ${hit[i]} —`,"#ffd23f",CONFIG.PRISM_MARK_PX,"mark");
       this.milestonesFired++;
     }
     if(hit.length){
@@ -3377,9 +3386,9 @@ const Game={
     Ads.onRunStart();
   },
 
-  float(x,y,txt,color,size){
+  float(x,y,txt,color,size,kind){   // kind: a Prism label (baked), else plain text
     for(const f of this.floats){
-      if(!f.on){f.on=true;f.x=x;f.y=y;f.txt=icStrip(txt);f.color=color;f.size=size;f.life=f.maxLife=1.1;return;}
+      if(!f.on){f.on=true;f.x=x;f.y=y;f.txt=icStrip(txt);f.color=color;f.size=size;f.art=kind?Prism.get(kind,f.txt):null;f.life=f.maxLife=1.1;return;}
     }
   },
 
@@ -5092,8 +5101,9 @@ Game.render=function(){
   for(const f of this.floats){
     if(!f.on) continue;
     ctx.globalAlpha=Math.min(1,f.life/f.maxLife*1.6);
-    ctx.font=`900 ${f.size}px ${LOOK_FONT}`;
     Look.pj(f.x,f.y-cam);
+    if(f.art){ Prism.stamp(ctx,f.art,Look.px,Look.py-f.size*0.36); continue; }
+    ctx.font=`italic 900 ${f.size}px ${PRISM_FONT}`;
     ctx.lineWidth=5; ctx.lineJoin="round"; ctx.strokeStyle="rgba(5,8,24,.85)";
     ctx.strokeText(f.txt,Look.px,Look.py);
     ctx.fillStyle=f.color;
@@ -5155,13 +5165,13 @@ Game.drawMomentum=function(ctx,top,bot){
   const mid=this.vw/2, y=top+119, active=this.rushing, lesson=this.lesson();
   const n=active?this.superLeft+this.superHits:lesson?CONFIG.GUIDE_LANDINGS:CONFIG.RUSH_CHARGE;
   const filled=active?this.superLeft:this.momentum*n/CONFIG.RUSH_CHARGE;
-  const col=active?PAL.gold:PAL.cyan, width=114, stride=width/n;
+  const col=PAL.cyan, width=114, stride=width/n;
   ctx.save();
   Look.pill(ctx,mid-108,y-14,216,28);
-  ctx.textAlign="center"; ctx.font="900 15px "+LOOK_FONT; ctx.fillStyle=col;
-  ctx.fillText(active?this.rushLabel:tr("rush"),mid-65,y+5,74);
+  ctx.textAlign="center";
+  Prism.stamp(ctx,active?Prism.get("hud",this.rushLabel):Prism.get("charge",tr("rush")),mid-65,y,76);
   for(let i=0;i<n;i++){
-    ctx.fillStyle=i<filled?col:"#424460";
+    ctx.fillStyle=i>=filled?"#424460":active?PRISM_BAR[Math.floor(i*PRISM_BAR.length/n)]:col;
     Look.rrect(ctx,mid-22+i*stride,y-4,stride-3,8,3); ctx.fill();
   }
   if(this.dot.mode==="orbit"){
@@ -5169,13 +5179,14 @@ Game.drawMomentum=function(ctx,top,bot){
     const hint=ready?tr("guide_tap"):lesson?this.lessonHint
       :active?this.lockHint:this.lapAngle>=TAU*2?tr("rush_late")
       :this.lapAngle>=TAU?tr("rush_second"):this.rings<CONFIG.EASY_RINGS?tr("rush_first"):"";
-    if(hint){
+    if(hint&&active) Prism.stamp(ctx,Prism.get("plate",hint),mid,bot-87,this.vw-24);
+    else if(hint){
       ctx.font="900 "+(ready?22:17)+"px "+LOOK_FONT;
       const w=Math.min(this.vw-40,ctx.measureText(hint).width+42), cy=bot-87;
       Look.rrect(ctx,mid-w/2,cy-20,w,40,20);
-      ctx.fillStyle=active?PAL.gold:ready?LIGHT.perfect:"#0a0929eb"; ctx.fill();
-      ctx.lineWidth=1.5; ctx.strokeStyle=ready?"#effff8":active?PAL.gold:"#767cb0"; ctx.stroke();
-      ctx.fillStyle=active||ready?"#041a29":PAL.white;
+      ctx.fillStyle=ready?LIGHT.perfect:"#0a0929eb"; ctx.fill();
+      ctx.lineWidth=1.5; ctx.strokeStyle=ready?"#effff8":"#767cb0"; ctx.stroke();
+      ctx.fillStyle=ready?"#041a29":PAL.white;
       ctx.fillText(hint,mid,cy+(ready?8:6),w-22);
     }
   }
@@ -5220,8 +5231,8 @@ Game.drawHUD=function(ctx){
       // streak fire: more, taller flames as the combo climbs (FEVER adds magenta)
       Look.flames(ctx,vw/2,top+104,this.combo,this.time);
       const pulse=1+Math.sin(this.time*8)*0.08;
-      const comboTxt=tr("combo",{n:this.combo});   // outline and fill must be the same (translated) text
-      Look.goldText(ctx,comboTxt,vw/2,top+88,22*pulse,1,Juice.fever()?PAL.magenta:UI.trailColor());
+      const comboTxt=tr("combo",{n:this.combo});
+      Prism.stamp(ctx,Prism.get("combo",comboTxt),vw/2,top+88,vw-24,pulse);
     }else{
       ctx.fillStyle="#9feeffd9"; ctx.font=Look.F11; ctx.textAlign="center";
       ctx.fillText(tr("next",{n:this.nextMilestone(this.score)}),vw/2,top+90);
@@ -5235,7 +5246,7 @@ Game.drawHUD=function(ctx){
   // SUPER: visible counter of the landings left
   if(this.superLeft>0&&!this.rushMode){
     const sp=1+Math.sin(this.time*10)*0.06;
-    Look.goldText(ctx,tr("super_left",{n:this.superLeft}),vw/2,top+124,20*sp,1,PAL.gold);
+    Prism.stamp(ctx,Prism.get("left",tr("super_left",{n:this.superLeft})),vw/2,top+124,vw-24,sp);
   }
   // free-save shield chip (top-left) while it's still available
   if(this.savesLeft>0){
@@ -5302,6 +5313,85 @@ const CELE_STYLES={
 const CELE_TIER_KEYS=["","","t2","t3","t4","t5","t6","t7","t8"];   // by combo
 for(let c=2;c<CELE_TIER_KEYS.length;c++) CELE_STYLES[CELE_TIER_KEYS[c]].size=CONFIG.CELE_SIZE_BASE+(c-2)*CONFIG.CELE_SIZE_STEP;
 const CELE_GLINT_X=[0.22,0.74,0.46,0.9,0.08], CELE_GLINT_Y=[-0.24,-0.2,-0.3,-0.12,-0.06];   // glint spots on the letters (share of the sprite)
+
+/* PRISM: the small lettering in play (labels, marks, the auto-lock plate), in the title's prism glass.
+   Each text is drawn once into a sprite (warmed at boot, resize and language change) and stamped after that. */
+const PRISM_FONT='"Orbit Prism",'+LOOK_FONT;
+const PRISM_BAR=["#5fe4ff","#6cc6ff","#7fa6ff","#9a8cff","#b97bff","#d873f5","#f272dc","#ff86c6"];   // RUSH segments, left to right
+const Prism={
+  kinds:{
+    mark:{px:CONFIG.PRISM_MARK_PX,map:new Map()}, flip:{px:CONFIG.PRISM_FLIP_PX,map:new Map()}, left:{px:CONFIG.PRISM_LEFT_PX,map:new Map()},
+    combo:{px:CONFIG.PRISM_COMBO_PX,map:new Map()}, hud:{px:CONFIG.PRISM_HUD_PX,map:new Map()}, charge:{px:CONFIG.PRISM_HUD_PX,map:new Map(),flat:true}, plate:{px:CONFIG.PRISM_PLATE_PX[0],map:new Map(),plate:true},
+  },
+  k:0, lang:"", vw:0, meas:null,
+  font(px){ return "italic 900 "+px+"px "+PRISM_FONT; },
+  get(kind,txt){
+    const K=this.kinds[kind]; let s=K.map.get(txt); if(s) return s;
+    if(!(this.k>0)||!txt) return null;
+    if(K.map.size>=CONFIG.PRISM_CACHE_MAX) K.map.delete(K.map.keys().next().value);
+    s=K.plate?this.bakePlate(txt):this.bakeLabel(txt,K.px,K.flat); K.map.set(txt,s); return s;
+  },
+  /* centred on x,y; never wider than max */
+  stamp(ctx,s,x,y,max,scale=1){
+    if(!s) return;
+    const f=scale*(max&&s.tw>max?max/s.tw:1), w=s.w*f, h=s.h*f;
+    ctx.drawImage(s.c,x-w/2,y-h/2,w,h);
+  },
+  width(txt,px){ this.meas.font=this.font(px); return this.meas.measureText(txt).width||px; },
+  spectrum(x,x0,x1,cols){ const g=x.createLinearGradient(x0,0,x1,0); for(let i=0;i<cols.length;i++) g.addColorStop(i/(cols.length-1),cols[i]); return g; },
+  bakeLabel(txt,px,flat){
+    const k=this.k, tw=this.width(txt,px), W=tw+px, H=px*1.9, c=Look.canvas(Math.ceil(W*k),Math.ceil(H*k)), x=c.getContext("2d");
+    x.setTransform(k,0,0,k,W*k/2,H*k/2); x.font=this.font(px); x.textAlign="center"; x.textBaseline="middle"; x.lineJoin="round";
+    const y=px*0.06, h=px*0.36;
+    x.fillStyle=x.strokeStyle="#05051e"; x.lineWidth=px*0.3; x.strokeText(txt,0,y+px*0.07); x.strokeText(txt,0,y);      // dark edge
+    if(!flat){ x.lineWidth=px*0.13; x.strokeStyle=this.spectrum(x,-tw/2,tw/2,["#2f9dff","#7a4dff","#e23fd0"]); x.strokeText(txt,0,y+px*0.03); }   // glass rim
+    x.fillStyle=flat?PAL.cyan:this.spectrum(x,-tw/2,tw/2,["#8deaff","#b3b6ff","#ff9fe9","#ffd3b0"]); x.fillText(txt,0,y);
+    if(!flat){                                                                                                                    // light from above
+      const g=x.createLinearGradient(0,y-h,0,y+h); g.addColorStop(0,"#ffffff"); g.addColorStop(0.44,"#ffffffd0"); g.addColorStop(0.56,"#ffffff10"); g.addColorStop(1,"#ffffff70");
+      x.fillStyle=g; x.fillText(txt,0,y);
+    }
+    return {c,w:W,h:H,tw};
+  },
+  /* the PLAY FREE plate of the clips: "AUTO-LOCK" big, "3 left · Tap anytime" under it */
+  bakePlate(txt){
+    const k=this.k, cut=txt.indexOf(" · "), a=cut<0?txt:txt.slice(0,cut), b=cut<0?"":txt.slice(cut+3);
+    const [big,small]=CONFIG.PRISM_PLATE_PX, h=CONFIG.PRISM_PLATE_H, sl=h*0.13, pad=9;
+    const tw=Math.max(this.width(a,big),b?this.width(b,small):0)+44, W=tw+sl*2+pad*2, H=h+pad*2;
+    const c=Look.canvas(Math.ceil(W*k),Math.ceil(H*k)), x=c.getContext("2d"), path=()=>Look.rrect(x,-tw/2,-h/2,tw,h,7);
+    x.setTransform(k,0,-sl/h*2*k,k,W*k/2,H*k/2);
+    path(); x.shadowColor="#8a5cffcc"; x.shadowBlur=7*k; x.fillStyle="#0a0a30"; x.fill(); x.shadowBlur=0; x.shadowColor="transparent";
+    x.fillStyle=this.spectrum(x,-tw/2,tw/2,["#1673cf","#5a3fd6","#b92aa9"]); x.fill();
+    let g=x.createLinearGradient(0,-h/2,0,h/2); g.addColorStop(0,"#ffffff4d"); g.addColorStop(0.48,"#ffffff12"); g.addColorStop(0.5,"#00001400"); g.addColorStop(1,"#00001459"); x.fillStyle=g; x.fill();
+    x.lineWidth=4; x.strokeStyle="#07072a"; x.stroke();
+    x.lineWidth=1.8; x.strokeStyle=this.spectrum(x,-tw/2,tw/2,["#8ff0ff","#cfc4ff","#ff9fe6"]); x.stroke();
+    x.setTransform(k,0,0,k,W*k/2,H*k/2); x.textAlign="center"; x.textBaseline="middle"; x.lineJoin="round"; x.strokeStyle="#0b0b3a";
+    const line=(t,px,y)=>{ x.font=this.font(px); x.lineWidth=px*0.24; x.strokeText(t,0,y);
+      const f=x.createLinearGradient(0,y-px*0.36,0,y+px*0.36); f.addColorStop(0,"#ffffff"); f.addColorStop(0.5,"#eefaff"); f.addColorStop(1,"#bfe2ff"); x.fillStyle=f; x.fillText(t,0,y); };
+    line(a,big,b?-h*0.17:1); if(b) line(b,small,h*0.225);
+    return {c,w:W,h:H,tw:W-pad*2};
+  },
+  warm(){
+    const k=(Game.scale||0)*(Game.dpr||0), lang=typeof Lang!=="undefined"?Lang.cur:"";
+    if(!(k>0)||(k===this.k&&lang===this.lang)) return;
+    if(!this.meas) this.meas=Look.canvas(4,4).getContext("2d");
+    this.k=k; this.lang=lang;
+    for(const n in this.kinds) this.kinds[n].map.clear();
+    const live=tr("rush_live",{n:CONFIG.SUPER_SCORE_MULT}), flip=tr("flip");
+    this.get("hud",live); this.get("charge",tr("rush")); this.get("mark",live); this.get("flip","⟳ "+flip); this.get("flip","⟲ "+flip);
+    for(let n=1;n<=CONFIG.SUPER_HITS_MAX;n++){ this.get("plate",tr("rush_lock",{n})); this.get("mark",tr("super_hit",{n})); this.get("left",tr("super_left",{n})); }
+    for(let n=2;n<=CONFIG.COMBO_MAX;n++) this.get("combo",tr("combo",{n}));
+    for(let m=Game.nextMilestone(0),i=0;i<8;i++,m=Game.nextMilestone(m)) this.get("mark",`— ${m} —`);
+    this.prime(Game.ctx);
+  },
+  prime(ctx){
+    if(!ctx||!ctx.drawImage) return;
+    ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha=0.004;
+    for(const n in this.kinds) for(const s of this.kinds[n].map.values()) ctx.drawImage(s.c,0,0,2,2);
+    ctx.restore();
+  },
+  /* the letters come from a file: draw the set again once it has loaded (the fallback font until then) */
+  load(){ if(document.fonts&&document.fonts.load) Promise.resolve(document.fonts.load(this.font(CONFIG.PRISM_MARK_PX))).then(()=>{ this.k=0; this.warm(); }).catch(()=>{}); },
+};
 
 const Cele={
   cache:new Map(), k:0, lang:"", glint:null, meas:null, feverTxt:"",
@@ -5421,6 +5511,7 @@ const Cele={
   warm(){
     const k=(Game.scale||0)*(Game.dpr||0), lang=typeof Lang!=="undefined"?Lang.cur:"";
     if(!(k>0)) return;
+    Prism.warm();
     if(!this.glint) this.glint=this.bakeGlint();
     if(!this.meas) this.meas=Look.canvas(4,4).getContext("2d");
     if(k===this.k&&lang===this.lang&&this.cache.size) return;
@@ -5524,6 +5615,7 @@ const Cele={
   },
 };
 Cele.init();
+Prism.load();
 
 /* ═══════════════════════════════════════════════════════════════════════
    JUICE — the "loud" layer: hit-stop, zoom punch, shockwaves, praise
@@ -5587,7 +5679,7 @@ const Juice={
     Audio2.superRiser(); Haptics.perfect();
   },
   superHit(ring,n){
-    Game.float(ring.x,ring.y-ring.r-26,Game.rushing?Game.rushLabel:tr("super_hit",{n}),PAL.gold,24);
+    Game.float(ring.x,ring.y-ring.r-26,Game.rushing?Game.rushLabel:tr("super_hit",{n}),PAL.gold,CONFIG.PRISM_MARK_PX,"mark");
     Look.luxLanding(ring,CONFIG.COMBO_MAX,true);
     Audio2.superHit(n);
   },

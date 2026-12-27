@@ -49,6 +49,7 @@ PINNED=(  # name | address | sha256
  "playwright.tgz|$NPM/playwright/-/playwright-$PLAYWRIGHT.tgz|195a5ee9bfed7c6e9c03965950e32e5e4dbedaa02e740e5a530eb4b87dae050c"
  "playwright-core.tgz|$NPM/playwright-core/-/playwright-core-$PLAYWRIGHT.tgz|208593d4e1bcd8f8fe5f869cad1cc332dc7f1d70dc1d58c102dc3ac36e30f26c"
  "open-sans.tgz|$NPM/@expo-google-fonts/open-sans/-/open-sans-0.4.2.tgz|95d4fdbbb2862c4cc05dff55212730394d9af312b685cab740811c1ce7c4e5be"
+ "inter.tgz|$NPM/@expo-google-fonts/inter/-/inter-0.4.3.tgz|ce7557da2ece87820d79ca4dc58d6f34765d00292361c303e8311acd3eba8884"
  "archivo-black.tgz|$NPM/@expo-google-fonts/archivo-black/-/archivo-black-0.4.1.tgz|4bb37f397dc92a237e632d01a5414abd84fa2bb2b6e0a608ffb777542672e3be"
 )
 KIT="$(dirname "$SELF")/.."; KIT="$(cd "$KIT" && pwd)"; REPO="$(cd "$KIT/../.." && pwd)"; CLOUD="$KIT/cloud"; T="$R/tools"; W="$R/work"
@@ -83,18 +84,19 @@ for line in "${PINNED[@]}"; do IFS='|' read -r n u h <<< "$line"
 done
 unzip -oqj "$T/dl/node.whl" nodejs_wheel/bin/node -d "$T/node/bin" && chmod +x "$T/node/bin/node" || setup_failed "node"
 tar xzf "$T/dl/playwright.tgz" -C "$T/node_modules/playwright" --strip-components=1 && tar xzf "$T/dl/playwright-core.tgz" -C "$T/node_modules/playwright-core" --strip-components=1 || setup_failed "playwright"
-tar xzf "$T/dl/open-sans.tgz" -C "$T/fonts" --wildcards --strip-components=2 'package/[4-8]*/OpenSans_[4-8]00[A-Za-z]*.ttf' && tar xzf "$T/dl/archivo-black.tgz" -C "$T/fonts" --wildcards --strip-components=2 '*.ttf' || setup_failed "fonts"
+tar xzf "$T/dl/open-sans.tgz" -C "$T/fonts" --wildcards --strip-components=2 'package/[4-8]*/OpenSans_[4-8]00[A-Za-z]*.ttf' && tar xzf "$T/dl/archivo-black.tgz" -C "$T/fonts" --wildcards --strip-components=2 '*.ttf' && tar xzf "$T/dl/inter.tgz" -C "$T/fonts" --wildcards --strip-components=2 'package/[4-9]*/Inter_[4-9]00[A-Za-z]*.ttf' || setup_failed "fonts"
 rm -f "$T"/fonts/*Italic*
 export PATH="$T/node/bin:$PATH" NODE_PATH="$T/node_modules"
+STAND="Open Sans"; [ -n "$TAKES" ] && STAND=Inter      # the live takes were approved with Inter in the game's words
 # the game and the kit ask for Segoe UI (Windows). It can't be shipped: Open Sans (nearest free shapes, up to ExtraBold) stands in
 cat > "$T/fonts.conf" <<EOF
 <?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig>
 <include ignore_missing="yes">/etc/fonts/fonts.conf</include><dir>$T/fonts</dir><cachedir>$T/fontcache</cachedir>
-$(for f in "Segoe UI" "Segoe UI Variable Display" "Inter" "system-ui"; do echo "<match target=\"pattern\"><test name=\"family\"><string>$f</string></test><edit name=\"family\" mode=\"assign\" binding=\"same\"><string>Open Sans</string></edit></match>"; done)
+$(for f in "Segoe UI" "Segoe UI Variable Display" "Inter" "system-ui"; do echo "<match target=\"pattern\"><test name=\"family\"><string>$f</string></test><edit name=\"family\" mode=\"assign\" binding=\"same\"><string>$STAND</string></edit></match>"; done)
 </fontconfig>
 EOF
 export FONTCONFIG_FILE="$T/fonts.conf"; fc-cache -f > /dev/null 2>&1
-case "$(fc-match 'Segoe UI:weight=210')" in *OpenSans*ExtraBold*) ;; *) setup_failed "text font: $(fc-match 'Segoe UI:weight=210')";; esac
+case "$(fc-match 'Segoe UI:weight=210')" in *OpenSans*ExtraBold*|*Inter*Black*) ;; *) setup_failed "text font: $(fc-match 'Segoe UI:weight=210')";; esac
 export FILM_FONT_BLACK="$T/fonts/ArchivoBlack_400Regular.ttf" FILM_FONT_BOLD="$T/fonts/OpenSans_700Bold.ttf" CLIP_FONT="$T/fonts/OpenSans_700Bold.ttf"
 FILM_FONT_NARROW="$(find /usr/share/fonts -name LiberationSansNarrow-Bold.ttf | head -1)"; export FILM_FONT_NARROW   # A's departures board, same font as the laptop
 [ -n "$FILM_FONT_NARROW" ] || setup_failed "Liberation Sans Narrow is missing"

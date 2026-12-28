@@ -1,0 +1,11 @@
+// Freeze one run found by findbeat.mjs into a script file: the REAL game plays it twice; both plays and the finder must agree in every landing.
+// node mkbeat.mjs <www> <found.jsonl> <seed> <out.json> <planet:shooter:world> <best score in the save> <clip json> [game commit]
+import { createRequire } from "node:module"; import fs from "node:fs";
+import { playOnce, freshSave, summary } from "../find-script.mjs"; import { planetsSave } from "../planets/lib.mjs"; import { serve } from "../planets/serve.mjs";
+const { chromium } = createRequire(import.meta.url)("playwright"), [www, src, seed, out, look, best, clip, commit = "d64b008"] = process.argv.slice(2), [planet, shooter, world] = look.split(":");
+const t = fs.readFileSync(src, "utf8").trim().split("\n").map(l => JSON.parse(l)).filter(r => r.seed === +seed).pop(), save = { ...planetsSave({ planet, shooter, world }), best: +best }, endFrame = t.last + 90, srv = await serve(www), url = `http://127.0.0.1:${srv.address().port}/index.html?lang=en`;
+const b = await chromium.launch({ headless: true, args: ["--autoplay-policy=no-user-gesture-required", "--force-device-scale-factor=0.35", "--window-size=390,693"] }), L = [];
+for (let i = 0; i < 2; i++) { L.push(await playOnce(b, url, { seed: +seed, save: freshSave(save), mode: "play", taps: t.taps, endFrame })); if (L[i].errors.length) throw new Error(L[i].errors[0]); }
+await b.close(); srv.close(); const land = e => e.filter(x => x.type === "landing").map(x => `${x.f}/${x.perfect}/${x.score}`).join(" "), real = land(L[0].events), sim = t.ev.filter(e => e.t === "land").map(e => `${e.f}/${e.perf}/${e.score}`).join(" ");
+const same = JSON.stringify(L[0].events) === JSON.stringify(L[1].events), fits = real.endsWith(sim); console.log(seed, "two plays", same ? "IDENTICAL" : "DIFFER", "· finder", fits ? "matches game" : "DIFFERS\n" + real + "\n" + sim); console.log(summary(L[0].events)); if (!same || !fits) process.exit(1);
+fs.writeFileSync(out, JSON.stringify({ moment: "live-chain", seed: +seed, taps: t.taps, endFrame, clip: JSON.parse(clip), game: { repo: "LUCID217/orbit-rush", branch: "main", commit, file: "www/index.html" }, view: { width: 390, height: 693, deviceScale: 2.7692, lang: "en" }, save, expect: L[0].events }, null, 1));

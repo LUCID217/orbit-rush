@@ -1,0 +1,510 @@
+{
+ "moment": "live-chain",
+ "seed": 212763,
+ "taps": [
+  84,
+  139,
+  193,
+  243,
+  270,
+  300,
+  352,
+  421,
+  486,
+  558,
+  595,
+  640,
+  665,
+  706,
+  756,
+  781,
+  824
+ ],
+ "endFrame": 928,
+ "clip": {
+  "startFrame": 78,
+  "lastFrame": 930,
+  "tailFrames": 140,
+  "cardFrame": 894
+ },
+ "game": {
+  "repo": "LUCID217/orbit-rush",
+  "branch": "main",
+  "commit": "d64b008",
+  "file": "www/index.html"
+ },
+ "view": {
+  "width": 390,
+  "height": 693,
+  "deviceScale": 2.7692,
+  "lang": "en"
+ },
+ "save": {
+  "v": 2,
+  "level": 60,
+  "xpInLevel": 15,
+  "lifetimeXP": 983064,
+  "rebirths": 0,
+  "best": 400,
+  "lastRun": 240,
+  "runsPlayed": 40,
+  "ringsTotal": 900,
+  "perfectsTotal": 300,
+  "deaths": 40,
+  "streak": 1,
+  "lastDay": "2026-12-28",
+  "missions": [],
+  "missionSeed": 1,
+  "coins": 0,
+  "removeAds": false,
+  "iapGranted": [],
+  "owned": {
+   "trail": [
+    0
+   ],
+   "skin": [
+    0
+   ],
+   "bg": [
+    0
+   ],
+   "sound": [
+    0
+   ],
+   "fx": [
+    0
+   ]
+  },
+  "equip": {
+   "trail": 0,
+   "skin": 0,
+   "bg": 0,
+   "sound": 0,
+   "fx": 0
+  },
+  "shopSeen": {
+   "trail": 99,
+   "skin": 99,
+   "bg": 99,
+   "sound": 99,
+   "fx": 99
+  },
+  "looks": {
+   "skin": "frozen_snowflake",
+   "world": "magenta_gold",
+   "planet": "lava_magma",
+   "have": [],
+   "peak": 60,
+   "ownTrail": false
+  },
+  "gift": {
+   "day": "2026-12-28",
+   "n": 1,
+   "dn": -1,
+   "t": 0
+  },
+  "muted": false,
+  "lowFX": false,
+  "musicOn": true,
+  "lang": "",
+  "crew": {
+   "sess": 0,
+   "last": -99,
+   "closes": 2,
+   "done": true
+  },
+  "saveCount": 1,
+  "refund": null,
+  "daily": {
+   "day": -1,
+   "t": 0,
+   "score": 0,
+   "combo": 1,
+   "tier": 0,
+   "perf": 0,
+   "rings": 0,
+   "best": 0
+  }
+ },
+ "expect": [
+  {
+   "f": 84,
+   "type": "tap",
+   "ring": 0
+  },
+  {
+   "f": 93,
+   "type": "landing",
+   "n": 1,
+   "perfect": true,
+   "combo": 2,
+   "tier": 2,
+   "score": 2,
+   "super": 0
+  },
+  {
+   "f": 107,
+   "type": "word",
+   "txt": "PERFECT!",
+   "style": "t2"
+  },
+  {
+   "f": 139,
+   "type": "tap",
+   "ring": 1
+  },
+  {
+   "f": 149,
+   "type": "landing",
+   "n": 2,
+   "perfect": true,
+   "combo": 3,
+   "tier": 3,
+   "score": 5,
+   "super": 0
+  },
+  {
+   "f": 163,
+   "type": "word",
+   "txt": "GREAT!",
+   "style": "t3"
+  },
+  {
+   "f": 193,
+   "type": "tap",
+   "ring": 2
+  },
+  {
+   "f": 205,
+   "type": "landing",
+   "n": 3,
+   "perfect": true,
+   "combo": 4,
+   "tier": 4,
+   "score": 9,
+   "super": 0
+  },
+  {
+   "f": 205,
+   "type": "super",
+   "left": 4,
+   "at": 3
+  },
+  {
+   "f": 205,
+   "type": "word",
+   "txt": "RUSH",
+   "style": "super"
+  },
+  {
+   "f": 243,
+   "type": "tap",
+   "ring": 3
+  },
+  {
+   "f": 261,
+   "type": "landing",
+   "n": 4,
+   "perfect": true,
+   "combo": 4,
+   "tier": 4,
+   "score": 17,
+   "super": 1
+  },
+  {
+   "f": 269,
+   "type": "word",
+   "txt": "AWESOME!",
+   "style": "t4"
+  },
+  {
+   "f": 270,
+   "type": "tap",
+   "ring": 4
+  },
+  {
+   "f": 289,
+   "type": "landing",
+   "n": 5,
+   "perfect": true,
+   "combo": 4,
+   "tier": 4,
+   "score": 25,
+   "super": 2
+  },
+  {
+   "f": 300,
+   "type": "tap",
+   "ring": 5
+  },
+  {
+   "f": 303,
+   "type": "word",
+   "txt": "AWESOME!",
+   "style": "t4"
+  },
+  {
+   "f": 318,
+   "type": "landing",
+   "n": 6,
+   "perfect": true,
+   "combo": 4,
+   "tier": 4,
+   "score": 33,
+   "super": 3
+  },
+  {
+   "f": 332,
+   "type": "word",
+   "txt": "AWESOME!",
+   "style": "t4"
+  },
+  {
+   "f": 352,
+   "type": "tap",
+   "ring": 6
+  },
+  {
+   "f": 374,
+   "type": "landing",
+   "n": 7,
+   "perfect": true,
+   "combo": 4,
+   "tier": 4,
+   "score": 41,
+   "super": 4
+  },
+  {
+   "f": 374,
+   "type": "superEnd",
+   "at": 7
+  },
+  {
+   "f": 374,
+   "type": "word",
+   "txt": "BRILLIANT!",
+   "style": "end"
+  },
+  {
+   "f": 421,
+   "type": "tap",
+   "ring": 7
+  },
+  {
+   "f": 431,
+   "type": "landing",
+   "n": 8,
+   "perfect": true,
+   "combo": 5,
+   "tier": 5,
+   "score": 46,
+   "super": 0
+  },
+  {
+   "f": 447,
+   "type": "word",
+   "txt": "AMAZING!",
+   "style": "t5"
+  },
+  {
+   "f": 486,
+   "type": "tap",
+   "ring": 8
+  },
+  {
+   "f": 500,
+   "type": "landing",
+   "n": 9,
+   "perfect": true,
+   "combo": 6,
+   "tier": 6,
+   "score": 52,
+   "super": 0
+  },
+  {
+   "f": 516,
+   "type": "word",
+   "txt": "INCREDIBLE!",
+   "style": "t6"
+  },
+  {
+   "f": 558,
+   "type": "tap",
+   "ring": 9
+  },
+  {
+   "f": 571,
+   "type": "landing",
+   "n": 10,
+   "perfect": true,
+   "combo": 7,
+   "tier": 7,
+   "score": 59,
+   "super": 0
+  },
+  {
+   "f": 571,
+   "type": "super",
+   "left": 7,
+   "at": 10
+  },
+  {
+   "f": 571,
+   "type": "word",
+   "txt": "RUSH",
+   "style": "super"
+  },
+  {
+   "f": 595,
+   "type": "tap",
+   "ring": 10
+  },
+  {
+   "f": 613,
+   "type": "landing",
+   "n": 11,
+   "perfect": true,
+   "combo": 7,
+   "tier": 7,
+   "score": 73,
+   "super": 1
+  },
+  {
+   "f": 639,
+   "type": "word",
+   "txt": "UNSTOPPABLE!",
+   "style": "t7"
+  },
+  {
+   "f": 640,
+   "type": "tap",
+   "ring": 11
+  },
+  {
+   "f": 655,
+   "type": "landing",
+   "n": 12,
+   "perfect": true,
+   "combo": 7,
+   "tier": 7,
+   "score": 87,
+   "super": 2
+  },
+  {
+   "f": 665,
+   "type": "tap",
+   "ring": 12
+  },
+  {
+   "f": 671,
+   "type": "word",
+   "txt": "UNSTOPPABLE!",
+   "style": "t7"
+  },
+  {
+   "f": 683,
+   "type": "landing",
+   "n": 13,
+   "perfect": true,
+   "combo": 7,
+   "tier": 7,
+   "score": 101,
+   "super": 3
+  },
+  {
+   "f": 699,
+   "type": "word",
+   "txt": "UNSTOPPABLE!",
+   "style": "t7"
+  },
+  {
+   "f": 706,
+   "type": "tap",
+   "ring": 13
+  },
+  {
+   "f": 725,
+   "type": "landing",
+   "n": 14,
+   "perfect": true,
+   "combo": 7,
+   "tier": 7,
+   "score": 115,
+   "super": 4
+  },
+  {
+   "f": 741,
+   "type": "word",
+   "txt": "UNSTOPPABLE!",
+   "style": "t7"
+  },
+  {
+   "f": 756,
+   "type": "tap",
+   "ring": 14
+  },
+  {
+   "f": 768,
+   "type": "landing",
+   "n": 15,
+   "perfect": true,
+   "combo": 7,
+   "tier": 7,
+   "score": 129,
+   "super": 5
+  },
+  {
+   "f": 781,
+   "type": "tap",
+   "ring": 15
+  },
+  {
+   "f": 784,
+   "type": "word",
+   "txt": "UNSTOPPABLE!",
+   "style": "t7"
+  },
+  {
+   "f": 796,
+   "type": "landing",
+   "n": 16,
+   "perfect": true,
+   "combo": 7,
+   "tier": 7,
+   "score": 143,
+   "super": 6
+  },
+  {
+   "f": 812,
+   "type": "word",
+   "txt": "UNSTOPPABLE!",
+   "style": "t7"
+  },
+  {
+   "f": 824,
+   "type": "tap",
+   "ring": 16
+  },
+  {
+   "f": 838,
+   "type": "landing",
+   "n": 17,
+   "perfect": true,
+   "combo": 7,
+   "tier": 7,
+   "score": 157,
+   "super": 7
+  },
+  {
+   "f": 838,
+   "type": "superEnd",
+   "at": 17
+  },
+  {
+   "f": 838,
+   "type": "word",
+   "txt": "BRILLIANT!",
+   "style": "end"
+  }
+ ]
+}

@@ -67,3 +67,5 @@ node tools/test-rush.mjs
 node tools/test-portal.mjs
 # iPhone sound (2026-12-23): Safari's "interrupted" state resumes; every other state as before.
 node tools/test-iphone-sound.mjs
+# Worlds in their own light (ADR 0010): light layer only in a run, sky redrawn in steps, big words fit the screen.
+node tools/test-light.mjs

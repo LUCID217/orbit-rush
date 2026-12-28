@@ -40,7 +40,7 @@
   --goldline:#f2c75c99;
   --goldtext:linear-gradient(180deg,#fff8dc 0%,#ffe08a 34%,#f0b232 56%,#c9861a 74%,#ffe9a8 100%);
   --marble:linear-gradient(160deg,#0d1024,#05060f);  /* replaced at boot by the baked marble tile (Look.bakeMarble) */
-  --marblebg:linear-gradient(180deg,#ffffff16,#ffffff00 42%),linear-gradient(#050716b8,#050716d0),var(--marble) center/256px;
+  --marblebg:linear-gradient(180deg,#ffffff16,#ffffff00 42%),linear-gradient(#0d1450b0,#0a0f3cc8),var(--marble) center/256px;
   --filigree:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='' fill='none' stroke='%23f2c75c' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M1.5 20V9.5Q1.5 1.5 9.5 1.5H20M5.5 15q0-8.5 8.5-8.5M7.8 4.2l1.9-1.9 1.9 1.9-1.9 1.9z'/%3E%3C/g%3E%3C/svg%3E") left 3px top 3px/20px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate(22 0) scale(-1 1)' fill='none' stroke='%23f2c75c' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M1.5 20V9.5Q1.5 1.5 9.5 1.5H20M5.5 15q0-8.5 8.5-8.5M7.8 4.2l1.9-1.9 1.9 1.9-1.9 1.9z'/%3E%3C/g%3E%3C/svg%3E") right 3px top 3px/20px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate(0 22) scale(1 -1)' fill='none' stroke='%23f2c75c' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M1.5 20V9.5Q1.5 1.5 9.5 1.5H20M5.5 15q0-8.5 8.5-8.5M7.8 4.2l1.9-1.9 1.9 1.9-1.9 1.9z'/%3E%3C/g%3E%3C/svg%3E") left 3px bottom 3px/20px no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cg transform='translate(22 22) scale(-1 -1)' fill='none' stroke='%23f2c75c' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M1.5 20V9.5Q1.5 1.5 9.5 1.5H20M5.5 15q0-8.5 8.5-8.5M7.8 4.2l1.9-1.9 1.9 1.9-1.9 1.9z'/%3E%3C/g%3E%3C/svg%3E") right 3px bottom 3px/20px no-repeat;
   --goldframe:linear-gradient(180deg,#fff6d0,#ffd76a 22%,#c9861a 45%,#6b3f0c 55%,#e0a12a 75%,#fff1b8);
   --font:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -58,8 +58,9 @@ body{
 body.inrun{touch-action:none}       /* a run: no browser gestures (scroll, zoom) at all */
 body.inrun.zoomed,body.inrun.zoomed canvas#game{touch-action:pinch-zoom}  /* still zoomed in a run (a browser that ignores the reset): let the player pinch out; taps still play */
 canvas#game{touch-action:none}      /* taps on the playfield never pan or zoom */
-canvas#board{pointer-events:none}
-canvas#board,canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block}
+canvas#board,canvas#lamps{pointer-events:none}
+canvas#board,canvas#lamps,canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block}
+canvas#lamps{display:none; mix-blend-mode:screen; opacity:.86}   /* light added to the sky (Lamps) */
 #perf{position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9999;
  pointer-events:none;white-space:pre;text-align:right;color:#def;background:#030419dc;
  padding:5px 8px;border-radius:6px;font:12px/1.4 monospace;direction:ltr}
@@ -81,12 +82,12 @@ canvas#board,canvas#game{position:absolute; inset:0; width:100%; height:100%; di
   position:absolute; inset:0; z-index:10;
   display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
   gap:var(--gap); padding:calc(var(--sat) + 16px) 22px calc(var(--sab) + var(--banner-h) + 16px);
-  background:radial-gradient(120% 60% at 50% 0%,#2a145a80 0%,#0000 60%),
-             radial-gradient(90% 50% at 50% 100%,#0e3a5a66 0%,#0000 70%),
-             linear-gradient(180deg,#050818b3 0%,#070b24cc 100%);
+  background:linear-gradient(180deg,#0a0f3a4d 0%,#0a0f3a1f 38%,#0a0f3a2e 70%,#0a0f3a6b 100%);   /* the equipped world shows through, bright (ADR 0010) */
   text-align:center;
   overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y pinch-zoom;
 }
+#pause{background:#0a0f3a99}          /* a stopped run behind it: quieter, so the buttons read */
+#over{background:linear-gradient(180deg,#0a0f3a80,#0a0f3a66 60%,#0a0f3a8c)}
 .screen::before{content:"";flex:none;margin:auto 0 calc(-1 * var(--gap))}  /* centring spacers: */
 .screen::after{content:"";flex:none;margin:calc(-1 * var(--gap)) 0 auto}   /* no extra gap */
 .screen>*{flex-shrink:0}
@@ -111,7 +112,7 @@ h1.logo{
 body.lofx .crest{animation:none}
 @keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .tag{color:#9feeff;font-size:13px;margin-top:-8px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;
-  text-shadow:0 0 10px #22e6ff66}
+  text-shadow:0 1px 2px #05081c,0 0 8px #05081ccc}
 
 /* Buttons: springy press (fast squash down, bouncy release) */
 button{
@@ -177,7 +178,7 @@ body.lofx h1.logo,body.lofx button.primary::after{animation:none}
 .xpcard .xplabel{margin:0 0 5px;font-size:12px}
 .xpcard .xplabel b{color:#fff}
 #s-rebirth{color:#d6b8ff;font-weight:800}
-.statline{color:var(--dim);font-size:14px;font-weight:600}
+.statline{text-shadow:0 1px 2px #05081c,0 0 8px #05081ccc;color:var(--dim);font-size:14px;font-weight:600}
 .statline b{color:var(--ink)}
 .bigscore{font-size:clamp(52px,18vw,96px);font-weight:900;line-height:1;
   background:var(--goldtext);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
@@ -196,8 +197,9 @@ body.lofx h1.logo,body.lofx button.primary::after{animation:none}
 .obreak{display:flex;gap:8px;width:min(340px,88vw)}
 .bcell{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;border-radius:12px;
   background:#00000055;box-shadow:inset 0 0 0 1px #f2c75c40}
-.bcell small{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9feeff;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.bcell b{font-size:16px;font-weight:900;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.bcell small{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9feeff;white-space:nowrap}
+.bcell:first-child{flex:1.9 1 0}      /* the combo's word needs the room ("×7 TAK TERBENDUNG!") */
+.bcell b{font-size:16px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
 .orow{display:flex;gap:10px;justify-content:center}
 .orow button{min-height:40px;padding:8px 18px;font-size:14px}
 #over.seq .bd{animation:bdIn .42s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i,0) * var(--bd-step,230ms))}
@@ -216,7 +218,7 @@ body.lofx h1.logo,body.lofx button.primary::after{animation:none}
 }
 #btn-daily.ready{animation:none}
 .carry{width:min(340px,88vw);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.carryrow{display:flex;justify-content:space-between;font-size:14px;font-weight:800}
+.carryrow{padding:3px 16px 0;display:flex;justify-content:space-between;font-size:14px;font-weight:800}
 .mission .up{color:#3dffb4;font-weight:900;margin-left:4px}
 
 /* XP bar (start + game-over screens): gold fill in a dark glass track */
@@ -316,7 +318,7 @@ body.lofx h1.logo,body.lofx button.primary::after{animation:none}
 #lk-info{position:sticky;bottom:0;z-index:2}
 #looks.screen{padding-left:4px;padding-right:4px}   /* 5 tiles of 64 px + gaps = 352 px: fits a 360 px phone with no sideways scroll */
 .lkinfo{max-width:94vw;min-height:46px;padding:8px 12px;font-size:13px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;text-align:center}
-.nextun{max-width:92vw;padding:8px 14px;font-size:14px;font-weight:700;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
+.nextun{max-width:92vw;padding:10px 30px;font-size:14px;font-weight:700;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
 .giftbtn{position:relative}
 #gift-dot{color:#ff5ce0;margin-left:4px;animation:giftPulse 1.2s ease-in-out infinite}
 @keyframes giftPulse{50%{opacity:.35}}
@@ -395,7 +397,8 @@ body.lofx h1.logo,body.lofx button.primary::after{animation:none}
 @media (max-height:700px){
   .screen{--gap:7px;padding-top:calc(var(--sat) + 10px);padding-bottom:calc(var(--sab) + var(--banner-h) + 10px)}
   #over{--gap:6px}
-  .bcell{flex-direction:row;justify-content:center;gap:6px;padding:3px 6px;border-radius:999px}
+  .obreak{flex-direction:column;gap:4px}      /* a row each: label left, result right */
+  .bcell,.bcell:first-child{flex:none;flex-direction:row;justify-content:space-between;gap:8px;padding:3px 14px;border-radius:999px}
   .bcell b{font-size:13px}
   .orow button{padding:6px 14px}
   h1.logo{font-size:clamp(28px,6vh,48px)}
@@ -414,6 +417,7 @@ body.lofx h1.logo,body.lofx button.primary::after{animation:none}
   .mission{padding:6px 10px;font-size:12px}
   .missions{gap:5px}
   .carry{padding:8px 10px;gap:6px}
+  .carry .mission{padding-right:24px}
 }
 @media (prefers-reduced-motion:reduce){
   .crest,h1.logo,button.primary::after,.flame,.headline,.newbest,.cell .badge{animation:none}
@@ -447,7 +451,7 @@ body.inrun #lvlfx .num{font-size:36px}
 .pcell.streak b{background:var(--goldtext);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .pxp{grid-column:1/-1;padding:0 4px}
 .pxp .xpbar{height:8px}
-.pxp .xplabel{margin-top:3px;font-size:11px}
+.pxp .xplabel{margin-top:3px;font-size:11px;padding:0 16px}
 /* hero: the equipped orb resting in the rendered ring (frame + rail from Blender) */
 .hero{flex:1 1 0;min-height:76px;max-height:min(330px,40vh);width:100%;display:flex;justify-content:center;pointer-events:none}
 .hero .stage{position:relative;width:100%;height:100%;max-width:min(330px,100%);container-type:size}
@@ -459,6 +463,11 @@ body.inrun #lvlfx .num{font-size:36px}
 .hero .h-float::after{content:"";position:absolute;left:14%;right:14%;bottom:-12%;height:14%;border-radius:50%;
   background:radial-gradient(closest-side,#000a,#0000);animation:heroShadow 3.6s ease-in-out infinite}
 .hero .h-orb{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 14px #8a5cffaa) drop-shadow(0 0 30px #22e6ff55)}
+/* the shooter, circling the planet on the ring's plane (the rail is an ellipse: x and y swing a quarter turn apart) */
+.hero .h-ball{position:absolute;left:50%;top:50%;width:15cqmin;height:15cqmin;margin:-7.5cqmin 0 0 -7.5cqmin;animation:heroX 5.2s ease-in-out infinite alternate}
+.hero .h-ball img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px #ffffffaa) drop-shadow(0 3px 4px #000a);animation:heroY 5.2s ease-in-out -2.6s infinite alternate}
+@keyframes heroX{from{transform:translateX(-39cqmin)}to{transform:translateX(39cqmin)}}
+@keyframes heroY{from{transform:translateY(-33cqmin)}to{transform:translateY(33cqmin)}}
 @keyframes heroBob{0%,100%{transform:translateY(2.5%)}50%{transform:translateY(-2.5%)}}   /* symmetric about the ring centre */
 @keyframes heroShadow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.82);opacity:.7}}
 #start.still .hero *,#start.still .hero *::after{animation-play-state:paused}
@@ -492,7 +501,7 @@ button.navbtn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-s
 button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
 /* sheets: Settings and Missions slide up over the lobby */
 .sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;
-  padding:calc(var(--sat) + 16px) 12px calc(var(--sab) + var(--banner-h) + 12px);background:#02030ccc;touch-action:pan-y pinch-zoom}
+  padding:calc(var(--sat) + 16px) 12px calc(var(--sab) + var(--banner-h) + 12px);background:#080c30a6;touch-action:pan-y pinch-zoom}
 .sheet.hidden{display:none}
 .sheetpanel{width:min(400px,100%);max-height:100%;overflow-y:auto;overscroll-behavior:contain;border-radius:20px;padding:16px 16px 14px;
   display:flex;flex-direction:column;gap:10px;align-items:stretch;background:var(--filigree),linear-gradient(180deg,#161c52f5,#0a0e30f5);
@@ -547,12 +556,18 @@ button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
 #tabs{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;
   padding:24px;background:#02030cf0;text-align:center;touch-action:manipulation}
 #tabs p{font-size:18px;font-weight:700;max-width:320px;line-height:1.35}
-.dimtxt{color:var(--dim);font-size:12px;max-width:300px}
+.dimtxt{text-shadow:0 1px 2px #05081c,0 0 8px #05081ccc;color:var(--dim);font-size:12px;max-width:300px}
 </style>
 </head>
 <body>
+<script>
+/* The worn world's painting is asked for before the game's script is read, so the sky is there when the first run starts. */
+(function(){ var w="deep_blue_amber"; try{ var s=JSON.parse(localStorage.getItem("orbitRush.save.v1")||"null"); if(s) w=s.looks?s.looks.world:""; }catch(e){}
+  if(!/^[a-z_]+$/.test(w||"")) return; var l=document.createElement("link"); l.rel="preload"; l.as="image"; l.href="assets/catalog/worlds/"+w+".webp"; document.head.appendChild(l); })();
+</script>
 <svg id="icons" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d0"/><stop offset=".38" stop-color="#ffd76a"/><stop offset=".62" stop-color="#e0a12a"/><stop offset="1" stop-color="#9a6214"/></linearGradient></defs><symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="12" cy="12" r="7.2" fill="none" stroke="#7a4a10" stroke-width="1.1"/><path d="M12 7.6l1.3 2.9 3.1.3-2.4 2 .8 3.1L12 14.2l-2.8 1.7.8-3.1-2.4-2 3.1-.3z" fill="#fff3c4" stroke="#7a4a10" stroke-width=".5"/></symbol><symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="17" rx="7" ry="3" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="9" cy="14" rx="7" ry="3" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="9" cy="11" rx="7" ry="3" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="17" cy="9" r="5.5" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="17" cy="9" r="3.4" fill="none" stroke="#7a4a10" stroke-width=".9"/></symbol><symbol id="i-cart" viewBox="0 0 24 24"><path d="M2.5 4h3l2.2 10.5h10.6L21 7H7" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.8" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="17" cy="19" r="1.8" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="5" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.9" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 2l1.8 5.7L17.5 9.5l-5.7 1.8L10 17l-1.8-5.7L2.5 9.5l5.7-1.8z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M18 13l.9 2.6 2.6.9-2.6.9L18 20l-.9-2.6-2.6-.9 2.6-.9z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M15.5 8.5a5 5 0 010 7M18.3 6a8.5 8.5 0 010 12" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M15.5 9l5 6M20.5 9l-5 6" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/><ellipse cx="6.5" cy="17.5" rx="3" ry="2.4" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="17.5" cy="15.5" rx="3" ry="2.4" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10v-6z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M12 6l4.5 1.7v3.8c0 3-2 5.3-4.5 6.3" fill="none" stroke="#fff3c4" stroke-width="1.1" opacity=".8"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-25 12 12)" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/><circle cx="12" cy="12" r="4.6" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="19.2" cy="7.6" r="1.6" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5c1 3.6 5.5 5.6 5.5 11a5.5 5.5 0 01-11 0c0-2.4 1.2-4 2.4-5.2.2 1.7.9 2.8 2 3.3-.6-3.3.2-6.4 1.1-9.1z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M12 13.2c1.3 1.1 2.3 2.2 2.3 3.6a2.3 2.3 0 01-4.6 0c0-1.3.9-2.4 2.3-3.6z" fill="#fff3c4"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="1.2" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><rect x="2.5" y="6.5" width="19" height="4" rx="1" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M12 6.5v14M12 6.5C10 2.5 6 3 7 5.6 7.6 6.6 12 6.5 12 6.5zm0 0c2-4 6-3.5 5-.9-.6 1-5 .9-5 .9z" fill="none" stroke="#7a4a10" stroke-width="1.3"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/></symbol><symbol id="i-noads" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.8 5.8l12.4 12.4" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-restore" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 102.2-5.3" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.7 2.8v4.1h4.1" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5l13 7.5-13 7.5z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3.5h10v5a5 5 0 01-10 0z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><path d="M7 5H3.5c0 3 1.5 5 4 5.2M17 5h3.5c0 3-1.5 5-4 5.2" fill="none" stroke="url(#ig)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M10.5 13h3v3.5h-3zM7.5 20.5c0-2 2-3.5 4.5-3.5s4.5 1.5 4.5 3.5z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M10.3 2.5h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9-2.6-.5v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8z" fill="url(#ig)" stroke="#3a2200" stroke-width=".8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.4" fill="#2a1a05" stroke="#7a4a10" stroke-width="1"/></symbol></svg>
 <canvas id="board" aria-hidden="true"></canvas>
+<canvas id="lamps" aria-hidden="true"></canvas>
 <canvas id="game"></canvas>
 <div id="perf" hidden aria-hidden="true"></div>
 <div id="probe-top"></div><div id="probe-bottom"></div>
@@ -576,7 +591,7 @@ button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
     <div class="pxp"><div class="xpbar"><i id="s-xpfill"></i></div><div class="xplabel"><span id="s-rebirth"></span><span id="s-xptext">0 / 100 XP</span></div></div>
   </div>
   <div class="hero" id="s-hero" aria-hidden="true">
-    <div class="stage"><img class="h-frame" src="assets/hero/frame.webp" alt="" decoding="async"><img class="h-rail" src="assets/hero/rail.webp" alt="" decoding="async"><div class="h-float"><img class="h-orb" id="s-hero-orb" src="assets/hero/orb.webp" alt="" decoding="async"></div></div>
+    <div class="stage"><img class="h-frame" src="assets/hero/frame.webp" alt="" decoding="async"><img class="h-rail" src="assets/hero/rail.webp" alt="" decoding="async"><div class="h-float"><img class="h-orb" id="s-hero-planet" src="assets/catalog/skins/sunstone.webp" alt="" decoding="async"></div><div class="h-ball"><img id="s-hero-orb" src="assets/catalog/skins/pearl_moonlight.webp" alt="" decoding="async"></div></div>
   </div>
   <div class="first hidden" id="s-first" data-i18n="home_first">Land your first ring to set a best</div>
   <div class="rewards">
@@ -928,6 +943,7 @@ const CONFIG = {
   CELE_Y: 0.8,                  // word centre, share of the view height (below the ring you aim at)
   CELE_IN_S: 0.13,              // punchy entrance: scale-overshoot…
   CELE_SETTLE_S: 0.11,          // …and settle
+  CELE_FIT_PEAK: 1.02,          // …nor its sprite (letters + glow margin) wider than this at the top of its bounce
   CELE_OVERSHOOT: 1.22,         // peak entrance scale at ×2 (+ CELE_OVERSHOOT_STEP per tier)
   CELE_OVERSHOOT_STEP: 0.025,
   CELE_LIFE_S: 0.95,            // a word's whole life (enter, hold, exit)
@@ -937,6 +953,10 @@ const CONFIG = {
   CELE_STACK_S: 0.38,           // the cut-short word slides up, shrinks and fades over this (the stack)
   CELE_MINOR_WAIT_S: 0.5,       // a minor word waiting behind a major is dropped after this (merged)
   CELE_QUEUE_MAX: 4,            // major celebrations waiting (pooled)
+  LOOK_SHELF_WAIT_MS: 700,      // Looks pictures start arriving this long after boot…
+  LOOK_SHELF_LANES: 4,          // …this many at a time…
+  LOOK_SHELF_REST_MS: 40,       // …with this rest between two
+  CELE_TRICKLE_MS: 30,          // boot: rest between two words of the big lettering drawn after the home screen
   CELE_CACHE_MAX: 24,           // baked word sprites kept (≈ one language's set ×2)
   PRISM_MARK_PX: 24,            // small in-play lettering (Prism): RUSH ×2, SUPER ×3 and the — 25 — marks
   PRISM_FLIP_PX: 17,            // FLIP over a ring that turns you round
@@ -1049,6 +1069,7 @@ const CONFIG = {
   LOOK_BEZEL_GAP: 9,            // gold bezel sits this far outside the neon ring (the traffic-light groove)
   LOOK_BEZEL_W: 14,             // bezel width (groove is 1/2 of it)
   LOOK_SHIMMER_S: 0.9,          // gold shimmer sweep on big moments (new best, combo milestones)
+  LOOK_SHIMMER_ALPHA: 0.2,      // …its strength
   LOOK_SHIMMER_EVERY: 5,        // …every this many combo
   /* 3/4 camera: render-only projection (?view=top keeps the flat top-down).
      World coordinates, flight, landing windows, traffic light and scoring
@@ -1105,14 +1126,55 @@ const CONFIG = {
      never touch (tools/test-hero.mjs: 2 × (TARGET_R_BASE + this) < TARGET_DIST_MIN).
      Draw only: collision radius, orbit gap and spawn distance are unchanged. */
   RING_FOOTPRINT_PX: 28,
-  HERO_SHADE: 0.62,             // play corridor: darkness over the board's centre during a run…
-  HERO_SHADE_EDGE: 0.22,        // …falling to this at the screen edges (the periphery keeps its nebula)
-  HERO_SHADE_EARN: 0.4,         // the corridor lifts by up to this fraction as the run heats up (combo, FEVER)
-  HERO_DESAT: 0.45,             // corridor desaturation baked into the board during a run (0 = none)
+  HERO_RUN_EARN: 0.4,           // motes and stars earn back up to this fraction as the run heats up (combo, FEVER)
+  /* LAMPS (ADR 0010): light thrown by the things in play onto the sky behind them. Draw only. */
+  LAMP_W: 180,                  // px width of the light layer (stretched over the screen by the compositor)
+  LAMP_AIR: "#303030",          // dust everywhere, so a lamp's own colour shows on dark sky too
+  LAMP_GOLD: "#ffa226",         // RUSH / SUPER light
+  LAMP_RING: 0.8,               // the orbited ring's light…
+  LAMP_TARGET: 0.72,            // …the target ring's
+  LAMP_ORB: 0.55,               // …and the orb's
+  LAMP_ORB_R: 170,              // reach of the orb's light (world units)
+  LAMP_HIT: 0.75,               // a landing's burst of light
+  LAMP_HIT_R: 600,              // …how far it spreads
+  LAMP_HIT_S: 0.7,              // …seconds it lasts
+  LAMP_HIT_IN_S: 0.07,          // …seconds it takes to come up (never a one-frame jump)
+  LAMP_HITS: 3,                 // bursts alive at once
+  LAMP_ROOM: 0.6,               // RUSH / SUPER lift the whole sky by this
+  LAMP_RUSH_EDGE: 0.26,         // …with gold coming in from the screen edges
+  LAMP_ROOM_UP: 5,              // …easing in (1/s)
+  LAMP_ROOM_DOWN: 1.1,          // …and slowly out
+  LAMP_CALM: 0.35,              // bursts and the RUSH lift × this under prefers-reduced-motion
+  LAMP_DRIFT_STEPS: 8,          // the lit copy of the sky follows the planet in steps this big
+  LAMP_BULBS: 24,               // baked lamp colours kept
+  LAMP_POOL: "#060822",         // soft dark pool behind each ring…
+  LAMP_POOL_ALPHA: 0.66,
+  /* OPENING (2026-12-28): the first moments of a run, drawing only. The rings light up one after the other and the orb
+     swoops in on its own orbit; aim, timing and the traffic light run underneath from the first frame. [full, quick]:
+     full from the home screen, quick on a replay. Ends at once on a tap; none under prefers-reduced-motion. */
+  OPEN_ORB_S: [0.44,0.26],       // seconds until the orb is on its orbit
+  OPEN_ORB_FAR: [300,120],      // …starting this far out (world units)
+  OPEN_ORB_TURN: [1.5,0.7],     // …and this far back round the ring (radians)
+  OPEN_RING_S: [0.36,0.2],      // seconds light takes to run round a ring
+  OPEN_NEXT_S: [0.24,0.08],     // the target ring starts this long after the first
+  OPEN_LIGHT: 0.6,              // burst of light when a ring is lit
+  ROUTE_PLANET_ALPHA: [0.5,0.72,0.76,0.66,0.66,0.86],  // zone planets sit back in the sky, so the rings and the orb come first
+  ROUTE_PLANET_SIZE: [0.74,1.23,1.23,1.23,1.23,1.23],
+  LAMP_START_S: 0.05,           // the light layer joins a few frames into a run (the first frames upload the ring art)
+  LOOK_WORLD_LIFT: 0.12,        // painted worlds: bright parts lifted by themselves
+  LOOK_SHOP_WORLD: 0.6,         // shop worlds: strength of their two colours over deep navy (Deep Space stays the night sky)
+  ROUTE_WASH: 0.42,             // a zone's own colour over the world's sky…
+  ROUTE_TEXTURE: 0.75,          // …and its rocks, gas and aurora
+  ROUTE_STEP_PX: 2,             // sky redraw steps per virtual px the zone's planet drifts
+  ROUTE_BLEND_STEPS: 20,        // sky redraws while a new zone fades in
   HERO_RUN_MOTES: 0.4,          // motes and stars during a run × this (the orb and target own the light)
   /* PLANETS + SHOOTERS (2026-12-21, Eugene): every ring holds a painted PLANET at its centre; the player's
      orb is a painted SHOOTER about a third of the planet's size. Draw only: hit zones, DOT_R and scoring unchanged. */
-  PLANET_DEFAULT: "obsidian_gold", // a new save's PLANET (always open, LOOK_LVL_SKIN[0] = 0); the default SHOOTER stays Classic, so the two contrast
+  /* what a brand-new player starts with (Eugene, 2026-12-28: a lit, warm first three seconds). All three are open from
+     level 1 (0 in the LOOK_LVL lists), as are the starters before them: Obsidian Gold, Classic, Violet Gold. */
+  PLANET_DEFAULT: "sunstone",
+  SHOOTER_DEFAULT: "pearl_moonlight",
+  WORLD_DEFAULT: "deep_blue_amber",
   SHOOTER_R: 17,                // shooter radius drawn in play (world units; the hit radius is still DOT_R)
   PLANET_R: 51,                 // planet radius on a full-size ring (3 × SHOOTER_R)…
   PLANET_RING_FRAC: 0.9,        // …never more than this × the ring's catch radius, so a small ring keeps a clear rail and no two rings' art overlap
@@ -1172,9 +1234,8 @@ const CONFIG = {
   SAVE_BACKUP_KEY: "orbitRush.save.v1.bak", // raw copy of an unreadable save, kept before resetting (never overwritten)
   /* 5x5 LOOKS: unlocks and the daily gift (fair and visible, ADR 0006). Level = the player's best level
      (rebirth never takes a look away). Orbs [i] and worlds [i] follow the catalog order; Classic is free. */
-  LOOK_LVL_SKIN:  [0,3,5,6,8,9,11,13,15,17,19,22,25,28,31,34,38,42,46,50,55],
-  /* LOOK_LVL_SKIN[0] = 0 (2026-12-21, Eugene): the first painted orb is open from the start: a new player's planet */
-  LOOK_LVL_WORLD: [0,3,4,6,7,9,10,12,14,16,18,21,23,26,29,32,36],   // 0 = always open (the default world)
+  LOOK_LVL_SKIN:  [0,3,5,6,8,0,11,13,15,17,19,22,25,28,31,34,38,42,46,0,55],   // 0 = always open: obsidian_gold, pearl_moonlight, sunstone
+  LOOK_LVL_WORLD: [0,3,4,6,7,9,10,12,14,16,18,21,0,26,29,32,36],   // 0 = always open: violet_magenta_gold, deep_blue_amber
   LOOK_COIN_PER_LEVEL: 150,     // or buy a look early: its level × this many coins (45 → 150, balance sim 2026-12-20; tiers too, see coinPrice)
   LOOK_STARTER_PEAK: 4,         // a save from before 5x5 starts here at least (a few starter looks)
   LOOK_SHOP_TEASE: 4,           // Looks: how many locked tiers (orbs, worlds, trails, sounds, effects) to show ahead under "Locked"
@@ -1546,7 +1607,7 @@ const DEFAULT_SAVE={
   owned:{trail:[0],skin:[0],bg:[0],sound:[0],fx:[0]},
   equip:{trail:0,skin:0,bg:0,sound:0,fx:0},
   shopSeen:{trail:1,skin:1,bg:1,sound:1,fx:1}, // per-category count seen → NEW badges
-  looks:{skin:"",world:"violet_magenta_gold",planet:CONFIG.PLANET_DEFAULT,have:[],peak:1,ownTrail:false},    // LOOKS picker (have = bought/gifted ids "s:id"/"w:id", peak = best level reached): painted orb skin / world id ("" = the shop's procedural look, the bright classic sky; also what an id no longer in the catalog draws)
+  looks:{skin:CONFIG.SHOOTER_DEFAULT,world:CONFIG.WORLD_DEFAULT,planet:CONFIG.PLANET_DEFAULT,have:[],peak:1,ownTrail:false},    // LOOKS picker (have = bought/gifted ids "s:id"/"w:id", peak = best level reached): painted orb skin / world id ("" = the shop's procedural look, the bright classic sky; also what an id no longer in the catalog draws)
   gift:{day:"",n:0,dn:-1,t:0}, // daily gift: last local day claimed, gifts claimed so far (the calendar position); dn/t = local day number and time (ms) of the last claim (clock guard)
   muted:false, lowFX:false, musicOn:true,
   lang:"",                     // "" = follow ?lang= link / ETS site / device
@@ -1908,18 +1969,19 @@ const Audio2={
     o.connect(g); g.connect(this.master);
     o.start(t); o.stop(t+dur+0.02);
   },
+  hiss:null,      // one second of white noise, made once; every burst plays a random piece of it
   noise(dur,vol,cutoff,when=0){
     const ctx=this.ensure(); if(!ctx) return;
     const t=ctx.currentTime+when;
-    const n=Math.floor(ctx.sampleRate*dur);
-    const buf=ctx.createBuffer(1,n,ctx.sampleRate);
-    const d=buf.getChannelData(0);
-    for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*(1-i/n);
-    const src=ctx.createBufferSource(); src.buffer=buf;
+    if(!this.hiss){
+      const n=ctx.sampleRate; this.hiss=ctx.createBuffer(1,n,n);
+      const d=this.hiss.getChannelData(0); for(let i=0;i<n;i++) d[i]=Math.random()*2-1;
+    }
+    const src=ctx.createBufferSource(); src.buffer=this.hiss;
     const f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=cutoff;
-    const g=ctx.createGain(); g.gain.value=vol;
+    const g=ctx.createGain(); g.gain.setValueAtTime(vol,t); g.gain.linearRampToValueAtTime(0,t+dur);
     src.connect(f); f.connect(g); g.connect(this.master);
-    src.start(t);
+    src.start(t,Math.random()*(1-dur),dur);
   },
   /* equipped sound pack (see soundItem) drives the pluck/thunk voice */
   pack(){ return soundItem(S.equip.sound); },
@@ -2177,6 +2239,7 @@ const HAND_BGS=[
    them). All free for now. A world brings its own ring colours (outer =
    the target ring, middle = the orbited ring, inner = the perfect-zone gem)
    and trail colour; labels are tr("look_skin_"+id) / tr("look_world_"+id). */
+/* ball: [x, y, radius] of the ball in a 512 px picture that also has drips under it; play shows only the ball */
 const LOOK_SKINS=[
   {id:"obsidian_gold",glow:"#ffcf4a"},
   {id:"lava_magma",glow:"#ff7a1f"},
@@ -2192,8 +2255,8 @@ const LOOK_SKINS=[
   {id:"black_hole",glow:"#ffb13d"},
   {id:"aurora",glow:"#5ef2c8"},
   {id:"copper_clockwork",glow:"#ff9a4a"},
-  {id:"deep_sea",glow:"#22e6ff"},
-  {id:"frozen_snowflake",glow:"#d8ecff"},
+  {id:"deep_sea",glow:"#22e6ff",ball:[255,205,203]},
+  {id:"frozen_snowflake",glow:"#d8ecff",ball:[255,207,203]},
   {id:"platinum_diamond",glow:"#e6e0ff"},
   {id:"rose_gold_filigree",glow:"#ffb38a"},
   {id:"starfield",glow:"#9b8cff"},
@@ -2465,7 +2528,7 @@ const Missions={
         changed=true;
       }
     }
-    if(changed){ this.ensure(); UI.renderMissions(); if(Game.state==="over") UI.renderMissions("o-missions",true); save(); }
+    if(changed){ this.ensure(); if(Game.state==="menu") UI.renderMissions(); if(Game.state==="over") UI.renderMissions("o-missions",true); save(); }
   },
 };
 
@@ -2841,7 +2904,8 @@ const Game={
     if(this.canvas.height!==h) this.canvas.height=h;
     if(this.board.width!==w) this.board.width=w;
     if(this.board.height!==h) this.board.height=h;
-    if(!fromResize){ if(typeof Cele!=="undefined") Cele.warm(); Look.prime(this.ctx); }
+    Look.boardDirty=true;                    // a resized canvas is blank: the whole sky is drawn again (rotate mid-run left it black)
+    if(!fromResize){ if(typeof Cele!=="undefined") Cele.warm(true); Look.prime(this.ctx); }
   },
   /* fit the view again for the current state (no new canvas); new stars only if the width changed */
   refit(){
@@ -2925,6 +2989,7 @@ const Game={
   startRun(cruise=false){
     if(!Session.active()) return;
     Look.loadHero();
+    const again=this.state!=="menu";             // a replay gets the short opening
     this.state="playing"; dropFocus();
     this.fx.hitstop=0;
     this.daily=this.dailyNext; this.dailyNext=null;   // a run is a daily only when it was started as one
@@ -2986,6 +3051,7 @@ const Game={
       if(this.guided) this.firstArc();
     }
     for(const f of this.floats) f.on=false;
+    Opening.start(again);
     Awake.on();
     UI.showScreen(null);
     $("btn-pause").style.display="block";
@@ -3087,6 +3153,7 @@ const Game={
     this.guideReady=false;
     this.missEarly=this.releasedEarly();
     d.mode="fly"; d.simT=this.time; d.acc=0; d.trail.length=0;   // a fresh comet trail per shot
+    Opening.on=false;                      // a tap ends the opening picture at once
     Audio2.release(); Haptics.tap();
   },
 
@@ -3622,13 +3689,137 @@ const LOOK_FONT='"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,
 /* The sky is the player's equipped world. A second, distant plane shows
    the route. Its six small sprites are baked once at boot from a private
    seed. No catalogue requests, unlocks or changes to either gameplay RNG. */
+/* LAMPS (2026-12-28, ADR 0010): every world shows in its own full colours and is lit by the things in it. The rings,
+   the orb, landings and RUSH / SUPER are lamps; only the clouds and planets behind them catch the light, so empty
+   space stays dark. Draw only. The light is a small canvas (LAMP_W px wide) of its own between the board and the game,
+   stretched and added to the sky by the browser's compositor: no full-screen copy, nothing read back. Off on the
+   lowest tier and FX: LO; bursts are softer under prefers-reduced-motion. */
+const Lamps={
+  el:null, ctx:null, base:null, sky:null, skyCtx:null, on:null, room:0, last:0, seen:0, hits:[], next:0, bulbs:new Map(), poolArt:null,
+  init(){
+    this.el=$("lamps"); this.ctx=this.el.getContext("2d"); this.sky=Look.canvas(8,8); this.skyCtx=this.sky.getContext("2d");
+    for(let i=0;i<CONFIG.LAMP_HITS;i++) this.hits.push({t:9,x:0,y:0,a:0});
+  },
+  soft(col,stops){
+    const c=Look.canvas(64,64), x=c.getContext("2d"), g=x.createRadialGradient(32,32,0,32,32,32);
+    x.fillStyle="#000"; for(const [at,a] of stops) g.addColorStop(at,`rgba(0,0,0,${a})`);
+    x.fillStyle=g; x.fillRect(0,0,64,64); x.globalCompositeOperation="source-in"; x.fillStyle=col; x.fillRect(0,0,64,64); return c;
+  },
+  bulb(col){
+    let b=this.bulbs.get(col); if(b) return b;
+    if(this.bulbs.size>=CONFIG.LAMP_BULBS) this.bulbs.clear();
+    b=this.soft(col,[[0,1],[0.3,0.72],[0.6,0.26],[1,0]]); this.bulbs.set(col,b); return b;
+  },
+  /* what the light can fall on: the sky, small and a little dusty. Built from the same pictures as the board, never
+     read back from it */
+  world(art){
+    const W=CONFIG.LAMP_W, H=Math.max(1,Math.ceil(W*art.height/art.width));
+    if(this.sky.width!==W||this.sky.height!==H){ this.sky.width=this.el.width=W; this.sky.height=this.el.height=H; }
+    if(!this.base) this.base=Look.canvas(W,H); if(this.base.width!==W||this.base.height!==H){ this.base.width=W; this.base.height=H; }
+    this.base.getContext("2d").drawImage(art,0,0,W,H);
+  },
+  scene(vw,vh){
+    const W=this.sky.width, H=this.sky.height, x=this.skyCtx;
+    x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation="source-over"; x.globalAlpha=1; x.drawImage(this.base,0,0);
+    x.setTransform(W/vw,0,0,H/vh,0,0); Route.sky(x,vw,vh);
+    x.setTransform(1,0,0,1,0,0); x.globalCompositeOperation="lighter"; x.globalAlpha=1; x.fillStyle=CONFIG.LAMP_AIR; x.fillRect(0,0,W,H);   // dust everywhere: a lamp's own colour shows on dark sky too
+  },
+  /* bake this world's lamp colours before a run (Look.warm) */
+  warm(){
+    const w=Look.worldCol; for(const c of [w?w.middle:PAL.electric,w?w.outer:PAL.magenta,Look.skinGlow||PAL.electric,CONFIG.LAMP_GOLD]) this.bulb(c);
+    this.poolBake();
+  },
+  poolBake(){ return this.poolArt||(this.poolArt=this.soft(CONFIG.LAMP_POOL,[[0,1],[0.5,1],[1,0]])); },
+  lamp(x,y,r,col,a){
+    if(a<=0.004) return;
+    const c=this.ctx; Look.pj(x,y-Game.camY); c.globalAlpha=Math.min(1,a);
+    c.drawImage(this.bulb(col),Look.px-r,Look.py-r,r*2,r*2);
+  },
+  burst(x,y,a){ const h=this.hits[this.next++%this.hits.length]; h.t=0; h.x=x; h.y=y; h.a=a; },
+  draw(G){
+    const show=Look.rich()&&(G.state==="playing"||G.state==="dying");
+    if(show&&!this.on&&G.time-Opening.t0<CONFIG.LAMP_START_S) return;
+    if(show!==this.on){ this.on=show; this.el.style.display=show?"block":"none"; }
+    const dt=clamp(G.time-this.last,0,0.1); this.last=G.time;
+    if(G.rings<this.seen||!show){ this.seen=G.rings; for(const h of this.hits) h.t=9; if(!show) this.room=0; }
+    if(!show) return;
+    const calm=Look.still?CONFIG.LAMP_CALM:1, wc=Look.worldCol, c=this.ctx, W=this.el.width, H=this.el.height, q=W/G.vw;
+    if(G.rings>this.seen){
+      this.seen=G.rings; this.burst(G.cur.x,G.cur.y,(0.45+0.09*Math.min(G.combo,6))*calm);
+    }
+    const want=G.superLeft>0?1:0;
+    this.room+=(want-this.room)*Math.min(1,dt*(want>this.room?CONFIG.LAMP_ROOM_UP:CONFIG.LAMP_ROOM_DOWN));
+    const gold=this.room, own=1-gold, up=1+0.6*gold, mid=wc?wc.middle:PAL.electric, out=wc?wc.outer:PAL.magenta, orb=Look.skinGlow||PAL.electric;
+    c.setTransform(1,0,0,1,0,0); c.globalCompositeOperation="source-over"; c.globalAlpha=1; c.fillStyle="#000"; c.fillRect(0,0,W,H);
+    c.setTransform(q,0,0,q,0,0); c.globalCompositeOperation="lighter";
+    if(gold>0.01){ c.globalAlpha=gold*CONFIG.LAMP_ROOM*calm; c.fillStyle=CONFIG.LAMP_GOLD; c.fillRect(0,0,G.vw,G.vh); }
+    const R=G.cur.r*3.8*up, N=G.next.r*3.4*up, O=CONFIG.LAMP_ORB_R*up;
+    this.lamp(G.cur.x,G.cur.y,R,mid,CONFIG.LAMP_RING*own*Opening.ring(0)); this.lamp(G.cur.x,G.cur.y,R,CONFIG.LAMP_GOLD,CONFIG.LAMP_RING*gold);
+    this.lamp(G.next.x,G.next.y,N,out,CONFIG.LAMP_TARGET*own*Opening.ring(1)); this.lamp(G.next.x,G.next.y,N,CONFIG.LAMP_GOLD,CONFIG.LAMP_TARGET*gold);
+    if(Opening.on) Opening.orb(G.dot,G.cur,Opening.orbP()); const ox=Opening.on?Opening.x:G.dot.x, oy=Opening.on?Opening.y:G.dot.y;
+    this.lamp(ox,oy,O,orb,CONFIG.LAMP_ORB*own); this.lamp(G.dot.x,G.dot.y,O,CONFIG.LAMP_GOLD,CONFIG.LAMP_ORB*gold);
+    for(const h of this.hits){
+      if((h.t+=dt)>=CONFIG.LAMP_HIT_S) continue;
+      const p=h.t/CONFIG.LAMP_HIT_S, a=CONFIG.LAMP_HIT*h.a*(1-p)*(1-p)*Math.min(1,h.t/CONFIG.LAMP_HIT_IN_S), r=CONFIG.LAMP_HIT_R*(0.35+0.65*Math.sqrt(p));
+      this.lamp(h.x,h.y,r,mid,a*own); this.lamp(h.x,h.y,r,CONFIG.LAMP_GOLD,a*gold);
+    }
+    c.setTransform(1,0,0,1,0,0); c.globalCompositeOperation="multiply"; c.globalAlpha=1; c.drawImage(this.sky,0,0);
+  },
+  /* soft dark pool on the board behind a ring: the neon keeps something to glow against */
+  pool(ctx,r){
+    const R=Look.ringOuter(r)*1.45;
+    ctx.globalAlpha=CONFIG.LAMP_POOL_ALPHA; ctx.drawImage(this.poolBake(),-R,-R,R*2,R*2); ctx.globalAlpha=1;
+  },
+};
+/* The first second of a run (tuning: the OPEN_ keys in CONFIG). Reads the game, never writes to it: the orb it draws is only a picture. */
+const Opening={
+  t0:-9, quick:0, on:false, x:0, y:0,
+  start(quick){ this.quick=quick?1:0; this.t0=Game.time; this.on=!Look.still; this.lit=0; },
+  lit:0,
+  v(k){ return CONFIG[k][this.quick]; },
+  /* once per frame, before the scene is drawn */
+  step(G){
+    if(!this.on) return;
+    const t=G.time-this.t0, end=this.v("OPEN_NEXT_S")+this.v("OPEN_RING_S");
+    if(this.lit<1&&t>=this.v("OPEN_RING_S")*0.8){ this.lit=1; Lamps.burst(G.cur.x,G.cur.y,CONFIG.OPEN_LIGHT); }
+    if(this.lit<2&&t>=end){ this.lit=2; Lamps.burst(G.next.x,G.next.y,CONFIG.OPEN_LIGHT); }
+    if(G.state!=="playing"||G.dot.mode!=="orbit"||t<0||(t>=end&&t>=this.v("OPEN_ORB_S"))) this.on=false;
+  },
+  /* how lit a ring is, 0..1 (which: 0 = the first ring, 1 = the target) */
+  ring(which){
+    if(!this.on) return 1;
+    const p=clamp((Game.time-this.t0-(which?this.v("OPEN_NEXT_S"):0))/this.v("OPEN_RING_S"),0,1);
+    return p*p*(3-2*p);
+  },
+  /* a planet arrives with its ring: grows in with a small overshoot */
+  size(which){ const p=this.ring(which); return p>=1?1:0.6+0.4*p+0.22*Math.sin(Math.PI*p)*p; },
+  /* where the orb is drawn at share p of its way in: always on its true bearing by the end */
+  orb(d,c,p){
+    const q=(1-p)*(1-p)*(1-p), a=d.angle-d.dir*this.v("OPEN_ORB_TURN")*q, r=d.orbR+this.v("OPEN_ORB_FAR")*q;
+    this.x=c.x+Math.cos(a)*r; this.y=c.y+Math.sin(a)*r;
+  },
+  orbP(){ return this.on?clamp((Game.time-this.t0)/this.v("OPEN_ORB_S"),0,1):1; },
+  /* clip to the part of a ring the light has reached (from bearing a, both ways); true = clipped */
+  clip(ctx,r,a,p){
+    const R=Look.ringOuter(r)*1.2;
+    ctx.globalAlpha=0.5; ctx.strokeStyle="#0a0d33"; ctx.lineWidth=16; ctx.beginPath(); ctx.arc(0,0,r+8,0,TAU); ctx.stroke();
+    ctx.globalAlpha=0.55; ctx.strokeStyle="#9fb4ff"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,0,r,0,TAU); ctx.stroke(); ctx.globalAlpha=1;
+    ctx.save(); ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,R,a-Math.PI*p,a+Math.PI*p); ctx.closePath(); ctx.clip();
+  },
+  /* the two sparks running at the light's ends */
+  sparks(ctx,r,a,p,col){
+    const s=r*0.62*(1-p*0.4), q=r+10; ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.95;
+    for(let i=-1;i<2;i+=2){ const b=a+i*Math.PI*p; ctx.drawImage(Look.glow(col),Math.cos(b)*q-s,Math.sin(b)*q-s,s*2,s*2); }
+    ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+  },
+};
 const Route={
   sprites:[], fields:[], section:0, before:0, mix:1, titleLeft:0, label:"", arrival:"",
   accents:["#8edfff","#ffd690","#ff9081","#79fff7","#efbfff","#fff2b4"],
   warm(){
     if(this.sprites.length) return;
     for(let i=0;i<CONFIG.ROUTE_GATES.length;i++){
-      this.sprites.push(this.paint(i)); this.fields.push(this.field(i));
+      this.sprites.push(this.sunlit(i,this.paint(i))); this.fields.push(this.airy(i,this.field(i)));
     }
   },
   // A translucent field per zone keeps the equipped artwork underneath.
@@ -3761,7 +3952,15 @@ const Route={
         const a=rnd()*TAU, d=rnd()*121;
         c.globalAlpha=.16; disc(d*Math.cos(a),d*Math.sin(a),2+rnd()*16,j%2?"#e44d13":"#ffe68e");
       }
-      c.globalAlpha=1; glow(-173,91,115,"#ff5321"); disc(-173,91,44,"#ffed96");
+      c.globalAlpha=1; glow(-173,91,115,"#ff5321"); 
+      const twin=c.createRadialGradient(-173,91,4,-173,91,44);      // the smaller sun of the pair: shaded like the big one (a flat disc read as a missing picture)
+      twin.addColorStop(0,"#fffbd0"); twin.addColorStop(.6,"#ffc163"); twin.addColorStop(.9,"#ff7a3c"); twin.addColorStop(1,"#ffe9a0");
+      disc(-173,91,44,twin);
+      for(let j=0;j<70;j++){
+        const a=rnd()*TAU, d=rnd()*34;
+        c.globalAlpha=.2; disc(-173+d*Math.cos(a),91+d*Math.sin(a),1.5+rnd()*7,j%2?"#e44d13":"#ffe68e");
+      }
+      c.globalAlpha=1;
     }else if(i===5){
       glow(0,0,240,"#ff951f");
       for(let j=0;j<105;j++){
@@ -3824,6 +4023,30 @@ const Route={
     }
     return canvas;
   },
+  /* the zone's texture as light over the equipped world: strong at the top (the planet's sky), clear by the bottom */
+  washes:["","#ff9d3c","#ff3b2e","#16c8c4","#8f4dff","#ff8a2a"],
+  airy(i,art){
+    const n=art.width, c=Look.canvas(n,n), x=c.getContext("2d"), col=this.washes[i];
+    if(i===0) return c;                                   // zone 1 is the world itself
+    let g=x.createLinearGradient(0,0,0,n); g.addColorStop(0,col+"b8"); g.addColorStop(0.4,col+"60"); g.addColorStop(0.8,col+"10"); g.addColorStop(1,col+"00");
+    x.globalAlpha=CONFIG.ROUTE_WASH; x.fillStyle=g; x.fillRect(0,0,n,n);
+    x.globalCompositeOperation="screen"; x.globalAlpha=CONFIG.ROUTE_TEXTURE; x.drawImage(art,0,0);
+    g=x.createLinearGradient(0,0,0,n); g.addColorStop(0,"#000"); g.addColorStop(0.3,"#000"); g.addColorStop(0.62,"#00000022"); g.addColorStop(0.8,"#0000");
+    x.globalCompositeOperation="destination-in"; x.globalAlpha=1; x.fillStyle=g; x.fillRect(0,0,n,n);
+    return c;
+  },
+  /* a zone's planet with a sunlit side and a bright rim; the suns and the black hole light themselves */
+  sunlit(i,art){
+    const R=[158,121,0,153,141,0][i]; if(!R) return art;
+    const n=art.width, c=Look.canvas(n,n), x=c.getContext("2d"), col=this.accents[i];
+    x.drawImage(art,0,0); x.scale(n/640,n/640); x.translate(320,320);
+    x.beginPath(); x.arc(0,0,R,0,TAU); x.clip(); x.globalCompositeOperation="lighter";
+    let g=x.createRadialGradient(-R*0.62,-R*0.55,0,-R*0.62,-R*0.55,R*1.35);
+    g.addColorStop(0,col); g.addColorStop(0.5,col+"66"); g.addColorStop(1,col+"00"); x.globalAlpha=0.55; x.fillStyle=g; x.fillRect(-R,-R,R*2,R*2);
+    g=x.createRadialGradient(R*0.14,R*0.12,R*0.8,R*0.14,R*0.12,R*1.17);
+    g.addColorStop(0,col+"00"); g.addColorStop(0.75,col+"99"); g.addColorStop(1,"#ffffff"); x.globalAlpha=0.9; x.fillStyle=g; x.fillRect(-R,-R,R*2,R*2);
+    return c;
+  },
   reset(){
     this.origin=this.previousOrigin=0; this.section=this.before=0; this.mix=1; this.titleLeft=0; this.describe();
   },
@@ -3845,8 +4068,25 @@ const Route={
     }
     this.describe();
   },
+  /* what the sky looks like now, in steps: the board is redrawn only when this changes (a zone's planet drifts a few
+     pixels per landing, a new zone fades in over ROUTE_BLEND_S) */
+  live(){ return Game.rushMode&&(Game.state==="playing"||Game.state==="dying"); },
+  grid(){ return .55*Game.vh*CONFIG.ROUTE_STEP_PX/(Look.rich()?1:3); },
+  drift(i){                                  // share of the screen height, on the redraw grid
+    const o=i===this.section?this.origin:this.previousOrigin, n=this.grid();
+    return Look.still?0:Math.round(Math.min(.085,Math.max(0,o-Game.camY-Game.vh*.62)*.00003)*n)/n;
+  },
+  step(){ return this.live()?this.section*1000+Math.round((Look.still?1:this.mix)*CONFIG.ROUTE_BLEND_STEPS):-1; },
+  driftStep(){ return this.live()?Math.round(this.drift(this.section)*this.grid()):0; },
+  /* the square a zone's planet can be in, with room for one more drift step, on whole pixels so its edge leaves no seam */
+  box:{x:0,y:0,d:0},
+  patch(w,h){
+    const i=this.section, b=this.box, span=Math.min(w,h*.85), inset=span*(i===0?.105:.165), d=span*CONFIG.ROUTE_PLANET_SIZE[i];
+    const k=Game.board.width/w, x=Math.floor(((i%2?inset:w-inset)-d/2-4)*k), y=Math.floor((h*(.235+this.drift(i)*.55)-d/2-4)*k);
+    b.d=Math.ceil((d+8)*k)/k; b.x=x/k; b.y=y/k; return b;
+  },
   sky(ctx,w,h){
-    if(!Game.rushMode||!(Game.state==="playing"||Game.state==="dying")) return;
+    if(!this.live()) return;
     const m=Look.still?1:this.mix*this.mix*(3-2*this.mix);
     ctx.save();
     if(m<1) this.scene(ctx,w,h,this.before,1-m);
@@ -3855,21 +4095,12 @@ const Route={
   },
   scene(ctx,w,h,i,alpha){
     if(alpha<=0) return;
-    const side=i%2?-1:1, span=Math.min(w,h*.85);
-    // the sky is a second full-screen layer: slow phones (stepped-down tiers) keep the planet and drop it
-    if(Look.rich()){ ctx.globalAlpha=alpha; ctx.drawImage(this.fields[i],-w*.06,-h*.06,w*1.12,h*1.12); }
-    const inset=span*(i===0?.105:.165);
-    const x=side>0?w-inset:inset;
-    const origin=i===this.section?this.origin:this.previousOrigin;
-    const drift=Look.still?0:Math.min(.085,Math.max(0,origin-Game.camY-Game.vh*.62)*.00003);
-    const y=h*(.235+drift*.55), d=span*(i===0?.86:1.23);
-    ctx.globalAlpha=alpha*(i===0?.69:.99);
+    const side=i%2?-1:1, span=Math.min(w,h*.85), inset=span*(i===0?.105:.165), x=side>0?w-inset:inset;
+    ctx.globalAlpha=alpha; if(i>0) ctx.drawImage(this.fields[i],-w*.06,-h*.06,w*1.12,h*1.12);
+    const y=h*(.235+this.drift(i)*.55), d=span*CONFIG.ROUTE_PLANET_SIZE[i];
+    ctx.globalAlpha=alpha*CONFIG.ROUTE_PLANET_ALPHA[i];
     ctx.save(); ctx.translate(x,y); ctx.scale(side,1);
     ctx.drawImage(this.sprites[i],-d/2,-d/2,d,d); ctx.restore();
-    if(!Look.rich()) return;
-    const color=i===1||i===5?PAL.gold:i===2?PAL.ember:i===3?PAL.cyan:PAL.violet;
-    ctx.globalAlpha=alpha*.37;
-    ctx.drawImage(Look.haze(color),w-x-span*.85,h*.48,span*1.7,h*.88);
   },
   // The arrival uses the score area, leaving aim, the lock count and input live.
   title(ctx,top,w){
@@ -3908,6 +4139,7 @@ const Route={
 const Look={
   tier:0, hz:60,
   glowCache:new Map(), hazeCache:new Map(), innerCache:new Map(), orbCache:new Map(),
+  boardStep:-2, boardDraws:0,          // the sky layer: what it shows now, and how often it was redrawn (tests)
   bg:null, bgFor:-1, bgArt:"", bgW:0, bgH:0,
   goldGrad:null, intensity:0,
   lastInput:-1e9, lastDraw:0, alive:0,
@@ -3945,7 +4177,7 @@ const Look={
   rich(){ return !this.T().lean&&!S.lowFX; },
 
   init(){
-    Route.warm();
+    Route.warm(); Lamps.init();
     this.win=new Float32Array(CONFIG.LOOK_WINDOW);
     Zoom.init();
     this.view3=CONFIG.VIEW_3D&&!/[?&]view=top\b/.test(location.search||"");
@@ -3967,14 +4199,15 @@ const Look={
     this.glow(tc); this.inner(tc); this.haze(tc); this.orb(tc); this.inner(PAL.cyan);
     for(const c of RETIRED_SHAPE_COLS) this.glow(c);   // burst colours the retired shape orbs' warm-up used to cover (flip and milestone bursts)
     const wc=this.worldCol;
-    if(wc){ this.inner(wc.outer); this.glow(wc.middle); this.inner(wc.middle); this.orb(wc.inner); }
+    if(wc){ this.inner(wc.outer); this.glow(wc.outer); this.glow(wc.middle); this.inner(wc.middle); this.orb(wc.inner); }
     if(this.skinGlow) this.glow(this.skinGlow);
     if(this.planetGlow) this.glow(this.planetGlow);
     if(fx.hue!==undefined) this.glow(`hsl(${fx.hue} 90% 65%)`);
-    this.bakeMarble(); this.bezel0(); this.band(); this.haze("#000000");
+    Lamps.warm(); if(this.hasHero()) this.ringSet(); this.bakeMarble(); this.bezel0(); this.band(); this.haze("#000000");
     for(const c of [PAL.violet,PAL.electric,PAL.magenta]) this.gem(c);
     this.star(PAL.gold); this.bakeCrystal(); this.inner(PAL.electric); this.inner(PAL.magenta); this.inner(PAL.gold);
     if(Game.vw>0) this.background(Game.vw,Game.vh);
+    Juice.edges(Game.ctx,Game.vw,Game.vh);
     this.prime(Game.ctx);
     Cele.warm();
     return g;
@@ -3990,15 +4223,23 @@ const Look={
     if(this.bg) ctx.drawImage(this.bg,0,0,2,2);
     if(this.worldArt) ctx.drawImage(this.worldArt,0,0,2,2);
     if(this.skinArt) ctx.drawImage(this.skinArt,0,0,2,2);
+    if(this.planetArt) ctx.drawImage(this.planetArt,0,0,2,2);
+    if(this.heroOrb) ctx.drawImage(this.heroOrb,0,0,2,2);
+    if(this.hasHero()){ const t=this.ringSet(); for(const c of [t.frame,t.rail,t.halo,t.blue,t.amber]) ctx.drawImage(c,0,0,2,2); }   // the ring art is the biggest upload of a run's first frame
+    ctx.drawImage(Lamps.poolBake(),0,0,2,2);
     if(this.crystal) ctx.drawImage(this.crystal,0,0,2,2);
     if(this.marble) ctx.drawImage(this.marble,0,0,2,2);
     if(this.shimBand) ctx.drawImage(this.shimBand,0,0,2,2);
-    for(const f of [this.F40,this.F13,this.F11,this.F10,this.F15]){ ctx.font=f; ctx.fillText("0×⟳⟲",0,8); }  // symbol glyphs load a fallback font: do it now
+    const words="0123456789×⟳⟲ "+tr("next",{n:5})+tr("guide_tap")+tr("guide_wait",{n:0,total:3})+tr("rush_first")+tr("lvl")+Route.arrival+Route.label;   // what the first frame of a run writes
+    for(const f of [this.F40,this.F13,this.F11,this.F10,this.F15,"900 17px "+LOOK_FONT,"900 22px "+LOOK_FONT]){ ctx.font=f; ctx.measureText(words); ctx.fillText(words,0,8); }
+    this.goldText(ctx,"0123456789",4,4,46,0.004,null,"#ffffff");  // symbol glyphs load a fallback font: do it now
     this.goldText(ctx,"0",4,4,4,0.004,PAL.cyan);
     ctx.restore();
   },
   canvas(w,h){ const c=document.createElement("canvas"); c.width=w; c.height=h; return c; },
   full(cache){ return cache.size>=CONFIG.LOOK_SPRITE_CACHE; },
+  /* a glow's see-through edge: its own colour (fading to black left a dirty rim on a bright sky) */
+  clear(col){ return /^#[0-9a-f]{6}$/i.test(col)?col+"00":"rgba(0,0,0,0)"; },
   /* soft light with a white-hot core (sparks, flares, halos) */
   glow(color){
     let s=this.glowCache.get(color); if(s) return s;
@@ -4008,10 +4249,10 @@ const Look={
   bakeGlow(color){
     const n=64, c=this.canvas(n,n), x=c.getContext("2d");
     let g=x.createRadialGradient(32,32,0,32,32,32);
-    g.addColorStop(0,color); g.addColorStop(1,"rgba(0,0,0,0)");
+    g.addColorStop(0,color); g.addColorStop(1,this.clear(color));
     x.globalAlpha=0.55; x.fillStyle=g; x.fillRect(0,0,n,n);
     g=x.createRadialGradient(32,32,0,32,32,13);
-    g.addColorStop(0,"#ffffff"); g.addColorStop(0.35,color); g.addColorStop(1,"rgba(0,0,0,0)");
+    g.addColorStop(0,"#ffffff"); g.addColorStop(0.35,color); g.addColorStop(1,this.clear(color));
     x.globalAlpha=1; x.fillStyle=g; x.fillRect(0,0,n,n);
     this.glowCache.set(color,c); return c;
   },
@@ -4021,7 +4262,7 @@ const Look={
     if(this.full(this.hazeCache)) return this.glow(color);
     const n=64, c=this.canvas(n,n), x=c.getContext("2d");
     const g=x.createRadialGradient(32,32,0,32,32,32);
-    g.addColorStop(0,color); g.addColorStop(0.4,color); g.addColorStop(1,"rgba(0,0,0,0)");
+    g.addColorStop(0,color); g.addColorStop(0.4,color); g.addColorStop(1,this.clear(color));
     x.globalAlpha=0.6; x.fillStyle=g; x.fillRect(0,0,n,n);
     this.hazeCache.set(color,c); return c;
   },
@@ -4078,9 +4319,11 @@ const Look={
       x.clearRect(0,0,w,h);
     }else{
     g=x.createLinearGradient(0,0,0,h);
-    const wcol=this.worldCol, nA=wcol?wcol.a:PAL.violet, nB=wcol?wcol.b:PAL.magenta;
-    g.addColorStop(0,"#0d0b33"); g.addColorStop(0.55,wcol?wcol.base:"#160f48"); g.addColorStop(1,wcol?wcol.base:"#26105a");   // deep navy-purple (never black): the neon carries the light
+    const nA=world.top, nB=world.bot;
+    g.addColorStop(0,"#0d0b33"); g.addColorStop(1,"#1a1250");
     x.fillStyle=g; x.fillRect(0,0,w,h);
+    g=x.createLinearGradient(0,0,w*0.5,h); g.addColorStop(0,world.top); g.addColorStop(1,world.bot);      // the shop world's own two colours
+    x.globalAlpha=CONFIG.LOOK_SHOP_WORLD; x.fillStyle=g; x.fillRect(0,0,w,h); x.globalAlpha=1;
     const blob=(cx,cy,r,col,a)=>{
       const gg=x.createRadialGradient(cx,cy,0,cx,cy,r);
       gg.addColorStop(0,col); gg.addColorStop(1,"rgba(0,0,0,0)");
@@ -4124,22 +4367,33 @@ const Look={
   // Static scenery lives on its own opaque layer. Shake and punch stay
   // on the action, so even a Perfect does not copy or rescale the sky.
   drawBoard(vw,vh){
-    const floor=this.background(vw,vh), board=Game.board;
-    const shade=this.hasHero()&&(Game.state==="playing"||Game.state==="dying");
-    if(!this.boardDirty&&this.boardArt===this.worldArt&&this.boardShade===shade&&
-       this.boardW===board.width&&this.boardH===board.height) return;
-    const x=board.getContext("2d",{alpha:false});
-    x.setTransform(board.width/vw,0,0,board.height/vh,0,0);
-    if(this.worldArt) this.drawWorld(x,-20,-20,vw+40,vh+40);
-    const s=1+40/Math.min(vw,vh), bw=vw*s, bh=vh*s;
-    x.drawImage(floor,(vw-bw)/2,(vh-bh)/2,bw,bh);
-    if(shade&&CONFIG.HERO_DESAT>0){            // quieter corridor: drain colour from the middle (the darkness is per frame, drawCorridor)
-      x.globalCompositeOperation="saturation"; x.globalAlpha=CONFIG.HERO_DESAT;
-      x.drawImage(this.grey(),-vw*.2,-vh*.1,vw*1.4,vh*1.2);
+    const floor=this.background(vw,vh), board=Game.board, x=board.getContext("2d",{alpha:false});
+    const fresh=this.boardDirty||this.boardArt!==this.worldArt||this.boardW!==board.width||this.boardH!==board.height;
+    const step=Route.step(), drift=Route.driftStep();
+    if(!fresh&&this.boardStep===step&&this.boardDrift===drift) return;
+    if(fresh) this.bakeWorld(floor,vw,vh,board.width,board.height);     // world and floor, once: every later redraw copies it
+    x.setTransform(board.width/vw,0,0,board.height/vh,0,0); x.globalAlpha=1;
+    if(!fresh&&this.boardStep===step){                     // only the zone's planet moved: repaint just its patch
+      x.save(); x.beginPath(); const b=Route.patch(vw,vh); x.rect(b.x,b.y,b.d,b.d); x.clip();
+      x.drawImage(this.worldBake,0,0,vw,vh); Route.sky(x,vw,vh); x.restore();
+    }else{ x.drawImage(this.worldBake,0,0,vw,vh); Route.sky(x,vw,vh); this.boardDraws++; }
+    if(fresh||this.boardStep!==step||Math.abs(drift-this.lampDrift)>CONFIG.LAMP_DRIFT_STEPS){ Lamps.scene(vw,vh); this.lampDrift=drift; }
+    this.boardDirty=false; this.boardArt=this.worldArt; this.boardStep=step; this.boardDrift=drift;
+    this.boardW=board.width; this.boardH=board.height;
+  },
+  worldBake:null, boardDrift:0, lampDrift:0,
+  bakeWorld(floor,vw,vh,w,h){
+    if(!this.worldBake) this.worldBake=this.canvas(w,h);
+    const c=this.worldBake; if(c.width!==w||c.height!==h){ c.width=w; c.height=h; }
+    const x=c.getContext("2d",{alpha:false}); x.setTransform(w/vw,0,0,h/vh,0,0);
+    if(this.worldArt){                 // as it was painted, its bright parts lifted a little by itself
+      this.drawWorld(x,-20,-20,vw+40,vh+40);
+      x.globalCompositeOperation="screen"; x.globalAlpha=CONFIG.LOOK_WORLD_LIFT; x.drawImage(c,0,0,vw,vh);
       x.globalCompositeOperation="source-over"; x.globalAlpha=1;
     }
-    this.boardDirty=false; this.boardArt=this.worldArt; this.boardShade=shade;
-    this.boardW=board.width; this.boardH=board.height;
+    const s=1+40/Math.min(vw,vh), bw=vw*s, bh=vh*s;
+    x.drawImage(floor,(vw-bw)/2,(vh-bh)/2,bw,bh);
+    Lamps.world(c);
   },
 
   /* ── LOOKS: painted orb skins and worlds (www/assets/). Only the chosen
@@ -4152,6 +4406,32 @@ const Look={
   worldKey(){ return this.worldArtId||(this.worldCol?this.worldCol.id:""); },
   artGen:{skin:0,world:0,planet:0},
   artURL(kind,id){ return `assets/catalog/${kind==="planet"?"skin":kind}s/${id}.webp`; },
+  /* THE SHELF (2026-12-28): every Looks picture is brought in behind the player's back, so the menu opens full and a new
+     look goes on at once. Small pictures first (from the home screen on), then the big ones: owned, then the rest. A few
+     at a time, never decoded here, so a run never feels it. Data saver: small pictures only. */
+  shelf:new Map(), shelfTodo:[],
+  stock(){
+    if(typeof Image!=="function"||this.shelfOn) return; this.shelfOn=true;
+    const small=[], own=[], rest=[], net=typeof navigator!=="undefined"&&navigator.connection;
+    for(const kind of ["planet","world"]) for(const e of Looks.list(kind)){ small.push(this.thumbURL(kind,e.id)); (Looks.has(kind,e.id)?own:rest).push(this.artURL(kind,e.id)); }
+    small.push("assets/hero/orb.webp");
+    this.shelfTodo=net&&net.saveData?small:small.concat(own,rest);
+    for(let i=0;i<CONFIG.LOOK_SHELF_LANES;i++) this.stockNext();
+    for(let i=0,n=unlockedCount()+CONFIG.LOOK_SHOP_TEASE;i<n;i++) this.shelfTrails.push(trailItem(i).c);
+    this.stockTrail();
+  },
+  stockNext(){
+    const u=this.shelfTodo.shift(); if(!u) return;
+    const img=new Image(), on=()=>setTimeout(()=>this.stockNext(),CONFIG.LOOK_SHELF_REST_MS);
+    img.decoding="async"; img.onload=()=>{ this.shelf.set(u,img); on(); }; img.onerror=on; img.src=u;
+  },
+  /* the Trails tab's gems are drawn, not loaded: one at a time while the home screen is up */
+  shelfTrails:[],
+  stockTrail(){
+    if(!this.shelfTrails.length) return;
+    if(Game.state==="menu") this.previewURL("dot",this.shelfTrails.shift());
+    setTimeout(()=>this.stockTrail(),Game.state==="menu"?CONFIG.LOOK_SHELF_REST_MS:1000);
+  },
   thumbURL(kind,id){ return `assets/catalog/thumbs/${kind==="planet"?"skin":kind}s/${id}.webp`; },   // picker only (tools/build-catalog-thumbs.py)
   applyLooks(){ this.loadHero(); return Promise.all([this.setArt("skin",S.looks.skin),this.setArt("world",S.looks.world),this.setArt("planet",S.looks.planet)]); },
   artNow(kind){ return kind==="skin"?this.skinArt:kind==="planet"?this.planetArt:(this.worldArt||this.worldCol); },
@@ -4174,17 +4454,21 @@ const Look={
     });
   },
   swapArt(kind,entry,img){
-    if(kind==="skin"){ this.skinArt=img?this.bakeSkin(img):null; this.skinArtId=img?entry.id:""; this.skinGlow=img?entry.glow:null; }
-    else if(kind==="planet"){ this.planetArt=img?this.bakeSkin(img,CONFIG.ART_PLANET_BAKE_PX):null; this.planetArtId=img?entry.id:""; this.planetGlow=img?entry.glow:null; this.loadHero(); }
+    if(kind==="skin"){ this.skinArt=img?this.bakeSkin(img,0,entry.ball):null; this.skinArtId=img?entry.id:""; this.skinGlow=img?entry.glow:null; }
+    else if(kind==="planet"){ this.planetArt=img?this.bakeSkin(img,CONFIG.ART_PLANET_BAKE_PX,entry.ball):null; this.planetArtId=img?entry.id:""; this.planetGlow=img?entry.glow:null; this.loadHero(); }
     else{ this.worldArt=img; this.worldArtId=img?entry.id:""; this.worldCol=entry||null; }
     UI.applyScheme();                                    // trail colour + bake the new sprites (and the backdrop) now
     this.lastInput=performance.now();                    // redraw at full rate (the menu may be idle-capped)
   },
   /* painted orb → a small square sprite, downscaled once with high quality */
-  bakeSkin(img,px){
+  bakeSkin(img,px,ball){
     const n=px||CONFIG.ART_SKIN_BAKE_PX, c=this.canvas(n,n), x=c.getContext("2d");
     x.imageSmoothingEnabled=true; x.imageSmoothingQuality="high";
-    x.drawImage(img,0,0,n,n);
+    if(ball){
+      const k=n*0.47/ball[2];
+      x.save(); x.beginPath(); x.arc(n/2,n/2,n*0.47,0,TAU); x.clip();
+      x.drawImage(img,n/2-ball[0]*k,n/2-ball[1]*k,512*k,512*k); x.restore();
+    }else x.drawImage(img,0,0,n,n);
     // glossy rim: thin gold edge + a white highlight arc top-left (baked once)
     const r=n*0.46;
     x.globalCompositeOperation="lighter";
@@ -4238,13 +4522,13 @@ const Look={
     }
     if(!this.heroPending&&this.view3){
       this.heroPending=Promise.all([read("frame"),read("rail")]).then(([frame,rail])=>{
-        this.hero={frame,rail}; this.ringSet(); this.corridor(); this.grey();        // pre-warm: bake the current world's ring now, not on first draw
+        this.hero={frame,rail}; this.ringSet();        // pre-warm: bake the current world's ring now, not on first draw
       },()=>{ this.heroPending=null; });
     }
   },
   hasHero(){ return !!this.hero&&this.view3; },
   /* motes and stars during a run: dimmer, earning some light back as the run heats up */
-  runDim(){ const st=Game.state; return st==="playing"||st==="dying"?CONFIG.HERO_RUN_MOTES+(1-CONFIG.HERO_RUN_MOTES)*this.intensity*CONFIG.HERO_SHADE_EARN:1; },
+  runDim(){ const st=Game.state; return st==="playing"||st==="dying"?CONFIG.HERO_RUN_MOTES+(1-CONFIG.HERO_RUN_MOTES)*this.intensity*CONFIG.HERO_RUN_EARN:1; },
   /* hex ⇄ hue/sat/value (bake time only) */
   hsv(hex){
     const n=parseInt(hex.slice(1),16), r=(n>>16&255)/255, g=(n>>8&255)/255, b=(n&255)/255;
@@ -4384,9 +4668,9 @@ const Look={
   /* the PLANET (2026-12-21): the chosen painted orb standing at a ring's centre, sized to stay inside the ring's
      catch radius (PLANET_RING_FRAC), so the rail, the PERFECT zone over it and neighbouring rings stay clear.
      Draw only, in board space; baked sprites, nothing allocated per frame. */
-  drawPlanet(ctx,ring,cam,alpha){
+  drawPlanet(ctx,ring,cam,alpha,size=1){
     if(!ring||!(alpha>0.01)) return;
-    const R=Math.min(CONFIG.PLANET_R,ring.r*CONFIG.PLANET_RING_FRAC);
+    const R=Math.min(CONFIG.PLANET_R,ring.r*CONFIG.PLANET_RING_FRAC)*size;
     this.upright(ctx,ring.x,ring.y-cam,0);
     if(this.rich()){
       ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=alpha*CONFIG.PLANET_GLOW_ALPHA;
@@ -4400,32 +4684,6 @@ const Look={
     ctx.globalAlpha=1;
     ctx.restore();
   },
-  /* play corridor (baked once): dark over the middle, light at the edges; drawn
-     each run frame with an alpha that lifts as the run heats up */
-  corridorArt:null, greyArt:null,
-  corridor(){
-    if(this.corridorArt) return this.corridorArt;
-    const c=this.canvas(64,64), x=c.getContext("2d"), g=x.createRadialGradient(32,32,0,32,32,32);
-    g.addColorStop(0,"rgba(3,4,25,1)"); g.addColorStop(.5,"rgba(3,4,25,1)");
-    g.addColorStop(1,`rgba(3,4,25,${CONFIG.HERO_SHADE_EDGE/CONFIG.HERO_SHADE})`);
-    x.fillStyle=g; x.fillRect(0,0,64,64);
-    return (this.corridorArt=c);
-  },
-  grey(){
-    if(this.greyArt) return this.greyArt;
-    const c=this.canvas(64,64), x=c.getContext("2d"), g=x.createRadialGradient(32,32,0,32,32,32);
-    g.addColorStop(0,"rgba(128,128,128,1)"); g.addColorStop(.55,"rgba(128,128,128,.8)"); g.addColorStop(1,"rgba(128,128,128,0)");
-    x.fillStyle=g; x.fillRect(0,0,64,64);
-    return (this.greyArt=c);
-  },
-  drawCorridor(ctx,vw,vh){
-    const st=Game.state;
-    if(!this.hasHero()||(st!=="playing"&&st!=="dying")) return;
-    ctx.globalAlpha=CONFIG.HERO_SHADE*(1-CONFIG.HERO_SHADE_EARN*this.intensity);
-    ctx.drawImage(this.corridor(),-vw*.15,-vh*.08,vw*1.3,vh*1.16);
-    ctx.globalAlpha=1;
-  },
-
   /* ── frame pacing ─────────────────────────────────────────────────── */
   /* true = skip this frame (idle menu, capped). Never during a run. */
   capped(t){
@@ -4739,7 +4997,7 @@ const Look={
   drawShimmer(ctx,vw,vh,dt){
     if(this.shim<=0) return;
     const p=1-this.shim, b=this.band();
-    ctx.save(); ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=Math.min(1,this.shim*2.2)*0.55;
+    ctx.save(); ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=Math.min(1,this.shim*2.2)*CONFIG.LOOK_SHIMMER_ALPHA;
     ctx.translate(-vw*0.6+p*vw*2.2,vh*0.5); ctx.rotate(-0.5);
     ctx.drawImage(b,-vw*0.18,-vh*0.9,vw*0.36,vh*1.8);
     ctx.restore();
@@ -4918,8 +5176,7 @@ Game.render=function(){
   // deep-space backdrop with the equipped world as nebulae (baked, Look.background)
   ctx.globalAlpha=1;
   Look.drawBoard(vw,vh);
-  Route.sky(ctx,vw,vh);
-  Look.drawCorridor(ctx,vw,vh);
+  Opening.step(this); Lamps.draw(this);
   Look.drawMotes(ctx,vw,vh,this.time);
   // long runs build heat: a magenta/gold glow rising from below (escalating intensity)
   const heat=Look.intensity*(this.rushMode&&Route.section>0?.16:1);
@@ -4968,7 +5225,11 @@ Game.render=function(){
     // gold bezel with gem studs; flashes on landing
     const c=this.cur, cr=c.r+c.pulse*8;
     L.onFloor(ctx,c.x,c.y-cam);
+    Lamps.pool(ctx,c.r);
+    const lit0=Opening.ring(0), lit1=Opening.ring(1), low=Math.PI/2;     // light starts on the side the orb comes from
+    if(lit0<1) Opening.clip(ctx,c.r,low,lit0);
     L.heroRing(ctx,cr,c.r,this.time,null,0.9+c.pulse);
+    if(lit0<1){ ctx.restore(); if(L.rich()) Opening.sparks(ctx,c.r,low,lit0,L.ringCol("middle",PAL.electric)); }
     const curC=L.ringCol("middle",PAL.electric);
     if(c.pulse>0&&!this.lowFX()){                                     // landing pulse, inside the ring's footprint
       const G=Math.min(cr*1.6,L.ringOuter(c.r));
@@ -4996,7 +5257,7 @@ Game.render=function(){
       }
     }
     ctx.restore();
-    L.drawPlanet(ctx,c,cam,1);                                      // the PLANET at the orbited ring's centre
+    L.drawPlanet(ctx,c,cam,1,Opening.size(0));                                    // the PLANET at the orbited ring's centre
 
     // Target pulses on approach. Rendered rail and precision aperture stay fixed.
     const n=this.next;
@@ -5012,7 +5273,11 @@ Game.render=function(){
       tint=this.rushing?PAL.gold:(LIGHT[this.predictRelease()]||LIGHT.miss);
     }
     L.onFloor(ctx,n.x,n.y-cam);
+    Lamps.pool(ctx,n.r);
+    const cut=lit1<1&&tint!==LIGHT.perfect, from=Math.atan2(c.y-n.y,c.x-n.x);      // green is never held back
+    if(cut) Opening.clip(ctx,n.r,from,lit1);
     L.heroRing(ctx,n.r+prox*2,n.r,-this.time,tint,0.7+prox*0.9);
+    if(cut){ ctx.restore(); if(L.rich()&&lit1>0) Opening.sparks(ctx,n.r,from,lit1,L.ringCol("outer",PAL.magenta)); }
     if(this.superLeft>0){                                             // SUPER: the target glows gold (inside its footprint)
       const G=L.ringOuter(n.r)*(0.92+0.08*Math.sin(this.time*6));
       ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=0.6;
@@ -5021,7 +5286,7 @@ Game.render=function(){
       L.ring(ctx,0,0,n.r+3,PAL.gold,1.4,3);
     }
     ctx.restore();
-    L.drawPlanet(ctx,n,cam,1);                                       // the target's PLANET, under its PERFECT zone
+    L.drawPlanet(ctx,n,cam,1,Opening.size(1));                                     // the target's PLANET, under its PERFECT zone
     L.onFloor(ctx,n.x,n.y-cam);
     L.aperture(ctx,n.r*n.pf,prox);                                   // hollow precision zone on every world, over the planet
     ctx.restore();
@@ -5063,24 +5328,43 @@ Game.render=function(){
       const tx=-Math.sin(d.angle)*d.dir, ty=Math.cos(d.angle)*d.dir;
       // high-contrast aim line: dark outline under a solid white stroke,
       // with a round tip so the launch direction reads at a glance
+      const inP=Opening.orbP(); ctx.globalAlpha=this.guideReady?1:inP*inP;
       L.pj(d.x+tx*14,d.y-cam+ty*14); const x0=L.px, y0=L.py-lift*L.ps*L.sinT;
       L.pj(d.x+tx*(14+len),d.y-cam+ty*(14+len)); const x1=L.px, y1=L.py-lift*L.ps*L.sinT;
       ctx.lineCap="round";
       ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1);
       ctx.strokeStyle="rgba(5,8,24,.6)"; ctx.lineWidth=7; ctx.stroke();
       ctx.strokeStyle=this.guideReady?LIGHT.perfect:"#ffffff"; ctx.lineWidth=this.guideReady?5:3.5; ctx.stroke();
-      ctx.fillStyle=ctx.strokeStyle; ctx.beginPath(); ctx.arc(x1,y1,4,0,TAU); ctx.fill();
+      ctx.fillStyle=ctx.strokeStyle; ctx.beginPath(); ctx.arc(x1,y1,4,0,TAU); ctx.fill(); ctx.globalAlpha=1;
     }
 
+    // where the orb is drawn: its true place, or on its way in (Opening, a picture only)
+    let bx=d.x, by=d.y;
+    if(Opening.on&&d.mode==="orbit"){
+      const p=Opening.orbP();
+      if(p<1&&!this.lowFX()){                 // its tail along the way it came
+        ctx.lineCap="round"; ctx.globalCompositeOperation="lighter"; const nS=CONFIG.LOOK_COMET_SEGS;
+        Opening.orb(d,c,p); L.pj(Opening.x,Opening.y-cam); let x0=L.px, y0=L.py-lift*L.ps*L.sinT;
+        for(let i=1;i<=nS;i++){
+          const a=(1-i/(nS+1))*(1-p*p*p), k=L.ps; Opening.orb(d,c,Math.max(0,p-i*0.026)); L.pj(Opening.x,Opening.y-cam);
+          const x1=L.px, y1=L.py-lift*L.ps*L.sinT; ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1);
+          ctx.strokeStyle=trailC; ctx.globalAlpha=a*0.3; ctx.lineWidth=(6+a*30)*k; ctx.stroke();
+          ctx.globalAlpha=a*0.75; ctx.lineWidth=(2+a*12)*k; ctx.stroke();
+          ctx.strokeStyle="#ffffff"; ctx.globalAlpha=a*0.9; ctx.lineWidth=(0.8+a*4)*k; ctx.stroke(); x0=x1; y0=y1;
+        }
+        ctx.globalCompositeOperation="source-over"; ctx.globalAlpha=1;
+      }
+      Opening.orb(d,c,p); bx=Opening.x; by=Opening.y;
+    }
     // orb: a soft contact shadow on the board, the orb floating above it
     if(lift>0&&this.state!=="dying"){
-      L.onFloor(ctx,d.x,d.y-cam);
+      L.onFloor(ctx,bx,by-cam);
       const r=CONFIG.DOT_R*2.2;
       ctx.globalAlpha=0.55; ctx.drawImage(L.haze("#000000"),-r,-r,r*2,r*2);
       ctx.restore(); ctx.globalAlpha=1;
     }
     if(this.state!=="dying"){                // a miss shatters the orb (Juice.fracture): no ball left to draw
-      L.upright(ctx,d.x,d.y-cam,lift);
+      L.upright(ctx,bx,by-cam,lift);
       this.drawDot(ctx,0,0,cam);
       if(this.rushing){
         // Preserve the shooter's painted highlights under the gold lock.
@@ -5105,10 +5389,11 @@ Game.render=function(){
     if(f.num){ Prism.mark(ctx,f.num,Look.px,Look.py-f.size*0.36); continue; }
     if(f.art){ Prism.stamp(ctx,f.art,Look.px,Look.py-f.size*0.36); continue; }
     ctx.font=`italic 900 ${f.size}px ${PRISM_FONT}`;
-    ctx.lineWidth=5; ctx.lineJoin="round"; ctx.strokeStyle="rgba(5,8,24,.85)";
+    ctx.lineWidth=7; ctx.lineJoin="round"; ctx.strokeStyle="rgba(5,8,24,.94)";
     ctx.strokeText(f.txt,Look.px,Look.py);
     ctx.fillStyle=f.color;
     ctx.fillText(f.txt,Look.px,Look.py);
+    ctx.fillStyle="rgba(255,255,255,.38)"; ctx.fillText(f.txt,Look.px,Look.py);   // paler face: a gold word stays readable on a gold sky
   }
   ctx.globalAlpha=1;
 
@@ -5535,21 +5820,36 @@ const Cele={
     return c;
   },
   /* bake the whole set for this language and screen scale (boot, resize, language, equip) */
-  warm(){
+  /* step = a governor resolution step mid-run: lettering drawn for a sharper screen is kept and scaled (drawing all of
+     it again froze play for a moment, twice: once down, once back up) */
+  warm(step=false){
     const k=(Game.scale||0)*(Game.dpr||0), lang=typeof Lang!=="undefined"?Lang.cur:"";
-    if(!(k>0)) return;
+    if(!(k>0)||(step&&this.cache.size&&k<=this.k*1.001&&lang===this.lang)) return;
     Prism.warm();
     if(!this.glint) this.glint=this.bakeGlint();
     if(!this.meas) this.meas=Look.canvas(4,4).getContext("2d");
     if(k===this.k&&lang===this.lang&&this.cache.size) return;
     this.k=k; this.lang=lang; this.cache.clear();
     this.feverTxt=String(tr("fever")).replace(/^[^\p{L}]+/u,"");     // the word without its emoji
-    const W=tr("words");
-    for(let c=2;c<CELE_TIER_KEYS.length;c++) if(W[c-1]) this.sprite(W[c-1],CELE_TIER_KEYS[c]);
-    this.sprite(tr("rush"),"super"); this.sprite(tr("super"),"super"); this.sprite(tr("say_new_best"),"best"); this.sprite(tr("super_end"),"end");
-    this.sprite(tr("saved"),"saved"); this.sprite(tr("so_close"),"close"); this.sprite(this.feverTxt,"fever");
+    const W=tr("words"), set=[];
+    set.push([tr("rush"),"super"]);                                   // the first big word a new player earns
+    for(let c=2;c<CELE_TIER_KEYS.length;c++) if(W[c-1]) set.push([W[c-1],CELE_TIER_KEYS[c]]);
+    set.push([tr("super"),"super"],[tr("say_new_best"),"best"],[tr("super_end"),"end"],[tr("saved"),"saved"],[tr("so_close"),"close"],[this.feverTxt,"fever"]);
+    this.todo=[]; if(this.booting){ this.todo=set; return; }       // boot: PLAY works first, the words follow one at a time
+    for(const [w,st] of set) this.sprite(w,st);
     this.prime(Game.ctx);
   },
+  /* boot's lettering, one word per turn once the home screen is up (drawing all of it first held PLAY back by a second
+     or more on a slow phone). A word needed sooner is drawn on the spot by sprite(). */
+  booting:true, todo:[], after:0,          // after = words left for later when PLAY first worked
+  trickle(){
+    const next=this.todo.shift(); if(!next) return;
+    this.sprite(next[0],next[1]);
+    if(!this.todo.length) this.prime(Game.ctx);
+    else setTimeout(()=>this.trickle(),CONFIG.CELE_TRICKLE_MS);
+  },
+  finish(){ const had=this.todo.length; while(this.todo.length){ const n=this.todo.shift(); this.sprite(n[0],n[1]); } if(had) this.prime(Game.ctx); },   // the rest at once (tests with no clock)
+  booted(){ this.booting=false; this.after=this.todo.length; requestAnimationFrame(()=>setTimeout(()=>this.trickle(),CONFIG.CELE_TRICKLE_MS)); },
   /* stamp every sprite once, nearly invisible: GPU upload at warm time, not on first use */
   prime(ctx){
     if(!ctx||!ctx.drawImage) return;
@@ -5571,7 +5871,9 @@ const Cele={
   },
   word(ctx,e,x,y,scale,alpha,fx){
     const sp=this.sprite(e.txt,e.st); if(!sp||alpha<=0.003) return;
-    const fit=Math.min(1,Game.vw*CONFIG.CELE_FIT_W/sp.w), dw=sp.w*scale*fit, dh=sp.h*scale*fit;
+    const fit=Math.min(1,Game.vw*CONFIG.CELE_FIT_W/sp.w);
+    scale=Math.min(scale,Game.vw*CONFIG.CELE_FIT_PEAK/(sp.w*fit));      // a wide word bounces less, so all of it stays on screen (UNSTOPPABLE! ran off both sides)
+    const dw=sp.w*scale*fit, dh=sp.h*scale*fit;
     const x0=x-dw/2, y0=y-dh/2;
     ctx.globalAlpha=alpha; ctx.drawImage(sp.c,x0,y0,dw,dh);
     if(!fx) return;
@@ -5786,17 +6088,19 @@ const Juice={
     ctx.globalCompositeOperation="source-over";
     ctx.globalAlpha=1;
   },
+  /* the FEVER and SUPER edge glows, one per colour: rebuilt only when the screen size changes (made in Look.warm, not on the first RUSH) */
+  edges(ctx,vw,vh){
+    if(!(vw>0)||this.feverGrad!==null&&this.feverGradW===vw&&this.feverGradH===vh) return;
+    const mk=col=>{ const g=ctx.createRadialGradient(vw/2,vh/2,vh*0.3,vw/2,vh/2,vh*0.75); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,col); return g; };
+    this.feverGrad=mk(PAL.magenta); this.feverGradCol=mk(PAL.gold); this.feverGradW=vw; this.feverGradH=vh;
+  },
   drawScreen(ctx,vw,vh,inRun){
     // FEVER (combo state): pulsing magenta edge glow. SUPER (gold power-up) replaces it
     // with a slower gold glow, so the two never read alike.
     const sup=Game.superLeft>0;
     if(inRun&&(sup||this.fever())&&Look.rich()){
-      const pulse=sup?0.09+0.03*Math.sin(Game.time*5):0.07+0.04*Math.sin(Game.time*10);
-      // cached, one per colour: rebuilt only when the screen size changes (SUPER ↔ FEVER switches build nothing)
-      if(this.feverGrad===null||this.feverGradW!==vw||this.feverGradH!==vh){
-        const mk=col=>{ const g=ctx.createRadialGradient(vw/2,vh/2,vh*0.3,vw/2,vh/2,vh*0.75); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,col); return g; };
-        this.feverGrad=mk(PAL.magenta); this.feverGradCol=mk(PAL.gold); this.feverGradW=vw; this.feverGradH=vh;
-      }
+      const pulse=sup?CONFIG.LAMP_RUSH_EDGE+0.03*Math.sin(Game.time*5):0.07+0.04*Math.sin(Game.time*10);
+      this.edges(ctx,vw,vh);
       ctx.globalAlpha=pulse; ctx.fillStyle=sup?this.feverGradCol:this.feverGrad; ctx.fillRect(-20,-20,vw+40,vh+40);
       ctx.globalAlpha=1;
     }
@@ -5993,7 +6297,7 @@ const UI={
   /* LOOKS: the one place for every look. Tabs: Orbs, Worlds, Trails, Sounds, Effects. Every look is Owned, or
      Locked with the level that opens it (bar = progress) and a coin price to buy it early. One rule for all:
      painted looks open at their LOOK_LVL, tiers at tierLevel(i); coins buy either early.
-     Pictures load only while the picker is open (thumbnails) or once chosen. */
+     Pictures come from the shelf (Look.stock), filled in the background from the home screen on. */
   renderLooks(){
     $("lk-coins").textContent=S.coins; $("lk-lvl").textContent=S.level;
     const avail=unlockedCount(), kind=this.lkTab;
@@ -6011,7 +6315,7 @@ const UI={
         :`<i class="wsw" style="background:radial-gradient(circle at 25% 20%,#8a3cffcc,#0000 60%),radial-gradient(circle at 80% 85%,#ff2bd6aa,#0000 60%),#160f48"></i>`,""));
       for(const e of Looks.list(kind)){
         const id=e.id, label=Looks.name(kind,id), lv=Looks.lvl(kind,id);
-        const pic=`<img${kind==="world"?' class="wsw"':""} src="${Look.thumbURL(kind,id)}" alt="" loading="lazy" decoding="async">`;
+        const pic=`<img${kind==="world"?' class="wsw"':""} src="${Look.thumbURL(kind,id)}" alt="" decoding="${Look.shelf.has(Look.thumbURL(kind,id))?"sync":"async"}">`;
         if(Looks.has(kind,id)) own.push(btn(`data-look="${id}"`,worn==="p:"+id,"",label,pic,""));
         else lock.push({lv,h:btn(`data-look="${id}"`,false," lock",label,pic,lockTag(lv),`${label} · ${tr("lvl")} ${lv}`)});
       }
@@ -6157,8 +6461,8 @@ const UI={
     return false;
   },
   /* hero showcase: the equipped orb (painted look, the classic crystal, or the shop skin's gem) */
-  heroOrbURL(){
-    if(S.looks.skin&&lookSkin(S.looks.skin)) return Look.artURL("skin",S.looks.skin);   // an id a later build dropped draws the default, like the game (review F2)
+  heroOrbURL(kind="skin"){                     // the home hero: the equipped planet in the ring, the equipped shooter circling it
+    if(S.looks[kind]&&lookSkin(S.looks[kind])) return Look.artURL("skin",S.looks[kind]);   // an id a later build dropped draws the default, like the game (review F2)
     return "assets/hero/orb.webp";                   // Classic (shape orbs are retired, v2)
   },
   heroT:0,
@@ -6206,7 +6510,7 @@ const UI={
     $("btn-daily").setAttribute("aria-label",tr("daily_title")+": "+$("s-daily").textContent);
     if(this.sheet==="sh-daily") this.renderDaily();
     $("btn-mchip").setAttribute("aria-label",tr("missions")+": "+$("s-mchip").textContent);
-    const orb=this.heroOrbURL(), hi=$("s-hero-orb"); if(hi.getAttribute("src")!==orb) hi.setAttribute("src",orb);
+    for(const [id,url] of [["s-hero-orb",this.heroOrbURL()],["s-hero-planet",this.heroOrbURL("planet")]]){ const hi=$(id); if(hi.getAttribute("src")!==url) hi.setAttribute("src",url); }
     $("gift-dot").classList.toggle("hidden",!Looks.giftReady()); $("btn-gift").setAttribute("aria-label",tr("gift_title"));
     $("looks-dot").classList.toggle("hidden",!this.looksHasNew());
     $("s-streak").textContent=S.streak;
@@ -6454,8 +6758,8 @@ const UI={
     }
     const g=x.createLinearGradient(0,0,0,H);
     if(routeCard){
-      g.addColorStop(0,"rgba(5,8,24,.2)"); g.addColorStop(.3,"rgba(5,8,24,.24)"); g.addColorStop(.8,"rgba(5,8,24,.86)");
-    }else { g.addColorStop(0,"rgba(5,8,24,.55)"); g.addColorStop(.5,"rgba(5,8,24,.72)"); g.addColorStop(1,"rgba(5,8,24,.9)"); }
+      g.addColorStop(0,"rgba(8,12,48,.08)"); g.addColorStop(.3,"rgba(8,12,48,.12)"); g.addColorStop(.8,"rgba(8,12,48,.5)");
+    }else { g.addColorStop(0,"rgba(8,12,48,.2)"); g.addColorStop(.5,"rgba(8,12,48,.36)"); g.addColorStop(1,"rgba(8,12,48,.55)"); }
     x.fillStyle=g; x.fillRect(0,0,W,H);
     const gold=x.createLinearGradient(0,0,0,H*.4);
     gold.addColorStop(0,"#fff6d0"); gold.addColorStop(.45,"#e0a12a"); gold.addColorStop(1,"#ffd76a");
@@ -7392,6 +7696,8 @@ if(Daily.linkDay!==null&&Session.owner) UI.openDaily(Daily.linkDay);   // a chal
 if(saveMigrated&&Session.active()) saveNow();  // a save stepped forward at boot (v1 → v2 refund) is written now, once
 UI.showRefund();                             // …and its one-time notice (no-op when there is nothing to show)
 wireLifecycle();
+setTimeout(()=>Look.stock(),CONFIG.LOOK_SHELF_WAIT_MS);   // the Looks menu's pictures, behind the player's back
+Cele.booted();                               // the big words, a piece at a time, now that PLAY works
 RewardClock.sync();
 window.addEventListener("online",()=>RewardClock.sync());
 Ads.init();

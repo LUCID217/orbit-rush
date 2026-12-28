@@ -74,7 +74,7 @@ function fakeDom() {
     return e;
   };
   const el = id => { if (!els.has(id)) els.set(id, mk()); return els.get(id); };
-  const head = Object.assign(stub(), { appendChild: s => { scripts.push(s); return s; } });
+  const head = Object.assign(stub(), { appendChild: s => { if (s.rel !== "preload") scripts.push(s); return s; } });
   const document = Object.assign(stub(), {
     getElementById: el, createElement: () => mk(), addEventListener() {}, hidden: false, head,
   });

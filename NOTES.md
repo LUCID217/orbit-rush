@@ -3,6 +3,21 @@
 The living state of the project. Each run updates it.
 
 
+## The first three seconds (2026-12-28, same branch, report `_reports/2026-12-28-opening.md`)
+- New players start with Sunstone, Pearl Moonlight and Deep Blue Amber (`PLANET_DEFAULT`, `SHOOTER_DEFAULT`, `WORLD_DEFAULT`), all level 0 in the `LOOK_LVL_*` lists beside the old starters. Saves are untouched: to see it, use a private tab.
+- `Opening` (`OPEN_*`): rings light in turn, the orb swoops in. Drawing only; `tools/test-opening.mjs` proves the same run with and without it.
+- Anything a run's first frame needs must be baked and stamped in `Look.warm()` / `Look.prime()`; the test fails on a picture or gradient made between PLAY and the first RUSH.
+- A governor resolution step keeps the lettering it has (`Cele.warm(true)`).
+
+## Worlds in their own light (2026-12-28, `look/bright-twilight`, for one PR to `main`)
+- Every painted world and shop world plays in its own full colours: the near-black run layer and colour drain are gone (ADR 0010, `Lamps` in `www/index.html`, tuning in `CONFIG.LAMP_*`). Rings, orb, landings and RUSH / SUPER light the clouds and planets. Menus, game over, pause and the share card show the same bright world.
+- The sky (`canvas#board`: world, zone, zone planet) is redrawn in steps, not every frame; the light is `canvas#lamps`, 180 px wide, added by the compositor. Compare two builds with `node tools/bench-frame.mjs OLD_WWW www` (this machine, not a phone).
+- Fixed: the smaller sun in Crimson Nebula was a flat olive disc (own commit `e96f8dd`); UNSTOPPABLE! and other wide words ran off the screen at the top of their bounce (`CELE_FIT_PEAK`).
+- RUSH's first frame still jumps about 10 points in brightness: the live game does the same (the SUPER flash), so it was left.
+- Fixed: Deep Sea and Frozen Snowflake planets and shooters showed the drips painted under their ball (a tail in play); only the ball is drawn now (`ball` in `LOOK_SKINS`).
+- Deep Space (shop world) is still dark on purpose. No save, score, odds, price or ads change. `?dusk` is gone; `?perf=1` shows the frame rate on any build.
+- Not done: phone test; new store screenshots in `_portals/itch/` (they show the old dark look).
+
 ## Title lettering 2026-12-27 (`or/lettering-2026-12-27`, from `b3df47e`)
 - The gold shield title is now the approved prism lettering: `www/assets/logo/stacked.webp` (800 px, 84 KB) on the start screen and the share card, `line.webp` (one line, 30 KB) on screens under 700 px tall. The words stay in the h1. Panel headings (Paused, Looks, Gift, Shop) keep the gold type. No save, score or rule change.
 - In-play lettering (Eugene, 27 Dec): the yellow AUTO-LOCK pill is now the clips' slanted blue-to-pink plate, on two lines; RUSH ×2, SUPER ×n, FLIP, COMBO ×n and the — 25 — marks are prism glass, and PERFECT and "clipped it!" use the same letters in their old colours. `Prism` in `www/index.html` draws each text once (boot, resize, language) and stamps it; the letters are `www/assets/logo/type.woff2` (10.5 KB, Latin only, SIL Open Font Licence). Same words, places and moments.
@@ -250,3 +265,10 @@ Rendered ring on every world (tinted), hollow precision zone, ring footprint tes
 - Shots: `node tools/shots-planets.mjs` → `_reports/shots/planets-shooters/`.
 - Ideas: the home hero could show the planet with the shooter orbiting it; a planet "Saturn" pass (near rail drawn over the planet) would need the ring art split in two layers.
 - Follow-up (Eugene, 21 Dec): `LOOK_LVL_SKIN[0]` = 0, `PLANET_DEFAULT` obsidian_gold is every new save's planet (Classic shooter). 17-world readability sheet: `node tools/shots-planets-worlds.mjs`; no world needed a fix.
+
+## 28 Dec 2026, 18:15: start-up and the last review (PR #17)
+Fresh review of 450e8b2 said not yet: the load gate and one live bug. Fixed: the worn world's painting is preloaded before the script; the big lettering is drawn one word at a time after the home screen (`Cele.trickle`), so PLAY works sooner; turning the phone mid-run and back no longer leaves a black sky (live has this bug). First visit at 10 Mbps, processor slowed 4x, to the second frame of a run: 4.05, 4.07, 4.27, 3.50 s (live, same minutes: 5.9, 4.5, 7.5, 5.0). At 1.6 Mbps: 6.3 s. One of the four started before the sky was decoded (a script presses PLAY the instant it can).
+Kept as it was: a save from before planets wears the default planet (test-planets.mjs).
+
+## 28 Dec 2026, 18:40: the Looks menu opens full (Eugene: "it looks slow, it looks sloppy")
+`Look.stock()` brings every Looks picture in from the home screen on, small ones first, four at a time, never decoded there, so a run doesn't feel it. Data saver: small ones only. Opening Looks after one run at 10 Mbps, processor slowed 4x: 784 to 104 ms until every picture shows; Worlds 525 to 119. Whole first visit 0.7 to 2.3 MB, after play has started.

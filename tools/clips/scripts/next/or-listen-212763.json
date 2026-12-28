@@ -25,7 +25,15 @@
   "startFrame": 78,
   "lastFrame": 930,
   "tailFrames": 140,
-  "cardFrame": 894
+  "cardFrame": 894,
+  "fitWords": 0.88,
+  "openPictures": 76,
+  "openZoom": 1.9,
+  "openAt": [
+   640,
+   960,
+   0.6
+  ]
  },
  "game": {
   "repo": "LUCID217/orbit-rush",

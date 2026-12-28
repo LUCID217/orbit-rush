@@ -44,7 +44,15 @@
   "crawl": 0.05,
   "brakeAt": 0.62,
   "closePictures": 50,
-  "cardFrame": 1921
+  "cardFrame": 1921,
+  "cut": {
+   "from": 1499,
+   "to": 1724,
+   "shift": [
+    26,
+    0
+   ]
+  }
  },
  "game": {
   "repo": "LUCID217/orbit-rush",

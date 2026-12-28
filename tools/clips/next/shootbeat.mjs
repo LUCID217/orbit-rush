@@ -8,11 +8,13 @@
 import { createRequire } from "node:module"; import fs from "node:fs"; import path from "node:path";
 import { bootPage, startScripted, freshSave } from "../find-script.mjs"; import { serve } from "../planets/serve.mjs"; import { launchOpts, gpuReport, notNvidia } from "../record.mjs";
 const { chromium } = createRequire(import.meta.url)("playwright"), [www, sf, out] = process.argv.slice(2), opt = (n, d) => { const i = process.argv.indexOf("--" + n); return i > 0 ? process.argv[i + 1] : d; };
-const W = +opt("width", 540), CL = +opt("closer", 2.4), only = opt("only", "main,slow").split(","), every = +opt("every", 1), j = JSON.parse(fs.readFileSync(sf)), C = j.clip, srv = await serve(www), url = `http://127.0.0.1:${srv.address().port}/index.html?lang=en`;
+const W = +opt("width", 540), CL = +opt("closer", 2.4), only = opt("only", "main,slow,open").split(","), every = +opt("every", 1), j = JSON.parse(fs.readFileSync(sf)), C = j.clip, srv = await serve(www), url = `http://127.0.0.1:${srv.address().port}/index.html?lang=en`;
 fs.mkdirSync(out, { recursive: true }); const CALM = path.join(out, "calm.js"); fs.writeFileSync(CALM, "{let a=12345;Math.random=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}");   // sparks and shake the same in every pass (the game's rules have their own dice)
 async function open(width, taps) {
   const b = await chromium.launch(launchOpts(["--autoplay-policy=no-user-gesture-required", `--force-device-scale-factor=${width / 390}`, "--window-size=390,693"])), stop = notNvidia(await gpuReport(b)); if (stop) throw new Error(stop);
   const { ctx, page, errors } = await bootPage(b, url, freshSave(j.save), [CALM]), step = () => page.evaluate(() => window.__clock.step()); await startScripted(page, j.seed, step); const cdp = await ctx.newCDPSession(page);
+  if (C.fitWords) await page.evaluate(m => { const o = Cele.word; Cele.word = function (ctx, e, x, y, scale, alpha, fx) { const sp = this.sprite(e.txt, e.st), peak = Math.max(1.08, CONFIG.CELE_OVERSHOOT + Math.max(0, CELE_TIER_KEYS.indexOf(e.st) - 2) * CONFIG.CELE_OVERSHOOT_STEP);
+    return o.call(this, ctx, e, x, y, sp ? scale * Math.min(1, m * Game.vw / (Math.min(sp.w, Game.vw * CONFIG.CELE_FIT_W) * peak)) : scale, alpha, fx); }; }, C.fitWords);   // FILMING PAGE ONLY: a word that would run off the screen at its biggest is drawn a little smaller
   return { b, page, errors, step, play: () => page.evaluate(c => window.__clipScript(c), { mode: "play", taps }), shot: async f => fs.writeFileSync(f, Buffer.from((await cdp.send("Page.captureScreenshot", { format: "jpeg", quality: 97, optimizeForSpeed: true })).data, "base64")) };
 }
 const dir = d => { d = path.join(out, d); fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d); return i => path.join(d, String(i).padStart(5, "0") + ".jpg"); };
@@ -41,5 +43,8 @@ if (only.includes("slow") && C.tapFrame) {
   // the landing itself, same size, from an ordinary pass so that it joins the main pictures exactly
   P = await open(Math.round(W * CL), j.taps); await P.play(); await to(P, C.landFrame - 1); const g = dir("close"); for (let k = 0; k < C.closePictures; k++) { await P.step(); await P.shot(g(k)); } await P.b.close();
   fs.writeFileSync(path.join(out, "slow.json"), JSON.stringify({ flight: full, drawn, log })); console.log("slow", drawn, "pictures over a flight of", full.toFixed(2), "frames, gap", log[log.length - 1].gap.toFixed(2), ((Date.now() - T) / 1000).toFixed(0) + " s");
+}
+if (only.includes("open") && C.openPictures) {      // the first pictures again, `closer` times larger, for a close opening that eases out
+  const P = await open(Math.round(W * CL), j.taps); await P.play(); const f = dir("open"); for (let k = 1; k < C.startFrame; k++) await P.step(); for (let k = 0; k < C.openPictures; k++) { await P.step(); await P.shot(f(k)); } await P.b.close(); console.log("open", C.openPictures, "pictures");
 }
 srv.close();

@@ -22,8 +22,13 @@ def low(x,hz): return sosfilt(butter(4,hz,'low',fs=SR,output='sos'),x,axis=0).as
 hook=lambda t,y=352,size=118:T.Hook(t.split('|'),y,'prism',size=size)
 n_card=round(p.card*60)
 if p.shape=='pixel':
+    CUT=C.get('cut')
+    if CUT:                      # picture and landing sounds jump from one landing to a later one; the run's track jumps the same whole number of bars, on a bar line
+        d=CUT['to']-CUT['from']; bars=d/112.5; assert abs(bars-round(bars))<1e-6,'cut must be whole bars'; nb=round((CUT['from']-8.16)/112.5-.5); bar=8.16+112.5*nb
+        def join(a,at,f): c=round((at-F0)*FR); g=round(d*FR); h=a[:len(a)-g].copy(); h[c:]=a[c+g:]; w=np.linspace(0,1,f)[:,None]; h[c-f:c]=a[c-f:c]*(1-w)+a[c+g-f:c+g]*w; return h
+        MU=join(MU,bar+1,480); FX=join(FX,CUT['from'],240); A=MU+FX
     J=json.load(open(P(p.parts,'slow.json'))); SL=[i for i in range(J['drawn']) if i<J['drawn']*.5 or i%3 or i>=J['drawn']-2]; LG=[J['log'][i] for i in SL]; ns=len(SL);   # the crawl a little shorter: two beats from launch to catch
-    L=C['landFrame']; nc=C['closePictures']; end=C['cardFrame']; play=ns+end-L; K=1080/390; cx,cy=[v*K for v in LG[-1]['edge']]; last=land[-1]['f']
+    L=C['landFrame']; nc=C['closePictures']; end=C['cardFrame']-(CUT['to']-CUT['from'] if CUT else 0); play=ns+end-L; K=1080/390; cx,cy=[v*K for v in LG[-1]['edge']]; last=land[-1]['f']-(CUT['to']-CUT['from'] if CUT else 0)
     snd=np.zeros(((play+n_card)*FR,2),np.float32); a0=(L-ns-F0)*FR; m=MU[a0:a0+ns*FR].copy(); t=np.arange(len(m))/len(m); w=np.clip(t/.22,0,1)[:,None]; q=m*(1-w)+low(m,170)*1.5*w; q*=np.interp(t,[0,.2,.72,.80,1],[1.2,.9,.8,0,0])[:,None]; snd[:ns*FR]=q
     r=(C['tapFrame']-F0)*FR; z=FX[r:r+10*FR]*np.linspace(1,0,10*FR)[:,None]*1.3; snd[:len(z)]+=z                                                  # the real launch sound
     b=A[(L-F0)*FR:][:(play+n_card-ns)*FR]; snd[ns*FR:ns*FR+len(b)]=b
@@ -36,7 +41,12 @@ if p.shape=='pixel':
             v=(i-ns*.70)/(ns*.30)
             if v>0: X,Y=at(g['edge']); s=.35+.5*v+.12*math.sin(i*.9); put(f,gc,X,Y,s*1.3,.8*v,add=True); put(f,gl,X,Y,s*.55,v,add=True); put(f,gl,X,Y,s*1.5,v*.8,sy=.05,add=True); put(f,gl,X,Y,.05,v*.8,sy=s*1.2,add=True)
             return f
-        k=L+i-ns; q=(i-ns-2)/44; e=smooth(q); z=2.48**(1-e); z*=1+.05*smooth((k-last)/(end-last)); a=img('close',k-L) if k-L<nc else img('main',k-F0); return look(a,z,cx+(540-cx)*e,cy*(1-e),.5,.53*(1-e))[0]
+        k=L+i-ns; q=(i-ns-2)/44; e=smooth(q); z=2.48**(1-e); z*=1+.05*smooth((k-last)/(end-last)); 
+        if CUT:
+            j=k-CUT['from']; v=smooth((k-CUT['from']+34)/34) if j<0 else 1-smooth((j-3)/34); z*=1+.05*v; k+=CUT['to']-CUT['from'] if j>=0 else 0
+            if j>=0: q=1-smooth(j/26); dx=CUT['shift'][0]; return look(img('main',k-F0),z,540-dx*q,0,.5,0)[0]
+            if e>=1: return look(img('main',k-F0),z,540,0,.5,0)[0]
+        a=img('close',k-L) if k-L<nc else img('main',k-F0); return look(a,z,cx+(540-cx)*e,cy*(1-e),.5,.53*(1-e))[0]
     def words(d,t):
         if t<HT[1]: H1.draw(d,t+.14,*(HT[0],HT[1]+.14))                                      # already readable in the first picture
     hero,world='deep_sea','cobalt_magenta'
@@ -68,12 +78,20 @@ else:
         if rush[i]>0: ex=max(0,1-(min([F0+i-f for f in (fx[2],r2) if F0+i>=f] or [99]))/40); a=(.20+.35*float(E[0][min(i,len(E[0])-1)])+.5*ex)*(1 if combo[i]>=7 else .5); d[:]=cv2.add(d,cv2.convertScaleAbs(EDGE,alpha=a))
     def zoom(k):      # a slow push while the shooter waits, back out over the next landings
         g=1+.035*smooth((k-fx[6])/(r2-fx[6]))*(1-smooth((k-r2)/40))+.035*smooth((k-last)/(end-last)); return g
-    def picture(i): f=look(img('main',i),zoom(F0+i),540,0,.5,0)[0]; p.no_lights or (glow(f,i),lights(f,i)); return f
+    no=C.get('openPictures',0)
+    def picture(i):
+        if i<no-3: e=smooth((i-6)/(no-10)); x,y,q=C['openAt']; f=look(img('open',i),C['openZoom']**(1-e),x+(540-x)*smooth((i-12)/20),y+110*smooth(i/40),.5,q)[0]
+        else: f=look(img('main',i),zoom(F0+i),540,0,.5,0)[0]
+        p.no_lights or (glow(f,i),lights(f,i)); return f
+    i_=[0]
     def words(d,t):
-        f=None
+        i_[0]=round(t*60)
         for H,(a,b),o in((H1,W1,.14),(H2,W2,0)):
             if a<=t<b:
-                f=d.copy(); seen=T.rings(f,330,540); H.draw(d,t+o,a,b+o); T.front(f,d,seen)
+                
+                if no and H is H1:      # a soft shade behind the line, so it reads while big planets pass under it
+                    v=.6*min(1,(b-t)/.2); Y,Xx=np.mgrid[200:690,0:1080].astype(np.float32); g=1-v*np.clip(1.25*np.exp(-((Y-440)/135)**2-((Xx-540)/330)**2),0,1); d[200:690]=(d[200:690]*g[...,None]).astype(np.uint8)
+                f=d.copy(); seen=T.rings(f,330,540) if not no or H is not H1 else []; H.draw(d,t+o,a,b+o); T.front(f,d,seen)
     hero,world='lava_magma','galaxy_violet_gold'
 total=play+n_card; card=[None]; q=argparse.Namespace(lang='en',hero=f'{p.lettering}/art/or/{hero}.webp',world=world,style='prism')
 def frame(i,old=None):

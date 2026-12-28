@@ -27,16 +27,16 @@ if p.shape=='pixel':
         d=CUT['to']-CUT['from']; bars=d/112.5; assert abs(bars-round(bars))<1e-6,'cut must be whole bars'; nb=round((CUT['from']-8.16)/112.5-.5); bar=8.16+112.5*nb
         def join(a,at,f): c=round((at-F0)*FR); g=round(d*FR); h=a[:len(a)-g].copy(); h[c:]=a[c+g:]; w=np.linspace(0,1,f)[:,None]; h[c-f:c]=a[c-f:c]*(1-w)+a[c+g-f:c+g]*w; return h
         MU=join(MU,bar+1,480); FX=join(FX,CUT['from'],240); A=MU+FX
-    J=json.load(open(P(p.parts,'slow.json'))); SL=[i for i in range(J['drawn']) if i<J['drawn']*.5 or i%3 or i>=J['drawn']-2]; LG=[J['log'][i] for i in SL]; ns=len(SL);   # the crawl a little shorter: two beats from launch to catch
+    J=json.load(open(P(p.parts,'slow.json'))); nh=C.get('hookPictures',57); xh=np.linspace(0,1,nh); SL=[min(J['drawn']-1,round(v)) for v in (J['drawn']-1)*(1-(1-xh)**C.get('hookEase',1.0))]; assert len(set(SL))==nh,'a hook picture would repeat'; LG=[J['log'][i] for i in SL]; ns=len(SL);   # the crawl a little shorter: two beats from launch to catch
     L=C['landFrame']; nc=C['closePictures']; end=C['cardFrame']-(CUT['to']-CUT['from'] if CUT else 0); play=ns+end-L; K=1080/390; cx,cy=[v*K for v in LG[-1]['edge']]; last=land[-1]['f']-(CUT['to']-CUT['from'] if CUT else 0)
-    snd=np.zeros(((play+n_card)*FR,2),np.float32); a0=(L-ns-F0)*FR; m=MU[a0:a0+ns*FR].copy(); t=np.arange(len(m))/len(m); w=np.clip(t/.22,0,1)[:,None]; q=m*(1-w)+low(m,170)*1.5*w; q*=np.interp(t,[0,.2,.72,.80,1],[1.2,.9,.8,0,0])[:,None]; snd[:ns*FR]=q
+    snd=np.zeros(((play+n_card)*FR,2),np.float32); a0=(L-ns-F0)*FR; m=MU[a0:a0+ns*FR].copy(); t=np.arange(len(m))/len(m); w=np.clip(t/.22,0,1)[:,None]; q=m*(1-w)+low(m,420)*1.6*w; q*=np.interp(t,[0,.3,.85,1],[1.25,1.15,.9,.55])[:,None]; snd[:ns*FR]=q
     r=(C['tapFrame']-F0)*FR; z=FX[r:r+10*FR]*np.linspace(1,0,10*FR)[:,None]*1.3; snd[:len(z)]+=z                                                  # the real launch sound
     b=A[(L-F0)*FR:][:(play+n_card-ns)*FR]; snd[ns*FR:ns*FR+len(b)]=b
-    H1=hook('One pixel.'); HT=(0,(ns+10)/60); dt=Lay(T.dot(9,'#bff4ff')); dg=Lay(T.dot(26,'#27c9ff')); gl=Lay(T.dot(60,'#ffffff')); gc=Lay(T.dot(110,'#45f0ff'))
+    H1=hook('One pixel.'); HT=(0,(ns+C.get('wordsAfter',10))/60); dt=Lay(T.dot(9,'#bff4ff')); dg=Lay(T.dot(26,'#27c9ff')); gl=Lay(T.dot(60,'#ffffff')); gc=Lay(T.dot(110,'#45f0ff'))
     def picture(i):
         u=min(1,(i+1)/ns); z=1.86+.62*u*u*(3-2*u)
         if i<ns:
-            f,(x0,y0)=look(img('slow',SL[i]),z,cx+190*(1-smooth(u*1.25)),cy+40*(1-smooth(u*1.25)),.5,.53); at=lambda q:((q[0]*K-x0)*z,(q[1]*K-y0)*z); g=LG[i]; bx,by=at(g['ball']); ex,ey=at(g['past']); D=math.hypot(ex-bx,ey-by); al=smooth((i-6)/14)
+            f,(x0,y0)=look(img('slow',SL[i]),z,cx+190*(1-smooth(u*1.25)),cy+40*(1-smooth(u*1.25)),.5,.53); at=lambda q:((q[0]*K-x0)*z,(q[1]*K-y0)*z); g=LG[i]; bx,by=at(g['ball']); ex,ey=at(g['past']); D=math.hypot(ex-bx,ey-by); al=smooth((i-1)/6)
             for d in np.arange(80-(i*2.2)%44,D,44): [put(f,l_,bx+(ex-bx)*d/D,by+(ey-by)*d/D,s_,al*(1-.6*d/D),add=True) for l_,s_ in ((dg,1.35),(dt,2.5))]      # where the shot is heading: straight past
             v=(i-ns*.70)/(ns*.30)
             if v>0: X,Y=at(g['edge']); s=.35+.5*v+.12*math.sin(i*.9); put(f,gc,X,Y,s*1.3,.8*v,add=True); put(f,gl,X,Y,s*.55,v,add=True); put(f,gl,X,Y,s*1.5,v*.8,sy=.05,add=True); put(f,gl,X,Y,.05,v*.8,sy=s*1.2,add=True)
@@ -51,6 +51,21 @@ if p.shape=='pixel':
         if t<HT[1]: H1.draw(d,t+.14,*(HT[0],HT[1]+.14))                                      # already readable in the first picture
     hero,world='deep_sea','cobalt_magenta'
 else:
+    TI=C.get('tight'); SRC=list(range(C['cardFrame']-F0+400))
+    if TI:      # Shorter waits. New landing beats (sixteenths of the track): the ball circles at 2x or 3x between a landing and the next launch, every landing and shot at real speed. The track is never sped up: a whole bar is dropped on a bar line.
+        old=[l['f'] for l in land]; tap={}; [tap.__setitem__(l['f'],max(e['f'] for e in ev if e['type']=='tap' and e['f']<l['f'])) for l in land]; n=len(TI['pos']); new=[round(8.16+7.03125*x) for x in TI['pos']]; new+=[new[-1]+f-old[n-1] for f in old[n:]]; f0=new[0]-TI['lead']; SRC=[old[0]-TI['lead']+i-F0 for i in range(TI['lead'])]
+        for a,b,u,v in zip(old,old[1:],new,new[1:]):
+            D,Dn=b-a,v-u; x=D-Dn; fly=b-tap[b]+2; st=[1]*Dn
+            if x: hi=max(1,Dn-7-fly); sp=[2]*min(3,x)+[3]*(max(0,x-6)//2)+[2]*(max(0,x-3-2*(max(0,x-6)//2))); assert len(sp)<=hi,(a,b,len(sp),hi); k=7+(hi-len(sp))//2; st[k:k+len(sp)]=sp
+            assert sum(st)==D; c=a-F0
+            for y in st: SRC.append(c); c+=y
+        SRC+=[old[-1]-F0+i for i in range(400)]; Mu,Fx=MU,FX; T_=(new[-1]-f0+C['cardFrame']-old[-1]+300)*FR; FX=np.zeros((T_,2),np.float32); fly=[b-tap[b]+2 for b in old]
+        for i,(a,u) in enumerate(zip(old,new)):      # each landing keeps its own launch and landing sounds, at their own speed; tails overlap
+            x0=max(0,(a-fly[i]-F0)*FR); x1=(old[i+1]-fly[i+1]-F0)*FR if i+1<len(old) else len(Fx); o=Fx[x0:x1].copy(); o[:240]*=np.linspace(0,1,240)[:,None]; o[-960:]*=np.linspace(1,0,960)[:,None]; at=(u-f0)*FR-((a-F0)*FR-x0); 
+            if at<0: o=o[-at:]; at=0
+            o=o[:T_-at]; FX[at:at+len(o)]+=o
+        bar=round((8.16+7.03125*TI['barAt']-f0+1)*FR); sk=round(7.03125*TI['skip']*FR); lead=round((f0-F0)*FR); g=lambda x,n_: np.pad(Mu[max(0,x):x+n_],((max(0,-x),0),(0,0))); MU=np.concatenate([g(lead,bar-480),g(lead+bar-480,480)*np.linspace(1,0,480)[:,None]+g(lead+bar+sk-480,480)*np.linspace(0,1,480)[:,None],Mu[lead+bar+sk:]])
+        mv=dict(zip(old,new)); [e.__setitem__('f',mv[e['f']]) for e in ev if e['f'] in mv and e['type'] in('landing','super','superEnd')]; F0=f0; C['cardFrame']=new[-1]+C['cardFrame']-old[-1]
     end=C['cardFrame']; play=end-F0; last=land[-1]['f']; N=(play+n_card)*FR; m=MU[:N].copy(); x=np.zeros((N,2),np.float32); fx=[l['f'] for l in land]; r2=[e['f'] for e in ev if e['type']=='super'][-1]
     pt=[(F0,-7),(fx[0],-6),(fx[1],-4.5),(fx[2],-2),(r2-120,-1.5),(r2-6,-.5),(r2,1.5),(end+200,1.5)]; g=dB(np.interp(np.arange(len(m))/FR+F0,[a for a,_ in pt],[b for _,b in pt]))[:,None]; f=FX[:N]; snd=x; snd[:len(m)]+=m*g; snd[:len(f)]+=f*.9
     mono=np.abs(m.mean(1)); bands=[(20,120),(120,260),(260,520),(520,900),(900,1600),(1600,3200),(5000,16000)]; E=[]
@@ -62,7 +77,7 @@ else:
         if e['type']=='super': on=e['f']
         if e['type']=='superEnd': rush[on-F0:e['f']-F0+20]=1
     COL=['#2f7dff','#27c9ff','#35f0d8','#8a6bff','#c84dff','#ff4fc0','#ffb347']; bar={c:Lay(Image.fromarray(np.dstack([np.full((60,260,3),T.col(c)).astype(np.uint8),(np.clip(1-np.abs(np.mgrid[-1:1:60j,0:1:260j][0]),0,1)**1.6*np.clip(1-np.mgrid[-1:1:60j,0:1:260j][1],0,1)**.7*255).astype(np.uint8)]),'RGBA')) for c in COL+['#ffd36a','#ffffff']}
-    lit=np.zeros((7,)); H1=hook('Listen to|it build.',440,112); H2=hook('One more.',400,112); W1=(0,(fx[2]-F0+6)/60); six=[l['f'] for l in land if l['combo']==6][0]; W2=((six-F0+16)/60,(r2-F0+4)/60)
+    lit=np.zeros((7,)); H1=hook('Listen to|it build.',440,112); H2=hook('One more.',400,112); W1=(0,(fx[2]-F0+6)/60); six=[l['f'] for l in land if l['combo']==6][0]; W2=((six-F0+C.get('oneMoreAfter',16))/60,(r2-F0+4)/60)
     def lights(d,i):
         k=int(combo[i]); full=k>=7
         for r in range(7):
@@ -80,8 +95,10 @@ else:
         g=1+.035*smooth((k-fx[6])/(r2-fx[6]))*(1-smooth((k-r2)/40))+.035*smooth((k-last)/(end-last)); return g
     no=C.get('openPictures',0)
     def picture(i):
-        if i<no-3: e=smooth((i-6)/(no-10)); x,y,q=C['openAt']; f=look(img('open',i),C['openZoom']**(1-e),x+(540-x)*smooth((i-12)/20),y+110*smooth(i/40),.5,q)[0]
-        else: f=look(img('main',i),zoom(F0+i),540,0,.5,0)[0]
+        r=SRC[i]
+        ne=C.get('openEase',66)
+        if i<ne+6: e=smooth((i-6)/ne); x,y,q=C['openAt']; f=look(img('open',r) if r<no-3 else img('main',r),C['openZoom']**(1-e),x+(540-x)*smooth((i-12)/20),y+110*smooth(i/40),.5,q)[0]
+        else: f=look(img('main',r),zoom(F0+i),540,0,.5,0)[0]
         p.no_lights or (glow(f,i),lights(f,i)); return f
     i_=[0]
     def words(d,t):

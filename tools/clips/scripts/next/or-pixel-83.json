@@ -52,7 +52,9 @@
     26,
     0
    ]
-  }
+  },
+  "hookPictures": 28,
+  "wordsAfter": 40
  },
  "game": {
   "repo": "LUCID217/orbit-rush",

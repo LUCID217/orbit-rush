@@ -33,7 +33,26 @@
    640,
    960,
    0.6
-  ]
+  ],
+  "tight": {
+   "pos": [
+    12,
+    18,
+    24,
+    32,
+    36,
+    40,
+    46,
+    52,
+    58,
+    64
+   ],
+   "lead": 12,
+   "barAt": 48,
+   "skip": 16
+  },
+  "oneMoreAfter": 4,
+  "openEase": 84
  },
  "game": {
   "repo": "LUCID217/orbit-rush",

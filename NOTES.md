@@ -3,12 +3,14 @@
 The living state of the project. Each run updates it.
 
 
-## Bright twilight preview (2026-12-28, `look/bright-twilight`, not merged)
-- Two dusk looks behind the address only: `?dusk=a` (Rose Lounge), `?dusk=b` (Lagoon Dusk); `DUSKS` / `Dusk` in `www/index.html`. Draw only, no save change; without the switch the game is as before.
-- Fixed: Crimson Nebula's smaller sun was a flat one-colour disc (the run's dark layer turned it olive); now shaded like the big sun.
-- Finding: every painted world plays at 24-30 brightness because `HERO_SHADE` darkens them all alike. Not tested on a real phone.
-- Third look, `?dusk=c` (Own Light): any equipped world in its own colours, without the near-black layer or colour drain. `Dusk.light` lights clouds and planets from the rings, orb, landings and RUSH/SUPER (a 180 px wide layer, plus one extra full-screen copy a frame; skipped on the lowest tier and FX: LO). Not timed on a phone.
-- The sun fix is its own commit (`e96f8dd`) and applies cleanly to `main` alone.
+## Worlds in their own light (2026-12-28, `look/bright-twilight`, for one PR to `main`)
+- Every painted world and shop world plays in its own full colours: the near-black run layer and colour drain are gone (ADR 0010, `Lamps` in `www/index.html`, tuning in `CONFIG.LAMP_*`). Rings, orb, landings and RUSH / SUPER light the clouds and planets. Menus, game over, pause and the share card show the same bright world.
+- The sky (`canvas#board`: world, zone, zone planet) is redrawn in steps, not every frame; the light is `canvas#lamps`, 180 px wide, added by the compositor. Compare two builds with `node tools/bench-frame.mjs OLD_WWW www` (this machine, not a phone).
+- Fixed: the smaller sun in Crimson Nebula was a flat olive disc (own commit `e96f8dd`); UNSTOPPABLE! and other wide words ran off the screen at the top of their bounce (`CELE_FIT_PEAK`).
+- RUSH's first frame still jumps about 10 points in brightness: the live game does the same (the SUPER flash), so it was left.
+- Fixed: Deep Sea and Frozen Snowflake planets and shooters showed the drips painted under their ball (a tail in play); only the ball is drawn now (`ball` in `LOOK_SKINS`).
+- Deep Space (shop world) is still dark on purpose. No save, score, odds, price or ads change. `?dusk` is gone; `?perf=1` shows the frame rate on any build.
+- Not done: phone test; new store screenshots in `_portals/itch/` (they show the old dark look).
 
 ## Title lettering 2026-12-27 (`or/lettering-2026-12-27`, from `b3df47e`)
 - The gold shield title is now the approved prism lettering: `www/assets/logo/stacked.webp` (800 px, 84 KB) on the start screen and the share card, `line.webp` (one line, 30 KB) on screens under 700 px tall. The words stay in the h1. Panel headings (Paused, Looks, Gift, Shop) keep the gold type. No save, score or rule change.

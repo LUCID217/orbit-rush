@@ -52,7 +52,8 @@
    "skip": 16
   },
   "oneMoreAfter": 4,
-  "openEase": 84
+  "openEase": 84,
+  "oneMorePush": 0.11
  },
  "game": {
   "repo": "LUCID217/orbit-rush",

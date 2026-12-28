@@ -92,7 +92,7 @@ else:
     def glow(d,i):      # RUSH: the screen's edge breathes gold with the track's own kick; full music = twice as strong
         if rush[i]>0: ex=max(0,1-(min([F0+i-f for f in (fx[2],r2) if F0+i>=f] or [99]))/40); a=(.20+.35*float(E[0][min(i,len(E[0])-1)])+.5*ex)*(1 if combo[i]>=7 else .5); d[:]=cv2.add(d,cv2.convertScaleAbs(EDGE,alpha=a))
     def zoom(k):      # a slow push while the shooter waits, back out over the next landings
-        g=1+.035*smooth((k-fx[6])/(r2-fx[6]))*(1-smooth((k-r2)/40))+.035*smooth((k-last)/(end-last)); return g
+        g=1+C.get('oneMorePush',.035)*smooth((k-fx[6])/(r2-fx[6]))*(1-smooth((k-r2)/40))+.035*smooth((k-last)/(end-last)); return g
     no=C.get('openPictures',0)
     def picture(i):
         r=SRC[i]

@@ -265,3 +265,7 @@ Rendered ring on every world (tinted), hollow precision zone, ring footprint tes
 - Shots: `node tools/shots-planets.mjs` → `_reports/shots/planets-shooters/`.
 - Ideas: the home hero could show the planet with the shooter orbiting it; a planet "Saturn" pass (near rail drawn over the planet) would need the ring art split in two layers.
 - Follow-up (Eugene, 21 Dec): `LOOK_LVL_SKIN[0]` = 0, `PLANET_DEFAULT` obsidian_gold is every new save's planet (Classic shooter). 17-world readability sheet: `node tools/shots-planets-worlds.mjs`; no world needed a fix.
+
+## 28 Dec 2026, 18:15: start-up and the last review (PR #17)
+Fresh review of 450e8b2 said not yet: the load gate and one live bug. Fixed: the worn world's painting is preloaded before the script; the big lettering is drawn one word at a time after the home screen (`Cele.trickle`), so PLAY works sooner; turning the phone mid-run and back no longer leaves a black sky (live has this bug). First visit at 10 Mbps, processor slowed 4x, to the second frame of a run: 4.05, 4.07, 4.27, 3.50 s (live, same minutes: 5.9, 4.5, 7.5, 5.0). At 1.6 Mbps: 6.3 s. One of the four started before the sky was decoded (a script presses PLAY the instant it can).
+Kept as it was: a save from before planets wears the default planet (test-planets.mjs).

@@ -29,6 +29,7 @@ const ok = (cond, msg) => { console.log((cond ? "ok:   " : "FAIL: ") + msg); if 
   g.ctx.document.createElement = tag => { if (tag === "canvas") canvases++; return realCreate(tag); };
   const Particles = g.run("Particles"), Look = g.run("Look");
   S.lowFX = false; S.best = 12;
+  g.run("Cele").finish();                                    // the big words a real home screen has drawn by now (test-opening.mjs checks that in a browser)
   Game.startRun();
   const step = n => { for (let i = 0; i < n; i++) { Game.time += 1 / 60; Game.update(1 / 60); Game.render(); } };
   const land = () => {

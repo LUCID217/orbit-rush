@@ -4,6 +4,8 @@
 //    0.7 s (0.4 s on a replay), at once on a tap, never under prefers-reduced-motion
 //  - the first run bakes nothing: no picture, gradient or sound buffer is made between PLAY and the first RUSH
 //  - a governor resolution step mid-run keeps the lettering it has
+//  - start-up: PLAY works before the big lettering is drawn, which is then all there within 3 s; the worn world is preloaded
+//  - turning the phone mid-run and back redraws the whole sky
 //  - game over: combo word, labels and the reward line fit in every language, clear of the gold corners
 import { createRequire } from "node:module";
 import { serveWww } from "./serve-www.mjs";
@@ -48,6 +50,20 @@ async function open(opts = {}, clock = true) {
   await p.context().close();
 }
 { const p = await open({ reducedMotion: "reduce" }); ok(await p.evaluate(() => { Game.startRun(); return !Opening.on; }), "none under prefers-reduced-motion"); await p.context().close(); }
+{
+  const p = await (await browser.newContext({ viewport: { width: 412, height: 733 } })).newPage(); p.on("pageerror", e => errors.push(e.message));
+  await p.addInitScript(() => { if (!localStorage.getItem("orbitRush.save.v1")) localStorage.setItem("orbitRush.save.v1", JSON.stringify({ v: 2, level: 12, best: 90, muted: true, lang: "en", looks: { skin: "", world: "indigo_cyan" } })); });
+  await p.goto(site.url + "?lang=en", { waitUntil: "load" });
+  const a = await p.evaluate(() => ({ left: Cele.after, play: Game.state === "menu", pre: [...document.querySelectorAll("link[rel=preload][as=image]")].map(l => l.getAttribute("href")).filter(h => /worlds/.test(h)) }));
+  ok(a.play && a.left > 0, `PLAY is ready with ${a.left} big words still to draw`); ok(a.pre.length === 1 && /indigo_cyan/.test(a.pre[0]), "the worn world is asked for early, and only that one");
+  await p.waitForTimeout(3000); ok(await p.evaluate(() => Cele.todo.length === 0 && Cele.cache.size > 8), "the big words are all drawn soon after");
+  await p.evaluate(async () => { await Look.applyLooks(); Opening.on = false; document.getElementById("btn-play").click(); }); await p.waitForTimeout(700);
+  const dark = () => p.evaluate(() => { const c = Look.board || Game.board, d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data; let n = 0, k = 0; for (let i = 0; i < d.length; i += 4004) { k++; if (d[i + 3] < 250 || d[i] + d[i + 1] + d[i + 2] < 6) n++; } return n / k; });
+  const before = await dark(); await p.setViewportSize({ width: 733, height: 412 }); await p.waitForTimeout(400); await p.setViewportSize({ width: 412, height: 733 }); await p.waitForTimeout(400);
+  await p.evaluate(() => { if (Game.state === "paused") UI.resume(); }); await p.waitForTimeout(700); const after = await dark();
+  ok(before < 0.05 && after < 0.05, `the sky is whole after turning the phone mid-run (blank ${(before * 100).toFixed(0)}% then ${(after * 100).toFixed(0)}%)`);
+  await p.context().close();
+}
 for (const [w, h] of [[320, 568], [360, 641], [390, 844]]) {
   const p = await open({ viewport: { width: w, height: h } }, false);
   const out = await p.evaluate(() => {

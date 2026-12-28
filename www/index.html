@@ -953,6 +953,9 @@ const CONFIG = {
   CELE_STACK_S: 0.38,           // the cut-short word slides up, shrinks and fades over this (the stack)
   CELE_MINOR_WAIT_S: 0.5,       // a minor word waiting behind a major is dropped after this (merged)
   CELE_QUEUE_MAX: 4,            // major celebrations waiting (pooled)
+  LOOK_SHELF_WAIT_MS: 700,      // Looks pictures start arriving this long after boot…
+  LOOK_SHELF_LANES: 4,          // …this many at a time…
+  LOOK_SHELF_REST_MS: 40,       // …with this rest between two
   CELE_TRICKLE_MS: 30,          // boot: rest between two words of the big lettering drawn after the home screen
   CELE_CACHE_MAX: 24,           // baked word sprites kept (≈ one language's set ×2)
   PRISM_MARK_PX: 24,            // small in-play lettering (Prism): RUSH ×2, SUPER ×3 and the — 25 — marks
@@ -4403,6 +4406,32 @@ const Look={
   worldKey(){ return this.worldArtId||(this.worldCol?this.worldCol.id:""); },
   artGen:{skin:0,world:0,planet:0},
   artURL(kind,id){ return `assets/catalog/${kind==="planet"?"skin":kind}s/${id}.webp`; },
+  /* THE SHELF (2026-12-28): every Looks picture is brought in behind the player's back, so the menu opens full and a new
+     look goes on at once. Small pictures first (from the home screen on), then the big ones: owned, then the rest. A few
+     at a time, never decoded here, so a run never feels it. Data saver: small pictures only. */
+  shelf:new Map(), shelfTodo:[],
+  stock(){
+    if(typeof Image!=="function"||this.shelfOn) return; this.shelfOn=true;
+    const small=[], own=[], rest=[], net=typeof navigator!=="undefined"&&navigator.connection;
+    for(const kind of ["planet","world"]) for(const e of Looks.list(kind)){ small.push(this.thumbURL(kind,e.id)); (Looks.has(kind,e.id)?own:rest).push(this.artURL(kind,e.id)); }
+    small.push("assets/hero/orb.webp");
+    this.shelfTodo=net&&net.saveData?small:small.concat(own,rest);
+    for(let i=0;i<CONFIG.LOOK_SHELF_LANES;i++) this.stockNext();
+    for(let i=0,n=unlockedCount()+CONFIG.LOOK_SHOP_TEASE;i<n;i++) this.shelfTrails.push(trailItem(i).c);
+    this.stockTrail();
+  },
+  stockNext(){
+    const u=this.shelfTodo.shift(); if(!u) return;
+    const img=new Image(), on=()=>setTimeout(()=>this.stockNext(),CONFIG.LOOK_SHELF_REST_MS);
+    img.decoding="async"; img.onload=()=>{ this.shelf.set(u,img); on(); }; img.onerror=on; img.src=u;
+  },
+  /* the Trails tab's gems are drawn, not loaded: one at a time while the home screen is up */
+  shelfTrails:[],
+  stockTrail(){
+    if(!this.shelfTrails.length) return;
+    if(Game.state==="menu") this.previewURL("dot",this.shelfTrails.shift());
+    setTimeout(()=>this.stockTrail(),Game.state==="menu"?CONFIG.LOOK_SHELF_REST_MS:1000);
+  },
   thumbURL(kind,id){ return `assets/catalog/thumbs/${kind==="planet"?"skin":kind}s/${id}.webp`; },   // picker only (tools/build-catalog-thumbs.py)
   applyLooks(){ this.loadHero(); return Promise.all([this.setArt("skin",S.looks.skin),this.setArt("world",S.looks.world),this.setArt("planet",S.looks.planet)]); },
   artNow(kind){ return kind==="skin"?this.skinArt:kind==="planet"?this.planetArt:(this.worldArt||this.worldCol); },
@@ -6268,7 +6297,7 @@ const UI={
   /* LOOKS: the one place for every look. Tabs: Orbs, Worlds, Trails, Sounds, Effects. Every look is Owned, or
      Locked with the level that opens it (bar = progress) and a coin price to buy it early. One rule for all:
      painted looks open at their LOOK_LVL, tiers at tierLevel(i); coins buy either early.
-     Pictures load only while the picker is open (thumbnails) or once chosen. */
+     Pictures come from the shelf (Look.stock), filled in the background from the home screen on. */
   renderLooks(){
     $("lk-coins").textContent=S.coins; $("lk-lvl").textContent=S.level;
     const avail=unlockedCount(), kind=this.lkTab;
@@ -6286,7 +6315,7 @@ const UI={
         :`<i class="wsw" style="background:radial-gradient(circle at 25% 20%,#8a3cffcc,#0000 60%),radial-gradient(circle at 80% 85%,#ff2bd6aa,#0000 60%),#160f48"></i>`,""));
       for(const e of Looks.list(kind)){
         const id=e.id, label=Looks.name(kind,id), lv=Looks.lvl(kind,id);
-        const pic=`<img${kind==="world"?' class="wsw"':""} src="${Look.thumbURL(kind,id)}" alt="" loading="lazy" decoding="async">`;
+        const pic=`<img${kind==="world"?' class="wsw"':""} src="${Look.thumbURL(kind,id)}" alt="" decoding="${Look.shelf.has(Look.thumbURL(kind,id))?"sync":"async"}">`;
         if(Looks.has(kind,id)) own.push(btn(`data-look="${id}"`,worn==="p:"+id,"",label,pic,""));
         else lock.push({lv,h:btn(`data-look="${id}"`,false," lock",label,pic,lockTag(lv),`${label} · ${tr("lvl")} ${lv}`)});
       }
@@ -7667,6 +7696,7 @@ if(Daily.linkDay!==null&&Session.owner) UI.openDaily(Daily.linkDay);   // a chal
 if(saveMigrated&&Session.active()) saveNow();  // a save stepped forward at boot (v1 → v2 refund) is written now, once
 UI.showRefund();                             // …and its one-time notice (no-op when there is nothing to show)
 wireLifecycle();
+setTimeout(()=>Look.stock(),CONFIG.LOOK_SHELF_WAIT_MS);   // the Looks menu's pictures, behind the player's back
 Cele.booted();                               // the big words, a piece at a time, now that PLAY works
 RewardClock.sync();
 window.addEventListener("online",()=>RewardClock.sync());

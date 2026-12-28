@@ -71,11 +71,13 @@ ok(await page.evaluate(() => S.looks.world === CONFIG.WORLD_DEFAULT && Look.worl
 // 2026-12-21 (Eugene): a new player's first ring already holds a painted planet (the first orb, open from the start)
 ok(await page.evaluate(() => S.looks.planet === CONFIG.PLANET_DEFAULT && Look.planetArtId === CONFIG.PLANET_DEFAULT && Looks.has("skin", CONFIG.PLANET_DEFAULT) && Looks.lvl("skin", CONFIG.PLANET_DEFAULT) === 0),
   "…and a painted planet (open from level 1), decoded before the first run");
-ok(JSON.stringify([...new Set(fetched)].sort()) === JSON.stringify([`catalog/skins/${START.shooter}.webp`, `catalog/skins/${START.planet}.webp`, `catalog/worlds/${START.world}.webp`]), `first load fetches only the chosen world, planet and shooter (${fetched.join(", ")})`);
+// 2026-12-28 (Eugene): what the run needs comes first, then every Looks picture arrives in the background
+ok(JSON.stringify([...new Set(fetched)].slice(0, 3).sort()) === JSON.stringify([`catalog/skins/${START.shooter}.webp`, `catalog/skins/${START.planet}.webp`, `catalog/worlds/${START.world}.webp`]), `the chosen world, planet and shooter are asked for before anything else (${fetched.slice(0, 3).join(", ")})`);
+await page.waitForFunction(() => Look.shelfOn && !Look.shelfTodo.length && Look.shelf.size >= LOOK_SKINS.length * 2 + LOOK_WORLDS.length * 2, null, { timeout: 20000 }).catch(() => {});
+ok(await page.evaluate(() => [...LOOK_SKINS.map(e => ["planet", e.id]), ...LOOK_WORLDS.map(e => ["world", e.id])].every(([k, id]) => Look.shelf.has(Look.thumbURL(k, id)) && Look.shelf.has(Look.artURL(k, id)))), "every Looks picture, small and big, is in before the menu is opened");
 ok(await page.evaluate(() => UI.trailColor() === "#FFE9A8" && Look.ringCol("outer", "x") === "#FFD34D" && Look.ringCol("middle", "x") === "#FF4FD8" && Look.ringCol("inner", "x") === "#7FF6FF"), "default world's ring and trail colours in use");
 await page.evaluate(() => Look.setArt("world", "black_marble_gold"));
 ok(await page.evaluate(() => !Look.worldCol && !Look.worldArt), "a removed world id falls back to the classic sky");
-const fullAtHome = fetched.filter(f => !f.startsWith("catalog/thumbs/")).length;
 await page.click("#btn-looks");
 ok(await page.isVisible("#looks"), "Home → Looks opens the picker");
 // 2026-12-20 (or/looks-unify): one Looks screen, five tabs, one unlock rule (level, or coins early). The Shop sells only real-money things.
@@ -105,8 +107,8 @@ await page.click('#lk-trail button[data-shop="1"]');
 ok(/3/.test(await page.textContent("#lk-info-t")) && await page.isVisible("#lk-buy") && await page.evaluate(() => S.equip.trail === 0), "a locked trail says its level (3) and offers Buy early; nothing worn");
 await tab(page, "skin");
 await page.waitForTimeout(400);
-const thumbs = fetched.filter(f => f.startsWith("catalog/thumbs/"));
-ok(thumbs.length > 0 && fetched.filter(f => !f.startsWith("catalog/thumbs/")).length === fullAtHome, `opening the picker loads thumbnails only (${thumbs.length}), no full pictures`);
+const ready = await page.evaluate(async () => { const late = []; for (const k of ["world", "planet", "skin"]) { UI.lookTab(k); await new Promise(r => requestAnimationFrame(r)); for (const i of document.querySelectorAll("#" + LOOK_PANEL[k] + " img")) if (!i.complete || !i.naturalWidth) late.push(i.src); } return late; });
+ok(ready.length === 0, `every tab's pictures are there on the first frame${ready.length ? ": waiting for " + ready.length : ""}`);
 
 // a locked tile does not equip: it says how to get it
 await page.click('#lk-skins button[data-look="lava_magma"]');

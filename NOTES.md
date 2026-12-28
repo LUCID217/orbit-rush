@@ -269,3 +269,6 @@ Rendered ring on every world (tinted), hollow precision zone, ring footprint tes
 ## 28 Dec 2026, 18:15: start-up and the last review (PR #17)
 Fresh review of 450e8b2 said not yet: the load gate and one live bug. Fixed: the worn world's painting is preloaded before the script; the big lettering is drawn one word at a time after the home screen (`Cele.trickle`), so PLAY works sooner; turning the phone mid-run and back no longer leaves a black sky (live has this bug). First visit at 10 Mbps, processor slowed 4x, to the second frame of a run: 4.05, 4.07, 4.27, 3.50 s (live, same minutes: 5.9, 4.5, 7.5, 5.0). At 1.6 Mbps: 6.3 s. One of the four started before the sky was decoded (a script presses PLAY the instant it can).
 Kept as it was: a save from before planets wears the default planet (test-planets.mjs).
+
+## 28 Dec 2026, 18:40: the Looks menu opens full (Eugene: "it looks slow, it looks sloppy")
+`Look.stock()` brings every Looks picture in from the home screen on, small ones first, four at a time, never decoded there, so a run doesn't feel it. Data saver: small ones only. Opening Looks after one run at 10 Mbps, processor slowed 4x: 784 to 104 ms until every picture shows; Worlds 525 to 119. Whole first visit 0.7 to 2.3 MB, after play has started.

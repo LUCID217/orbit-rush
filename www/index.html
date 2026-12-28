@@ -3822,7 +3822,15 @@ const Route={
         const a=rnd()*TAU, d=rnd()*121;
         c.globalAlpha=.16; disc(d*Math.cos(a),d*Math.sin(a),2+rnd()*16,j%2?"#e44d13":"#ffe68e");
       }
-      c.globalAlpha=1; glow(-173,91,115,"#ff5321"); disc(-173,91,44,"#ffed96");
+      c.globalAlpha=1; glow(-173,91,115,"#ff5321"); 
+      const twin=c.createRadialGradient(-173,91,4,-173,91,44);      // the smaller sun of the pair: shaded like the big one (a flat disc read as a missing picture)
+      twin.addColorStop(0,"#fffbd0"); twin.addColorStop(.6,"#ffc163"); twin.addColorStop(.9,"#ff7a3c"); twin.addColorStop(1,"#ffe9a0");
+      disc(-173,91,44,twin);
+      for(let j=0;j<70;j++){
+        const a=rnd()*TAU, d=rnd()*34;
+        c.globalAlpha=.2; disc(-173+d*Math.cos(a),91+d*Math.sin(a),1.5+rnd()*7,j%2?"#e44d13":"#ffe68e");
+      }
+      c.globalAlpha=1;
     }else if(i===5){
       glow(0,0,240,"#ff951f");
       for(let j=0;j<105;j++){

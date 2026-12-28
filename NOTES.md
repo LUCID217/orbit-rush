@@ -3,6 +3,12 @@
 The living state of the project. Each run updates it.
 
 
+## The first three seconds (2026-12-28, same branch, report `_reports/2026-12-28-opening.md`)
+- New players start with Sunstone, Pearl Moonlight and Deep Blue Amber (`PLANET_DEFAULT`, `SHOOTER_DEFAULT`, `WORLD_DEFAULT`), all level 0 in the `LOOK_LVL_*` lists beside the old starters. Saves are untouched: to see it, use a private tab.
+- `Opening` (`OPEN_*`): rings light in turn, the orb swoops in. Drawing only; `tools/test-opening.mjs` proves the same run with and without it.
+- Anything a run's first frame needs must be baked and stamped in `Look.warm()` / `Look.prime()`; the test fails on a picture or gradient made between PLAY and the first RUSH.
+- A governor resolution step keeps the lettering it has (`Cele.warm(true)`).
+
 ## Worlds in their own light (2026-12-28, `look/bright-twilight`, for one PR to `main`)
 - Every painted world and shop world plays in its own full colours: the near-black run layer and colour drain are gone (ADR 0010, `Lamps` in `www/index.html`, tuning in `CONFIG.LAMP_*`). Rings, orb, landings and RUSH / SUPER light the clouds and planets. Menus, game over, pause and the share card show the same bright world.
 - The sky (`canvas#board`: world, zone, zone planet) is redrawn in steps, not every frame; the light is `canvas#lamps`, 180 px wide, added by the compositor. Compare two builds with `node tools/bench-frame.mjs OLD_WWW www` (this machine, not a phone).

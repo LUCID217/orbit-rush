@@ -21,6 +21,7 @@ if(g.error)throw g.error;
 const L=g.run("Look");
 g.ctx.Image=Picture;
 L.worldArtId="violet_magenta_gold";
+g.S.looks.skin="";      // the Classic shooter: the only look that needs the rendered orb
 L.loadHero();
 await Promise.all([L.heroPending,L.orbPending]);
 assert.ok(!L.hasHero()&&L.heroOrb,"failed rail keeps procedural ring, orb is independent");

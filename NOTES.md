@@ -7,6 +7,8 @@ The living state of the project. Each run updates it.
 - Two dusk looks behind the address only: `?dusk=a` (Rose Lounge), `?dusk=b` (Lagoon Dusk); `DUSKS` / `Dusk` in `www/index.html`. Draw only, no save change; without the switch the game is as before.
 - Fixed: Crimson Nebula's smaller sun was a flat one-colour disc (the run's dark layer turned it olive); now shaded like the big sun.
 - Finding: every painted world plays at 24-30 brightness because `HERO_SHADE` darkens them all alike. Not tested on a real phone.
+- Third look, `?dusk=c` (Own Light): any equipped world in its own colours, without the near-black layer or colour drain. `Dusk.light` lights clouds and planets from the rings, orb, landings and RUSH/SUPER (a 180 px wide layer, plus one extra full-screen copy a frame; skipped on the lowest tier and FX: LO). Not timed on a phone.
+- The sun fix is its own commit (`e96f8dd`) and applies cleanly to `main` alone.
 
 ## Title lettering 2026-12-27 (`or/lettering-2026-12-27`, from `b3df47e`)
 - The gold shield title is now the approved prism lettering: `www/assets/logo/stacked.webp` (800 px, 84 KB) on the start screen and the share card, `line.webp` (one line, 30 KB) on screens under 700 px tall. The words stay in the h1. Panel headings (Paused, Looks, Gift, Shop) keep the gold type. No save, score or rule change.

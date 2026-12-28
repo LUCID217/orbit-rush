@@ -3623,7 +3623,7 @@ const LOOK_FONT='"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,
    the route. Its six small sprites are baked once at boot from a private
    seed. No catalogue requests, unlocks or changes to either gameplay RNG. */
 /* BRIGHT TWILIGHT preview (2026-12-28, not released): two luminous dusk looks behind ?dusk=a (Rose Lounge) or
-   ?dusk=b (Lagoon Dusk). Draw only and for this page load only: the save, the picker and play are untouched, and
+   ?dusk=b (Lagoon Dusk), and one that keeps each world's own colours and lights it from inside, ?dusk=c (Own Light). Draw only and for this page load only: the save, the picker and play are untouched, and
    without the address switch every value below is unused. A dusk look paints a sky gradient, lays the painted
    world over it as soft cloud, swaps the near-black play corridor for a light tint, and puts a small deep pool
    behind each ring so the neon still has something dark to glow against. All baked except the two pools. */
@@ -3638,14 +3638,26 @@ const DUSKS={
       glows:[[.5,1,.8,"#ffd9a0",.5],[.05,.45,.6,"#7ff0e0",.35],[.95,.62,.55,"#ff9fc0",.38]],
       cols:{trail:"#fff0a8"}, art:.6, tint:"#123a78", shade:.28, pool:"#0a1f55", poolA:.74,
       zones:["#ffffff","#ffb27a","#ff7f73","#6ff0ea","#a99bff","#ffc152"] },
+  /* Own Light: no sky of its own and no world of its own. The near-black layer and the colour drain are gone; the
+     rings, the orb, landings and RUSH throw light that only the clouds and planets catch (Dusk.light). */
+  c:{ own:true, cols:{}, lift:.12, shade:.1, tint:"#070a2c", pool:"#060822", poolA:.66, wash:.42, tex:.75,
+      lightW:180, power:.86, air:"#262626", ring:.66, target:.6, orb:.6, orbR:170, hit:.62, hitR:600, hitS:.7, room:.46, roomCol:"#ffc873", roomUp:5, roomDown:1.1,
+      zones:["#ffffff","#ff9d3c","#ff3b2e","#16c8c4","#8f4dff","#ff8a2a"] },
 };
 const Dusk={
-  on:DUSKS[(/[?&]dusk=([ab])\b/.exec(location.search||"")||[])[1]]||null,
-  poolArt:null, shadeArt:null,
+  on:DUSKS[(/[?&]dusk=([abc])\b/.exec(location.search||"")||[])[1]]||null,
+  poolArt:null, shadeArt:null, get own(){ return !!(this.on&&this.on.own); },
+  small:null, lamp:null, room:0, last:0, seen:0, hits:[{t:9},{t:9},{t:9}], hitAt:0,
   /* sky under the painted world, on the static board layer (drawn once per resize or look change) */
   sky(x,vw,vh){
     const D=this.on;
     x.globalCompositeOperation="source-over"; x.globalAlpha=1;
+    if(D.own){                         // the painted world as it was painted, its bright parts lifted by itself
+      if(!Look.worldArt) return;
+      Look.drawWorld(x,-20,-20,vw+40,vh+40);
+      x.globalCompositeOperation="screen"; x.globalAlpha=D.lift; Look.drawWorld(x,-20,-20,vw+40,vh+40);
+      x.globalCompositeOperation="source-over"; x.globalAlpha=1; return;
+    }
     const g=x.createLinearGradient(0,0,0,vh); for(const [at,c] of D.sky) g.addColorStop(at,c);
     x.fillStyle=g; x.fillRect(-20,-20,vw+40,vh+40);
     if(Look.worldArt){ x.globalCompositeOperation="overlay"; x.globalAlpha=D.art; Look.drawWorld(x,-20,-20,vw+40,vh+40); 
@@ -3662,8 +3674,8 @@ const Dusk={
     const n=dark.width, c=Look.canvas(n,n), x=c.getContext("2d"), col=this.on.zones[i];
     if(i===0) return c;
     const g=x.createLinearGradient(0,0,0,n); g.addColorStop(0,col+"b8"); g.addColorStop(.4,col+"60"); g.addColorStop(.8,col+"10"); g.addColorStop(1,col+"00");
-    x.fillStyle=g; x.fillRect(0,0,n,n);
-    x.globalCompositeOperation="screen"; x.globalAlpha=.8; x.drawImage(dark,0,0);
+    x.globalAlpha=this.on.wash||1; x.fillStyle=g; x.fillRect(0,0,n,n);
+    x.globalCompositeOperation="screen"; x.globalAlpha=this.on.tex||.8; x.drawImage(dark,0,0);
     const m=x.createLinearGradient(0,0,0,n); m.addColorStop(0,"#000"); m.addColorStop(.3,"#000"); m.addColorStop(.75,"#00000022"); m.addColorStop(1,"#0000");   // the zone owns the top, the dusk keeps the bottom
     x.globalCompositeOperation="destination-in"; x.globalAlpha=1; x.fillStyle=m; x.fillRect(0,0,n,n);
     return c;
@@ -3677,6 +3689,52 @@ const Dusk={
   corridor(ctx,vw,vh){
     ctx.globalAlpha=this.on.shade; ctx.drawImage(this.shadeArt||(this.shadeArt=this.soft(this.on.tint,.2)),-vw*.3,-vh*.12,vw*1.6,vh*1.24); ctx.globalAlpha=1;
   },
+  /* a zone's planet with a sunlit side and a bright rim (Own Light); the two suns light themselves */
+  planet(i,art){
+    const R=[158,121,0,153,141,0][i]; if(!R) return art;
+    const n=art.width, c=Look.canvas(n,n), x=c.getContext("2d"), col=Route.accents[i];
+    x.drawImage(art,0,0); x.scale(n/640,n/640); x.translate(320,320);
+    x.save(); x.beginPath(); x.arc(0,0,R,0,TAU); x.clip(); x.globalCompositeOperation="lighter";
+    let g=x.createRadialGradient(-R*.62,-R*.55,0,-R*.62,-R*.55,R*1.35);
+    g.addColorStop(0,col); g.addColorStop(.5,col+"66"); g.addColorStop(1,col+"00"); x.globalAlpha=.55; x.fillStyle=g; x.fillRect(-R,-R,R*2,R*2);
+    g=x.createRadialGradient(R*.14,R*.12,R*.8,R*.14,R*.12,R*1.17);          // rim: strongest on the lit side
+    g.addColorStop(0,col+"00"); g.addColorStop(.75,col+"99"); g.addColorStop(1,"#ffffff"); x.globalAlpha=.9; x.fillStyle=g; x.fillRect(-R,-R,R*2,R*2);
+    x.restore(); return c;
+  },
+  /* light from the things in the scene. Drawn small (lightW px wide) and laid over the sky once: lamps are painted
+     on black, multiplied by the sky and planets behind them, then added. So cloud and planets catch the light and
+     empty space stays dark. Lowest tier and FX: LO skip it and keep the bright world. */
+  light(ctx,vw,vh,G){
+    const D=this.on; if(!D||!D.own||!Look.rich()||(G.state!=="playing"&&G.state!=="dying")) return;
+    const W=D.lightW, H=Math.ceil(W*vh/vw), q=W/vw;
+    if(!this.small||this.small.height!==H){ this.small=Look.canvas(W,H); this.lamp=Look.canvas(W,H); }
+    const dt=clamp(G.time-this.last,0,.1), calm=Look.still?.35:1; this.last=G.time;
+    if(G.rings<this.seen){ this.seen=G.rings; this.room=0; for(const h of this.hits) h.t=9; }
+    if(G.rings>this.seen&&G.cur){
+      this.seen=G.rings; const h=this.hits[this.hitAt++%3];
+      h.t=0; h.x=G.cur.x; h.y=G.cur.y; h.a=(.45+.09*Math.min(G.combo,6))*calm;
+    }
+    const want=G.superLeft>0?1:0; this.room+=(want-this.room)*Math.min(1,dt*(want>this.room?D.roomUp:D.roomDown));
+    const s=this.small.getContext("2d"), l=this.lamp.getContext("2d"), cam=G.camY, L=Look, c=L.worldCol;
+    s.setTransform(q,0,0,q,0,0); s.globalCompositeOperation="source-over"; s.globalAlpha=1;
+    s.drawImage(G.board,0,0,vw,vh); Route.sky(s,vw,vh);
+    s.setTransform(1,0,0,1,0,0); s.globalCompositeOperation="lighter"; s.globalAlpha=1;
+    s.fillStyle=D.air; s.fillRect(0,0,W,H);                    // a little dust everywhere, so lamp colour shows in dark sky too
+    l.setTransform(1,0,0,1,0,0); l.globalCompositeOperation="source-over"; l.globalAlpha=1; l.fillStyle="#000"; l.fillRect(0,0,W,H);
+    l.setTransform(q,0,0,q,0,0); l.globalCompositeOperation="lighter";
+    const lamp=(x,y,r,col,a)=>{ L.pj(x,y-cam); l.globalAlpha=Math.min(1,a); l.drawImage(L.haze(col),L.px-r,L.py-r,r*2,r*2); };
+    const up=1+.6*this.room;
+    if(this.room>.01){ l.globalAlpha=this.room*D.room*calm; l.fillStyle=D.roomCol; l.fillRect(0,0,vw,vh); }
+    lamp(G.cur.x,G.cur.y,G.cur.r*3.6*up,c?c.middle:PAL.electric,D.ring*up);
+    lamp(G.next.x,G.next.y,G.next.r*3.2*up,this.room>.5?PAL.gold:c?c.outer:PAL.magenta,D.target*up);
+    lamp(G.dot.x,G.dot.y,D.orbR*up,this.room>.5?PAL.gold:L.skinGlow||PAL.electric,D.orb);
+    for(const h of this.hits){
+      if((h.t+=dt)>D.hitS) continue;
+      const p=h.t/D.hitS; lamp(h.x,h.y,D.hitR*(.35+.65*Math.sqrt(p)),PAL.gold,D.hit*h.a*(1-p)*(1-p));
+    }
+    l.setTransform(1,0,0,1,0,0); l.globalCompositeOperation="multiply"; l.globalAlpha=1; l.drawImage(this.small,0,0);
+    ctx.globalCompositeOperation="screen"; ctx.globalAlpha=D.power; ctx.drawImage(this.lamp,0,0,vw,vh); ctx.globalCompositeOperation="source-over";
+  },
   /* deep pool behind a ring, on the board plane */
   pool(ctx,r,a){
     const R=Look.ringOuter(r)*1.45;
@@ -3689,7 +3747,7 @@ const Route={
   warm(){
     if(this.sprites.length) return;
     for(let i=0;i<CONFIG.ROUTE_GATES.length;i++){
-      const f=this.field(i); this.sprites.push(this.paint(i)); this.fields.push(Dusk.on?Dusk.field(i,f):f);
+      const f=this.field(i); this.sprites.push(Dusk.own?Dusk.planet(i,this.paint(i)):this.paint(i)); this.fields.push(Dusk.on?Dusk.field(i,f):f);
     }
   },
   // A translucent field per zone keeps the equipped artwork underneath.
@@ -4223,7 +4281,7 @@ const Look={
   artGen:{skin:0,world:0,planet:0},
   artURL(kind,id){ return `assets/catalog/${kind==="planet"?"skin":kind}s/${id}.webp`; },
   thumbURL(kind,id){ return `assets/catalog/thumbs/${kind==="planet"?"skin":kind}s/${id}.webp`; },   // picker only (tools/build-catalog-thumbs.py)
-  applyLooks(){ this.loadHero(); return Promise.all([this.setArt("skin",S.looks.skin),this.setArt("world",Dusk.on?Dusk.on.world:S.looks.world),this.setArt("planet",S.looks.planet)]); },
+  applyLooks(){ this.loadHero(); return Promise.all([this.setArt("skin",S.looks.skin),this.setArt("world",Dusk.on&&!Dusk.own?Dusk.on.world:S.looks.world),this.setArt("planet",S.looks.planet)]); },
   artNow(kind){ return kind==="skin"?this.skinArt:kind==="planet"?this.planetArt:(this.worldArt||this.worldCol); },
   artIdNow(kind){ return kind==="skin"?this.skinArtId:kind==="planet"?this.planetArtId:this.worldArtId; },
   /* load + decode, then swap; resolves true once the picture is in use */
@@ -4810,7 +4868,7 @@ const Look={
   drawShimmer(ctx,vw,vh,dt){
     if(this.shim<=0) return;
     const p=1-this.shim, b=this.band();
-    ctx.save(); ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=Math.min(1,this.shim*2.2)*0.55;
+    ctx.save(); ctx.globalCompositeOperation="lighter"; ctx.globalAlpha=Math.min(1,this.shim*2.2)*(Dusk.own?0.2:0.55);
     ctx.translate(-vw*0.6+p*vw*2.2,vh*0.5); ctx.rotate(-0.5);
     ctx.drawImage(b,-vw*0.18,-vh*0.9,vw*0.36,vh*1.8);
     ctx.restore();
@@ -4989,8 +5047,10 @@ Game.render=function(){
   // deep-space backdrop with the equipped world as nebulae (baked, Look.background)
   ctx.globalAlpha=1;
   Look.drawBoard(vw,vh);
+  if(Dusk.own&&(this.state==="playing"||this.state==="dying")&&Look.rich()) ctx.drawImage(this.board,0,0,vw,vh);   // Own Light adds to the sky, so this layer needs the sky under it
   Route.sky(ctx,vw,vh);
   Look.drawCorridor(ctx,vw,vh);
+  Dusk.light(ctx,vw,vh,this);
   Look.drawMotes(ctx,vw,vh,this.time);
   // long runs build heat: a magenta/gold glow rising from below (escalating intensity)
   const heat=Look.intensity*(this.rushMode&&Route.section>0?.16:1);

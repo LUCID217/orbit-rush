@@ -1,0 +1,192 @@
+{
+ "seed": 5151,
+ "worlds": [
+  {
+   "id": "violet_magenta_gold",
+   "label": "violet and magenta nebula, gold sparkle",
+   "file": "worlds/violet_magenta_gold.webp",
+   "rings": {
+    "outer": "#FF4FD8",
+    "middle": "#FFD34D",
+    "inner": "#3FA9FF"
+   },
+   "trail": "#FFE58A"
+  },
+  {
+   "id": "purple_orange_sunset",
+   "label": "purple and orange sunset glow nebula, gold sparkle",
+   "file": "worlds/purple_orange_sunset.webp",
+   "rings": {
+    "outer": "#FFE066",
+    "middle": "#3FE0FF",
+    "inner": "#FFFFFF"
+   },
+   "trail": "#FFF1B8"
+  },
+  {
+   "id": "indigo_cyan",
+   "label": "indigo and cyan glowing nebula, sparkle",
+   "file": "worlds/indigo_cyan.webp",
+   "rings": {
+    "outer": "#FFD34D",
+    "middle": "#FF5CA8",
+    "inner": "#FFFFFF"
+   },
+   "trail": "#FFE58A"
+  },
+  {
+   "id": "royal_purple_pink",
+   "label": "royal purple and pink neon nebula, gold sparkle",
+   "file": "worlds/royal_purple_pink.webp",
+   "rings": {
+    "outer": "#FFD34D",
+    "middle": "#3FE0FF",
+    "inner": "#FFFFFF"
+   },
+   "trail": "#FFB8F0"
+  },
+  {
+   "id": "violet_rose_gold",
+   "label": "violet and rose gold nebula, rose gold sparkle",
+   "file": "worlds/violet_rose_gold.webp",
+   "rings": {
+    "outer": "#FFD9A8",
+    "middle": "#45E6FF",
+    "inner": "#FFFFFF"
+   },
+   "trail": "#FFC6A8"
+  },
+  {
+   "id": "cobalt_magenta",
+   "label": "cobalt blue and magenta nebula, sparkle",
+   "file": "worlds/cobalt_magenta.webp",
+   "rings": {
+    "outer": "#FFD34D",
+    "middle": "#3FFFE0",
+    "inner": "#FFFFFF"
+   },
+   "trail": "#FFE58A"
+  },
+  {
+   "id": "electric_blue_violet",
+   "label": "electric blue and violet nebula, gold sparkle",
+   "file": "worlds/electric_blue_violet.webp",
+   "rings": {
+    "outer": "#FFD34D",
+    "middle": "#FF5CE1",
+    "inner": "#4FF0FF"
+   },
+   "trail": "#FFF1B8"
+  },
+  {
+   "id": "purple_teal",
+   "label": "purple and teal nebula, gold sparkle",
+   "file": "worlds/purple_teal.webp",
+   "rings": {
+    "outer": "#FFD34D",
+    "middle": "#FF5CA8",
+    "inner": "#FFFFFF"
+   },
+   "trail": "#FFE58A"
+  },
+  {
+   "id": "galaxy_violet_gold",
+   "label": "galaxy violet nebula, golden stardust",
+   "file": "worlds/galaxy_violet_gold.webp",
+   "rings": {
+    "outer": "#FFD34D",
+    "middle": "#FF4FD8",
+    "inner": "#4FF0FF"
+   },
+   "trail": "#FFE58A"
+  },
+  {
+   "id": "violet_emerald",
+   "label": "violet nebula and emerald green aurora, sparkle",
+   "file": "worlds/violet_emerald.webp",
+   "rings": {
+    "outer": "#FFD34D",
+    "middle": "#FF4FD8",
+    "inner": "#FFFFFF"
+   },
+   "trail": "#FFE58A"
+  },
+  {
+   "id": "magenta_gold",
+   "label": "magenta and gold nebula, gold sparkle",
+   "file": "worlds/magenta_gold.webp",
+   "rings": {
+    "outer": "#FFE066",
+    "middle": "#3FE0FF",
+    "inner": "#FFFFFF"
+   },
+   "trail": "#FFD34D"
+  },
+  {
+   "id": "sapphire_gold",
+   "label": "sapphire blue and gold nebula, gold sparkle",
+   "file": "worlds/sapphire_gold.webp",
+   "rings": {
+    "outer": "#FFD34D",
+    "middle": "#FF5CE1",
+    "inner": "#FFF6D6"
+   },
+   "trail": "#FFE58A"
+  },
+  {
+   "id": "deep_blue_amber",
+   "label": "deep blue and amber nebula, gold sparkle",
+   "file": "worlds/deep_blue_amber.webp",
+   "rings": {
+    "outer": "#FFD34D",
+    "middle": "#FF4FD8",
+    "inner": "#7FF6FF"
+   },
+   "trail": "#FFE9A8"
+  },
+  {
+   "id": "plum_gold_dust",
+   "label": "plum purple nebula, gold dust sparkle",
+   "file": "worlds/plum_gold_dust.webp",
+   "rings": {
+    "outer": "#FFD34D",
+    "middle": "#4FF0FF",
+    "inner": "#FFFFFF"
+   },
+   "trail": "#FFE9A8"
+  },
+  {
+   "id": "ultraviolet_pink",
+   "label": "ultraviolet and hot pink nebula, sparkle",
+   "file": "worlds/ultraviolet_pink.webp",
+   "rings": {
+    "outer": "#FFD34D",
+    "middle": "#3FFFE0",
+    "inner": "#FFFFFF"
+   },
+   "trail": "#FFF1B8"
+  },
+  {
+   "id": "navy_pink",
+   "label": "navy blue and pink nebula, sparkle",
+   "file": "worlds/navy_pink.webp",
+   "rings": {
+    "outer": "#FFD34D",
+    "middle": "#3FFFE0",
+    "inner": "#FFFFFF"
+   },
+   "trail": "#FFE58A"
+  },
+  {
+   "id": "blue_lilac_starburst",
+   "label": "blue and lilac nebula, starburst sparkle",
+   "file": "worlds/blue_lilac_starburst.webp",
+   "rings": {
+    "outer": "#FFD34D",
+    "middle": "#FF5CE1",
+    "inner": "#FFFFFF"
+   },
+   "trail": "#FFF1B8"
+  }
+ ]
+}

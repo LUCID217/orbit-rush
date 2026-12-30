@@ -59,7 +59,7 @@ The output is `android/app/build/outputs/bundle/release/app-release.aab`. Upload
 
 ## Deploys
 
-Pushing to `main` deploys this automatically on Netlify.
+The live game is a folder of the studio site: `ebontidestudios.com/play/orbit-rush/`. Add a finished build with ets-site's `tools/add-build.sh orbit-rush` (ets-site `WEEKLY.md`). This repo's Netlify site only forwards the old address (ADR 0011).
 
 Last deploy test: 2026-11-22 (public repo).
 

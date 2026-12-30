@@ -3,6 +3,11 @@
 The living state of the project. Each run updates it.
 
 
+## Moved into the studio site (2026-12-30, ADR 0011)
+- The game goes live from ets-site (`play/orbit-rush`), with every other game, once a week. `moved/` is all this repo still publishes: the old address, which forwards with the save.
+- Not run here: the eight browser tests (no Chromium in that session). `tools/test-moved.mjs` runs without one.
+
+
 ## The first three seconds (2026-12-28, same branch, report `_reports/2026-12-28-opening.md`)
 - New players start with Sunstone, Pearl Moonlight and Deep Blue Amber (`PLANET_DEFAULT`, `SHOOTER_DEFAULT`, `WORLD_DEFAULT`), all level 0 in the `LOOK_LVL_*` lists beside the old starters. Saves are untouched: to see it, use a private tab.
 - `Opening` (`OPEN_*`): rings light in turn, the orb swoops in. Drawing only; `tools/test-opening.mjs` proves the same run with and without it.

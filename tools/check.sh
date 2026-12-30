@@ -63,6 +63,8 @@ node tools/test-replay.mjs
 
 # Momentum, RUSH and opening timing, plus classic control and Daily isolation.
 node tools/test-rush.mjs
+# ADR 0011: the old address hands its save to the studio site's copy; nothing is lost, doubled or asked twice.
+node tools/test-moved.mjs
 # Portal package (itch.io / CrazyGames Basic Launch): the upload zip builds, ads off, relative paths, no outside calls.
 node tools/test-portal.mjs
 # iPhone sound (2026-12-23): Safari's "interrupted" state resumes; every other state as before.

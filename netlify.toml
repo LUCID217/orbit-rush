@@ -1,4 +1,8 @@
-# Netlify publishes only the web build of the game.
+# ADR 0011: the game itself is published by the studio site (ets-site, folder play/orbit-rush), so everything goes live
+# with one merge there. This repo's Netlify site is the game's old address, ets-orbit-rush.netlify.app, and serves only
+# moved/: the page that sends people to the new address with their save.
+# "ignore" ends the build before it starts (no deploy, no credits) unless the merge changed that page.
 [build]
-  publish = "www"
+  publish = "moved"
   command = ""
+  ignore = "git diff --quiet HEAD^ HEAD -- moved netlify.toml"

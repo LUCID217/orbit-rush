@@ -24,14 +24,14 @@ function assetFiles(dir = "assets") {
 
 // [what, pattern, replacement, expected count]
 const EDITS = [
-  ["drop the manifest link (portals run the game in their own frame)", /<link rel="manifest" href="\/manifest\.webmanifest">\r?\n/g, "", 1],
+  ["drop the manifest link (portals run the game in their own frame)", /<link rel="manifest" href="manifest\.webmanifest">\r?\n/g, "", 1],
   ["drop the apple-touch-icon link", /<link rel="apple-touch-icon"[^>]*>\r?\n/g, "", 1],
   ["drop the Add to Home Screen tags", /<meta name="(?:apple-)?mobile-web-app-[^>]*>\r?\n/g, "", 4],
-  ["icon links relative (a path starting with / breaks on itch.io and CrazyGames)", /href="\/icons\//g, 'href="icons/', 2],
+  ["no old address (only the studio site's copy brings a save from it)", /OLD_HOME: "https:\/\/[^"]*"/g, 'OLD_HOME: ""', 1],
   ["ads off: master switch (CrazyGames Basic Launch allows no ads; itch.io has none)", /\bADS_ENABLED: true,/g, "ADS_ENABLED: false,", 1],
   ["no Google ad script address in the file", /WEB_ADS_SCRIPT_URL: "https:\/\/[^"]*"/g, 'WEB_ADS_SCRIPT_URL: ""', 1],
   ["no studio site address (the email invite is off)", /CREW_SITE: "https:\/\/[^"]*"/g, 'CREW_SITE: ""', 1],
-  ["no link out (the invite's hidden privacy link)", / href="https:\/\/ets-games\.netlify\.app\/privacy\/" target="_blank" rel="noopener"/g, "", 1],
+  ["no link out (the invite's hidden privacy link)", / href="https:\/\/ebontidestudios\.com\/privacy\/" target="_blank" rel="noopener"/g, "", 1],
   ["daily clock asks a file that is in the zip (the manifest is not; without a date the gift, streak and Daily never open)",
     /fetch\("manifest\.webmanifest",/g, 'fetch("icons/favicon-32.png",', 1],
   ["share text without a link (this page's address is the portal's inner frame)",

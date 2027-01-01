@@ -132,6 +132,13 @@ assert.equal(Look.pace60,true); assert.equal(Look.tier,0);
 let drawn=0; const rnd=Look.capped.bind(Look);
 for(let i=1;i<=120;i++) if(!rnd(10000+i*1000/120)) drawn++;
 assert.ok(drawn>=59&&drawn<=61,`paced 60 draws ${drawn}/120`);
+// …but a tap is drawn on the very next refresh, once, and the steady 60 carries on after it (2027-01-01)
+Look.lastInput=0; Look.lastDraw=20000;
+assert.equal(rnd(20008.3),true);                            // no tap: this refresh is skipped
+Look.lastInput=20009; assert.equal(rnd(20016.6),false);     // due anyway
+Look.lastInput=20018; assert.equal(rnd(20025),false);       // tapped: the refresh that would have been skipped is drawn
+assert.equal(rnd(20033.3),true); assert.equal(rnd(20041.6),false);
+Look.lastInput=0;
 for(let i=0;i<W*UP;i++) Look.sample(8.33);
 assert.equal(Look.tier,0); assert.equal(Look.pace60,true);   // sticky for this run (no 60/120 flip-flop)…
 Game.startRun(); assert.equal(Look.pace60,false);           // …a new run tries 120 again

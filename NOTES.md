@@ -3,6 +3,12 @@
 The living state of the project. Each run updates it.
 
 
+## A tap is never held back by the 60 pacing (2027-01-01)
+- On a 120 Hz phone that misses a few refreshes, the governor holds a run to a steady 60 (`ETSAO_PACE_MS`, since `868d43f`, 20 Dec). It also made a tap wait for the next paced frame: middle wait 8.7 ms, most under 16 (was 4.2 and 8). `Look.capped` now draws the next refresh after a tap. Drawing only: no save, rule, score or timing change. Test in `tools/test-performance.mjs`.
+- Not a fault: a save with a best under 9 gets the opening lesson, which turns the orb at 27 to 46% speed while it is green (`GUIDE_SPEED`, since 22 Dec). Every new preview address starts with an empty save, so it always plays that way there.
+- Not run: the browser tests (no Chromium in that session) and a real phone.
+
+
 ## Moved into the studio site (2026-12-30, ADR 0011)
 - The game goes live from ets-site (`play/orbit-rush`), with every other game, once a week. `moved/` is all this repo still publishes: the old address, which forwards with the save.
 - Not run here: the eight browser tests (no Chromium in that session). `tools/test-moved.mjs` runs without one.

@@ -4741,7 +4741,7 @@ const Look={
   capped(t){
     const st=Game.state;
     if((st==="playing"||st==="dying")&&this.pace60){       // steady 60 on a 120 Hz screen that can't hold 120
-      if(t-this.lastDraw<CONFIG.ETSAO_PACE_MS) return true;
+      if(t-this.lastDraw<CONFIG.ETSAO_PACE_MS&&this.lastInput<=this.lastDraw) return true;   // a tap is answered on the very next refresh, never held back by the pacing
       this.lastDraw=t; return false;
     }
     if(st==="playing"||st==="dying"||this.alive>0||Game.fx.flash>0||performance.now()-this.lastInput<CONFIG.LOOK_IDLE_AFTER_MS){

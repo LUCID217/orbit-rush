@@ -73,8 +73,12 @@ ok(await page.evaluate(() => S.looks.planet === CONFIG.PLANET_DEFAULT && Look.pl
   "…and a painted planet (open from level 1), decoded before the first run");
 // 2026-12-28 (Eugene): what the run needs comes first, then every Looks picture arrives in the background
 ok(JSON.stringify([...new Set(fetched)].slice(0, 3).sort()) === JSON.stringify([`catalog/skins/${START.shooter}.webp`, `catalog/skins/${START.planet}.webp`, `catalog/worlds/${START.world}.webp`]), `the chosen world, planet and shooter are asked for before anything else (${fetched.slice(0, 3).join(", ")})`);
-await page.waitForFunction(() => Look.shelfOn && !Look.shelfTodo.length && Look.shelf.size >= LOOK_SKINS.length * 2 + LOOK_WORLDS.length * 2, null, { timeout: 20000 }).catch(() => {});
-ok(await page.evaluate(() => [...LOOK_SKINS.map(e => ["planet", e.id]), ...LOOK_WORLDS.map(e => ["world", e.id])].every(([k, id]) => Look.shelf.has(Look.thumbURL(k, id)) && Look.shelf.has(Look.artURL(k, id)))), "every Looks picture, small and big, is in before the menu is opened");
+// The shelf also contains the hero orb. A count of 76 can include that orb
+// while the last of the 76 catalog pictures is still in flight.
+const catalogReady = () => [...LOOK_SKINS.map(e => ["planet", e.id]), ...LOOK_WORLDS.map(e => ["world", e.id])]
+  .every(([k, id]) => Look.shelf.has(Look.thumbURL(k, id)) && Look.shelf.has(Look.artURL(k, id)));
+await page.waitForFunction(catalogReady, null, { timeout: 20000 }).catch(() => {});
+ok(await page.evaluate(catalogReady), "every Looks picture, small and big, is in before the menu is opened");
 ok(await page.evaluate(() => UI.trailColor() === "#FFE9A8" && Look.ringCol("outer", "x") === "#FFD34D" && Look.ringCol("middle", "x") === "#FF4FD8" && Look.ringCol("inner", "x") === "#7FF6FF"), "default world's ring and trail colours in use");
 await page.evaluate(() => Look.setArt("world", "black_marble_gold"));
 ok(await page.evaluate(() => !Look.worldCol && !Look.worldArt), "a removed world id falls back to the classic sky");

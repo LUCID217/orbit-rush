@@ -3,6 +3,9 @@
 The living state of the project. Each run updates it.
 
 
+## Shared Daily Orbit targets (2027-01-02)
+A dated score link carries a challenge. The recipient can beat it and share a new target on the same rings. [Player flow and checks](_reports/2027-01-02-daily-targets.md). No save migration.
+
 ## Moved into the studio site (2026-12-30, ADR 0011)
 - The game goes live from ets-site (`play/orbit-rush`), with every other game, once a week. `moved/` is all this repo still publishes: the old address, which forwards with the save.
 - Not run here: the eight browser tests (no Chromium in that session). `tools/test-moved.mjs` runs without one.

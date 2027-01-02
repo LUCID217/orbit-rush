@@ -153,8 +153,23 @@ try {
   await page.click("#btn-share");
   await page.waitForFunction(() => window.__copied !== null, null, { timeout: 3000 });
   const copied = await page.evaluate(() => window.__copied);
-  ok(/^ORBIT RUSH: DAILY ORBIT \d{4}-\d{2}-\d{2}\n🏆 Score \d+\n🔥 Best combo ×\d+.*\n🎯 Perfects \d+\/\d+\nCan you beat me\? http:\/\/localhost:\d+\/\?daily=\d{8}$/.test(copied), "Share copies the text card with the ?daily= link");
+  ok(/^ORBIT RUSH: DAILY ORBIT \d{4}-\d{2}-\d{2}\n🏆 Score \d+\n🔥 Best combo ×\d+.*\n🎯 Perfects \d+\/\d+\nCan you beat me\? http:\/\/localhost:\d+\/\?daily=\d{8}&beat=\d+&ref=orb_friend$/.test(copied), "Share copies the text card with the ?daily= link");
   ok(await page.evaluate(() => [...document.querySelectorAll("#toasts .toast")].some(t => /Copied/.test(t.textContent))), "…and says so in a toast");
+  // A second player opens the exact text link. Their own result replaces the target.
+  const invite = new URL(copied.split(" ").pop());
+  const score = await page.evaluate(()=>UI.lastResult.score);
+  const friend = await open(360,740,invite.search);
+  const f = friend.page;
+  ok((await f.textContent("#d-target"))==="Beat "+score && await f.isVisible("#d-challenge") && await f.evaluate(()=>S.daily.day===-1),"friend sees the score before spending a try");
+  await shot(f,"friend");
+  await f.click("#btn-d-play");
+  await forceMiss(f);
+  await f.waitForFunction(()=>Game.state==="over");
+  ok(await f.textContent("#o-head")==="Target · "+score,"miss shows the original target");
+  await f.click("#btn-share");
+  await f.waitForFunction(()=>window.__copied!==null);
+  ok((await f.evaluate(()=>window.__copied)).endsWith("&beat=0&ref=orb_friend"),"return link carries the new player's score");
+  await friend.ctx.close();
   // the PNG card
   const card = await page.evaluate(async () => {
     const f = UI.shareCard(UI.lastResult); if (!f) return null;
@@ -209,6 +224,13 @@ try {
   await L.page.click("#btn-d-play");
   ok(await L.page.evaluate(() => Game.practice() && S.daily.day === -1), "a past day is practice and leaves today's try open");
   await L.ctx.close();
+  const old=await open(1366,768,"?daily="+y+"&beat=0&ref=orb_friend");
+  await old.page.click("#btn-d-play");
+  await old.page.evaluate(()=>Game.capture(0));
+  await forceMiss(old.page);
+  await old.page.waitForFunction(()=>Game.state==="over");
+  ok(await old.page.textContent("#o-head")==="You beat 0!" && await old.page.evaluate(()=>Game.practice()&&S.daily.day===-1),"old challenge win is practice, today stays open");
+  await old.ctx.close();
 } catch (e) { ok(false, "threw: " + e.message.split("\n")[0]); }
 ok(errors.length === 0, `no console errors${errors.length ? ": " + errors.join(" | ") : ""}`);
 await browser.close(); server.close();

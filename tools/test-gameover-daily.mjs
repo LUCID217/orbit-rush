@@ -63,6 +63,34 @@ const forceMiss = page => page.evaluate(() => {
 });
 
 try {
+  // Permanent directory link. Keep fixed score links separate. Use a real touch
+  // context and a mouse, including the second-tab handoff and a UTC rollover.
+  for (const [width,height,touch] of [[390,844,true],[1366,768,false]]) {
+    const ctx = await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch});
+    const p = await ctx.newPage();
+    p.on("pageerror", e => errors.push(e.message));
+    const addr = base + "?daily=today&ref=orb_daily";
+    await p.goto(addr);
+    await p.waitForSelector("#btn-d-play:visible");
+    const result = await p.evaluate(() => [Daily.linkDay, UI.dailyShown===Daily.today(), S.daily.day, location.search]);
+    ok(result[0]==="today" && result[1] && result[2]===-1 && result[3].includes("ref=orb_daily"), width+": direct link opens today's unspent challenge with source intact");
+    await shot(p,"today-"+width);
+    const q=await ctx.newPage();
+    q.on("pageerror",e=>errors.push(e.message));
+    await q.goto(addr);
+    await q.click("#btn-tabs-here",{timeout:5000});
+    await q.waitForSelector("#btn-d-play:visible");
+    const play=q.locator("#btn-d-play");
+    if(touch) await play.tap(); else await play.click();
+    ok(await q.evaluate(()=>Game.daily?.counted && Game.daily.day===Daily.today()),width+": PLAY HERE retains challenge and starts a scored run");
+    await q.reload();
+    await q.waitForSelector("#btn-d-play:visible");
+    ok((await play.textContent()).trim()==="PRACTICE",width+": same-day reload is practice");
+    await q.evaluate(()=>{RewardClock.epoch+=86400000; document.getElementById("btn-d-play").click()});
+    ok(await q.evaluate(()=>Game.state==="menu" && UI.dailyShown===Daily.today() && Daily.open()),width+": a stale practice tap only refreshes the next day's offer");
+    await ctx.close();
+  }
+
   // 1. the chip fits the lobby
   for (const [w, h] of [[360, 740], [412, 915], [1366, 768]]) {
     const { page, ctx } = await open(w, h);

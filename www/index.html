@@ -1726,7 +1726,13 @@ const RewardClock={
    everyone shares one day. One counted try a day; replays are practice and pay
    nothing (no coin or XP farming on a sequence you can learn). */
 const Daily={
-  linkDay:null,                           // a ?daily=YYYYMMDD link waiting to be opened
+  linkDay:null,                           // null = no link, "today" = live UTC day, number = dated challenge
+  pendingLink:false,
+  openLink(){
+    if(!this.pendingLink||!Session.owner||Game.state!=="menu") return;
+    this.pendingLink=false;
+    UI.openDaily(this.linkDay);
+  },
   today(){ const now=RewardClock.now(); return now===null?null:Math.floor(now/864e5); },
   /* "YYYYMMDD" ↔ UTC day number (null for anything that isn't a real date) */
   key(day){ const d=new Date(day*864e5); return String(d.getUTCFullYear()*10000+(d.getUTCMonth()+1)*100+d.getUTCDate()); },
@@ -1747,9 +1753,10 @@ const Daily={
   played(){ const t=this.today(); return t!==null&&S.daily.day===t; },
   /* a run of `day` counts only if it is today and today's try is still open */
   counts(day){ return day===this.today()&&this.open(); },
-  /* a ?daily= day: today or an earlier day since DAILY_FIRST_DAY (a later one opens today) */
+  /* Permanent invitations follow the host's day. A score card always links to its own date. */
   fromLink(search){
     let k=null; try{ k=new URLSearchParams(search).get("daily"); }catch(e){}
+    if(k==="today") return "today"; // resolve only after the server clock is available
     const day=this.dayOf(k);
     return day===null||day<CONFIG.DAILY_FIRST_DAY?(k!=null?-1:null):day;   // -1 = a daily link with a bad date: today's
   },
@@ -1960,6 +1967,7 @@ const Session={
     this.claim(); Audio2.ui();
     joinOldSave(); Missions.ensure(); Progress.checkDaily(); RewardClock.sync();
     if(Game.state==="menu") UI.refreshHome();
+    Daily.openLink(); // the link may have opened while another tab held the game
   },
   /* coming back to a hidden tab: take the game back if no other tab is playing */
   back(){ if(this.on()&&this.owner&&!this.othersFresh()) this.stamp(); else if(this.on()&&this.owner) this.block(); },
@@ -6204,7 +6212,9 @@ const UI={
     $("btn-daily").addEventListener("click",e=>this.openDaily(null,e.currentTarget));
     $("btn-d-play").addEventListener("keydown",e=>{ if(e.repeat&&(e.key===" "||e.key==="Enter")) e.preventDefault(); });   // a held key never starts the counted try
     $("btn-d-play").addEventListener("click",()=>{
-      const day=this.dailyShown; if(day==null) return;
+      const day=this.dailyShown, wasOpen=this.dailyOpen;
+      this.renderDaily(); // a stale practice button must never spend the next day's scored try
+      if(day==null||day!==this.dailyShown||wasOpen!==this.dailyOpen) return;
       Audio2.ensure(); Audio2.ui(); this.closeSheet(true); Game.startDaily(day);
     });
     $("btn-d-share").addEventListener("click",()=>{ const d=S.daily; this.share({day:d.day,score:d.score,combo:d.combo,tier:d.tier,perf:d.perf,rings:d.rings,practice:false}); });
@@ -6492,6 +6502,7 @@ const UI={
   },
   closeSheet(quiet){
     const sh=this.openSheetEl(); if(!sh) return false;
+    if(this.sheet==="sh-daily") clearTimeout(this.dailyRollover);
     if(this.sheet==="sh-refund"&&S.refund&&!S.refund.seen){ S.refund.seen=true; save(); }   // shown once: closed = seen
     sh.classList.add("hidden"); this.sheet=null;
     if(!quiet){ Audio2.ui(); if(this.sheetFrom&&this.sheetFrom.offsetParent!==null) this.sheetFrom.focus({preventScroll:true}); }
@@ -6750,7 +6761,7 @@ const UI={
   overSeqOn(){ const o=$("over"); return o.classList.contains("seq")&&!o.classList.contains("skip")&&performance.now()-(this.overShownAt||0)<CONFIG.OVER_SEQ_MS; },
   skipOver(){ $("over").classList.add("skip"); this.countId++; $("o-score").textContent=Game.score; },
 
-  /* DAILY ORBIT sheet: day = a ?daily= link's day (-1 = a bad one), null = today */
+  /* DAILY ORBIT sheet: numeric date, -1 for an invalid date, "today" or null for the current challenge. */
   openDaily(day,from){
     this.dailyDay=day;
     this.openSheet("sh-daily",from);
@@ -6759,9 +6770,14 @@ const UI={
   renderDaily(){
     const today=Daily.today();
     let day=this.dailyDay;
-    if(day==null||day<0||(today!==null&&day>today)) day=today;   // a bad or future link opens today
+    if(day==="today"||day==null||day<0||(today!==null&&day>today)) day=today;
+    clearTimeout(this.dailyRollover);
+    if(today!==null) this.dailyRollover=setTimeout(()=>{
+      if(this.sheet==="sh-daily"&&Session.owner&&Daily.today()!==today) this.renderDaily();
+    },Math.max(1,(today+1)*864e5-RewardClock.now()+25));
     this.dailyShown=day;
     const isToday=day!==null&&day===today, open=isToday&&Daily.open(), played=isToday&&Daily.played();
+    this.dailyOpen=open;
     $("d-date").textContent=day===null?"":Daily.label(day);
     $("d-info").textContent=day===null?tr(RewardClock.pending?"daily_wait":"daily_connect")
       :today===null?tr("daily_wait"):isToday?tr("daily_info"):tr("daily_info_past");
@@ -7748,7 +7764,8 @@ joinOldSave();                               // a save from the old address, whe
 Progress.checkDaily();                       // before the home strip draws: Day 1 shows Streak 1, not 0 (review F4)
 UI.refreshHome();                            // home lobby: missions list + mission chip
 Daily.linkDay=Daily.fromLink(location.search);
-if(Daily.linkDay!==null&&Session.owner) UI.openDaily(Daily.linkDay);   // a challenge link opens that day's Daily Orbit
+Daily.pendingLink=Daily.linkDay!==null;
+Daily.openLink();
 if(saveMigrated&&Session.active()) saveNow();  // a save stepped forward at boot (v1 → v2 refund) is written now, once
 if(Moved.news) UI.toast(tr(Moved.news),Moved.news==="old_ok");
 UI.showRefund();                             // …and its one-time notice (no-op when there is nothing to show)

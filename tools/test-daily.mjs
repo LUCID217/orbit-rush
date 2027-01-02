@@ -146,6 +146,16 @@ const web = {
   assert.equal(g.run("Daily.dayOf('20261220')"), D20); assert.equal(g.run("Daily.key(" + D20 + ")"), "20261220");
   for (const bad of ["20261340", "2026122", "abc", "20260230"]) assert.equal(g.run(`Daily.dayOf(${JSON.stringify(bad)})`), null, bad);
   const link = s => start(new Map(), { globals: { ...web, location: { ...web.location, search: s } } });
+  const live = link("?ref=orb_daily&daily=today&lang=es");
+  assert.equal(live.run("Daily.linkDay"), "today", "permanent link is distinct from an invalid date");
+  await live.run("RewardClock.pending");
+  assert.equal(live.run("UI.sheet"), "sh-daily");
+  assert.equal(live.run("UI.dailyShown"), D20);
+  assert.equal(live.run("S.daily.day"), -1, "opening a link doesn't use the try");
+  live.run("RewardClock.epoch+=864e5; UI.renderDaily()");
+  assert.equal(live.run("UI.dailyShown"), D20+1, "a permanent link follows the host's next day");
+  assert.equal(live.run("Daily.fromLink('?daily=nope')"), -1, "old invalid-date fallback");
+  console.log("ok: permanent Daily Orbit invitation uses the current host day");
   let l = link("?daily=20261219"); await l.run("RewardClock.pending");
   assert.equal(l.run("Daily.linkDay"), D20 - 1);
   l.run("UI.renderDaily()"); assert.equal(l.run("UI.dailyShown"), D20 - 1, "a past day opens that day");

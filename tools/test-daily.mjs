@@ -132,7 +132,7 @@ const web = {
   host = Date.UTC(2026, 11, 20, 12); device = host;
   const g = start(new Map(), { globals: web }); await g.run("RewardClock.pending");
   const txt = g.run(`Daily.shareText({day:${D20},score:1847,combo:8,perf:34,rings:40,practice:false})`);
-  assert.equal(txt, "ORBIT RUSH: DAILY ORBIT 2026-12-20\n🏆 Score 1847\n🔥 Best combo ×8 LEGENDARY\n🎯 Perfects 34/40\nCan you beat me? https://example.test/orbit/?daily=20261220");
+  assert.equal(txt, "ORBIT RUSH: DAILY ORBIT 2026-12-20\n🏆 Score 1847\n🔥 Best combo ×8 LEGENDARY\n🎯 Perfects 34/40\nCan you beat me? https://example.test/orbit/?daily=20261220&beat=1847&ref=orb_friend");
   assert.match(g.run(`Daily.shareText({day:${D20},score:9,combo:2,perf:1,rings:3,practice:true})`), /^ORBIT RUSH: DAILY ORBIT 2026-12-20\n🏆 Score 9 \(practice\)\n🔥 Best combo ×2 PERFECT\n/);
   assert.match(g.run("Daily.shareText({day:null,score:12,combo:3,perf:2,rings:5})"), /^ORBIT RUSH\n🏆 Score 12\n🔥 Best combo ×3 GREAT\n🎯 Perfects 2\/5\nCan you beat me\? https:\/\/example\.test\/orbit\/$/);
   for (const lang of ["es", "pt-BR", "id", "fil"]) {
@@ -146,6 +146,19 @@ const web = {
   assert.equal(g.run("Daily.dayOf('20261220')"), D20); assert.equal(g.run("Daily.key(" + D20 + ")"), "20261220");
   for (const bad of ["20261340", "2026122", "abc", "20260230"]) assert.equal(g.run(`Daily.dayOf(${JSON.stringify(bad)})`), null, bad);
   const link = s => start(new Map(), { globals: { ...web, location: { ...web.location, search: s } } });
+  const friend=link("?daily=20261220&beat=23&ref=orb_friend");
+  await friend.run("RewardClock.pending");
+  assert.equal(friend.run("Daily.comparison(UI.dailyShown,24)"),"You beat 23!");
+  assert.equal(friend.run("Daily.comparison(UI.dailyShown,23)"),"Tied at 23");
+  assert.equal(friend.run("Daily.comparison(UI.dailyShown,22)"),"Target · 23");
+  assert.equal(friend.run("Daily.comparison(UI.dailyShown+1,24)"),"");
+  assert.equal(friend.run("S.daily.day"),-1);
+  assert.equal(friend.run("Daily.link(UI.dailyShown,42)"),"https://example.test/orbit/?daily=20261220&beat=42&ref=orb_friend");
+  for(const bad of ["today&beat=3","20991231&beat=3","bad&beat=3","20261220&beat=1&daily=20261220",...["","-1","12x","1e4","1.1","1234567890","01","3&beat=8"].map(x=>"20261220&beat="+x)]){
+    const other=link("?daily="+bad);
+    await other.run("RewardClock.pending");
+    assert.equal(other.run("Daily.target(UI.dailyShown)"),null,bad);
+  }
   const live = link("?ref=orb_daily&daily=today&lang=es");
   assert.equal(live.run("Daily.linkDay"), "today", "permanent link is distinct from an invalid date");
   await live.run("RewardClock.pending");

@@ -632,6 +632,7 @@ button:focus-visible{outline:2px solid #9feeff;outline-offset:3px}
     <div class="sheetpanel glass">
       <h2 id="sh-daily-h" data-i18n="daily_title">Daily Orbit</h2>
       <div class="d-date" id="d-date"></div>
+      <div class="d-res hidden" id="d-challenge"><b id="d-target"></b></div>
       <p class="d-info" id="d-info"></p>
       <div class="d-res hidden" id="d-res"><b id="d-score"></b><span id="d-line"></span></div>
       <button class="primary" id="btn-d-play" data-i18n="daily_play">PLAY DAILY</button>
@@ -1316,6 +1317,7 @@ en:{
   combo:"COMBO ×{n}", next:"next ▸ {n}",
   head_new_best:"★ NEW BEST! ★", head_first:"★ FIRST SCORE! ★", head_tied:"TIED YOUR BEST!", head_only:"Only {n} from your best!",
   head_calm:"Best {n} — you've got this", head_zero:"Line up the ring, then tap!", just_early:"Just early!", just_late:"Just late!", too_early:"Too early", too_late:"Too late", tip_green:"tap when the ring glows green", tip_aim:"tap when you point at the ring",
+  beat_goal:"Beat {n}", beat_first:"Same rings. Tap when the ring glows green. Your first run counts.", beat_practice:"Same rings. Tap when the ring glows green. Practise as often as you like.", beat_win:"You beat {n}!", beat_draw:"Tied at {n}", beat_miss:"Target · {n}",
   daily_chip:"Daily", daily_chip_done:"✔ {n}", daily_title:"Daily Orbit", daily_info:"Same rings for everyone today. Your first run counts; replays are practice.", daily_info_past:"This day has ended. Play it as practice.", daily_connect:"Connect to check today’s date.", daily_wait:"Checking today’s date…", daily_today:"Today’s score: {n}", daily_line:"Best combo ×{c} · Perfects {p}/{r}", daily_play:"PLAY DAILY", daily_practice:"PRACTICE", daily_practice_note:"Practice: no coins or XP", daily_over_home:"BACK TO HOME", daily_tag:"DAILY ORBIT · {d}", daily_head_done:"Daily Orbit done!", daily_head_practice:"Today’s score {n}", share:"Share", share_copied:"Copied! Paste it anywhere.", share_fail:"Couldn’t share. Try again.", share_daily:"ORBIT RUSH: DAILY ORBIT {d}\n🏆 Score {s}\n🔥 Best combo ×{c} {t}\n🎯 Perfects {p}/{r}\nCan you beat me? {link}", share_run:"ORBIT RUSH\n🏆 Score {s}\n🔥 Best combo ×{c} {t}\n🎯 Perfects {p}/{r}\nCan you beat me? {link}", share_practice:"{n} (practice)", bd_combo:"Best combo", bd_perfects:"Perfects", ghost_here:"release here",
   m_score:"Score {n} in one run", m_perfectRow:"{n} PERFECTs in a row", m_rings:"Pass {n} rings (total)", m_runs:"Play {n} runs",
   m_level:"Reach level {n}", m_rebirth_once:"Rebirth once", m_rebirth_again:"Rebirth again",
@@ -1360,6 +1362,7 @@ es:{
   combo:"COMBO ×{n}", next:"meta ▸ {n}",
   head_new_best:"★ ¡NUEVO RÉCORD! ★", head_first:"★ ¡PRIMERA PUNTUACIÓN! ★", head_tied:"¡IGUALASTE TU RÉCORD!", head_only:"¡A solo {n} de tu récord!",
   head_calm:"Récord {n} — tú puedes", head_zero:"¡Apunta al anillo y toca!", just_early:"¡Un pelín pronto!", just_late:"¡Un pelín tarde!", too_early:"Muy pronto", too_late:"Muy tarde", tip_green:"toca cuando el anillo brille verde", tip_aim:"toca cuando apuntes al anillo",
+  beat_goal:"Supera {n}", beat_first:"Mismos anillos. Toca cuando el anillo brille en verde. Cuenta tu primera partida.", beat_practice:"Mismos anillos. Toca cuando el anillo brille en verde. Practica cuanto quieras.", beat_win:"¡Superaste {n}!", beat_draw:"Empate a {n}", beat_miss:"Meta · {n}",
   daily_chip:"Diaria", daily_chip_done:"✔ {n}", daily_title:"Órbita diaria", daily_info:"Los mismos anillos para todos hoy. Cuenta tu primera partida; las demás son práctica.", daily_info_past:"Este día ya terminó. Juégalo como práctica.", daily_connect:"Conéctate para comprobar la fecha de hoy.", daily_wait:"Comprobando la fecha de hoy…", daily_today:"Puntuación de hoy: {n}", daily_line:"Mejor combo ×{c} · Perfectos {p}/{r}", daily_play:"JUGAR DIARIA", daily_practice:"PRÁCTICA", daily_practice_note:"Práctica: sin monedas ni XP", daily_over_home:"VOLVER AL INICIO", daily_tag:"ÓRBITA DIARIA · {d}", daily_head_done:"¡Órbita diaria hecha!", daily_head_practice:"Puntuación de hoy {n}", share:"Compartir", share_copied:"¡Copiado! Pégalo donde quieras.", share_fail:"No se pudo compartir. Inténtalo de nuevo.", share_daily:"ORBIT RUSH: ÓRBITA DIARIA {d}\n🏆 Puntos {s}\n🔥 Mejor combo ×{c} {t}\n🎯 Perfectos {p}/{r}\n¿Me superas? {link}", share_run:"ORBIT RUSH\n🏆 Puntos {s}\n🔥 Mejor combo ×{c} {t}\n🎯 Perfectos {p}/{r}\n¿Me superas? {link}", share_practice:"{n} (práctica)", bd_combo:"Mejor combo", bd_perfects:"Perfectos", ghost_here:"suelta aquí",
   m_score:"Haz {n} puntos en una partida", m_perfectRow:"{n} PERFECTOS seguidos", m_rings:"Pasa {n} anillos (en total)", m_runs:"Juega {n} partidas",
   m_level:"Llega al nivel {n}", m_rebirth_once:"Renace una vez", m_rebirth_again:"Renace otra vez",
@@ -1404,6 +1407,7 @@ es:{
   combo:"COMBO ×{n}", next:"meta ▸ {n}",
   head_new_best:"★ NOVO RECORDE! ★", head_first:"★ PRIMEIRA PONTUAÇÃO! ★", head_tied:"EMPATOU SEU RECORDE!", head_only:"Só {n} do seu recorde!",
   head_calm:"Recorde {n} — você consegue", head_zero:"Mire no anel e toque!", just_early:"Um pouquinho cedo!", just_late:"Um pouquinho tarde!", too_early:"Cedo demais", too_late:"Tarde demais", tip_green:"toque quando o anel brilhar verde", tip_aim:"toque quando apontar para o anel",
+  beat_goal:"Supere {n}", beat_first:"Mesmos anéis. Toque quando o anel ficar verde. A primeira partida vale.", beat_practice:"Mesmos anéis. Toque quando o anel ficar verde. Treine à vontade.", beat_win:"Você passou de {n}!", beat_draw:"Empate em {n}", beat_miss:"Meta · {n}",
   daily_chip:"Diária", daily_chip_done:"✔ {n}", daily_title:"Órbita diária", daily_info:"Os mesmos anéis para todos hoje. Sua primeira partida vale; as outras são treino.", daily_info_past:"Este dia já acabou. Jogue como treino.", daily_connect:"Conecte-se para conferir a data de hoje.", daily_wait:"Conferindo a data de hoje…", daily_today:"Pontuação de hoje: {n}", daily_line:"Melhor combo ×{c} · Perfeitos {p}/{r}", daily_play:"JOGAR DIÁRIA", daily_practice:"TREINO", daily_practice_note:"Treino: sem moedas nem XP", daily_over_home:"VOLTAR AO INÍCIO", daily_tag:"ÓRBITA DIÁRIA · {d}", daily_head_done:"Órbita diária feita!", daily_head_practice:"Pontuação de hoje {n}", share:"Compartilhar", share_copied:"Copiado! Cole onde quiser.", share_fail:"Não deu para compartilhar. Tente de novo.", share_daily:"ORBIT RUSH: ÓRBITA DIÁRIA {d}\n🏆 Pontos {s}\n🔥 Melhor combo ×{c} {t}\n🎯 Perfeitos {p}/{r}\nConsegue me vencer? {link}", share_run:"ORBIT RUSH\n🏆 Pontos {s}\n🔥 Melhor combo ×{c} {t}\n🎯 Perfeitos {p}/{r}\nConsegue me vencer? {link}", share_practice:"{n} (treino)", bd_combo:"Melhor combo", bd_perfects:"Perfeitos", ghost_here:"solte aqui",
   m_score:"Faça {n} pontos numa partida", m_perfectRow:"{n} PERFEITOS seguidos", m_rings:"Passe {n} anéis (no total)", m_runs:"Jogue {n} partidas",
   m_level:"Chegue ao nível {n}", m_rebirth_once:"Renasça uma vez", m_rebirth_again:"Renasça de novo",
@@ -1448,6 +1452,7 @@ id:{
   combo:"KOMBO ×{n}", next:"target ▸ {n}",
   head_new_best:"★ REKOR BARU! ★", head_first:"★ SKOR PERTAMA! ★", head_tied:"SAMA DENGAN REKORMU!", head_only:"Tinggal {n} lagi ke rekormu!",
   head_calm:"Terbaik {n} — kamu pasti bisa", head_zero:"Bidik cincinnya, lalu ketuk!", just_early:"Sedikit kecepatan!", just_late:"Sedikit telat!", too_early:"Terlalu cepat", too_late:"Terlalu telat", tip_green:"ketuk saat cincin menyala hijau", tip_aim:"ketuk saat mengarah ke cincin",
+  beat_goal:"Lampaui {n}", beat_first:"Cincin yang sama. Ketuk saat cincin menyala hijau. Percobaan pertama dihitung.", beat_practice:"Cincin yang sama. Ketuk saat cincin menyala hijau. Latihan sepuasnya.", beat_win:"Kamu melewati {n}!", beat_draw:"Seri di {n}", beat_miss:"Target · {n}",
   daily_chip:"Harian", daily_chip_done:"✔ {n}", daily_title:"Orbit Harian", daily_info:"Cincin yang sama untuk semua orang hari ini. Main pertamamu dihitung; selanjutnya latihan.", daily_info_past:"Hari ini sudah lewat. Mainkan sebagai latihan.", daily_connect:"Sambungkan internet untuk cek tanggal hari ini.", daily_wait:"Mengecek tanggal hari ini…", daily_today:"Skor hari ini: {n}", daily_line:"Kombo terbaik ×{c} · Perfect {p}/{r}", daily_play:"MAIN HARIAN", daily_practice:"LATIHAN", daily_practice_note:"Latihan: tanpa koin dan XP", daily_over_home:"KEMBALI KE BERANDA", daily_tag:"ORBIT HARIAN · {d}", daily_head_done:"Orbit Harian selesai!", daily_head_practice:"Skor hari ini {n}", share:"Bagikan", share_copied:"Tersalin! Tempel di mana saja.", share_fail:"Gagal membagikan. Coba lagi.", share_daily:"ORBIT RUSH: ORBIT HARIAN {d}\n🏆 Skor {s}\n🔥 Kombo terbaik ×{c} {t}\n🎯 Perfect {p}/{r}\nBisa kalahkan aku? {link}", share_run:"ORBIT RUSH\n🏆 Skor {s}\n🔥 Kombo terbaik ×{c} {t}\n🎯 Perfect {p}/{r}\nBisa kalahkan aku? {link}", share_practice:"{n} (latihan)", bd_combo:"Kombo terbaik", bd_perfects:"Perfect", ghost_here:"lepas di sini",
   m_score:"Raih {n} poin dalam satu main", m_perfectRow:"{n} SEMPURNA beruntun", m_rings:"Lewati {n} cincin (total)", m_runs:"Main {n} kali",
   m_level:"Capai level {n}", m_rebirth_once:"Lahir ulang sekali", m_rebirth_again:"Lahir ulang lagi",
@@ -1492,6 +1497,7 @@ fil:{
   combo:"COMBO ×{n}", next:"susunod ▸ {n}",
   head_new_best:"★ BAGONG RECORD! ★", head_first:"★ UNANG ISKOR! ★", head_tied:"KAPANTAY NG RECORD MO!", head_only:"{n} na lang sa record mo!",
   head_calm:"Record {n} — kaya mo 'yan", head_zero:"Itutok sa singsing, saka i-tap!", just_early:"Medyo maaga!", just_late:"Medyo huli!", too_early:"Masyadong maaga", too_late:"Masyadong huli", tip_green:"i-tap kapag berde na ang singsing", tip_aim:"i-tap kapag nakatutok ka sa singsing",
+  beat_goal:"Lampasan ang {n}", beat_first:"Parehong mga singsing. I-tap kapag berde ang singsing. Ang unang laro ang bibilangin.", beat_practice:"Parehong mga singsing. I-tap kapag berde ang singsing. Magpraktis hangga’t gusto mo.", beat_win:"Nilampasan mo ang {n}!", beat_draw:"Tabla sa {n}", beat_miss:"Target · {n}",
   daily_chip:"Daily", daily_chip_done:"✔ {n}", daily_title:"Daily Orbit", daily_info:"Pare-pareho ang singsing ng lahat ngayon. Bilang ang una mong laro; practice na ang mga kasunod.", daily_info_past:"Tapos na ang araw na ito. Laruin bilang practice.", daily_connect:"Kumonekta para ma-check ang petsa ngayon.", daily_wait:"Tinitingnan ang petsa ngayon…", daily_today:"Score ngayon: {n}", daily_line:"Best combo ×{c} · Perfect {p}/{r}", daily_play:"LARUIN ANG DAILY", daily_practice:"PRACTICE", daily_practice_note:"Practice: walang coins o XP", daily_over_home:"BUMALIK SA HOME", daily_tag:"DAILY ORBIT · {d}", daily_head_done:"Tapos na ang Daily Orbit!", daily_head_practice:"Score ngayon {n}", share:"I-share", share_copied:"Nakopya! I-paste kahit saan.", share_fail:"Hindi ma-share. Subukan ulit.", share_daily:"ORBIT RUSH: DAILY ORBIT {d}\n🏆 Score {s}\n🔥 Best combo ×{c} {t}\n🎯 Perfect {p}/{r}\nKaya mo ba akong talunin? {link}", share_run:"ORBIT RUSH\n🏆 Score {s}\n🔥 Best combo ×{c} {t}\n🎯 Perfect {p}/{r}\nKaya mo ba akong talunin? {link}", share_practice:"{n} (practice)", bd_combo:"Best combo", bd_perfects:"Perfect", ghost_here:"bitaw dito",
   m_score:"Makakuha ng {n} puntos sa isang laro", m_perfectRow:"{n} PERPEKTO nang sunod-sunod", m_rings:"Lampasan ang {n} singsing (kabuuan)", m_runs:"Maglaro nang {n} beses",
   m_level:"Umabot sa level {n}", m_rebirth_once:"Isilang muli nang isang beses", m_rebirth_again:"Isilang muli ulit",
@@ -1760,15 +1766,28 @@ const Daily={
     const day=this.dayOf(k);
     return day===null||day<CONFIG.DAILY_FIRST_DAY?(k!=null?-1:null):day;   // -1 = a daily link with a bad date: today's
   },
-  link(day){
+  // A link offers a personal target, never proof of a score. Keep it out of saves and rewards.
+  target(day){
+    if(!Number.isInteger(day)||day!==this.linkDay||day<CONFIG.DAILY_FIRST_DAY) return null;
+    const q=new URLSearchParams(location.search), raw=q.get("beat");
+    return q.getAll("daily").length===1&&q.getAll("beat").length===1&&/^(0|[1-9][0-9]{0,8})$/.test(raw)?Number(raw):null;
+  },
+  comparison(day,score){
+    const n=this.target(day);
+    if(n===null) return "";
+    return score>n?tr("beat_win",{n}):score===n?tr("beat_draw",{n}):tr("beat_miss",{n});
+  },
+  link(day,score){
     const base=CONFIG.DAILY_SHARE_URL||(RewardClock.hosted?String(location.href).split(/[?#]/)[0]:"");
-    return base?base+(day!=null?"?daily="+this.key(day):""):"";
+    if(!base||day==null) return base;
+    const url=base+"?daily="+this.key(day);
+    return Number.isSafeInteger(score)&&score>=0?url+"&beat="+score+"&ref=orb_friend":url;
   },
   tier(combo){ const W=tr("words"); return String((Array.isArray(W)&&W[combo-1])||"").replace(/!+$/,""); },
   /* the share text for a result {day (null = a normal run), score, combo, perf, rings, practice} */
   shareText(r){
     const vars={d:r.day!=null?this.label(r.day):"",s:r.practice?tr("share_practice",{n:r.score}):r.score,c:r.combo,t:this.tier(r.tier>0?r.tier:r.combo),
-      p:r.perf,r:r.rings,link:this.link(r.day)};
+      p:r.perf,r:r.rings,link:this.link(r.day,r.score)};
     return tr(r.day!=null?"share_daily":"share_run",vars).split("\n").map(l=>l.replace(/\s+$/,"")).filter(l=>l.length).join("\n");
   },
 };
@@ -6656,7 +6675,9 @@ const UI={
     else if(m!==null&&m<=CONFIG.NEAR_MISS_SHOW_PX)    head.textContent=tr("so_close");
     else { head.textContent=tr("head_calm",{n:prevBest}); head.classList.add("calm"); }
     if(dl){
-      if(dl.counted) head.textContent=tr("daily_head_done");
+      const result=Daily.comparison(dl.day,score);
+      if(result) head.textContent=result;
+      else if(dl.counted) head.textContent=tr("daily_head_done");
       else if(S.daily.day===dl.day) head.textContent=tr("daily_head_practice",{n:S.daily.score});
       else if(score===0) head.textContent=tr("head_zero");
       else head.textContent=tr("daily_practice");
@@ -6781,6 +6802,12 @@ const UI={
     $("d-date").textContent=day===null?"":Daily.label(day);
     $("d-info").textContent=day===null?tr(RewardClock.pending?"daily_wait":"daily_connect")
       :today===null?tr("daily_wait"):isToday?tr("daily_info"):tr("daily_info_past");
+    const target=Daily.target(day);
+    $("d-challenge").classList.toggle("hidden",target===null);
+    if(target!==null){
+      $("d-target").textContent=tr("beat_goal",{n:target});
+      if(today!==null) $("d-info").textContent=open?tr("beat_first"):tr("beat_practice");
+    }
     const pb=$("btn-d-play");
     pb.classList.toggle("hidden",day===null);
     pb.textContent=open?tr("daily_play"):tr("daily_practice");
@@ -6852,7 +6879,7 @@ const UI={
     if(routeCard){
       text(tr("route_credit",{zone:tr("route_names")[zone]}),H*.845,W*.034,Route.accents[zone],800);
     }
-    const link=Daily.link(r.day);
+    const link=Daily.link(r.day,r.score);
     if(link) text(link.replace(/^https?:\/\//,""),H*.92,W*.03,PAL.ice,700);
     const url=c.toDataURL("image/png"), bin=atob(url.split(",")[1]), u8=new Uint8Array(bin.length);
     for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
